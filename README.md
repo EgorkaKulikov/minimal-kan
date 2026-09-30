@@ -1,0 +1,132 @@
+# minimal-kan
+
+Русская версия: [README.ru.md](README.ru.md)
+
+Research prototype of a **Kolmogorov–Arnold network (KAN) layer whose edge functions are quadratic minimal splines**.
+
+* An edge function is a linear combination of a minimal-spline basis ω_j built on a uniform grid from a **generating vector function** (1, ρ, σ).
+* Three families of generators are implemented:
+  * polynomial `B`: (1, t, t²) — the special case that reproduces classical quadratic B-splines;
+  * trigonometric `T`: (1, sin γt, cos γt);
+  * hyperbolic `H`: (1, sh κt, ch κt) (general form (1, sh pt, ch qt)).
+* Different generators may be used on the edges of the same layer (one per input coordinate).
+* For a one-layer network the coefficients can be obtained by a **direct least-squares solve** instead of gradient training.
+* The shape parameter (γ or κ) can be **estimated from data** (trainable parameter or a two-stage estimate).
+* Everything is computed in `float64` with PyTorch; the basis is differentiable (autograd) with respect to inputs and shape parameters.
+
+## Installation
+
+Requires **Python 3.12** (tested with 3.12.4).
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+The modules in `src/` import each other by short name (`from minimal_spline_basis import ...`); there is no package to install — put `src/` on `sys.path` (the tests and experiment scripts do this themselves).
+
+## Minimal example
+
+`examples/quickstart.py`, run from the repository root:
+
+```python
+import sys; sys.path.insert(0, "src")
+import torch
+from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from kan_layer import MinimalSplineKANLayer
+from lsq_fit import lsq_fit_edge
+
+trig = BasisConfig(family="T", n=10, gamma=4.0)        # generator (1, sin 4t, cos 4t)
+hyp = BasisConfig(family="H", n=10, p=3.0, q=3.0)      # generator (1, sh 3t, ch 3t)
+t = torch.linspace(-1, 1, 5, dtype=torch.float64)
+w = MinimalSplineBasis(trig).basis(t)                  # (5, n+2) basis values
+print("basis:", tuple(w.shape), "partition of unity:", w.sum(-1).tolist())
+
+layer = MinimalSplineKANLayer(n_in=2, n_out=3, cfg=[trig, hyp])  # one generator per input
+x = torch.rand(4, 2, dtype=torch.float64) * 2 - 1
+print("layer output:", tuple(layer(x).shape), "trainable:", layer.n_trainable())
+
+f = lambda t: 1 + torch.sin(4 * t) - 0.5 * torch.cos(4 * t)     # lies in the T-space
+print(lsq_fit_edge(trig, f))                                    # direct least squares
+print(lsq_fit_edge(BasisConfig(family="B", n=10), f))           # quadratic B-splines
+```
+
+Actual output:
+
+```text
+basis: (5, 12) partition of unity: [1.0, 0.9999999999999999, 1.0, 0.9999999999999999, 1.0000000000000004]
+layer output: (4, 3) trainable: 72
+[E0] T(gamma=4) n=10 [-1,1] h=0.2 shift=True eval=auto dtype=torch.float64  n_basis= 12  rmse=8.5805e-16  linf=3.5527e-15  cond=6.88e+00
+[E0] B n=10 [-1,1] h=0.2 shift=True eval=auto dtype=torch.float64  n_basis= 12  rmse=2.6649e-03  linf=5.5497e-03  cond=6.86e+00
+```
+
+The target lies in the span of the `T` generator, so the direct fit is exact to rounding (≈1e-15), whereas quadratic B-splines with the same number of coefficients leave an error of ≈3e-3.
+
+## Modules
+
+| Module | Purpose |
+|---|---|
+| `src/minimal_spline_basis.py` | `BasisConfig`, generating functions B/T/H and `MinimalSplineBasis`: values and derivatives of the basis ω_j (dense and sparse evaluation) |
+| `src/gate.py` | Numerical gate that rejects degenerate basis configurations (e.g. γh near a multiple of π) |
+| `src/kan_layer.py` | `MinimalSplineKANLayer`: KAN layer with minimal-spline edge functions; one generator per input coordinate is allowed |
+| `src/kan_model.py` | `MinimalSplineKAN`: multilayer network Φ = Φ_{L-1} ∘ … ∘ Φ_0 |
+| `src/lsq_fit.py` | `lsq_fit_edge`, `lsq_sweep`: direct least-squares fit of an edge function, no gradient training |
+| `src/init_schemes.py` | `InitConfig`: initialization in coefficient space or in function space |
+| `src/training.py` | Common training harness (identical conditions across bases), datasets, `set_determinism` |
+| `src/targets.py` | Controlled set of model target functions (1D, additive, separable, compositional) |
+| `src/shape_estimation.py` | Shape parameter from data: trainable γ/κ and a two-stage estimate |
+| `src/baseline_kan.py` | External reference: cubic B-spline KAN (efficient-kan-like) |
+| `src/competing_bases.py` | Competing structured bases for edge functions: Fourier, Sine, Chebyshev |
+| `reference/core_basis.py` | Independent NumPy reference implementation of the basis (used only by cross-reference tests) |
+| `src/implementation-notes.md` | Implementation notes (in Russian) |
+
+## Tests
+
+```bash
+cd tests
+python -m pytest -q
+```
+Result on the reference machine (Apple silicon, 8 cores, Python 3.12.4, torch 2.13.0): **202 passed, 3 warnings in ~80 s**.
+Tests write auxiliary output to `tests/raw/` (ignored by git). Files `tests/diag_*.py` and `tests/v2_baseline_gap.py` are standalone diagnostics, not collected by pytest (`v2_baseline_gap.py` full run ≈ 12 min).
+
+Labels used in comments and test names: **TP-N** are the numbered properties of the basis checked by the tests (TP-1 partition of unity, TP-2 support, TP-3 reproduction of the generator, TP-4 C¹ smoothness, TP-5 derivatives vs autograd / finite differences, TP-6 coincidence with B-splines, TP-7 nonnegativity, TP-8 dense ≡ sparse, TP-9 shift (in)variance, TP-10 parameter budget, TP-11 reproducibility, TP-12 clipping log, TP-13/14 gate rejects / accepts). Other short labels (A1–A10 working assumptions, D1–D11 definitions, P/Q pre- and postconditions, W-/F- implementation warnings and failure modes, L-N known limitations) are anchors to the internal specification; the limitations are listed in `src/implementation-notes.md`.
+
+## Experiments
+
+Scripts are in `experiments/scripts/`, raw results in `experiments/raw/`, LaTeX tables in `experiments/tables/`, figures in `experiments/figures/`. Step-by-step instructions and how to compare a rerun with the stored results: [REPRODUCE.md](REPRODUCE.md).
+
+| Exp. | What it measures | Script(s) | Raw results (`experiments/raw/`) | Tables / figures | Approx. time |
+|---|---|---|---|---|---|
+| E0 | Approximation ceiling without training: direct LSQ for every target × basis cell; window in γ | `run_E0.py`, `make_tables.py`, `make_figures.py` | `E0-matrix.json`, `E0-run.txt` | `table-E0-diagonal.tex`, `table-E0-gamma-window.tex`, `table-E0-matrix.tex`, `fig-gamma-window.pdf` | ~20 s |
+| E1 | The same target × basis matrix reached by gradient training, compared with the E0 ceiling | `run_E1.py`, `make_tables.py`, `make_figures.py` | `E1-matrix.json`, `E1-run.txt` | `table-E1-matrix.tex`, `fig-e1-vs-e0.pdf` | minutes¹ |
+| E2 | Error versus number of grid nodes (without and with training); check of two anomalies seen in E1/E2 | `run_E2.py`, `check_anomalies.py`, `make_tables.py`, `make_figures.py` | `E2-curves.json`, `E2-run.txt`, `anomalies.txt` | `table-E2-nodes.tex`, `fig-error-vs-nodes.pdf` | minutes¹ |
+| E3 | Computational cost of the T/H bases relative to B (forward/backward) with noise and measurement-order controls | `run_e3_cost.py`, `run_e3_cost_v2.py`, `run_e3_cost_v3.py`, `run_e3_order_control.py`, `make_tables_figures.py` | `e3-cost-v2.json`, `e3-cost-v2.txt`, `e3-cost-v3.json`, `e3-cost-v3.txt`, `e3-cost.json`, `e3-cost.txt`, `e3-order-control.json`, `e3-order-control.txt` | `table-e3-basis-overhead.tex`, `table-e3-external.tex`, `table-e3-order-control.tex`, `table-e3-width.tex`, `fig-e3-overhead.pdf` | ~4–6 min per script |
+| E4 | Sensitivity to the shape parameter: detuning, required accuracy of γ/κ, two-regime decay of the gain with n | `run_e4_shape.py`, `run_e4_tolerance.py`, `run_e4_two_regimes.py`, `make_tables_figures.py` | `e4-shape.json`, `e4-shape.txt`, `e4-tolerance-lower.json`, `e4-tolerance.json`, `e4-tolerance.txt`, `e4-two-regimes.json`, `e4-two-regimes.txt` | `table-e4-detune.tex`, `table-e4-tolerance.tex`, `table-e4-two-regimes.tex`, `table-e4-width.tex`, `fig-e4-detune.pdf`, `fig-e4-tolerance.pdf` | ~4–6 min per script |
+| E4b | Ablation of the initialization scheme and of the class of the initial function g₀ | `run_e4b_init.py`, `make_tables_figures.py` | `e4b-init.json`, `e4b-init.txt` | `table-e4b-init.tex` | ~4–6 min |
+| E5 | Multivariate targets: additive, separable, compositional | `run_e5_multidim.py`, `make_tables_figures_e56.py` | `E5-multidim.json`, `E5-multidim.txt` | `table-E5-ceiling.tex`, `table-E5-gain.tex` | n/r |
+| E5b | Depth as a factor; cost of the identity function not being representable in the T/H spaces | `run_e5b_depth.py`, `run_e5b_identity.py`, `make_tables_figures_e56.py` | `E5b-depth.json`, `E5b-depth.txt`, `E5b-identity.txt` | `table-E5b-identity.tex`, `fig-E5b-depth.pdf`, `fig-E5b-identity-cost.pdf` | identity: ~3 s; depth: n/r |
+| E6 | Interpretability: recovery of the target structure in trained edge functions | `run_e6_interpret.py`, `make_tables_figures_e56.py` | `E6-curves.json`, `E6-interpret-final.txt`, `E6-interpret.json`, `E6-interpret.txt` | `table-E6-interpret.tex`, `fig-E6-edges.pdf` | n/r |
+| E7 | Robustness to the aggregation rule; effect of target amplitude; why a larger training budget hurts at small amplitude | `run_e7_aggregation.py`, `run_e7_amplitude.py`, `run_e7_diag.py`, `make_tables_figures.py` | `e7-aggregation.json`, `e7-aggregation.txt`, `e7-amplitude.json`, `e7-amplitude.txt`, `e7-diag.json`, `e7-diag.txt` | `table-e7-amplitude.tex`, `fig-e7-amplitude.pdf` | ~4–6 min per script |
+| E8 | Estimating the shape parameter from data: trainable γ/κ, two-stage estimate, failure modes | `run_e8_shape.py`, `run_e810_fixups.py`, `make_tables_figures_e810.py` | `E8-shape.json`, `E8-shape.txt`, `E810-fixups.json`, `E810-fixups.txt` | `table-e8-estimate.tex`, `table-e8-failure.tex`, `table-e8-practicality.tex`, `fig-e8-grad-decay.pdf`, `fig-e8-joint.pdf`, `fig-e8-window.pdf` | n/r |
+| E9 | Competing structured bases for edge functions (Fourier, Sine, Chebyshev) | `run_e9_competing.py`, `make_tables_figures_e810.py` | `E9-competing.json`, `E9-competing.txt` | `table-e9-cat-A.tex`, `table-e9-cat-B.tex`, `table-e9-cat-C.tex`, `table-e9-cat-D.tex`, `table-e9-layer-scan.tex`, `fig-e9-categories.pdf`, `fig-e9-heatmap.pdf`, `fig-e9-layer-scan.pdf` | n/r |
+| E10 | Analysis of the anomaly on the `add2d_harm` target | `run_e10_anomaly.py`, `make_tables_figures_e810.py` | `E10-anomaly.json`, `E10-anomaly.txt` | `table-e10-anomaly.tex`, `table-e10-budget.tex`, `table-e10-h1-multiseed.tex`, `fig-e10-anomaly.pdf` | n/r |
+| E11 | Model boundary-value problem solved by a minimal-spline KAN (collocation; LSQ vs training; detuning) | `run_e11_bvp.py`, `run_e11_revision.py`, `run_e11_revision2.py` | `E11-bvp.json`, `E11-bvp.txt`, `E11-revision.json`, `E11-revision.txt`, `E11-revision2.json`, `E11-revision2.txt` | `table-e11-budget.tex`, `table-e11-bvp.tex` | a few minutes (main run) |
+| E12 | Different generators on the edges of one layer (n up to 320, dense parameter scan, stability) | `run_e12_hetero.py`, `run_e12_revision.py` | `E12-hetero.json`, `E12-hetero.txt`, `E12-revision.json`, `E12-revision.txt`, `E12-scan-all-n.json` | `table-e12-hetero.tex`, `table-e12-scan.tex`, `table-e12-select.tex` | n/r |
+| E13 | Direct LSQ solution versus gradient training for a one-layer network (L = 1), incl. an exactly matched configuration | `run_e13_direct.py`, `run_e13_matched.py` | `E13-direct.json`, `E13-direct.txt`, `E13-matched.json`, `E13-matched.log`, `E13-matched.txt`, `E13-run.log` | `table-e13-direct.tex` | ~40 min + ~6 min |
+| E14 | Wall-clock training time (machine-dependent) | `run_e14_timing.py` | `E14-timing.json`, `E14-timing.txt` | `table-e14-timing.tex` | ~4 min |
+| E15 | Numerical stability: conditioning vs the dimensionless shape scale, origin shift, working ranges, mpmath control | `run_e15_stability.py`, `run_e15_scale.py` | `E15-scale.json`, `E15-scale.txt`, `E15-stability.json`, `E15-stability.txt` | `table-e15-range.tex`, `table-e15-scale.tex`, `table-e15-shift.tex`, `table-e15-stability.tex` | ~3 min + ~2 min |
+| E16 | Structural classes of target functions; L = 2 rows on an extended set of seeds | `run_e16_structure.py`, `run_e16_l2_seeds.py`, `make_tables_e16.py` | `E16-l2-seeds.json`, `E16-l2-seeds.txt`, `E16-structure.json`, `E16-structure.txt` | `table-e16-l2.tex`, `table-e16-mixed.tex`, `table-e16-structure.tex` | n/r |
+
+¹ The E0–E2 block takes ≈ 19 min in total on the reference machine. n/r — not recorded. Times are for the reference machine (8 cores, CPU only). `raw/probe*.txt` are logs of exploratory probes whose scripts are not included.
+
+## Paper
+
+Manuscript in preparation.
+
+## Citation
+
+Citation information will be added when the paper is published.
+
+## License
+
+To be decided (private repository).
