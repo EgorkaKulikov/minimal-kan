@@ -1,0 +1,34 @@
+==============================================================================
+A. АМПЛИТУДЫ ЦЕЛЕЙ (проверка необходимости D-S14)
+==============================================================================
+  poly1d             |f|max=   1.0781  std=   0.3745  range=[ -0.3000,  1.0781]
+  harm1d             |f|max=   1.0000  std=   0.6989  range=[ -1.0000,  1.0000]
+  harm1d_full        |f|max=   1.0062  std=   0.5829  range=[ -0.6062,  1.0062]
+  exp1d              |f|max=  10.0179  std=   4.0391  range=[-10.0179, 10.0179]
+  exp1d_full         |f|max=  10.7446  std=   2.7228  range=[ -1.2769, 10.7446]
+  harm1d_detuned     |f|max=   1.0000  std=   0.6921  range=[ -1.0000,  1.0000]
+  harm1d_two_freq    |f|max=   1.5657  std=   0.8431  range=[ -1.4367,  1.5657]
+  mixed1d            |f|max=   4.3947  std=   1.4249  range=[ -2.6054,  4.3947]
+  runge1d            |f|max=   1.0000  std=   0.2848  range=[  0.0385,  1.0000]
+
+==============================================================================
+B. ДИАГОНАЛЬ E0 (согласованные пары должны давать машинную точность)
+==============================================================================
+  poly1d         x B   rmse=1.029e-15  linf=2.026e-15  cond=6.86e+00  gate=True
+  harm1d         x T   rmse=1.107e-15  linf=2.665e-15  cond=6.88e+00  gate=True
+  harm1d_full    x T   rmse=5.449e-16  linf=1.332e-15  cond=6.88e+00  gate=True
+  exp1d          x H   rmse=3.935e-15  linf=2.132e-14  cond=6.85e+00  gate=True
+  exp1d_full     x H   rmse=4.123e-15  linf=1.954e-14  cond=6.85e+00  gate=True
+
+==============================================================================
+C. ВЛИЯНИЕ НОРМИРОВКИ НА ОБУЧЕНИЕ (ядро D-S14)
+==============================================================================
+<repo>/experiments/scripts/../../src/training.py:281: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:823.)
+  history.append((ep, float(loss)))
+  exp1d    x H [raw ] E1_rmse=7.780e-02  E0_ceiling=3.935e-15  ratio= 1.98e+13  (1.6s)
+  exp1d    x H [norm] E1_rmse=2.277e-16  E0_ceiling=3.590e-16  ratio= 6.34e-01  (0.8s)
+  harm1d   x T [raw ] E1_rmse=3.283e-16  E0_ceiling=1.107e-15  ratio= 2.96e-01  (0.8s)
+  harm1d   x T [norm] E1_rmse=3.164e-16  E0_ceiling=7.329e-16  ratio= 4.32e-01  (0.8s)
+
+Время одного обучения (1,1) 2000 эпох указано выше -> бюджет E1.

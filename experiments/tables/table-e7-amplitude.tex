@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Влияние амплитуды цели на достижимую точность при фиксированном бюджете оптимизации. Недобор --- отношение лучшей достигнутой ошибки обучения к аппроксимационному потолку $E_0$ того же базиса на той же цели. Каждая пара <<цель--базис>> согласована.}
+\label{tab:e7-amplitude}
+\begin{tabular}{l l rrr}
+\hline
+цель & базис & $\|f\|_\infty$ & потолок $E_0$ & недобор \\
+\hline
+\texttt{poly1d} & $\mathcal{B}$ & 0.1 & $1.06\cdot10^{-16}$ & $1.50\cdot10^{-4}$ \\
+\texttt{harm1d} & $\mathcal{T}$ & 0.1 & $9.10\cdot10^{-17}$ & $1.32\cdot10^{-4}$ \\
+\texttt{exp1d} & $\mathcal{H}$ & 0.1 & $5.11\cdot10^{-17}$ & $1.90\cdot10^{-4}$ \\
+\texttt{poly1d} & $\mathcal{B}$ & 1 & $7.28\cdot10^{-16}$ & $152.80$ \\
+\texttt{harm1d} & $\mathcal{T}$ & 1 & $1.03\cdot10^{-15}$ & $3.84\cdot10^{4}$ \\
+\texttt{exp1d} & $\mathcal{H}$ & 1 & $3.68\cdot10^{-16}$ & $9216.60$ \\
+\texttt{poly1d} & $\mathcal{B}$ & 10 & $8.84\cdot10^{-15}$ & $1.23\cdot10^{12}$ \\
+\texttt{harm1d} & $\mathcal{T}$ & 10 & $8.16\cdot10^{-15}$ & $3.13\cdot10^{12}$ \\
+\texttt{exp1d} & $\mathcal{H}$ & 10 & $3.66\cdot10^{-15}$ & $1.92\cdot10^{12}$ \\
+\texttt{poly1d} & $\mathcal{B}$ & 100 & $7.86\cdot10^{-14}$ & $5.95\cdot10^{14}$ \\
+\texttt{harm1d} & $\mathcal{T}$ & 100 & $7.61\cdot10^{-14}$ & $5.54\cdot10^{14}$ \\
+\texttt{exp1d} & $\mathcal{H}$ & 100 & $4.23\cdot10^{-14}$ & $2.79\cdot10^{14}$ \\
+\hline
+\end{tabular}
+\end{table}

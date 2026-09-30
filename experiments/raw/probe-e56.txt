@@ -1,0 +1,54 @@
+==============================================================================
+PROBE E5/E6 -- амплитуды многомерных целей (обоснование D-S14)
+==============================================================================
+  add2d_harm     d=2  structure=additive       amplitude=        2  matched={'B': 'none', 'T': 'exact', 'H': 'none'}
+  add2d_poly     d=2  structure=additive       amplitude=      1.4  matched={'B': 'exact', 'T': 'none', 'H': 'none'}
+  add2d_mixed    d=2  structure=additive       amplitude=    11.02  matched={'B': 'none', 'T': 'none', 'H': 'none'}
+  add4d_harm     d=4  structure=additive       amplitude=    3.991  matched={'B': 'none', 'T': 'exact', 'H': 'none'}
+  sep2d_harm     d=2  structure=separable      amplitude=        1  matched={'B': 'none', 'T': 'approx', 'H': 'none'}
+  sep2d_exp      d=2  structure=separable      amplitude=    100.9  matched={'B': 'none', 'T': 'none', 'H': 'approx'}
+  comp2d_harm    d=2  structure=compositional  amplitude=        1  matched={'B': 'none', 'T': 'approx', 'H': 'none'}
+  comp2d_exp     d=2  structure=compositional  amplitude=    10.02  matched={'B': 'none', 'T': 'none', 'H': 'approx'}
+
+==============================================================================
+PROBE: потолок L=1 без обучения (joint_lsq_L1), n=10
+==============================================================================
+  gate пропустил 5 из 5: ['B', 'T(g=4)*', 'T(g=8)', 'H(k=3)*', 'H(k=1.5)']
+
+  -- add2d_harm (additive) --
+     B          rmse= 1.65e-03 kind=exact-L1  cond=2.46e+15  (0.03s)
+     T(g=4)*    rmse= 1.84e-15 kind=exact-L1  cond=3.07e+15  (0.03s)
+     T(g=8)     rmse= 5.37e-03 kind=exact-L1  cond=3.64e+15  (0.03s)
+     H(k=3)*    rmse= 2.55e-03 kind=exact-L1  cond=1.99e+15  (0.03s)
+     H(k=1.5)   rmse= 1.87e-03 kind=exact-L1  cond=9.28e+14  (0.03s)
+     cubic      rmse= 3.66e-04 kind=exact-L1
+
+  -- sep2d_harm (separable) --
+     B          rmse= 4.84e-01 kind=arch-L1   cond=2.46e+15  (0.03s)
+     T(g=4)*    rmse= 4.84e-01 kind=arch-L1   cond=3.07e+15  (0.03s)
+     T(g=8)     rmse= 4.84e-01 kind=arch-L1   cond=3.64e+15  (0.03s)
+     H(k=3)*    rmse= 4.84e-01 kind=arch-L1   cond=1.99e+15  (0.03s)
+     H(k=1.5)   rmse= 4.84e-01 kind=arch-L1   cond=9.28e+14  (0.03s)
+     cubic      rmse= 4.84e-01 kind=arch-L1
+
+  -- comp2d_harm (compositional) --
+     B          rmse= 5.71e-01 kind=arch-L1   cond=2.46e+15  (0.03s)
+     T(g=4)*    rmse= 5.71e-01 kind=arch-L1   cond=3.07e+15  (0.03s)
+     T(g=8)     rmse= 5.71e-01 kind=arch-L1   cond=3.64e+15  (0.04s)
+     H(k=3)*    rmse= 5.71e-01 kind=arch-L1   cond=1.99e+15  (0.03s)
+     H(k=1.5)   rmse= 5.71e-01 kind=arch-L1   cond=9.28e+14  (0.03s)
+     cubic      rmse= 5.71e-01 kind=arch-L1
+
+==============================================================================
+PROBE: штраф непредставимости тождества (прямое НК, без обучения)
+==============================================================================
+   n=  5  B=6.55e-16  T(g=4)*=1.00e-02  T(g=8)=5.18e-02  H(k=3)*=5.09e-03  H(k=1.5)=1.31e-03
+   n= 10  B=6.09e-16  T(g=4)*=1.24e-03  T(g=8)=5.23e-03  H(k=3)*=6.83e-04  H(k=1.5)=1.72e-04
+   n= 20  B=9.06e-16  T(g=4)*=1.57e-04  T(g=8)=6.35e-04  H(k=3)*=8.77e-05  H(k=1.5)=2.20e-05
+   n= 40  B=1.26e-15  T(g=4)*=1.97e-05  T(g=8)=7.92e-05  H(k=3)*=1.11e-05  H(k=1.5)=2.77e-06
+
+==============================================================================
+PROBE: время одного обучения (L=1 и L=2), n=10, d=2
+==============================================================================
+   widths=[2, 1] params=  24 rmse= 5.76e-01 time=8.7s
+   widths=[2, 2, 1] params=  72 rmse= 1.80e-01 time=14.7s

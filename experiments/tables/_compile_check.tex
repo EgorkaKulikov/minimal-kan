@@ -1,0 +1,17 @@
+% Служебный файл: проверка компилируемости таблиц блока E0-E2.
+% Не входит в рукопись. Запуск: pdflatex -interaction=nonstopmode _compile_check.tex
+\documentclass[11pt]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=1.5cm,landscape]{geometry}
+% \sh и \ch уже определены babel-russian; переопределение не требуется.
+\begin{document}
+\input{table-E0-matrix.tex}
+\input{table-E0-diagonal.tex}
+\input{table-E0-gamma-window.tex}
+\input{table-E2-nodes.tex}
+\input{table-E1-matrix.tex}
+\end{document}
