@@ -1,0 +1,37 @@
+ES4-f1.json: configs=4 expected=4 OK
+  eps=0.01 uniform: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.1s OK
+  eps=0.01 shishkin_right: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.1s OK
+  eps=0.001 uniform: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.1s OK
+  eps=0.001 shishkin_right: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.1s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES4-f2.json: configs=4 expected=4 OK
+  eps=0.01 uniform: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=4.6s OK
+  eps=0.01 shishkin_right: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=3.7s OK
+  eps=0.001 uniform: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=3.7s OK
+  eps=0.001 shishkin_right: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=3.7s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES4-ET.json: configs=1 expected=1 OK
+  eps=None uniform: mode1/2/3=(13, 10, 20) expected=(13, 10, 20) neg=True t=20.0s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t0.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, True, True), 60), ((8, True, True), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 54
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t1.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, False, False), 60), ((8, True, True), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 27
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t2.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, False, False), 60), ((8, False, False), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 14
+  status_errors=0 nan_inf_count=0 first=[]
+INTEGRITY PASS

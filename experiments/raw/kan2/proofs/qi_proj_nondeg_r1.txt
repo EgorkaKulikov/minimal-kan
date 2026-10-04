@@ -1,0 +1,53 @@
+[W] B: W = 2
+[W] E: W = p*q*(p - q)*exp(-p*t)*exp(-q*t)
+[W] tE: W = lambda**2*exp(-lambda*t)
+[W] ET: W = beta*(alpha**2 + beta**2)*exp(-2*alpha*t)
+[W] T: W = -gamma**3
+[W] H: W = -p*q*(p*sinh(p*t)*sinh(q*t) - q*cosh(p*t)*cosh(q*t))
+[W] H check vs pq(q ch ch - p sh sh): 0
+[H] p=2,q=1: zeros of W for t>0: ['0.65847895']
+[H] p=3,q=1: zeros of W for t>0: ['0.41572147']
+[H] p=1,q=2: zeros of W for t>0: []
+[H] p=1,q=1: zeros of W for t>0: []
+[H] p=-2,q=1: zeros of W for t>0: ['0.65847895']
+[B] d(s)=phi x phi' : [t**2, -2*t, 1] | D_i=(d_i x d_i+1)_0 = -2*(x0 - x1) | G = -2*(x0 - x1)*(x0 - x2)*(x1 - x2)
+[T=ET(0,g)] 10 random grids, gamma*hmax=0.97pi: max|omega_T - omega_ET(0,gamma)| on 2001 pts = 9.99e-16
+[sign] B              : all det M_j>0 on 30/30 grids (min 5.28e-07); all det hatM_k>0 (k=0..n-1) on 30/30 (min 9.15e-08)
+[sign] E(1,3)         : all det M_j>0 on 30/30 grids (min 6.56e-07); all det hatM_k>0 (k=0..n-1) on 30/30 (min 8.55e-08)
+[sign] E(-2,5) seed 0: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 1: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 2: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 3: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 4: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 5: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 6: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 7: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 8: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 9: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 10: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 11: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 12: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 13: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 14: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 15: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 16: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 17: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 18: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 19: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 20: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 21: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 22: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 23: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 24: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 25: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 26: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 27: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 28: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5) seed 29: ValueError ExpPair: 0 < p < q required
+[sign] E(-2,5)        : all det M_j>0 on 0/0 grids (min 1.00e+300); all det hatM_k>0 (k=0..n-1) on 0/0 (min 1.00e+300)
+[sign] tE(30)         : all det M_j>0 on 30/30 grids (min 1.26e-06); all det hatM_k>0 (k=0..n-1) on 30/30 (min 1.30e-07)
+[sign] ET(.5,.99pi/h) : all det M_j>0 on 30/30 grids (min 1.35e-08); all det hatM_k>0 (k=0..n-1) on 30/30 (min 2.78e-10)
+[sign] T(.99pi/h)     : all det M_j>0 on 30/30 grids (min 1.23e-08); all det hatM_k>0 (k=0..n-1) on 30/30 (min 2.79e-10)
+[time] 1.5s
+
+# NOTE (supervisor, 2026-10-03, audit r2 n3): rows "E(-2,5) ... ValueError" and "on 0/0 grids" mean the kan2 library rejects p<0; this case is NOT checked here. It is closed numerically by the auditor: reviews/audit-qiproj/check_r2-out.txt.

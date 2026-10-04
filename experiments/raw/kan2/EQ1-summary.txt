@@ -1,0 +1,70 @@
+rec a(rank N) 1034 a(rank<N, rerun) 200 b 16320 c 726
+== rank G (SVD, 1e-10*smax), part a cells [gen, n, K, rank, N]: [['B', 5, 14, 6, 7], ['B', 10, 12, 11, 12], ['B', 10, 24, 12, 12], ['B', 10, 96, 12, 12], ['B', 20, 44, 22, 22], ['T2', 5, 14, 6, 7], ['T2', 10, 12, 11, 12], ['T2', 10, 24, 12, 12], ['T2', 10, 96, 12, 12], ['T2', 20, 44, 22, 22]]
+  rank G<N (excluded from H-Q1, dist vs c_R): [('B', 5, 14), ('B', 10, 12), ('T2', 5, 14), ('T2', 10, 12)]
+== H-Q1 (a: K>=N, rank G=N, no reg) share dist<=1e-6
+  gd_own coef:60/60 theta:60/60 interp:60/60 schoenberg:60/60 nodes:0/60
+  gd_common coef:38/60 theta:60/60 interp:60/60 schoenberg:38/60 nodes:0/60
+  adam coef:60/60 theta:60/60 interp:60/60 schoenberg:60/60 nodes:0/60
+  nodes E/E_lsq (rule 7, E_lsq>=1e-13): med 2.49e+00 [7.85e-01,4.04e+02] n=156 | excluded E_lsq<1e-13: 24 [('T2', 'f1', 0.0)] max E_lsq 4.44e-15
+  stop a: {'dist': 600, 'grad': 175, 'max_steps': 125} c: {'dist': 270, 'grad': 280, 'max_steps': 110} | a recs rank N: base 900 + eta!=.9 40 + doubled 94 = 1034 | EQ1-a-n*.json recs in rank G<N cells 219 | not_reached doubles (a, all cells) 5
+== a, rank G<N cells: share dist(c_R)<=1e-6 | med dist to c_min
+  gd_own coef:12/12 theta:12/12 interp:12/12 schoenberg:12/12 | dist c_min: theta med 1.52e-01 [1.06e-01,3.65e-01] n=12 interp med 7.75e-01 [4.84e-01,1.62e+00] n=12
+  gd_common coef:6/12 theta:12/12 interp:12/12 schoenberg:6/12 | dist c_min: theta med 1.52e-01 [1.06e-01,3.65e-01] n=12 interp med 7.75e-01 [4.84e-01,1.62e+00] n=12
+  adam coef:6/12 theta:0/12 interp:6/12 schoenberg:6/12 | dist c_min: theta med 2.30e-01 [1.62e-01,5.34e-01] n=12 interp med 8.29e-01 [3.35e-02,1.23e+00] n=12
+== H-Q2
+  (a) ('B', 5, 14): interp/theta=2.924 theta=6.95e-01 coef=2.90e-01
+  (a) ('B', 10, 12): interp/theta=2.569 theta=2.92e-01 coef=1.34e-01
+  (a) ('B', 10, 24): interp/theta=5.683 theta=2.32e-01 coef=1.55e-01
+  (a) ('B', 10, 96): interp/theta=7.750 theta=1.60e-01 coef=1.16e-01
+  (a) ('B', 20, 44): interp/theta=4.364 theta=1.04e-01 coef=7.59e-02
+  (a) ('T2', 5, 14): interp/theta=2.596 theta=7.31e-01 coef=2.88e-01
+  (a) ('T2', 10, 12): interp/theta=2.507 theta=2.96e-01 coef=1.34e-01
+  (a) ('T2', 10, 24): interp/theta=5.588 theta=2.33e-01 coef=1.54e-01
+  (a) ('T2', 10, 96): interp/theta=7.543 theta=1.61e-01 coef=1.15e-01
+  (a) ('T2', 20, 44): interp/theta=4.335 theta=1.04e-01 coef=7.59e-02
+  (b) GD-common cells 60: k_tol desc in lmax 38, asc in lmax 0, some k_tol None 22; censored (None=inf) desc 60/60
+  (c) eta 1.05: {'diverged': 30} dist<=1e-6 0/30
+  (c) eta 0.95: {'dist': 26, 'grad': 4} dist<=1e-6 26/30
+== H-Q3 sign tests on E: 1st=coef, 2nd=nodal
+  theta: a sigma>0: 2nd better 18, worse 18, ties 0, p=1.0e+00 | c K<N: 2nd better 40, worse 92, ties 0, p=7.0e-06
+  theta: b none: 2nd better 34, worse 146, ties 60, p=9.8e-18 | b l2: 2nd better 58, worse 182, ties 0, p=4.3e-16 | b Dv vs |c|^2: 2nd better 170, worse 70, ties 0, p=8.9e-11
+  theta: b Dv(boundary row) vs D1c: 2nd better 79, worse 161, ties 0, p=1.3e-07 | b D1v vs D1c: 2nd better 101, worse 139, ties 0, p=1.7e-02 | b D2v vs D2c: 2nd better 109, worse 131, ties 0, p=1.8e-01
+  interp: a sigma>0: 2nd better 20, worse 16, ties 0, p=6.2e-01 | c K<N: 2nd better 14, worse 118, ties 0, p=1.1e-21
+  interp: b none: 2nd better 26, worse 154, ties 60, p=2.5e-23 | b l2: 2nd better 46, worse 194, ties 0, p=8.2e-23 | b Dv vs |c|^2: 2nd better 137, worse 103, ties 0, p=3.3e-02
+  interp: b Dv(boundary row) vs D1c: 2nd better 62, worse 178, ties 0, p=3.6e-14 | b D1v vs D1c: 2nd better 72, worse 168, ties 0, p=5.1e-10 | b D2v vs D2c: 2nd better 65, worse 175, ties 0, p=7.8e-13
+  schoenberg: a sigma>0: 2nd better 0, worse 0, ties 36, p=1.0e+00 | c K<N: 2nd better 0, worse 0, ties 132, p=1.0e+00
+  schoenberg: b none: 2nd better 0, worse 0, ties 240, p=1.0e+00 | b l2: 2nd better 0, worse 0, ties 240, p=1.0e+00 | b Dv vs |c|^2: 2nd better 176, worse 64, ties 0, p=2.9e-13
+  schoenberg: b Dv(boundary row) vs D1c: 2nd better 90, worse 150, ties 0, p=1.3e-04 | b D1v vs D1c: 2nd better 0, worse 0, ties 240, p=1.0e+00
+  nodes: a sigma>0: 2nd better 6, worse 30, ties 0, p=7.0e-05 | c K<N: 2nd better 20, worse 112, ties 0, p=1.0e-16
+  nodes: b none: 2nd better 56, worse 184, ties 0, p=4.2e-17 | b l2: 2nd better 42, worse 198, ties 0, p=2.1e-25 | b Dv vs |c|^2: 2nd better 143, worse 97, ties 0, p=3.6e-03
+  nodes: b Dv(boundary row) vs D1c: 2nd better 47, worse 193, ties 0, p=3.4e-22 | b D1v vs D1c: 2nd better 39, worse 201, ties 0, p=1.8e-27
+  b coef: D1c vs |c|^2: 2nd better 176, worse 64, ties 0, p=2.9e-13 | D2c vs |c|^2: 2nd better 183, worse 57, ties 0, p=1.4e-16
+== c (K=0.5N): dist vs implicit limit (A: c_R; B: c_R+Lam P_ker v0); coef: c_R=c_min
+  gd_own A: coef:24/36 theta:24/36 interp:24/36 schoenberg:24/36 nodes:24/36 dist med 9.87e-11 [8.34e-11,2.55e-01] n=180
+  gd_own B: coef:30/30 theta:30/30 interp:30/30 schoenberg:30/30 nodes:30/30 dist med 9.77e-11 [9.50e-11,9.99e-11] n=150
+  adam A: coef:0/36 theta:0/36 interp:0/36 schoenberg:0/36 nodes:0/36 dist med 3.86e-01 [4.55e-02,1.31e+00] n=180
+  adam B: coef:0/30 theta:0/30 interp:0/30 schoenberg:0/30 nodes:0/30 dist med 4.62e-01 [5.40e-02,1.34e+00] n=150
+  gd_own A n=5: dist med 9.68e-11 [8.34e-11,1.00e-10] n=60 stop {'dist': 60}
+  gd_own A n=10: dist med 9.79e-11 [9.54e-11,9.99e-11] n=60 stop {'dist': 60}
+  gd_own A n=20: dist med 7.05e-02 [7.79e-03,2.55e-01] n=60 stop {'max_steps': 60}
+  B: dist to c_R (no ker term): med 3.46e-02 [2.63e-03,1.32e+00] n=300
+  b dist_pair<=1e-10: 2880/2880 med 1.87e-15 [0.00e+00,4.40e-11] n=2880
+  b GD ctrl D=I: ctrl_dist<=1e-6 54/54 {'dist': 54} ctrl_dist med 9.73e-11 [8.41e-11,9.99e-11] n=54
+  b GD ctrl D=diff: ctrl_dist<=1e-6 36/54 {'max_steps': 24, 'dist': 26, 'grad': 4} ctrl_dist med 1.05e-10 [9.69e-11,4.01e-01] n=54
+== H-Q4 (mode A, a+c)
+theta d_rel med 8.75e-01 [3.70e-01,1.39e+00] n=198 | delta med 1.19e+00 [3.62e-01,2.21e+00] n=198
+interp d_rel med 9.75e-16 [5.74e-16,2.13e-15] n=198 | delta med 1.38e-15 [4.55e-16,3.39e-15] n=198
+schoenberg d_rel n=0 | delta med 3.66e-01 [7.86e-02,8.74e-01] n=198
+nodes d_rel med 6.62e-16 [2.10e-16,1.47e-15] n=198 | delta med 7.89e-16 [2.43e-16,2.32e-15] n=198
+  theta d_rel>1e-8 : 177/177
+  schoenberg delta>1e-8: 198/198
+  theta delta: n=5 med 1.10e+00 [3.62e-01,2.21e+00] n=42 n=10 med 1.19e+00 [6.99e-01,2.20e+00] n=114 n=20 med 1.20e+00 [7.59e-01,2.21e+00] n=42
+  schoenberg delta: n=5 med 6.40e-01 [1.49e-01,8.74e-01] n=42 n=10 med 2.90e-01 [1.48e-01,8.65e-01] n=114 n=20 med 2.19e-01 [7.86e-02,6.70e-01] n=42
+== budget
+  a: not_reached 44 coef:22 theta:0 interp:0 schoenberg:22
+  a: doubled random 90, dist<=1e-6: 73/90
+  a: doubled not_reached 4, dist<=1e-6: 4/4
+  c: not_reached 0 coef:0 theta:0 interp:0 schoenberg:0
+  c: doubled random 66, dist<=1e-6: 26/66
+  c: doubled not_reached 0, dist<=1e-6: 0/0
+== errors: nonfinite 0 | diverged eta.9/adam: 0

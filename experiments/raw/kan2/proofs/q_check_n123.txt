@@ -1,0 +1,25 @@
+# u_k=om_{k-2}(x_k), w_k=om_{k-1}(x_k); dev=max|u-1/2|,|w-1/2|; q=u/w
+n=10 uni B: PoU=1.1e-16 dev=3.3e-16 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.3e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 6.7e-16
+n=10 uni T2: PoU=1.1e-16 dev=3.3e-16 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.3e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 6.7e-16
+n=10 uni H22: PoU=1.1e-16 dev=3.3e-16 dev(k=0,n)=5.6e-17,3.3e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.3e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 6.7e-16
+n=10 uni H13: PoU=1.1e-16 dev=3.0e-02 dev(k=0,n)=0.0e+00,3.0e-02 min|w|=0.470 min|u|=0.500 max|q-1|=1.3e-01
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 6.4e-03
+n=10 rnd B: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.401 min|u|=0.399 max|q-1|=4.9e-01
+n=10 rnd T2: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.400 min|u|=0.398 max|q-1|=5.0e-01
+n=10 rnd H22: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.402 min|u|=0.399 max|q-1|=4.9e-01
+n=10 rnd H13: PoU=1.1e-16 dev=1.2e-01 dev(k=0,n)=0.0e+00,3.6e-02 min|w|=0.382 min|u|=0.414 max|q-1|=6.2e-01
+n=11 uni B: PoU=1.1e-16 dev=3.3e-16 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.3e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 7.8e-16
+n=11 uni T2: PoU=1.1e-16 dev=2.8e-16 dev(k=0,n)=0.0e+00,2.2e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.0e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 6.7e-16
+n=11 uni H22: PoU=1.1e-16 dev=2.8e-16 dev(k=0,n)=5.6e-17,2.2e-16 min|w|=0.500 min|u|=0.500 max|q-1|=1.0e-15
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 7.8e-16
+n=11 uni H13: PoU=1.1e-16 dev=2.7e-02 dev(k=0,n)=5.6e-17,2.7e-02 min|w|=0.473 min|u|=0.500 max|q-1|=1.1e-01
+   (N2) max|om_(j+1)(t)-om_j(t-h)|, t in [x1,xn]: 5.3e-03
+n=11 rnd B: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=0.0e+00,4.4e-16 min|w|=0.401 min|u|=0.399 max|q-1|=4.9e-01
+n=11 rnd T2: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=0.0e+00,3.3e-16 min|w|=0.400 min|u|=0.398 max|q-1|=5.0e-01
+n=11 rnd H22: PoU=1.1e-16 dev=1.0e-01 dev(k=0,n)=5.6e-17,4.4e-16 min|w|=0.402 min|u|=0.399 max|q-1|=4.9e-01
+n=11 rnd H13: PoU=1.1e-16 dev=1.2e-01 dev(k=0,n)=0.0e+00,2.2e-02 min|w|=0.384 min|u|=0.412 max|q-1|=6.0e-01

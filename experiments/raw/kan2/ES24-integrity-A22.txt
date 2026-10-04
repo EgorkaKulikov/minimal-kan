@@ -1,0 +1,89 @@
+ES2-EP-t0a.json: records=120 -> joint check ES2-EP-t0
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-EP-t0b.json: records=60 -> joint check ES2-EP-t0
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-EP-t1a.json: records=120 -> joint check ES2-EP-t1
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-EP-t1b.json: records=60 -> joint check ES2-EP-t1
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t0a.json: records=120 -> joint check ES2-ET-t0
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t0b.json: records=60 -> joint check ES2-ET-t0
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t1a.json: records=120 -> joint check ES2-ET-t1
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t1b.json: records=60 -> joint check ES2-ET-t1
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t2a.json: records=120 -> joint check ES2-ET-t2
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-ET-t2b.json: records=60 -> joint check ES2-ET-t2
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-TE-t0.json: records=180 -> joint check ES2-TE-t0
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-TE-t1.json: records=180 -> joint check ES2-TE-t1
+  status_errors=0 nan_inf_count=0 first=[]
+ES4-ET.json: configs=1 expected=1 OK
+  eps=None uniform: mode1/2/3=(13, 10, 20) expected=(13, 10, 20) neg=True t=103.3s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES4-f1.json: configs=4 expected=4 OK
+  eps=0.01 uniform: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.2s OK
+  eps=0.01 shishkin_right: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.2s OK
+  eps=0.001 uniform: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.3s OK
+  eps=0.001 shishkin_right: mode1/2/3=(7, 0, 0) expected=(7, 0, 0) neg=False t=0.3s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES4-f2.json: configs=4 expected=4 OK
+  eps=0.01 uniform: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=24.3s OK
+  eps=0.01 shishkin_right: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=25.5s OK
+  eps=0.001 uniform: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=27.2s OK
+  eps=0.001 shishkin_right: mode1/2/3=(7, 10, 20) expected=(7, 10, 20) neg=True t=26.7s OK
+  status_errors=0 nan_inf_count=0 first=[]
+ES2-EP-t0a.json+ES2-EP-t0b.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, None, None), 60), ((4, None, None), 60), ((8, None, None), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 6
+ES2-EP-t1a.json+ES2-EP-t1b.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, None, None), 60), ((4, None, None), 60), ((8, None, None), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 8
+ES2-ET-t0a.json+ES2-ET-t0b.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, True, True), 60), ((8, True, True), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 54
+ES2-ET-t1a.json+ES2-ET-t1b.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, False, False), 60), ((8, True, True), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 24
+ES2-ET-t2a.json+ES2-ET-t2b.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, True, True), 60), ((4, False, False), 60), ((8, False, False), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 8
+ES2-TE-t0.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, None, None), 60), ((4, None, None), 60), ((8, None, None), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 12
+ES2-TE-t1.json: records=180 expected=180 (n=[4, 8, 16], th=1) OK
+  per (th,n): [60] keys=3
+  duplicate (th,n,K,sigma,seed)=0 K=[50, 200, 1000] expected K=[50, 200, 1000]
+  stlsq cells=60 expected=60 OK
+  (n, exist_ok, in_proven_region): [((16, None, None), 60), ((4, None, None), 60), ((8, None, None), 60)]
+  missing in_proven_region: 0
+  dir E_test>=0.5 (A-17 failures, not errors): 4
+INTEGRITY PASS

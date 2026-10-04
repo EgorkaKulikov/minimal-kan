@@ -1,0 +1,18 @@
+# Q-cheb-cell: 200 ячеек x (50 случайных c + 50 адверсариальных u) на семейство, N=2001
+B   max_zeros(R)=2  min_ratio(A)=9.999e-01  (>0: нет третьего нуля)
+E   max_zeros(R)=2  min_ratio(A)=3.631e-03  (>0: нет третьего нуля)
+tE  max_zeros(R)=2  min_ratio(A)=7.581e-04  (>0: нет третьего нуля)
+H   max_zeros(R)=2  min_ratio(A)=2.497e-03  (>0: нет третьего нуля)
+ET  max_zeros(R)=2  min_ratio(A)=2.115e-03  (>0: нет третьего нуля)
+T   max_zeros(R)=2  min_ratio(A)=4.312e-01  (>0: нет третьего нуля)
+# за порогом (поиск 3 знакоперемен у u=det[phi(t1),phi(t2),phi(t)])
+ET(0.5, 1.0) beta*h=1.05*pi: sign_changes=0 tau=None zeros=None
+ET(0.5, 1.0) beta*h=1.20*pi: sign_changes=0 tau=None zeros=None
+ET(0.5, 1.0) beta*h=1.50*pi: sign_changes=3 tau=(np.float64(4.1709), np.float64(4.5548)) zeros=[0.0071, 4.1705, 4.5545]
+ET(0.5, 1.0) beta*h=1.90*pi: sign_changes=3 tau=(np.float64(0.5923), np.float64(5.7875)) zeros=[0.5909, 4.235, 5.787]
+ET(2.0, 1.0) beta*h=1.20*pi: sign_changes=3 tau=(np.float64(0.0958), np.float64(3.7426)) zeros=[0.0942, 3.6606, 3.7416]
+T(1.0,) beta*h=1.50*pi: sign_changes=0 tau=None zeros=None
+T(1.0,) beta*h=1.95*pi: sign_changes=0 tau=None zeros=None
+T(1.0,) beta*h=2.05*pi: sign_changes=3 tau=(np.float64(3.7465), np.float64(6.3617)) zeros=[0.0773, 3.745, 6.3598]
+H(2.0, 1.0) cell[0.3,1.0] (t*=0.65848): sign_changes=3 tau=(np.float64(0.5078), np.float64(0.7259)) zeros=[0.5075, 0.7256, 0.749] min_ratio=-6.088e+01
+H(2.0, 1.0) cell[1.0,3.0] (t*=0.65848): sign_changes=0 tau=None zeros=None min_ratio=6.629e-02

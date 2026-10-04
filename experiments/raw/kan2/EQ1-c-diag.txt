@@ -1,0 +1,11 @@
+old c_R vs Lam pinv(B Lam) y: 0/72 > 1e-8; top 6:
+B n=20 f3 theta K=11 N=22 rankG=11 old-vs-pinv=1.9e-13 cond(BQB^T)=8.6e+04
+B n=20 f2 theta K=11 N=22 rankG=11 old-vs-pinv=2.8e-13 cond(BQB^T)=8.6e+04
+T2 n=20 f3 theta K=11 N=22 rankG=11 old-vs-pinv=3.2e-13 cond(BQB^T)=8.5e+04
+B n=20 f3 interp K=11 N=22 rankG=11 old-vs-pinv=4.3e-13 cond(BQB^T)=9.7e+04
+T2 n=20 f2 theta K=11 N=22 rankG=11 old-vs-pinv=6.0e-13 cond(BQB^T)=8.5e+04
+B n=20 f2 interp K=11 N=22 rankG=11 old-vs-pinv=7.9e-13 cond(BQB^T)=9.7e+04
+GD-own B n=5 f2 theta K=4 rankG=4 lmin+/lmax=2.7e-02 dist_ref@step 0:6.7e-01 100:1.0e-03 1000:1.1e-14 5000:1.3e-14 20000:4.0e-14 |grad|=2.9e-18
+GD-own B n=10 f2 theta K=6 rankG=6 lmin+/lmax=2.8e-02 dist_ref@step 0:6.1e-01 100:1.9e-03 1000:1.9e-14 5000:8.9e-14 20000:4.0e-13 |grad|=6.3e-18
+GD-own B n=20 f2 interp K=11 rankG=11 lmin+/lmax=1.0e-05 dist_ref@step 0:5.3e-01 100:1.3e-01 1000:1.2e-01 5000:1.1e-01 20000:8.7e-02 |grad|=3.4e-07
+GD-own T2 n=20 f3 theta K=11 rankG=11 lmin+/lmax=1.2e-05 dist_ref@step 0:6.9e-01 100:8.4e-02 1000:8.2e-02 5000:7.5e-02 20000:5.5e-02 |grad|=5.6e-07

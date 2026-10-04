@@ -1,0 +1,24 @@
+== sepE/spec seed1: E 0.002043 (json 0.002043) oor 0.0 (json 0.0)
+ own D 0.08099 S* A (json D 0.08099 S* A by {'A': 0.08099, 'Q': 0.22197})
+ extended by-S {'A': 0.08099, 'Q': 0.22197, 'Q_K': 0.22197}
+  node0 t: d[1,g] 0.796 d[1,g,1/g] 0.539 d[1,e^-g] 0.862 d[1,e^-g,e^g] 0.154 d[1,sing,cosg] 0.136 | x: d[1,f] 0.0905 d[1,e^-f] 0.271 d[1,sinf,cosf] 0.0475
+  node1 t: d[1,g] 0.081 d[1,g,1/g] 0.063 d[1,e^-g] 0.0398 d[1,e^-g,e^g] 0.0123 d[1,sing,cosg] 0.00785 | x: d[1,f] 0.0555 d[1,e^-f] 0.222 d[1,sinf,cosf] 0.098
+ t 7.5s
+== comp/spec seed1: E 0.002403 (json 0.002403) oor 0.0 (json 0.0)
+ own D 0.1921 S* A (json D 0.1921 S* A by {'A': 0.19209})
+ extended by-S {'A': 0.19209, 'A_K': 0.19209}
+  node0 t: d[1,g] 0.0133 d[1,g,1/g] 0.0114 d[1,e^-g] 0.107 d[1,e^-g,e^g] 0.0132 d[1,sing,cosg] 0.00736 | x: d[1,f] 0.192 d[1,e^-f] 0.283 d[1,sinf,cosf] 0.211
+  node1 t: d[1,g] 0.00602 d[1,g,1/g] 0.00457 d[1,e^-g] 0.124 d[1,e^-g,e^g] 0.0124 d[1,sing,cosg] 0.00892 | x: d[1,f] 0.223 d[1,e^-f] 0.35 d[1,sinf,cosf] 0.208
+ t 6.9s
+== sep/spec+0.05 seed1: E 0.0003382 (json 0.0003382) oor 0.0 (json 0.0)
+ own D 0.2139 S* Q (json D 0.2139 S* Q by {'Q': 0.21388})
+ extended by-S {'Q': 0.21388, 'Q_K': 0.00054}
+  node0 t: d[1,g] 0.214 d[1,g,1/g] 0.000537 d[1,e^-g] 0.159 d[1,e^-g,e^g] 0.158 d[1,sing,cosg] 0.17 | x: d[1,f] 0.000418 d[1,e^-f] 0.237 d[1,sinf,cosf] 0.0446
+  node1 t: d[1,g] 0.329 d[1,g,1/g] 0.000882 d[1,e^-g] 0.413 d[1,e^-g,e^g] 0.258 d[1,sing,cosg] 0.245 | x: d[1,f] 0.000359 d[1,e^-f] 0.237 d[1,sinf,cosf] 0.0446
+ t 7.3s
+== sep/B seed1: E 0.003167 (json 0.003167) oor 0.0 (json 0.0)
+ own D 0.2131 S* Q (json D 0.2131 S* Q by {'Q': 0.21311})
+ extended by-S {'Q': 0.21311, 'Q_K': 0.00337}
+  node0 t: d[1,g] 0.213 d[1,g,1/g] 0.00234 d[1,e^-g] 0.157 d[1,e^-g,e^g] 0.156 d[1,sing,cosg] 0.168 | x: d[1,f] 0.00416 d[1,e^-f] 0.234 d[1,sinf,cosf] 0.043
+  node1 t: d[1,g] 0.327 d[1,g,1/g] 0.00444 d[1,e^-g] 0.41 d[1,e^-g,e^g] 0.259 d[1,sing,cosg] 0.246 | x: d[1,f] 0.00337 d[1,e^-f] 0.237 d[1,sinf,cosf] 0.0435
+ t 6.3s
