@@ -110,6 +110,9 @@ print(f"  kept={sum(lead.values())} lead={dict(lead)} excluded({len(exc)})={exc}
 print("\n# r3 vs before-r3 (raw/*.before-r3.json): max relative change of E by gen, ok in both")
 kk = lambda r: (r["f"], r["eps"], r["N"], r["grid"], r["scheme"], r["gen"])
 for part in ("a", "b"):
+    if not (RAW / f"ES1-bl-{part}.before-r3.json").exists():   # pre-fix working copies are not in the repository
+        print(f"  ES1-bl-{part}: before-r3 file not available, comparison skipped")
+        continue
     old = {kk(r): r for r in json.loads((RAW / f"ES1-bl-{part}.before-r3.json").read_text())["records"]}
     new = {kk(r): r for _, r in R if _ == f"ES1-bl-{part}.json"}
     for g in ("B", "TE", "CB3", "CHEB", "EP"):
