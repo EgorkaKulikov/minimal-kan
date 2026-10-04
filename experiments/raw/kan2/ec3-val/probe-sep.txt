@@ -1,0 +1,17 @@
+== sep seed1 theta*: s=tensor([1., 1.], dtype=torch.float64) o=tensor([0., 0.], dtype=torch.float64) interval2=(-2.7263459887044097, 2.744112822067423) t=8.4s steps=25
+rerun E 8.637e-05 (json 8.637e-05); oor 0.0 (json 0.0)
+ownD 0.222 S* Q by {'Q': 0.22202} | json D 0.222 S* Q by {'Q': 0.22201925419857443}
+own D_floor 0.002933 (json 0.002933); own q 75.7 (json 75.7); json D_2 2.59e-05
+ node0 x-edge: d[1,f] 3.07e-05 d[1,f,f2] 1.08e-05 d[f^0..3] 6.52e-06 d[poly8(f)] 6.34e-06 d[1,e^-f] 0.237 d[1,sinf,cosf] 0.0444
+ node0 t-edge: d[1,g] 0.222 d[1,g,g2] 0.17 d[g^0..3] 0.13 d[1,e^-g] 0.166 amp_x 0.199 amp_t 0.212
+ node1 x-edge: d[1,f] 3.25e-05 d[1,f,f2] 3.05e-05 d[f^0..3] 1.52e-05 d[poly8(f)] 1.37e-05 d[1,e^-f] 0.237 d[1,sinf,cosf] 0.0444
+ node1 t-edge: d[1,g] 0.348 d[1,g,g2] 0.266 d[g^0..3] 0.204 d[1,e^-g] 0.431 amp_x 0.191 amp_t 0.13
+ rel L2 err net 8.64e-05; maxabs err 7.57e-05
+ psi0: node range [-1.02,0.422] oor 0 d[1,z,z2] 2.59e-05 d[1,z..z3] 2.17e-05
+ psi1: node range [-0.37,0.699] oor 0 d[1,z,z2] 3.06e-05 d[1,z..z3] 1.2e-05
+ refit outer on trained nodes: quad 9.17e-05, quartic 8.57e-05
+ refit outer on projected nodes: quad 0.105, quartic 0.0918
+ exact start eps=0.0: E0 1.41e-15 D0 1.06e-15 | after noise D 1.06e-15 | trained E 8.02e-07 D 0.000762
+ exact start eps=0.01: E0 1.41e-15 D0 1.06e-15 | after noise D 0.0059 | trained E 1.82e-05 D 0.0046
+ exact start eps=0.03: E0 1.41e-15 D0 1.06e-15 | after noise D 0.0175 | trained E 0.000144 D 0.00935
+ time 29.7s

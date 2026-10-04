@@ -1,0 +1,200 @@
+# ES summary (from raw/ES1-bl-a.json, raw/ES1-bl-b.json, raw/ES3-odes.json)
+ES1-bl-a.json: cells=624 {'ok': 624}
+ES1-bl-b.json: cells=624 {'ok': 624}
+ES1 error reasons: {}
+ES1 EP q*h_max: errors min=nan max=nan n=1; ok max=4997 n=192
+ES1 error configs (eps=1e-4): []
+ES1 ok cells with non-finite E_layer: []
+H-ES1 non-WIN cells (f2, E_layer B vs TE, eps*N<=1):
+  ES1-bl-b.json:f2,0.001,64,geometric,node04,TE.E_layer=3.12e-02 E0_layer=4.42e-09 cond=4.5e+02 | B.E_layer=4.84e-03 ratio=0.16
+  ES1-bl-a.json:f2,0.01,32,geometric,node04,TE.E_layer=3.36e-02 E0_layer=1.65e-06 cond=2.2e+02 | B.E_layer=1.74e-02 ratio=0.52
+  ES1-bl-a.json:f2,0.01,64,geometric,node04,TE.E_layer=3.15e-02 E0_layer=8.51e-07 cond=1.4e+03 | B.E_layer=3.46e-03 ratio=0.11
+ES1 f1 TE identity: n=96 max E=8.06e-14 at ES1-bl-a.json:f1,0.1,64,uniform,node04,TE; n(E>=1e-13)=0
+ES1 E/E0>10 and E_layer/E0_layer>10, counts by gen (ok cells, both errors >= 1e-13):
+  B: n=288 E/E0>10: 275 E_layer/E0_layer>10: 222
+  TE: n=192 E/E0>10: 56 E_layer/E0_layer>10: 67
+  EP: n=192 E/E0>10: 188 E_layer/E0_layer>10: 192
+  CB3: n=288 E/E0>10: 266 E_layer/E0_layer>10: 150
+  CHEB: n=288 E/E0>10: 202 E_layer/E0_layer>10: 110
+  B quarter eps=0.1: E/E0>10 in 24/24; max E/E0=566.2
+  B quarter eps=0.01: E/E0>10 in 24/24; max E/E0=366.3
+  B quarter eps=0.001: E/E0>10 in 22/24; max E/E0=348.4
+  B quarter eps=0.0001: E/E0>10 in 24/24; max E/E0=405.2
+  B mid eps=0.1: E/E0>10 in 24/24; max E/E0=69.5
+  B mid eps=0.01: E/E0>10 in 17/24; max E/E0=46.1
+  B mid eps=0.001: E/E0>10 in 22/24; max E/E0=1244.5
+  B mid eps=0.0001: E/E0>10 in 24/24; max E/E0=138572.0
+  B node04 eps=0.1: E/E0>10 in 24/24; max E/E0=2135.5
+  B node04 eps=0.01: E/E0>10 in 24/24; max E/E0=1201.8
+  B node04 eps=0.001: E/E0>10 in 22/24; max E/E0=1110.5
+  B node04 eps=0.0001: E/E0>10 in 24/24; max E/E0=1102.8
+  B worst: ES1-bl-b.json:f2,0.0001,8,geometric,mid,B E=1.00e+04 E0=7.23e-02
+ES3-odes.json: cells=184 {'ok': 184}
+H-ES3.1 a/H: n=32 max E=5.34e-14 at ES3-odes.json:a,0.001,64,shishkin_both,H; n(E>=1e-13)=0; max E_d2=2.18e-13
+H-ES3.1 b/ET: n=4 max E=1.55e-14 at ES3-odes.json:b,None,64,uniform,ET; n(E>=1e-13)=0; max E_d2=2.95e-14
+H-ES3.1 c/T3: n=4 max E=1.87e-14 at ES3-odes.json:c,None,64,uniform,T3; n(E>=1e-13)=0; max E_d2=1.10e-12
+ES3 d N=8: B->T1: 1.10e-02/8.97e-03=1.22; T1->T3: 8.97e-03/1.07e-04=83.49; B->T3: 1.10e-02/1.07e-04=102.11
+ES3 d N=16: B->T1: 2.76e-03/2.25e-03=1.23; T1->T3: 2.25e-03/2.62e-05=85.69; B->T3: 2.76e-03/2.62e-05=105.08
+ES3 d N=32: B->T1: 6.90e-04/5.63e-04=1.23; T1->T3: 5.63e-04/6.52e-06=86.26; B->T3: 6.90e-04/6.52e-06=105.84
+ES3 d N=64: B->T1: 1.73e-04/1.41e-04=1.23; T1->T3: 1.41e-04/1.63e-06=86.40; B->T3: 1.73e-04/1.63e-06=106.03
+ES3 c N=8: B->T1: 1.20e-02/9.76e-03=1.23
+ES3 c N=16: B->T1: 3.02e-03/2.45e-03=1.23
+ES3 c N=32: B->T1: 7.56e-04/6.13e-04=1.23
+ES3 c N=64: B->T1: 1.89e-04/1.53e-04=1.23
+ES3 E/E0>10 (both >= 1e-13):
+  ES3-odes.json:a,0.1,16,uniform,CB3 E=9.27e-04 E0=4.73e-05 ratio=20
+  ES3-odes.json:a,0.1,16,shishkin_both,CB3 E=9.27e-04 E0=4.73e-05 ratio=20
+  ES3-odes.json:a,0.1,32,uniform,CB3 E=2.40e-04 E0=3.20e-06 ratio=75
+  ES3-odes.json:a,0.1,32,shishkin_both,CB3 E=2.40e-04 E0=3.20e-06 ratio=75
+  ES3-odes.json:a,0.1,64,uniform,B E=1.20e-04 E0=7.92e-06 ratio=15
+  ES3-odes.json:a,0.1,64,uniform,CB3 E=5.89e-05 E0=2.05e-07 ratio=287
+  ES3-odes.json:a,0.1,64,shishkin_both,B E=1.20e-04 E0=7.92e-06 ratio=15
+  ES3-odes.json:a,0.1,64,shishkin_both,CB3 E=5.89e-05 E0=2.05e-07 ratio=287
+  ES3-odes.json:a,0.01,32,uniform,CHEB E=2.21e-05 E0=1.90e-06 ratio=12
+  ES3-odes.json:a,0.001,32,shishkin_both,CHEB E=4.31e-01 E0=2.53e-02 ratio=17
+  ES3-odes.json:a,0.001,64,uniform,CHEB E=2.80e-02 E0=9.12e-04 ratio=31
+  ES3-odes.json:a,0.001,64,shishkin_both,CHEB E=3.43e-02 E0=9.12e-04 ratio=38
+  ES3-odes.json:a,0.0001,16,shishkin_both,CHEB E=1.69e+00 E0=7.33e-02 ratio=23
+  ES3-odes.json:a,0.0001,32,shishkin_both,CHEB E=8.00e+00 E0=6.45e-02 ratio=124
+  ES3-odes.json:a,0.0001,64,shishkin_both,CHEB E=3.97e+02 E0=4.35e-02 ratio=9140
+  ES3-odes.json:b,None,16,uniform,B E=3.38e-01 E0=1.50e-02 ratio=23
+  ES3-odes.json:b,None,16,uniform,CB3 E=8.22e-02 E0=4.58e-03 ratio=18
+  ES3-odes.json:b,None,32,uniform,B E=1.28e-01 E0=1.53e-03 ratio=84
+  ES3-odes.json:b,None,32,uniform,CB3 E=2.46e-02 E0=1.71e-04 ratio=144
+  ES3-odes.json:b,None,64,uniform,B E=3.72e-02 E0=1.79e-04 ratio=208
+  ES3-odes.json:b,None,64,uniform,CB3 E=5.52e-03 E0=9.04e-06 ratio=611
+  ES3-odes.json:c,None,8,uniform,T1 E=9.76e-03 E0=2.40e-04 ratio=41
+  ES3-odes.json:c,None,8,uniform,B E=1.20e-02 E0=2.70e-04 ratio=44
+  ES3-odes.json:c,None,8,uniform,CB3 E=3.46e-03 E0=3.29e-05 ratio=105
+  ES3-odes.json:c,None,8,uniform,CHEB E=2.64e-07 E0=2.53e-08 ratio=10
+  ES3-odes.json:c,None,16,uniform,T1 E=2.45e-03 E0=3.08e-05 ratio=79
+  ES3-odes.json:c,None,16,uniform,B E=3.02e-03 E0=3.47e-05 ratio=87
+  ES3-odes.json:c,None,16,uniform,CB3 E=7.41e-04 E0=1.48e-06 ratio=501
+  ES3-odes.json:c,None,32,uniform,T1 E=6.13e-04 E0=3.93e-06 ratio=156
+  ES3-odes.json:c,None,32,uniform,B E=7.56e-04 E0=4.42e-06 ratio=171
+  ES3-odes.json:c,None,32,uniform,CB3 E=1.73e-04 E0=8.00e-08 ratio=2160
+  ES3-odes.json:c,None,64,uniform,T1 E=1.53e-04 E0=4.97e-07 ratio=308
+  ES3-odes.json:c,None,64,uniform,B E=1.89e-04 E0=5.59e-07 ratio=338
+  ES3-odes.json:c,None,64,uniform,CB3 E=4.18e-05 E0=4.68e-09 ratio=8937
+  ES3-odes.json:d,None,8,uniform,T1 E=8.97e-03 E0=2.34e-04 ratio=38
+  ES3-odes.json:d,None,8,uniform,B E=1.10e-02 E0=2.62e-04 ratio=42
+  ES3-odes.json:d,None,8,uniform,CB3 E=3.25e-03 E0=3.20e-05 ratio=102
+  ES3-odes.json:d,None,8,uniform,CHEB E=2.48e-07 E0=2.46e-08 ratio=10
+  ES3-odes.json:d,None,16,uniform,T1 E=2.25e-03 E0=3.01e-05 ratio=75
+  ES3-odes.json:d,None,16,uniform,B E=2.76e-03 E0=3.36e-05 ratio=82
+  ES3-odes.json:d,None,16,uniform,CB3 E=6.97e-04 E0=1.44e-06 ratio=485
+  ES3-odes.json:d,None,32,uniform,T1 E=5.63e-04 E0=3.83e-06 ratio=147
+  ES3-odes.json:d,None,32,uniform,T3 E=6.52e-06 E0=3.92e-07 ratio=17
+  ES3-odes.json:d,None,32,uniform,B E=6.90e-04 E0=4.29e-06 ratio=161
+  ES3-odes.json:d,None,32,uniform,CB3 E=1.63e-04 E0=7.78e-08 ratio=2089
+  ES3-odes.json:d,None,64,uniform,T1 E=1.41e-04 E0=4.84e-07 ratio=291
+  ES3-odes.json:d,None,64,uniform,T3 E=1.63e-06 E0=4.96e-08 ratio=33
+  ES3-odes.json:d,None,64,uniform,B E=1.73e-04 E0=5.42e-07 ratio=318
+  ES3-odes.json:d,None,64,uniform,CB3 E=3.93e-05 E0=4.55e-09 ratio=8647
+ES3 exist_ok=False cells: []
+
+# r3 supplement (summarize_es_r3.py; raw/ES1-bl-a.json, raw/ES1-bl-b.json)
+status: {'ok': 1248}
+cond=null (inf) by gen: {'EP': 16}
+n_degen>0 by gen: {'EP': 114}
+E>1e10 cells (any gen): 29
+
+EP ok cells n=192; n_degen>0: 114; E>=0.5: 148; both: 114; max coef_max=4.08e+147; max E=3.28e+147
+EP by (eps, grid): n | n_degen>0 | E>=0.5 | p*h_max range | median E, median E0 (degen cells)
+  eps=0.1 uniform: 16 | 0 | 2 | 0.156..1.25 | -
+  eps=0.1 shishkin_right: 16 | 0 | 2 | 0.156..1.25 | -
+  eps=0.1 geometric: 16 | 0 | 3 | 1..1.76 | -
+  eps=0.01 uniform: 16 | 2 | 14 | 1.56..12.5 | 1.07e+03, 3.86e-02
+  eps=0.01 shishkin_right: 16 | 6 | 15 | 2.74..23.4 | 2.27e+03, 8.03e-02
+  eps=0.01 geometric: 16 | 12 | 16 | 10..17.6 | 8.55e+02, 2.17e-02
+  eps=0.001 uniform: 16 | 14 | 16 | 15.6..125 | 4.18e+03, 2.78e-02
+  eps=0.001 shishkin_right: 16 | 16 | 16 | 30.9..248 | 1.00e+00, 3.53e-02
+  eps=0.001 geometric: 16 | 16 | 16 | 100..176 | 3.81e+13, 3.18e-02
+  eps=0.0001 uniform: 16 | 16 | 16 | 156..1.25e+03 | 7.05e+42, 2.40e-02
+  eps=0.0001 shishkin_right: 16 | 16 | 16 | 312..2.5e+03 | 1.00e+00, 3.68e-02
+  eps=0.0001 geometric: 16 | 16 | 16 | 1e+03..1.76e+03 | 1.52e+12, 3.57e-02
+EP p*h_max: degen min=10 max=2.5e+03; non-degen min=0.156 max=15.6
+  p*h_max in [0,10): n=68 degen=0 E>=0.5=24 max E0=1.41e-02
+  p*h_max in [10,30): n=32 degen=22 E>=0.5=32 max E0=8.38e-02
+  p*h_max in [30,100): n=16 degen=16 E>=0.5=16 max E0=3.12e-02
+  p*h_max in [100,1e+09): n=76 degen=76 E>=0.5=76 max E0=1.09e-01
+EP worst E: ES1-bl-b.json:f2,0.0001,8,uniform,quarter,EP E=3.28e+147 E0=5.04e-02 n_degen=8 cond_rownorm=None coef_max=4.08e+147
+
+# two-factor log10 E_layer, f2, gens=('B', 'TE', 'EP') x ('uniform', 'shishkin_right', 'geometric')
+  quarter eps=0.001 N=8: SS_gen=441 SS_grid=99.7 SS_res=189 -> gen
+  quarter eps=0.001 N=16: SS_gen=117 SS_grid=20.6 SS_res=33.5 -> gen
+  quarter eps=0.001 N=32: SS_gen=359 SS_grid=16 SS_res=23.1 -> gen
+  quarter eps=0.001 N=64: SS_gen=299 SS_grid=12.1 SS_res=25.6 -> gen
+  quarter eps=0.0001 N=8: SS_gen=1.56e+04 SS_grid=3.96e+03 SS_res=7.8e+03 -> gen
+  quarter eps=0.0001 N=16: SS_gen=3.76e+03 SS_grid=1.08e+03 SS_res=2.08e+03 -> gen
+  quarter eps=0.0001 N=32: SS_gen=789 SS_grid=414 SS_res=833 -> gen
+  quarter eps=0.0001 N=64: SS_gen=3.03e+03 SS_grid=1.8e+03 SS_res=3.6e+03 -> gen
+  node04 eps=0.1 N=16: SS_gen=0.527 SS_grid=0.616 SS_res=0.585 -> grid
+  node04 eps=0.001 N=8: SS_gen=1.99 SS_grid=0.000473 SS_res=0.104 -> gen
+  node04 eps=0.001 N=16: SS_gen=3.93 SS_grid=0.263 SS_res=0.471 -> gen
+  node04 eps=0.001 N=32: SS_gen=17.7 SS_grid=3.47 SS_res=4.06 -> gen
+  node04 eps=0.001 N=64: SS_gen=31 SS_grid=2.28 SS_res=2.78 -> gen
+  node04 eps=0.0001 N=8: SS_gen=1.99 SS_grid=0.00045 SS_res=0.105 -> gen
+  node04 eps=0.0001 N=16: SS_gen=2.94 SS_grid=0.0357 SS_res=0.288 -> gen
+  node04 eps=0.0001 N=32: SS_gen=3.98 SS_grid=0.153 SS_res=0.533 -> gen
+  node04 eps=0.0001 N=64: SS_gen=5.77 SS_grid=0.635 SS_res=0.762 -> gen
+  triples=32 lead={'gen': 31, ('gen', False): 15, ('res>grid', False): np.int64(14), ('gen', True): 16, ('res>grid', True): np.int64(16), 'grid': 1, ('grid', False): 1} excluded=[]
+  quarter SS_gen 8.98..1.56e+04; SS_grid 0.017..3.96e+03
+
+# two-factor log10 E_layer, f2, gens=('B', 'TE') x ('uniform', 'shishkin_right', 'geometric')
+  quarter eps=0.001 N=8: SS_gen=14.7 SS_grid=0.119 SS_res=0.307 -> gen
+  quarter eps=0.001 N=16: SS_gen=18.1 SS_grid=0.645 SS_res=0.532 -> gen
+  quarter eps=0.001 N=32: SS_gen=22.3 SS_grid=1.48 SS_res=0.92 -> gen
+  quarter eps=0.001 N=64: SS_gen=17 SS_grid=0.327 SS_res=6.02 -> gen
+  quarter eps=0.0001 N=8: SS_gen=20.3 SS_grid=0.649 SS_res=0.455 -> gen
+  quarter eps=0.0001 N=16: SS_gen=24.2 SS_grid=1.52 SS_res=0.806 -> gen
+  quarter eps=0.0001 N=32: SS_gen=28.6 SS_grid=2.81 SS_res=1.26 -> gen
+  quarter eps=0.0001 N=64: SS_gen=31.9 SS_grid=3.99 SS_res=2.24 -> gen
+  node04 eps=0.1 N=16: SS_gen=0.177 SS_grid=0.421 SS_res=0.585 -> grid
+  node04 eps=0.1 N=32: SS_gen=0.00683 SS_grid=0.131 SS_res=0.475 -> grid
+  node04 eps=0.01 N=64: SS_gen=0.475 SS_grid=0.913 SS_res=2.19 -> grid
+  node04 eps=0.001 N=8: SS_gen=1.33 SS_grid=0.000694 SS_res=0.104 -> gen
+  node04 eps=0.001 N=16: SS_gen=1.81 SS_grid=0.0422 SS_res=0.241 -> gen
+  node04 eps=0.001 N=32: SS_gen=2.26 SS_grid=0.187 SS_res=0.397 -> gen
+  node04 eps=0.001 N=64: SS_gen=0.473 SS_grid=0.802 SS_res=2.01 -> grid
+  node04 eps=0.0001 N=8: SS_gen=1.34 SS_grid=0.000674 SS_res=0.104 -> gen
+  node04 eps=0.0001 N=16: SS_gen=1.78 SS_grid=0.0535 SS_res=0.27 -> gen
+  node04 eps=0.0001 N=32: SS_gen=2.23 SS_grid=0.23 SS_res=0.456 -> gen
+  node04 eps=0.0001 N=64: SS_gen=2.41 SS_grid=0.539 SS_res=0.672 -> gen
+  triples=32 lead={'gen': 28, ('gen', False): 13, ('res>grid', False): np.int64(14), ('gen', True): 15, ('res>grid', True): np.int64(10), 'grid': 4, ('grid', False): 3, ('grid', True): 1} excluded=[]
+  quarter SS_gen 3.63..31.9; SS_grid 0.00368..3.99
+
+# EP detail
+EP n_degen=0 and E>=0.5 by (scheme, f): {('quarter', 'f1'): 13, ('node04', 'f1'): 3, ('quarter', 'f2'): 13, ('node04', 'f2'): 5}
+EP all by scheme: E>=0.5 {'quarter': 78, 'node04': 70} n_degen>0 {'node04': 62, 'quarter': 52}
+EP E>1e10: 29 by (eps,grid): {(0.001, 'uniform'): 3, (0.001, 'geometric'): 8, (0.001, 'shishkin_right'): 2, (0.0001, 'uniform'): 8, (0.0001, 'geometric'): 8} by scheme: {'quarter': 29} cond=null among them: 6
+EP n_degen>0 & E<1e10: E range 8.10e-01..9.09e+07
+EP n_degen=0: max E0=4.05e-02, max E=2.43e+08
+EP quarter non-degen: n=44 max E=2.43e+08
+
+# two-factor {B,TE,EP} restricted to triples with n_degen=0 in all 3 EP cells
+  quarter eps=0.1 N=8: SS_gen=9.9 SS_grid=0.223 SS_res=0.724
+  quarter eps=0.1 N=16: SS_gen=9.31 SS_grid=0.017 SS_res=0.708
+  quarter eps=0.1 N=32: SS_gen=9 SS_grid=0.216 SS_res=0.788
+  quarter eps=0.1 N=64: SS_gen=8.98 SS_grid=1.68 SS_res=0.728
+  quarter eps=0.01 N=16: SS_gen=103 SS_grid=2.23 SS_res=5.08
+  quarter eps=0.01 N=32: SS_gen=63.8 SS_grid=0.891 SS_res=9.13
+  node04 eps=0.1 N=8: SS_gen=0.827 SS_grid=0.0245 SS_res=0.736
+  node04 eps=0.1 N=16: SS_gen=0.527 SS_grid=0.616 SS_res=0.585
+  node04 eps=0.1 N=32: SS_gen=1.26 SS_grid=0.102 SS_res=0.506
+  node04 eps=0.1 N=64: SS_gen=1.87 SS_grid=0.0151 SS_res=0.403
+  kept=10 lead={'gen': 9, 'grid': 1} excluded(22)=[('quarter', 0.01, 8), ('quarter', 0.01, 64), ('quarter', 0.001, 8), ('quarter', 0.001, 16), ('quarter', 0.001, 32), ('quarter', 0.001, 64), ('quarter', 0.0001, 8), ('quarter', 0.0001, 16), ('quarter', 0.0001, 32), ('quarter', 0.0001, 64), ('node04', 0.01, 8), ('node04', 0.01, 16), ('node04', 0.01, 32), ('node04', 0.01, 64), ('node04', 0.001, 8), ('node04', 0.001, 16), ('node04', 0.001, 32), ('node04', 0.001, 64), ('node04', 0.0001, 8), ('node04', 0.0001, 16), ('node04', 0.0001, 32), ('node04', 0.0001, 64)]
+
+# r3 vs before-r3 (raw/*.before-r3.json): max relative change of E by gen, ok in both
+  ES1-bl-a B: n=144 max rel dE=0.00e+00
+  ES1-bl-a TE: n=96 max rel dE=0.00e+00
+  ES1-bl-a CB3: n=144 max rel dE=0.00e+00
+  ES1-bl-a CHEB: n=144 max rel dE=0.00e+00
+  ES1-bl-a EP: n=96 max rel dE=1.00e+00
+  ES1-bl-a before-r3: EP ok E>1e10=6 errors=0
+  ES1-bl-b B: n=144 max rel dE=0.00e+00
+  ES1-bl-b TE: n=96 max rel dE=0.00e+00
+  ES1-bl-b CB3: n=144 max rel dE=0.00e+00
+  ES1-bl-b CHEB: n=144 max rel dE=0.00e+00
+  ES1-bl-b EP: n=79 max rel dE=1.00e+00
+  ES1-bl-b before-r3: EP ok E>1e10=68 errors=17

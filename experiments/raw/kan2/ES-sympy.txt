@@ -1,0 +1,9 @@
+# ES sympy checks 2026-10-02T02:01:30+00:00
+# first run: ES3a_cosh_form did not simplify without rewrite(exp); fixed, all other entries were 0
+sympy: {"ES1_f2_ode": "0", "ES1_f2_bc": ["0", "0"], "ES3a_ode": "0", "ES3a_bc": ["0", "0"], "ES3a_du": "0", "ES3a_d2u": "0", "ES3a_cosh_form": "0", "ES3b_ode": "0", "ES3b_ic": ["0", "0"], "ES3b_du": "0", "ES3c_ode": "0", "ES3c_bc": ["0", "0"], "ES3c_du_d2u": ["0", "0"], "ES3d_ode": "0", "ES3d_bc": ["0", "0"], "ES3d_du_d2u": ["0", "0"]}
+all_zero: True n_checks: 23
+numeric problem() a eps=0.1: max|res|/scale=1.11e-16 max|bc|=0.00e+00
+numeric problem() a eps=0.01: max|res|/scale=1.11e-16 max|bc|=0.00e+00
+numeric problem() b eps=None: max|res|/scale=0.00e+00 max|bc|=0.00e+00
+numeric problem() c eps=None: max|res|/scale=2.30e-16 max|bc|=0.00e+00
+numeric problem() d eps=None: max|res|/scale=2.31e-16 max|bc|=0.00e+00

@@ -2,7 +2,9 @@
 
 English version: [README.md](README.md)
 
-Исследовательский прототип **слоя сети Колмогорова–Арнольда (KAN), у которого функции на рёбрах — квадратичные минимальные сплайны**.
+Исследовательский прототип **слоёв сети Колмогорова–Арнольда (KAN), у которых функции на рёбрах — квадратичные минимальные сплайны**. Репозиторий содержит два набора кода с общим каталогом `src/`:
+
+**(а) Слой KAN на минимальных сплайнах** (плоские модули `src/`):
 
 * Функция на ребре — линейная комбинация минимально-сплайнового базиса ω_j на равномерной сетке, построенного по **порождающей вектор-функции** (1, ρ, σ).
 * Реализованы три семейства порождающих:
@@ -14,6 +16,17 @@ English version: [README.md](README.md)
 * Параметр формы (γ или κ) можно **оценить по данным** (обучаемый параметр или двухэтапная оценка).
 * Все вычисления — в `float64` на PyTorch; базис дифференцируем (autograd) по входам и параметрам формы.
 
+**(б) Пакет `kan2`** (`src/kan2/`) — специальные минимальные сплайны и квазиинтерполяционная параметризация функций на рёбрах:
+
+* **Произвольная порождающая** (1, ρ, σ) (`Custom`) с численной проверкой вронскиана W = ρ′σ″ − σ′ρ″ на расширенной сетке.
+* **Неравномерные сетки**: равномерная, Шишкина (сгущение к одному или обоим концам), геометрическая, случайно возмущённая.
+* Шесть встроенных семейств: `B` (1, t, t²), `T` (1, sin γt, cos γt), `H` (1, sh pt, ch qt), `EP` (1, e^{−pt}, e^{−qt}), `TE` (1, t, e^{−λt}), `ET` (1, e^{−αt} cos βt, e^{−αt} sin βt).
+* **Устойчивые формулы при больших λh** (без сокращения e^{+λh} для `TE` и `EP`) и независимый **эталон на mpmath** (`reference_mp`), используемый тестами.
+* **Квазиинтерполяционные операторы** c = Λv: проекционного типа `theta`, `schoenberg`, `interp`, `nodes`.
+* Слои KAN с параметризацией рёбер **коэффициентами или узловыми значениями** (`EdgeSpec(param='coef' | 'nodal')`, для `nodal` c = Λv); на рёбрах одного слоя допускаются разные порождающие и сетки.
+* Конкуренты в том же интерфейсе «базис ребра»: кубические B-сплайны, многочлены Чебышёва, ряды Фурье, гауссовы RBF, а также MLP с шириной, подобранной под бюджет параметров.
+* **Прямой МНК** для функции ребра и для линейных ОДУ второго порядка (коллокация на базисе ребра).
+
 ## Установка
 
 Требуется **Python 3.12** (проверено на 3.12.4).
@@ -23,7 +36,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Модули `src/` импортируют друг друга по короткому имени (`from minimal_spline_basis import ...`); устанавливаемого пакета нет — достаточно добавить `src/` в `sys.path` (тесты и скрипты экспериментов делают это сами).
+Модули `src/` импортируют друг друга по короткому имени (`from minimal_spline_basis import ...`); устанавливаемого пакета нет — достаточно добавить `src/` в `sys.path` (тесты и скрипты экспериментов делают это сами). Пакет `kan2` импортируется из того же каталога (`from kan2 import ...`); его модули импортируют друг друга относительно.
 
 ## Минимальный пример
 
@@ -62,6 +75,52 @@ layer output: (4, 3) trainable: 72
 
 Цель лежит в линейной оболочке порождающей `T`, поэтому прямое МНК-решение точно до округления (≈1e-15), а квадратичные B-сплайны с тем же числом коэффициентов дают ошибку ≈3e-3.
 
+## Быстрый старт kan2
+
+`examples/quickstart_kan2.py`, запуск из корня репозитория:
+
+```python
+import sys; sys.path.insert(0, "src")
+import torch
+from kan2 import (MinimalSplineBasis, TExp, ExpTrig, Trig, Poly, make_qi, EdgeSpec, KAN2,
+                  CubicBSplineBasis, fit_edge, grids)
+
+x = grids.shishkin_left(16, 1e-3)                      # Shishkin grid on [0,1], refined at x=0
+te = TExp(1000.0)                                      # generator (1, t, e^{-1000 t})
+B = MinimalSplineBasis(x, te)                          # Wronskian is checked on construction
+t = torch.linspace(0, 1, 2001, dtype=torch.float64)
+print("TE basis:", tuple(B.eval(t).shape), "max|sum-1|:", float((B.eval(t).sum(-1) - 1).abs().max()))
+
+f = lambda s: 1 + s - torch.exp(-1000 * s)            # boundary layer of width 1e-3 at x=0
+for name, basis in [("TE(1000)", MinimalSplineBasis(x, TExp(1000.0))),
+                    ("B on Shishkin", MinimalSplineBasis(x, Poly())),
+                    ("cubic B-spline", CubicBSplineBasis(15, 0.0, 1.0))]:
+    c, _ = fit_edge(basis, t, f(t))                    # direct least squares for one edge
+    err = (basis.eval(t) @ c - f(t)).abs().max()
+    print(f"{name:15s} n_basis={basis.n_basis:2d}  max error={float(err):.2e}")
+
+Q = make_qi("theta", MinimalSplineBasis(grids.uniform(10, -1.0, 1.0), ExpTrig(0.5, 3.0)))
+print("theta QI:", tuple(Q.matrix().shape), "points:", Q.points().numel())
+
+spec = EdgeSpec(Trig(2.0), n=8, param="nodal", qi_kind="theta")   # edges stored as nodal values
+net = KAN2([2, 3, 1], spec)
+z = torch.rand(5, 2, dtype=torch.float64) * 2 - 1
+print("KAN2 output:", tuple(net(z).shape), "trainable:", sum(p.numel() for p in net.parameters()))
+```
+
+Фактический вывод:
+
+```text
+TE basis: (2001, 18) max|sum-1|: 1.1102230246251565e-16
+TE(1000)        n_basis=18  max error=7.99e-15
+B on Shishkin   n_basis=18  max error=3.31e-03
+cubic B-spline  n_basis=18  max error=8.19e-01
+theta QI: (12, 21) points: 21
+KAN2 output: (5, 1) trainable: 153
+```
+
+Цель 1 + t − e^{−1000t} имеет пограничный слой ширины 10⁻³ в точке t = 0 и лежит в линейной оболочке порождающей `TE(1000)`, поэтому на одной и той же сетке Шишкина приближение базисом `TE` точно до округления, квадратичные B-сплайны (`Poly`) дают ≈3e-3, а кубические B-сплайны на равномерной сетке с тем же числом коэффициентов слой не разрешают. Последние две строки строят матрицу Λ квазиинтерполяционного оператора `theta` (12 коэффициентов по 21 значению в точках) для базиса `ET` и двухслойную сеть `KAN2`, рёбра которой хранятся узловыми значениями.
+
 ## Модули
 
 | Модуль | Назначение |
@@ -77,6 +136,20 @@ layer output: (4, 3) trainable: 72
 | `src/shape_estimation.py` | Параметр формы по данным: обучаемые γ/κ и двухэтапная оценка |
 | `src/baseline_kan.py` | Внешний ориентир: кубическая B-сплайновая KAN (в духе efficient-kan) |
 | `src/competing_bases.py` | Конкурирующие структурированные базисы на рёбрах: Fourier, Sine, Chebyshev |
+| `src/kan2/generating.py` | Интерфейс `GeneratingFunction`; `Poly` (B), `Trig` (T), `Custom` (пользовательские ρ, σ и их производные); ядра интервалов |
+| `src/kan2/families.py` | Экспоненциальные семейства `Hyp` (H), `ExpPair` (EP), `TExp` (TE), `ExpTrig` (ET) с ядрами без переполнения |
+| `src/kan2/_phi.py` | Масштабированные функции E_k(z, s) = e^{−s}φ_k(z) для экспоненциальных ядер |
+| `src/kan2/wronskian.py` | Проверка вронскиана на расширенной сетке (аналитическая оценка для встроенных семейств, численная для `Custom`) |
+| `src/kan2/grids.py` | Сетки: равномерная, Шишкина, геометрическая, случайно возмущённая; внешние узлы |
+| `src/kan2/basis.py` | `MinimalSplineBasis(nodes, generating)` на произвольной сетке: значения и производные (плотно и разреженно), устойчивые столбцы цепочки |
+| `src/kan2/reference_mp.py` | Эталон базиса на mpmath (формулы уровня определения, оракул тестов) |
+| `src/kan2/qi.py` | `make_qi(kind, basis)`: квазиинтерполяционные операторы `theta`, `schoenberg`, `interp`, `nodes` (матрица Λ, точки, шаблон) |
+| `src/kan2/edge_spec.py` | `EdgeSpec`: порождающая, сетка и параметризация (`coef` / `nodal`) ребра; группировка рёбер с общим базисом |
+| `src/kan2/layers.py`, `src/kan2/layer_ops.py` | `KANLayer2`, `KAN2`: слои и сети KAN на минимальных сплайнах со спецификацией каждого ребра |
+| `src/kan2/competitors.py` | Конкурирующие базисы ребра: `CubicBSplineBasis`, `ChebyshevBasis`, `FourierBasis`, `GaussianRBFBasis` |
+| `src/kan2/competitor_nets.py` | `BasisKANLayer` на любом базисе ребра; `MLP` и подбор ширины под бюджет параметров |
+| `src/kan2/lsq.py` | `fit_edge` (прямой МНК для ребра), `solve_linear_ode` (МНК-коллокация для линейных ОДУ 2-го порядка), метрики ошибки |
+| `src/kan2/implementation-notes.md` | Заметки о реализации `kan2`; спецификации — в `docs/kan2/algorithms/` |
 | `reference/core_basis.py` | Независимая эталонная реализация базиса на NumPy (используется только перекрёстными тестами) |
 | `src/implementation-notes.md` | Заметки о реализации |
 
@@ -86,12 +159,14 @@ layer output: (4, 3) trainable: 72
 cd tests
 python -m pytest -q
 ```
-Результат на эталонной машине (Apple silicon, 8 ядер, Python 3.12.4, torch 2.13.0): **202 passed, 3 warnings, ~80 с**.
+Результат на эталонной машине (Apple silicon, 8 ядер, Python 3.12.4, torch 2.13.0): **790 passed, 1 skipped, 3 warnings, ~70 с** (202 теста первого набора и 588 тестов `kan2`, файлы `tests/test_kan2_*.py`). Пропущенный тест (`test_kan2_fixes_r2.py`) проверяет интерфейс решателя, который с тех пор изменился; свойство покрыто повторным прогоном ES1.
 Тесты пишут вспомогательный вывод в `tests/raw/` (исключён из git). Файлы `tests/diag_*.py` и `tests/v2_baseline_gap.py` — самостоятельные диагностики, pytest их не собирает (полный прогон `v2_baseline_gap.py` ≈ 12 мин).
 
 Обозначения в комментариях и именах тестов: **TP-N** — номера проверяемых свойств базиса (TP-1 разбиение единицы, TP-2 носитель, TP-3 воспроизведение порождающей, TP-4 C¹-гладкость, TP-5 производные против autograd / конечных разностей, TP-6 совпадение с B-сплайнами, TP-7 неотрицательность, TP-8 dense ≡ sparse, TP-9 (не)инвариантность к сдвигу, TP-10 бюджет параметров, TP-11 воспроизводимость, TP-12 логирование клиппинга, TP-13/14 gate отвергает / пропускает). Прочие короткие метки (A1–A10 рабочие предположения, D1–D11 определения, P/Q пред- и постусловия, W-/F- предупреждения и режимы отказа реализации, L-N известные ограничения) — якоря внутренней спецификации; ограничения перечислены в `src/implementation-notes.md`.
 
 ## Эксперименты
+
+### Эксперименты слоя KAN на минимальных сплайнах
 
 Скрипты — в `experiments/scripts/`, сырые результаты — в `experiments/raw/`, таблицы LaTeX — в `experiments/tables/`, рисунки — в `experiments/figures/`. Пошаговое воспроизведение и сверка с сохранёнными результатами: [REPRODUCE.md](REPRODUCE.md) (на английском).
 
@@ -119,9 +194,32 @@ python -m pytest -q
 
 ¹ Блок E0–E2 целиком занимает ≈ 19 мин на эталонной машине. n/r — не зафиксировано. Время указано для эталонной машины (8 ядер, только CPU). `raw/probe*.txt` — журналы поисковых прогонов, скрипты которых не включены.
 
+### Эксперименты `kan2`
+
+Скрипты — в `experiments/scripts/kan2/`, сырые результаты — в `experiments/raw/kan2/`, таблицы Markdown — в `experiments/tables/kan2/`; замороженные планы, отчёты о результатах и заметки о воспроизводимости — в `docs/kan2/`. Отчёты ссылаются на пути исходной рабочей структуры: `raw/…` = `experiments/raw/kan2/…`, `scripts/…` = `experiments/scripts/kan2/…`, `plans/…` = `docs/kan2/plans/…`. Время — по часам для одиночных прогонов или сумма времён частей для пакетов (4 части параллельно, по 2 потока).
+
+| Эксп. | Что измеряет | Скрипт(ы) (`experiments/scripts/kan2/`) | Сырые результаты (`experiments/raw/kan2/`) | Время |
+|---|---|---|---|---|
+| ES1 | Пограничный слой −εu″ + u′ = f: коллокация на TE/EP против B, кубических B-сплайнов и Чебышёва на равномерной, Шишкина и геометрической сетках | `run_es1.py`, `es_common.py`, `es_exact.py`, `make_tables_es.py`, `summarize_es*.py` | `ES1-bl-a.json`, `ES1-bl-b.json`, `ES-summary.txt`, `ES-summary-r4.txt` (таблицы `experiments/tables/kan2/ES1-*.md`) | ~16 с |
+| ES2 | Восстановление явного аналитического вида по данным: поиск параметра формы θ̂ и базовая линия STLSQ | `run_es2.py`, `es24_common.py`, `search_theta.py`, `es2_stlsq.py`, `stlsq_*.py`, `rerun_es24.sh`, `summarize_es24.py` | `ES2-*.json`, `ES24-summary-A22.txt`, `ES24-integrity-A22.txt` | ~83 мин (12 частей) |
+| ES3 | Линейные ОДУ с замкнутыми решениями, МНК-коллокация | `run_es3.py`, `es_exact.py` | `ES3-odes.json` (таблица `ES3-odes.md`) | ~2 с |
+| ES4 | Режимы параметра формы: фиксированный, расстроенный, оценённый по данным | `run_es4.py`, `es4_lib.py`, `rerun_es24.sh` | `ES4-f1.json`, `ES4-f2.json`, `ES4-ET.json` | ~4 мин (3 части) |
+| ES5 | Модельные УЧП с точными решениями; сепарабельные суммы Σ f_r(x) g_r(y) в сетях [2, 2R, 1]; специальные порождающие против B, кубических, MLP | `run_es5.py`, `es5_problems.py`, `es5_models.py`, `es5_train.py`, `es5_deterministic.py`, `rerun_es5.sh`, `summarize_es5.py` | `ES5-*.json`, `ES5-summary.txt` | ~79 мин (58 частей) |
+| EQ1 | Параметризация коэффициентами и узловыми значениями (`coef` / `nodal`): обусловленность, обучение, регуляризация | `run_eq1.py`, `eq_common.py`, `eq1_reg.py`, `summarize_eq1.py` | `EQ1-*.json`, `EQ1-summary.txt` | a: ~16 с на n; b: ~72 с; c: ~81 с |
+| EC1 | Число параметров до допуска (прямой МНК): специальные порождающие против B, кубических B-сплайнов, Чебышёва, Фурье, RBF | `run_ec1.py`, `ec1_*.py`, `rerun_ec.sh`, `summarize_ec1.py` | `EC1-*.json`, `EC1-all.json`, `EC1-cache/`, `EC1-summary.txt` | ~5 мин (20 частей) |
+| EC2 | Время и устойчивость обучения против конкурентов (включая MLP); отдельные замеры времени | `run_ec2.py`, `ec2_*.py`, `rerun_ec.sh`, `summarize_ec2.py` | `EC2-*.json`, `EC2t-*.json`, `EC2-summary.txt` | ~28 мин (45 частей) + ~1 мин замеры |
+| EC3 | Структура цели в обученных функциях на рёбрах сетей [2, 2, 1] / [2, 4, 1] | `run_ec3.py`, `ec3_*.py`, `rerun_ec.sh`, `summarize_ec3.py`, `ec3_sep_extended.py` | `EC3-*.json`, `EC3x-*.json`, `EC3x-*.npz`, `EC3-summary.txt`, `EC3-sep-extended.txt` | ~2,8 ч (37 частей) + ~7 мин (EC3x) |
+| EC4 | Классификация задач и режимов по замороженному правилу на основе EC1–EC3, ES (новых прогонов нет) | — | — (`docs/kan2/reports/classification-EC4*.md`) | — |
+| EX1 | Гауссов RBF с подбираемой шириной (RBF-w) как дополнительный конкурент в клетках EC1 | `run_ex1.py`, `ex1_*.py`, `rerun_ex.sh` | `EX1-all.json` | ~41 с |
+| EX2 | Полный класс EC5: МНК и обучение [1, 1], интерпретируемость восстановленной формулы, замер времени | `run_ex2.py`, `ex2_*.py`, `rerun_ex.sh` | `EX2-*.json` | ~5,5 мин (4 части) + 10 с замер |
+| EX3 | Расширенные семейства точных представлений для сохранённых рёбер первого слоя | `run_ec3.py --save-edges`, `ex3_*.py`, `rerun_ex.sh`, `summarize_ex.py` | `EC3x-EX3_*.json`, `EC3x-EX3_*.npz`, `EX3-extended.txt`, `EX-summary.txt` | ~12 мин (16 частей) |
+| xcheck | Идентифицирует ли невязка коллокации J(λ) = min_c ‖Rc − y‖² параметр формы λ (без данных) | `xcheck_vika.py`, `xcheck_vika_p2.py` | `xcheck-vika.txt` | n/r |
+
+Численные проверки к доказательствам второго набора — в `experiments/scripts/kan2/proofs/` (mpmath и sympy; выводы — в `experiments/raw/kan2/proofs/`). Как перезапустить пакеты и сверить с сохранёнными результатами: [REPRODUCE.md](REPRODUCE.md#7-kan2-experiments) (на английском).
+
 ## Статья
 
-Рукопись в подготовке.
+В подготовке две рукописи (специальные минимальные сплайны на рёбрах KAN; квазиинтерполяционная параметризация функций на рёбрах).
 
 ## Цитирование
 

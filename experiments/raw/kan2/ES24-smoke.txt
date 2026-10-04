@@ -1,0 +1,27 @@
+ES2 ET(1.0, 5.0) n=4 K=200 sig=0.01 omega_h=5.0: th=[0.9984, 5.0292] e_th=[0.0016, 0.0058] evals=434 smin_A=5.05e-01 E_spl=7.81e-03 t=2.9s
+  s2b: e_al=2.16e-02 e_al_max=4.00e-02 E_test=8.57e-03 E_d1=2.07e-02 recovered=True
+  dir: e_al=2.39e-02 e_al_max=4.84e-02 E_test=8.87e-03 E_d1=2.27e-02 recovered=True
+  STLSQ-coarse: terms=278 thr=0.001 cls_ok=False E_test=6.06e-02 E_d1=6.84e+00 top=[['s', 2.2021, 10.168, -1535919969.862514], ['s', 3.0, 1.0, -1404203887.2744832], ['s', 3.0, 1.1802, -981138179.1533257]]
+  STLSQ-refined: terms=600 thr=0.01 cls_ok=False E_test=8.68e-03 E_d1=6.99e-02 top=[['c', 0.1313, 6.8044, -3361390.3771935], ['c', 0.1187, 7.0766, -3326032.671454012], ['c', 0.12, 7.0766, -2882789.639727583]]
+ES2 ET(1.0, 5.0) n=16 K=200 sig=0.01 omega_h=1.25: th=[0.2436, 6.4951] e_th=[0.7564, 0.299] evals=434 smin_A=1.07e+00 E_spl=1.06e-02 t=0.4s
+  s2b: e_al=1.01e+00 e_al_max=1.06e+00 E_test=7.48e-01 E_d1=1.04e+00 recovered=False
+  dir: e_al=8.29e-01 e_al_max=9.30e-01 E_test=6.18e-01 E_d1=8.87e-01 recovered=False
+ES2 smoke wall=3.3s
+ES4 f2 eps=0.01 uniform th*=[100.0] t=0.5s
+  m1 axis=0 delta=-5.000e-02 th=[95.0] E=2.046e-02 E_layer=2.289e-02 E0=5.646e-04 E0_layer=8.569e-04 cond=2.452e+02
+  m1 axis=0 delta=-1.000e-02 th=[99.0] E=9.710e-04 E_layer=9.638e-04 E0=1.190e-04 E0_layer=1.709e-04 cond=2.508e+02
+  m1 axis=0 delta=0.000e+00 th=[100.0] E=1.766e-04 E_layer=4.458e-05 E0=4.055e-05 E0_layer=1.271e-05 cond=2.516e+02
+  m1 axis=0 delta=1.000e-02 th=[101.0] E=1.121e-03 E_layer=1.419e-03 E0=1.185e-04 E0_layer=1.696e-04 cond=2.522e+02
+  m1 axis=0 delta=5.000e-02 th=[105.0] E=1.951e-02 E_layer=2.339e-02 E0=5.544e-04 E0_layer=8.410e-04 cond=2.522e+02
+  slopes {'ax0+_E': 1.8756199437393777, 'ax0+_E0': 1.171832895357128, 'ax0-_E': 2.01320313293139, 'ax0-_E0': 1.1799096603363866}
+  neg th=[5445.0] e_th=[53.45] J=1.470e-07 J_true=1.285e-07 n_eval=63 E=1.353e-01 E_layer=2.051e-01 E0=3.396e-02 E0_layer=5.166e-02 cond=9.620e+03
+  m2 th=[88.04081684121489] e_th=[0.11959183158785114] sigma=1.000e-02 seed=1 val_err=1.545e-02 E=1.125e-01 E_layer=1.287e-01 E0=1.364e-03 E0_layer=2.074e-03 cond=2.270e+02
+  m3 th=[99.76311574844402] e_th=[0.002368842515559799] mu=1.000e+00 sigma=1.000e-02 seed=1 J=6.807e-05 joint_E=3.007e-03 joint_E_layer=3.541e-03 colloc_E=2.409e-04 colloc_E_layer=1.777e-04
+  m3 th=[99.76311574844402] e_th=[0.002368842515559799] mu=1.000e+02 sigma=1.000e-02 seed=1 J=5.649e-03 joint_E=6.814e-03 joint_E_layer=8.268e-03 colloc_E=2.409e-04 colloc_E_layer=1.777e-04
+ES4 f1 eps=0.01 uniform th*=[100.0] t=0.1s
+  m1 axis=0 delta=-5.000e-02 th=[95.0] E=2.500e-02 E_layer=2.421e-02 E0=7.057e-04 E0_layer=9.261e-04 cond=2.452e+02
+  m1 axis=0 delta=-1.000e-02 th=[99.0] E=9.706e-04 E_layer=9.310e-04 E0=1.401e-04 E0_layer=1.839e-04 cond=2.508e+02
+  m1 axis=0 delta=0.000e+00 th=[100.0] E=4.782e-15 E_layer=5.206e-15 E0=7.002e-15 E0_layer=8.744e-15 cond=2.516e+02
+  m1 axis=0 delta=1.000e-02 th=[101.0] E=1.381e-03 E_layer=1.601e-03 E0=1.396e-04 E0_layer=1.832e-04 cond=2.522e+02
+  m1 axis=0 delta=5.000e-02 th=[105.0] E=2.482e-02 E_layer=2.577e-02 E0=6.931e-04 E0_layer=9.096e-04 cond=2.522e+02
+  slopes {'ax0+_E': 1.7946684033151628, 'ax0+_E0': 0.995459740671129, 'ax0-_E': 2.0186301090859264, 'ax0-_E0': 1.0044163416501946}

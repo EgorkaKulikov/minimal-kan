@@ -1,0 +1,7825 @@
+{
+ "stamp": {
+  "timestamp_utc": "2026-10-03T03:41:04+00:00",
+  "repo": {
+   "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "name": "Scientific Agents",
+   "head": "dd34f5b23d239fe6abc324631aa3ca14915f57a5",
+   "head_short": "dd34f5b",
+   "branch": "main",
+   "dirty": true,
+   "changed_paths": 10
+  },
+  "extra_repos": {},
+  "python": {
+   "version": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
+   "version_short": "3.12.4",
+   "executable": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.venv-kan/bin/python",
+   "implementation": "CPython"
+  },
+  "packages": {
+   "torch": "2.13.0",
+   "numpy": "2.5.2",
+   "scipy": "1.18.1"
+  },
+  "java": null,
+  "platform": {
+   "platform": "macOS-15.5-arm64-arm-64bit",
+   "machine": "arm64",
+   "processor": "arm",
+   "cpu_count": 8
+  },
+  "blas_threads": {
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "OPENBLAS_NUM_THREADS": "2",
+   "VECLIB_MAXIMUM_THREADS": "2",
+   "NUMEXPR_NUM_THREADS": "unset"
+  },
+  "files": [
+   {
+    "path": "papers/new-kan2/experiments/scripts/run_ec1.py",
+    "size": 7751,
+    "sha256": "c7dce1b274c8cdb685942f601b4c471093bbadc1378505617f77ada46e73c498"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec1_common.py",
+    "size": 4832,
+    "sha256": "456067b9ce8a9f2d7c7c67a9c7fabe29211bbc31d4fce4df7edd6795edcd513a"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec1_util.py",
+    "size": 4231,
+    "sha256": "e5b0ae5270f9e002a973629783197382082256c10bb5a6d162ee437337c03e67"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec1_rules.py",
+    "size": 5759,
+    "sha256": "a79be2527fdf49b11fcc0547158ba14a9ebdf46b1c854a28261a19cbf19840b6"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec1_dense.py",
+    "size": 6229,
+    "sha256": "b2ca6e1ed64c4ad2bbcba0e07c69eea94329435b50a4a4f5b1283febf0b77289"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es24_common.py",
+    "size": 6647,
+    "sha256": "6c1e69c5094c7518cdf9adf847a3b760573e212cbf12d65e9103211c23438b84"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es_common.py",
+    "size": 5816,
+    "sha256": "d091f35c85bc31a8806a29f319746be29e68c0b73b21d2c2e86f8cb848ca5646"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es_exact.py",
+    "size": 5525,
+    "sha256": "8611c83a8a795599027866ced638d24691052c8e6695f2e16af91c25d2858a12"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/search_theta.py",
+    "size": 4400,
+    "sha256": "0d01613b5796eda12153b0b4094a9cb8e5ac6d4e815ebb2b71220371d5aec6c1"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/basis.py",
+    "size": 5947,
+    "sha256": "45d2623f48ef45b4f22882ca1fb834538e47b8d8059f5f555b2df13562ef19fb"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/families.py",
+    "size": 11852,
+    "sha256": "bda91c44e7f3de730bcaa3aef0f2c1719adc9c8108f256f90bde2e7ad06e400d"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/generating.py",
+    "size": 7610,
+    "sha256": "3132367b5b108d1cc38fe194b693645d051a364536075863eabb824b97e27fcc"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/lsq.py",
+    "size": 6795,
+    "sha256": "ce6c90a705eda1c93986a55fac05d88328b6a01e7e215940622ce84d8d42b4a4"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/grids.py",
+    "size": 4210,
+    "sha256": "cf1798f2d6570e91b0454bf36c65dd26cdcda57fc17caac79d3c85b69a88256a"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/competitors.py",
+    "size": 5660,
+    "sha256": "095330ef5762cb289e2b7287a12a871cd0fccfc02dac2c08b5598cd795b83822"
+   }
+  ],
+  "seeds": "none (deterministic)",
+  "command": "run_ec1.py --part ET15 --targets ET:1,5 --pars B spec spec+0.05 spec-0.05 CB3 CHEB RBF FOURIER",
+  "partial": false,
+  "torch_num_threads": 2
+ },
+ "replicate_kind": "none",
+ "replicate_note": "",
+ "params": {
+  "levels": [
+   4,
+   5,
+   6,
+   9,
+   12,
+   16,
+   21,
+   27,
+   36,
+   48,
+   64,
+   84,
+   111,
+   147,
+   194,
+   256
+  ],
+  "aux": [
+   64,
+   128
+  ],
+  "tau": {
+   "E": [
+    0.01,
+    0.0001,
+    1e-06,
+    1e-08
+   ],
+   "E_d1": [
+    0.1,
+    0.01,
+    0.001,
+    0.0001,
+    1e-05,
+    1e-06
+   ],
+   "E_d2": [
+    0.1,
+    0.01,
+    0.001,
+    0.0001,
+    1e-05,
+    1e-06
+   ]
+  },
+  "version": "ec1-v1",
+  "sigma": 0.01,
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "pairs": [
+  {
+   "target": "ET:1,5",
+   "par": "B",
+   "key": "5d562ee14334f964",
+   "records": [
+    {
+     "E": 0.48498380495132787,
+     "cond": 7.047318697571699,
+     "rank_def": 0,
+     "E_d1": 0.8436817706173384,
+     "E_d2": 1.0303072421975545,
+     "ill_cond": false,
+     "N": 5,
+     "n": 3,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.00308990478515625
+    },
+    {
+     "E": 0.3342427234565197,
+     "cond": 6.887100139510928,
+     "rank_def": 0,
+     "E_d1": 0.7756395245777723,
+     "E_d2": 1.0452176311948402,
+     "ill_cond": false,
+     "N": 6,
+     "n": 4,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0019741058349609375
+    },
+    {
+     "E": 0.22601339021309505,
+     "cond": 6.840938588572636,
+     "rank_def": 0,
+     "E_d1": 0.773253220971792,
+     "E_d2": 1.1058495133323663,
+     "ill_cond": false,
+     "N": 9,
+     "n": 7,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.002232074737548828
+    },
+    {
+     "E": 0.0440789214595588,
+     "cond": 6.8811915506163475,
+     "rank_def": 0,
+     "E_d1": 0.2308812310451933,
+     "E_d2": 0.610557484760975,
+     "ill_cond": false,
+     "N": 12,
+     "n": 10,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0030679702758789062
+    },
+    {
+     "E": 0.014918506135397074,
+     "cond": 6.912967801827709,
+     "rank_def": 0,
+     "E_d1": 0.09989746242928796,
+     "E_d2": 0.4199765190179674,
+     "ill_cond": false,
+     "N": 16,
+     "n": 14,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0035669803619384766
+    },
+    {
+     "E": 0.005413623769118298,
+     "cond": 6.930911855263571,
+     "rank_def": 0,
+     "E_d1": 0.050903561197850826,
+     "E_d2": 0.3069352638312784,
+     "ill_cond": false,
+     "N": 21,
+     "n": 19,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0032470226287841797
+    },
+    {
+     "E": 0.002214666756869216,
+     "cond": 6.941337387871933,
+     "rank_def": 0,
+     "E_d1": 0.028389850015077326,
+     "E_d2": 0.23186085955819122,
+     "ill_cond": false,
+     "N": 27,
+     "n": 25,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0032491683959960938
+    },
+    {
+     "E": 0.0008347211908801707,
+     "cond": 6.950115418272405,
+     "rank_def": 0,
+     "E_d1": 0.014971005997681482,
+     "E_d2": 0.16976151918198204,
+     "ill_cond": false,
+     "N": 36,
+     "n": 34,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.004515886306762695
+    },
+    {
+     "E": 0.0003264824671476774,
+     "cond": 6.958698518248898,
+     "rank_def": 0,
+     "E_d1": 0.008062067652247824,
+     "E_d2": 0.1251696831577622,
+     "ill_cond": false,
+     "N": 48,
+     "n": 46,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.005743980407714844
+    },
+    {
+     "E": 0.0001309058691395136,
+     "cond": 6.970136317714121,
+     "rank_def": 0,
+     "E_d1": 0.004400784843224182,
+     "E_d2": 0.0926998092549583,
+     "ill_cond": false,
+     "N": 64,
+     "n": 62,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0065991878509521484
+    },
+    {
+     "E": 5.601941643385831e-05,
+     "cond": 6.987423189073112,
+     "rank_def": 0,
+     "E_d1": 0.002504162287372599,
+     "E_d2": 0.07003547557918308,
+     "ill_cond": false,
+     "N": 84,
+     "n": 82,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.008321046829223633
+    },
+    {
+     "E": 2.3709777832469562e-05,
+     "cond": 7.017742891790173,
+     "rank_def": 0,
+     "E_d1": 0.0014133330423639727,
+     "E_d2": 0.0526484556512394,
+     "ill_cond": false,
+     "N": 111,
+     "n": 109,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.012467145919799805
+    },
+    {
+     "E": 1.5319522425420324e-05,
+     "cond": 7.0409132645896415,
+     "rank_def": 0,
+     "E_d1": 0.001056786157646992,
+     "E_d2": 0.04554185791888879,
+     "ill_cond": false,
+     "N": 128,
+     "n": 126,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.013561010360717773
+    },
+    {
+     "E": 1.0037684266692613e-05,
+     "cond": 7.070480528645965,
+     "rank_def": 0,
+     "E_d1": 0.0007973987134411629,
+     "E_d2": 0.0395683345534641,
+     "ill_cond": false,
+     "N": 147,
+     "n": 145,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.016695737838745117
+    },
+    {
+     "E": 4.315467794461959e-06,
+     "cond": 7.167343573713596,
+     "rank_def": 0,
+     "E_d1": 0.0004545180725026734,
+     "E_d2": 0.029877343852619833,
+     "ill_cond": false,
+     "N": 194,
+     "n": 192,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.025265216827392578
+    },
+    {
+     "E": 1.862164604896207e-06,
+     "cond": 7.330507813880648,
+     "rank_def": 0,
+     "E_d1": 0.00025954663237583614,
+     "E_d2": 0.022582795179211867,
+     "ill_cond": false,
+     "N": 256,
+     "n": 254,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.039124250411987305
+    }
+   ],
+   "wall": 0.15277099609375,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 21,
+     "N_tol_strict": 21,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 34.6255814816336,
+     "p": 3.025252788602555,
+     "forecast": 17,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 84,
+     "N_tol_strict": 84,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 34.6255814816336,
+     "p": 3.025252788602555,
+     "forecast": 70,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 34.6255814816336,
+     "p": 3.025252788602555,
+     "forecast": 313,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 34.6255814816336,
+     "p": 3.025252788602555,
+     "forecast": 1426,
+     "forced_unreached": true
+    },
+    "E_d1@0.1": {
+     "N_tol": 16,
+     "N_tol_strict": 16,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 16,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 44,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 132,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 409,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 1280,
+     "forced_unreached": true
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.74922874126142,
+     "p": 2.011641412591095,
+     "forecast": 4017,
+     "forced_unreached": true
+    },
+    "E_d2@0.1": {
+     "N_tol": 64,
+     "N_tol_strict": 64,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 60,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 574,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 5692,
+     "forced_unreached": true
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 56606,
+     "forced_unreached": true
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 563137,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 5.800718768497905,
+     "p": 1.002237948572187,
+     "forecast": 5602469,
+     "forced_unreached": true
+    }
+   },
+   "dense_n": {
+    "83:None": {
+     "E": 5.813950685592174e-05,
+     "cond": 6.986254387681963,
+     "rank_def": 0,
+     "E_d1": 0.002566773773539355,
+     "E_d2": 0.07089918794608172,
+     "ill_cond": false,
+     "N": 83
+    },
+    "82:None": {
+     "E": 6.036807206874467e-05,
+     "cond": 6.985241959867534,
+     "rank_def": 0,
+     "E_d1": 0.0026370351047171705,
+     "E_d2": 0.07180813325302349,
+     "ill_cond": false,
+     "N": 82
+    },
+    "81:None": {
+     "E": 6.271248037776765e-05,
+     "cond": 6.9844213160564905,
+     "rank_def": 0,
+     "E_d1": 0.0026992461742797293,
+     "E_d2": 0.07270222687397655,
+     "ill_cond": false,
+     "N": 81
+    },
+    "80:None": {
+     "E": 6.518002308077837e-05,
+     "cond": 6.983730252798184,
+     "rank_def": 0,
+     "E_d1": 0.0027694376268824522,
+     "E_d2": 0.07362185069159535,
+     "ill_cond": false,
+     "N": 80
+    },
+    "79:None": {
+     "E": 6.777905348032148e-05,
+     "cond": 6.98286172240346,
+     "rank_def": 0,
+     "E_d1": 0.002842336070962511,
+     "E_d2": 0.07460414184767289,
+     "ill_cond": false,
+     "N": 79
+    },
+    "78:None": {
+     "E": 7.051846624334743e-05,
+     "cond": 6.981851668338404,
+     "rank_def": 0,
+     "E_d1": 0.0029181316668152038,
+     "E_d2": 0.07557796692666949,
+     "ill_cond": false,
+     "N": 78
+    },
+    "77:None": {
+     "E": 7.340788961820316e-05,
+     "cond": 6.980763125445416,
+     "rank_def": 0,
+     "E_d1": 0.0029976960251500684,
+     "E_d2": 0.07657805809220188,
+     "ill_cond": false,
+     "N": 77
+    },
+    "76:None": {
+     "E": 7.645773660133997e-05,
+     "cond": 6.979837026759811,
+     "rank_def": 0,
+     "E_d1": 0.003079254700390471,
+     "E_d2": 0.0776030654039894,
+     "ill_cond": false,
+     "N": 76
+    },
+    "75:None": {
+     "E": 7.967935164727207e-05,
+     "cond": 6.979130071317908,
+     "rank_def": 0,
+     "E_d1": 0.0031648701442757287,
+     "E_d2": 0.07868722292640191,
+     "ill_cond": false,
+     "N": 75
+    },
+    "74:None": {
+     "E": 8.308499809497863e-05,
+     "cond": 6.9784134641968425,
+     "rank_def": 0,
+     "E_d1": 0.0032540009368231277,
+     "E_d2": 0.07975903456981803,
+     "ill_cond": false,
+     "N": 74
+    },
+    "73:None": {
+     "E": 8.668804501099041e-05,
+     "cond": 6.977511390612453,
+     "rank_def": 0,
+     "E_d1": 0.003347415114268352,
+     "E_d2": 0.08091142912569356,
+     "ill_cond": false,
+     "N": 73
+    },
+    "72:None": {
+     "E": 9.050309896661908e-05,
+     "cond": 6.97647643130053,
+     "rank_def": 0,
+     "E_d1": 0.003444191684694412,
+     "E_d2": 0.08204321470807587,
+     "ill_cond": false,
+     "N": 72
+    },
+    "71:None": {
+     "E": 9.454593227334547e-05,
+     "cond": 6.9755981488229,
+     "rank_def": 0,
+     "E_d1": 0.0035465173147863445,
+     "E_d2": 0.0832820163305533,
+     "ill_cond": false,
+     "N": 71
+    },
+    "70:None": {
+     "E": 9.883397309060451e-05,
+     "cond": 6.9749383374563285,
+     "rank_def": 0,
+     "E_d1": 0.0036516118102787737,
+     "E_d2": 0.08449167026378653,
+     "ill_cond": false,
+     "N": 70
+    },
+    "69:None": {
+     "E": 0.00010338600393713645,
+     "cond": 6.974205479874831,
+     "rank_def": 0,
+     "E_d1": 0.003762381212010908,
+     "E_d2": 0.08574598532112009,
+     "ill_cond": false,
+     "N": 69
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "spec",
+   "key": "05989703e24059f2",
+   "records": [
+    {
+     "E": 1.2268405735340974e-15,
+     "cond": 57.693698274373745,
+     "rank_def": 0,
+     "E_d1": 1.1540221779866039e-15,
+     "E_d2": 9.851456930641255e-16,
+     "ill_cond": false,
+     "N": 5,
+     "n": 3,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0054590702056884766
+    },
+    {
+     "E": 1.0575208762997078e-15,
+     "cond": 10.034574514880248,
+     "rank_def": 0,
+     "E_d1": 7.573158573136552e-16,
+     "E_d2": 6.732480092197817e-16,
+     "ill_cond": false,
+     "N": 6,
+     "n": 4,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0059740543365478516
+    },
+    {
+     "E": 1.3499306385926908e-15,
+     "cond": 26.55253948716486,
+     "rank_def": 0,
+     "E_d1": 2.112506679623817e-15,
+     "E_d2": 1.8739848079161936e-15,
+     "ill_cond": false,
+     "N": 9,
+     "n": 7,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.00427699089050293
+    },
+    {
+     "E": 7.899630084340882e-16,
+     "cond": 10.039015742529632,
+     "rank_def": 0,
+     "E_d1": 8.845427072518872e-16,
+     "E_d2": 7.761172922824206e-16,
+     "ill_cond": false,
+     "N": 12,
+     "n": 10,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.007492780685424805
+    },
+    {
+     "E": 8.337939668975484e-16,
+     "cond": 8.517084919830126,
+     "rank_def": 0,
+     "E_d1": 1.9940735754289934e-15,
+     "E_d2": 3.3670584145897306e-15,
+     "ill_cond": false,
+     "N": 16,
+     "n": 14,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.006026029586791992
+    },
+    {
+     "E": 1.1471107075925414e-15,
+     "cond": 7.962348280186841,
+     "rank_def": 0,
+     "E_d1": 2.617166446231624e-15,
+     "E_d2": 4.252991835437381e-15,
+     "ill_cond": false,
+     "N": 21,
+     "n": 19,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0070002079010009766
+    },
+    {
+     "E": 7.973011932911636e-16,
+     "cond": 7.674106153816577,
+     "rank_def": 0,
+     "E_d1": 1.836979704749745e-15,
+     "E_d2": 4.645488690662299e-15,
+     "ill_cond": false,
+     "N": 27,
+     "n": 25,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.006833076477050781
+    },
+    {
+     "E": 1.0316237868220526e-15,
+     "cond": 7.465248731434828,
+     "rank_def": 0,
+     "E_d1": 5.362001389946283e-15,
+     "E_d2": 2.1973024851752113e-14,
+     "ill_cond": false,
+     "N": 36,
+     "n": 34,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.008010149002075195
+    },
+    {
+     "E": 1.3093856475501344e-15,
+     "cond": 7.329543004525821,
+     "rank_def": 0,
+     "E_d1": 4.834037062691535e-15,
+     "E_d2": 2.4054527277868054e-14,
+     "ill_cond": false,
+     "N": 48,
+     "n": 46,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.007546901702880859
+    },
+    {
+     "E": 1.146155578968626e-15,
+     "cond": 7.241149388656316,
+     "rank_def": 0,
+     "E_d1": 7.348121174866383e-15,
+     "E_d2": 4.9545658015396015e-14,
+     "ill_cond": false,
+     "N": 64,
+     "n": 62,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.008994102478027344
+    },
+    {
+     "E": 1.341333579813026e-15,
+     "cond": 7.190977105602045,
+     "rank_def": 0,
+     "E_d1": 1.2480034925150534e-14,
+     "E_d2": 1.1877515179995006e-13,
+     "ill_cond": false,
+     "N": 84,
+     "n": 82,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.012130975723266602
+    },
+    {
+     "E": 1.284953939639106e-15,
+     "cond": 7.170959794412975,
+     "rank_def": 0,
+     "E_d1": 1.0777721029742747e-14,
+     "E_d2": 1.305056505234626e-13,
+     "ill_cond": false,
+     "N": 111,
+     "n": 109,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.014085054397583008
+    },
+    {
+     "E": 1.9566180049559163e-15,
+     "cond": 7.173930003113108,
+     "rank_def": 0,
+     "E_d1": 2.0307500220878368e-14,
+     "E_d2": 3.132983046445783e-13,
+     "ill_cond": false,
+     "N": 128,
+     "n": 126,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.016592025756835938
+    },
+    {
+     "E": 1.850748330453047e-15,
+     "cond": 7.186784509836133,
+     "rank_def": 0,
+     "E_d1": 1.899200414350867e-14,
+     "E_d2": 2.711413224212416e-13,
+     "ill_cond": false,
+     "N": 147,
+     "n": 145,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.020315885543823242
+    },
+    {
+     "E": 2.2663312101750708e-15,
+     "cond": 7.257287304992335,
+     "rank_def": 0,
+     "E_d1": 2.42845317536864e-14,
+     "E_d2": 5.531448538496421e-13,
+     "ill_cond": false,
+     "N": 194,
+     "n": 192,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.027723073959350586
+    },
+    {
+     "E": 1.6760731931863272e-15,
+     "cond": 7.401607251182219,
+     "rank_def": 0,
+     "E_d1": 4.01166638984361e-14,
+     "E_d2": 1.2503576988086943e-12,
+     "ill_cond": false,
+     "N": 256,
+     "n": 254,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.04086661338806152
+    }
+   ],
+   "wall": 0.19938302040100098,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.1": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@1e-06": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.1": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.0001": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@1e-05": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@1e-06": {
+     "N_tol": 5,
+     "N_tol_strict": 5,
+     "unreached": null,
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "spec+0.05",
+   "key": "a93d8939846f2e14",
+   "records": [
+    {
+     "E": 0.06419671288805831,
+     "cond": 30.52217545667085,
+     "rank_def": 0,
+     "E_d1": 0.15532232640491583,
+     "E_d2": 0.1722237991100886,
+     "ill_cond": false,
+     "N": 5,
+     "n": 3,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.0062868595123291016
+    },
+    {
+     "E": 0.04680123775785104,
+     "cond": 14.100808426550193,
+     "rank_def": 0,
+     "E_d1": 0.13422625522201515,
+     "E_d2": 0.15730326366459854,
+     "ill_cond": false,
+     "N": 6,
+     "n": 4,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.005196094512939453
+    },
+    {
+     "E": 0.036727269879642366,
+     "cond": 50.60455548548501,
+     "rank_def": 0,
+     "E_d1": 0.12096150440273643,
+     "E_d2": 0.15663366216186872,
+     "ill_cond": false,
+     "N": 9,
+     "n": 7,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.005917787551879883
+    },
+    {
+     "E": 0.005805625229257286,
+     "cond": 10.503041061506284,
+     "rank_def": 0,
+     "E_d1": 0.024817972221053766,
+     "E_d2": 0.06451060786625194,
+     "ill_cond": false,
+     "N": 12,
+     "n": 10,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.005409955978393555
+    },
+    {
+     "E": 0.0016783603836199406,
+     "cond": 8.653629476865111,
+     "rank_def": 0,
+     "E_d1": 0.010418037129158488,
+     "E_d2": 0.042562145271676684,
+     "ill_cond": false,
+     "N": 16,
+     "n": 14,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.006430864334106445
+    },
+    {
+     "E": 0.000564562803898269,
+     "cond": 8.032110940439647,
+     "rank_def": 0,
+     "E_d1": 0.005135780885853159,
+     "E_d2": 0.03037185710826783,
+     "ill_cond": false,
+     "N": 21,
+     "n": 19,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.0065097808837890625
+    },
+    {
+     "E": 0.00022325348183560798,
+     "cond": 7.718404692432507,
+     "rank_def": 0,
+     "E_d1": 0.002812049690396628,
+     "E_d2": 0.022725732162674327,
+     "ill_cond": false,
+     "N": 27,
+     "n": 25,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.007451057434082031
+    },
+    {
+     "E": 8.247802147969204e-05,
+     "cond": 7.494215125676123,
+     "rank_def": 0,
+     "E_d1": 0.0014655945655681064,
+     "E_d2": 0.016513704714204762,
+     "ill_cond": false,
+     "N": 36,
+     "n": 34,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.008430242538452148
+    },
+    {
+     "E": 3.192586484166528e-05,
+     "cond": 7.349543940997191,
+     "rank_def": 0,
+     "E_d1": 0.0007842383221930742,
+     "E_d2": 0.012140273821478675,
+     "ill_cond": false,
+     "N": 48,
+     "n": 46,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.007261037826538086
+    },
+    {
+     "E": 1.2729528913578845e-05,
+     "cond": 7.255399143921542,
+     "rank_def": 0,
+     "E_d1": 0.0004266276074715072,
+     "E_d2": 0.008966647737783396,
+     "ill_cond": false,
+     "N": 64,
+     "n": 62,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.010644912719726562
+    },
+    {
+     "E": 5.43137913650596e-06,
+     "cond": 7.201514841514341,
+     "rank_def": 0,
+     "E_d1": 0.00024233362432806612,
+     "E_d2": 0.006769747710675962,
+     "ill_cond": false,
+     "N": 84,
+     "n": 82,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.01167917251586914
+    },
+    {
+     "E": 2.29481027496425e-06,
+     "cond": 7.178806252854699,
+     "rank_def": 0,
+     "E_d1": 0.00013662847506795797,
+     "E_d2": 0.0050871332154086004,
+     "ill_cond": false,
+     "N": 111,
+     "n": 109,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.01309823989868164
+    },
+    {
+     "E": 1.4818812023461976e-06,
+     "cond": 7.180713433884011,
+     "rank_def": 0,
+     "E_d1": 0.00010212264856973336,
+     "E_d2": 0.004400002063952253,
+     "ill_cond": false,
+     "N": 128,
+     "n": 126,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.015785932540893555
+    },
+    {
+     "E": 9.705466584699535e-07,
+     "cond": 7.1926951722990236,
+     "rank_def": 0,
+     "E_d1": 7.703887099006434e-05,
+     "E_d2": 0.0038218251512793407,
+     "ill_cond": false,
+     "N": 147,
+     "n": 145,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.018497943878173828
+    },
+    {
+     "E": 4.1702275458693104e-07,
+     "cond": 7.261832886857207,
+     "rank_def": 0,
+     "E_d1": 4.389869256060306e-05,
+     "E_d2": 0.0028858226907951465,
+     "ill_cond": false,
+     "N": 194,
+     "n": 192,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.029195070266723633
+    },
+    {
+     "E": 1.7988436577403512e-07,
+     "cond": 7.405185285034304,
+     "rank_def": 0,
+     "E_d1": 2.5060344828773006e-05,
+     "E_d2": 0.002180943356402348,
+     "ill_cond": false,
+     "N": 256,
+     "n": 254,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.05,
+      5.25
+     ],
+     "t": 0.04173398017883301
+    }
+   ],
+   "wall": 0.19958186149597168,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.4717540431414404,
+     "p": 3.0326722947563955,
+     "forecast": 9,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 36,
+     "N_tol_strict": 36,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.4717540431414404,
+     "p": 3.0326722947563955,
+     "forecast": 34,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.4717540431414404,
+     "p": 3.0326722947563955,
+     "forecast": 146,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 3.4717540431414404,
+     "p": 3.0326722947563955,
+     "forecast": 657,
+     "forced_unreached": true
+    },
+    "E_d1@0.1": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 7,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 21,
+     "N_tol_strict": 21,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 15,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 43,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 130,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 401,
+     "forced_unreached": false
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 1.7528800599203165,
+     "p": 2.0161347914306345,
+     "forecast": 1252,
+     "forced_unreached": true
+    },
+    "E_d2@0.1": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 8,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": 64,
+     "N_tol_strict": 64,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 58,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 554,
+     "forced_unreached": false
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 5466,
+     "forced_unreached": true
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 54150,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5649319676328382,
+     "p": 1.0038910874166411,
+     "forecast": 536665,
+     "forced_unreached": true
+    }
+   },
+   "dense_n": {
+    "35:None": {
+     "E": 9.070748213046325e-05,
+     "cond": 7.511967919405684,
+     "rank_def": 0,
+     "E_d1": 0.0015599206698542751,
+     "E_d2": 0.01701791083901747,
+     "ill_cond": false,
+     "N": 35
+    },
+    "34:None": {
+     "E": 0.00010008162519354569,
+     "cond": 7.531050077253408,
+     "rank_def": 0,
+     "E_d1": 0.0016645033744323169,
+     "E_d2": 0.017593048833208294,
+     "ill_cond": false,
+     "N": 34
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "spec-0.05",
+   "key": "817ebfd83af4ecc3",
+   "records": [
+    {
+     "E": 0.06790269067935556,
+     "cond": 434.864417916339,
+     "rank_def": 0,
+     "E_d1": 0.1488073430335864,
+     "E_d2": 0.16931055712009338,
+     "ill_cond": false,
+     "N": 5,
+     "n": 3,
+     "L": 5,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.006112098693847656
+    },
+    {
+     "E": 0.04606953678560884,
+     "cond": 7.577592484956123,
+     "rank_def": 0,
+     "E_d1": 0.1256631596599066,
+     "E_d2": 0.15009043895369253,
+     "ill_cond": false,
+     "N": 6,
+     "n": 4,
+     "L": 6,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.005487680435180664
+    },
+    {
+     "E": 0.03259881602002091,
+     "cond": 18.801051524282304,
+     "rank_def": 0,
+     "E_d1": 0.10960431096795957,
+     "E_d2": 0.1449863208833273,
+     "ill_cond": false,
+     "N": 9,
+     "n": 7,
+     "L": 9,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.005527019500732422
+    },
+    {
+     "E": 0.005226519702504954,
+     "cond": 9.65551884085209,
+     "rank_def": 0,
+     "E_d1": 0.02292287141338158,
+     "E_d2": 0.06023845397782863,
+     "ill_cond": false,
+     "N": 12,
+     "n": 10,
+     "L": 12,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.0064890384674072266
+    },
+    {
+     "E": 0.0015654388515252136,
+     "cond": 8.39090832559238,
+     "rank_def": 0,
+     "E_d1": 0.009771521865122711,
+     "E_d2": 0.04017077524269571,
+     "ill_cond": false,
+     "N": 16,
+     "n": 14,
+     "L": 16,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.00538182258605957
+    },
+    {
+     "E": 0.0005329747350910417,
+     "cond": 7.895374340838963,
+     "rank_def": 0,
+     "E_d1": 0.004857429037960773,
+     "E_d2": 0.0288153513201048,
+     "ill_cond": false,
+     "N": 21,
+     "n": 19,
+     "L": 21,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.006298065185546875
+    },
+    {
+     "E": 0.00021174684465414336,
+     "cond": 7.63085974236912,
+     "rank_def": 0,
+     "E_d1": 0.002669209368619771,
+     "E_d2": 0.021604693389103084,
+     "ill_cond": false,
+     "N": 27,
+     "n": 25,
+     "L": 27,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.007633209228515625
+    },
+    {
+     "E": 7.842056304989509e-05,
+     "cond": 7.436685754399327,
+     "rank_def": 0,
+     "E_d1": 0.001393920331564425,
+     "E_d2": 0.01571929960885775,
+     "ill_cond": false,
+     "N": 36,
+     "n": 34,
+     "L": 36,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.0071828365325927734
+    },
+    {
+     "E": 3.0390994793150367e-05,
+     "cond": 7.30971391018412,
+     "rank_def": 0,
+     "E_d1": 0.000746617727107362,
+     "E_d2": 0.01156264922498427,
+     "ill_cond": false,
+     "N": 48,
+     "n": 46,
+     "L": 48,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.008834123611450195
+    },
+    {
+     "E": 1.2124716444178915e-05,
+     "cond": 7.226978070874451,
+     "rank_def": 0,
+     "E_d1": 0.0004063674520223547,
+     "E_d2": 0.00854328023083572,
+     "ill_cond": false,
+     "N": 64,
+     "n": 62,
+     "L": 64,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.008847951889038086
+    },
+    {
+     "E": 5.174848605236977e-06,
+     "cond": 7.180478363635701,
+     "rank_def": 0,
+     "E_d1": 0.00023088510904404236,
+     "E_d2": 0.006450987524437688,
+     "ill_cond": false,
+     "N": 84,
+     "n": 82,
+     "L": 84,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.01095724105834961
+    },
+    {
+     "E": 2.1867828497130835e-06,
+     "cond": 7.163132888876394,
+     "rank_def": 0,
+     "E_d1": 0.00013019328117836024,
+     "E_d2": 0.004847970077817827,
+     "ill_cond": false,
+     "N": 111,
+     "n": 109,
+     "L": 111,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.014274835586547852
+    },
+    {
+     "E": 1.4121957649542172e-06,
+     "cond": 7.167160381140299,
+     "rank_def": 0,
+     "E_d1": 9.73175908961054e-05,
+     "E_d2": 0.004193240237571272,
+     "ill_cond": false,
+     "N": 128,
+     "n": 126,
+     "L": 128,
+     "aux": true,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.015573978424072266
+    },
+    {
+     "E": 9.249409640682027e-07,
+     "cond": 7.18088369520715,
+     "rank_def": 0,
+     "E_d1": 7.341659146990169e-05,
+     "E_d2": 0.003642356219873138,
+     "ill_cond": false,
+     "N": 147,
+     "n": 145,
+     "L": 147,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.020952939987182617
+    },
+    {
+     "E": 3.9744560301714224e-07,
+     "cond": 7.252746643686574,
+     "rank_def": 0,
+     "E_d1": 4.183656884361291e-05,
+     "E_d2": 0.0027503379341780464,
+     "ill_cond": false,
+     "N": 194,
+     "n": 192,
+     "L": 194,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.027912139892578125
+    },
+    {
+     "E": 1.7144375125144764e-07,
+     "cond": 7.398031542039153,
+     "rank_def": 0,
+     "E_d1": 2.3883858501112747e-05,
+     "E_d2": 0.002078594534779371,
+     "ill_cond": false,
+     "N": 256,
+     "n": 254,
+     "L": 256,
+     "aux": false,
+     "th": [
+      0.95,
+      4.75
+     ],
+     "t": 0.0422210693359375
+    }
+   ],
+   "wall": 0.19973182678222656,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.2969678082817766,
+     "p": 3.0319506321149405,
+     "forecast": 9,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 36,
+     "N_tol_strict": 36,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.2969678082817766,
+     "p": 3.0319506321149405,
+     "forecast": 33,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 3.2969678082817766,
+     "p": 3.0319506321149405,
+     "forecast": 144,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 3.2969678082817766,
+     "p": 3.0319506321149405,
+     "forecast": 647,
+     "forced_unreached": true
+    },
+    "E_d1@0.1": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 7,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 16,
+     "N_tol_strict": 16,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 15,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 42,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 127,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 392,
+     "forced_unreached": false
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 1.6651837018673339,
+     "p": 2.015487606212813,
+     "forecast": 1224,
+     "forced_unreached": true
+    },
+    "E_d2@0.1": {
+     "N_tol": 12,
+     "N_tol_strict": 12,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 8,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": 64,
+     "N_tol_strict": 64,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 55,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 528,
+     "forced_unreached": false
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 5216,
+     "forced_unreached": true
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 51718,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.5375207106624282,
+     "p": 1.003558854228013,
+     "forecast": 512951,
+     "forced_unreached": true
+    }
+   },
+   "dense_n": {
+    "35:None": {
+     "E": 8.623076047160526e-05,
+     "cond": 7.4521921216774825,
+     "rank_def": 0,
+     "E_d1": 0.0014834292128211718,
+     "E_d2": 0.016197809284516265,
+     "ill_cond": false,
+     "N": 35
+    },
+    "34:None": {
+     "E": 9.512463665085814e-05,
+     "cond": 7.468837918591298,
+     "rank_def": 0,
+     "E_d1": 0.0015826466733761594,
+     "E_d2": 0.01674233491926335,
+     "ill_cond": false,
+     "N": 34
+    },
+    "33:None": {
+     "E": 0.00010529836418993793,
+     "cond": 7.486749208725163,
+     "rank_def": 0,
+     "E_d1": 0.001691283688885605,
+     "E_d2": 0.0172671276730854,
+     "ill_cond": false,
+     "N": 33
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "CB3",
+   "key": "b4cbcd670fbe5f36",
+   "records": [
+    {
+     "E": 0.5534536813234808,
+     "cond": 83.46153817107388,
+     "rank_def": 0,
+     "E_d1": 0.8931873794271848,
+     "E_d2": 1.016155121989958,
+     "ill_cond": false,
+     "N": 4,
+     "n": 1,
+     "L": 4,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0025289058685302734
+    },
+    {
+     "E": 0.4686005227291281,
+     "cond": 48.03321435315126,
+     "rank_def": 0,
+     "E_d1": 0.8501939479573427,
+     "E_d2": 1.0677081115051195,
+     "ill_cond": false,
+     "N": 5,
+     "n": 2,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.002090930938720703
+    },
+    {
+     "E": 0.3456229525364666,
+     "cond": 41.041182878441745,
+     "rank_def": 0,
+     "E_d1": 0.8991551956259151,
+     "E_d2": 1.1984168875920334,
+     "ill_cond": false,
+     "N": 6,
+     "n": 3,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0021152496337890625
+    },
+    {
+     "E": 0.16637110291497575,
+     "cond": 37.529696899234644,
+     "rank_def": 0,
+     "E_d1": 0.49471217977160625,
+     "E_d2": 0.7180570353616775,
+     "ill_cond": false,
+     "N": 9,
+     "n": 6,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0036509037017822266
+    },
+    {
+     "E": 0.04324149964698679,
+     "cond": 37.444570421540966,
+     "rank_def": 0,
+     "E_d1": 0.17309629853437747,
+     "E_d2": 0.37096466331380684,
+     "ill_cond": false,
+     "N": 12,
+     "n": 9,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0034220218658447266
+    },
+    {
+     "E": 0.005788896638398265,
+     "cond": 37.637033793184074,
+     "rank_def": 0,
+     "E_d1": 0.041310669791004,
+     "E_d2": 0.15185006707059706,
+     "ill_cond": false,
+     "N": 16,
+     "n": 13,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.005265951156616211
+    },
+    {
+     "E": 0.0011746349206296091,
+     "cond": 37.784171485947596,
+     "rank_def": 0,
+     "E_d1": 0.011505185025770045,
+     "E_d2": 0.06315217877020066,
+     "ill_cond": false,
+     "N": 21,
+     "n": 18,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.006164073944091797
+    },
+    {
+     "E": 0.00032313153124298856,
+     "cond": 37.87557557434116,
+     "rank_def": 0,
+     "E_d1": 0.004141539976358874,
+     "E_d2": 0.0310758018364653,
+     "ill_cond": false,
+     "N": 27,
+     "n": 24,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0062901973724365234
+    },
+    {
+     "E": 8.307192700869288e-05,
+     "cond": 37.959330620377116,
+     "rank_def": 0,
+     "E_d1": 0.0014569185424779705,
+     "E_d2": 0.015044520879390528,
+     "ill_cond": false,
+     "N": 36,
+     "n": 33,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.010001182556152344
+    },
+    {
+     "E": 2.3050918302021157e-05,
+     "cond": 38.05285818764331,
+     "rank_def": 0,
+     "E_d1": 0.0005528722093663935,
+     "E_d2": 0.007703185027731847,
+     "ill_cond": false,
+     "N": 48,
+     "n": 45,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.012823820114135742
+    },
+    {
+     "E": 6.701022105000017e-06,
+     "cond": 38.19165016794043,
+     "rank_def": 0,
+     "E_d1": 0.00021869233379677322,
+     "E_d2": 0.004077320857531391,
+     "ill_cond": false,
+     "N": 64,
+     "n": 61,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.01703810691833496
+    },
+    {
+     "E": 2.140853875344875e-06,
+     "cond": 38.41037502639683,
+     "rank_def": 0,
+     "E_d1": 9.302222694305967e-05,
+     "E_d2": 0.002276655785966159,
+     "ill_cond": false,
+     "N": 84,
+     "n": 81,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.021612882614135742
+    },
+    {
+     "E": 6.763532372260794e-07,
+     "cond": 38.80002646458994,
+     "rank_def": 0,
+     "E_d1": 3.925294881621015e-05,
+     "E_d2": 0.0012683433556030168,
+     "ill_cond": false,
+     "N": 111,
+     "n": 108,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.027950048446655273
+    },
+    {
+     "E": 3.7702603531669323e-07,
+     "cond": 39.10550708275261,
+     "rank_def": 0,
+     "E_d1": 2.534058410368754e-05,
+     "E_d2": 0.0009476310475700646,
+     "ill_cond": false,
+     "N": 128,
+     "n": 125,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.031036853790283203
+    },
+    {
+     "E": 2.142254369073805e-07,
+     "cond": 39.50541278869941,
+     "rank_def": 0,
+     "E_d1": 1.659511924859522e-05,
+     "E_d2": 0.0007090222469243065,
+     "ill_cond": false,
+     "N": 147,
+     "n": 144,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.037693023681640625
+    },
+    {
+     "E": 6.935690105732129e-08,
+     "cond": 40.77881966978621,
+     "rank_def": 0,
+     "E_d1": 7.131513669872613e-06,
+     "E_d2": 0.00040175842623157765,
+     "ill_cond": false,
+     "N": 194,
+     "n": 191,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.05495405197143555
+    },
+    {
+     "E": 2.2583072265974183e-08,
+     "cond": 43.20066785339699,
+     "rank_def": 0,
+     "E_d1": 3.0773373811678207e-06,
+     "E_d2": 0.0002282747662524137,
+     "ill_cond": false,
+     "N": 256,
+     "n": 253,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0794379711151123
+    }
+   ],
+   "wall": 0.3241269588470459,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 16,
+     "N_tol_strict": 16,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 97.1008146327367,
+     "p": 4.011069373548349,
+     "forecast": 13,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 36,
+     "N_tol_strict": 36,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 97.1008146327367,
+     "p": 4.011069373548349,
+     "forecast": 35,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": 111,
+     "N_tol_strict": 111,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 97.1008146327367,
+     "p": 4.011069373548349,
+     "forecast": 102,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 97.1008146327367,
+     "p": 4.011069373548349,
+     "forecast": 312,
+     "forced_unreached": false
+    },
+    "E_d1@0.1": {
+     "N_tol": 16,
+     "N_tol_strict": 16,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 11,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 27,
+     "N_tol_strict": 27,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 21,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 40,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": 84,
+     "N_tol_strict": 84,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 83,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": 194,
+     "N_tol_strict": 194,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 174,
+     "forced_unreached": false
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 50.48202395922567,
+     "p": 3.0040965507952224,
+     "forecast": 370,
+     "forced_unreached": false
+    },
+    "E_d2@0.1": {
+     "N_tol": 21,
+     "N_tol_strict": 21,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 16,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 43,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": 147,
+     "N_tol_strict": 147,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 125,
+     "forced_unreached": false
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 381,
+     "forced_unreached": false
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 1175,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 17.4433508501207,
+     "p": 2.033940707258984,
+     "forecast": 3638,
+     "forced_unreached": true
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "CHEB",
+   "key": "549321e746d8a2f5",
+   "records": [
+    {
+     "E": 0.5534536813234807,
+     "cond": 2.4360962348592,
+     "rank_def": 0,
+     "E_d1": 0.893187379427185,
+     "E_d2": 1.016155121989958,
+     "ill_cond": false,
+     "N": 4,
+     "n": 3,
+     "L": 4,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0015971660614013672
+    },
+    {
+     "E": 0.4504031810996589,
+     "cond": 2.4985745813011935,
+     "rank_def": 0,
+     "E_d1": 0.8668326034409457,
+     "E_d2": 1.1083168189400727,
+     "ill_cond": false,
+     "N": 5,
+     "n": 4,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0024809837341308594
+    },
+    {
+     "E": 0.37071566909770587,
+     "cond": 2.9060293763736342,
+     "rank_def": 0,
+     "E_d1": 0.9866097956067205,
+     "E_d2": 1.3221960370408357,
+     "ill_cond": false,
+     "N": 6,
+     "n": 5,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0023717880249023438
+    },
+    {
+     "E": 0.17421118130294866,
+     "cond": 3.355609463621871,
+     "rank_def": 0,
+     "E_d1": 0.5927021562191662,
+     "E_d2": 1.2790458978265193,
+     "ill_cond": false,
+     "N": 9,
+     "n": 8,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.003099203109741211
+    },
+    {
+     "E": 0.018473377141685936,
+     "cond": 4.007893420351021,
+     "rank_def": 0,
+     "E_d1": 0.1351109550216583,
+     "E_d2": 0.5930946736102586,
+     "ill_cond": false,
+     "N": 12,
+     "n": 11,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.003990888595581055
+    },
+    {
+     "E": 0.0009054406449782911,
+     "cond": 4.603780291486315,
+     "rank_def": 0,
+     "E_d1": 0.009259368696322448,
+     "E_d2": 0.06148964522469982,
+     "ill_cond": false,
+     "N": 16,
+     "n": 15,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.004575014114379883
+    },
+    {
+     "E": 1.2521128678713087e-06,
+     "cond": 5.166150573973627,
+     "rank_def": 0,
+     "E_d1": 2.011813249465544e-05,
+     "E_d2": 0.0002321756232225788,
+     "ill_cond": false,
+     "N": 21,
+     "n": 20,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.005572080612182617
+    },
+    {
+     "E": 1.96602218233979e-10,
+     "cond": 5.9024456426177725,
+     "rank_def": 0,
+     "E_d1": 4.939387025250971e-09,
+     "E_d2": 9.351405062158282e-08,
+     "ill_cond": false,
+     "N": 27,
+     "n": 26,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0073087215423583984
+    },
+    {
+     "E": 2.8564248876133142e-15,
+     "cond": 7.053040286845097,
+     "rank_def": 0,
+     "E_d1": 1.0204928645420279e-13,
+     "E_d2": 2.256091256461099e-12,
+     "ill_cond": false,
+     "N": 36,
+     "n": 35,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.009391069412231445
+    },
+    {
+     "E": 1.2455810677129017e-15,
+     "cond": 8.741657098138075,
+     "rank_def": 0,
+     "E_d1": 7.299160688617782e-14,
+     "E_d2": 2.5523135243848536e-12,
+     "ill_cond": false,
+     "N": 48,
+     "n": 47,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0129852294921875
+    },
+    {
+     "E": 1.7552137328070743e-15,
+     "cond": 12.99729717808816,
+     "rank_def": 0,
+     "E_d1": 8.060447672765909e-14,
+     "E_d2": 6.8088427389321565e-12,
+     "ill_cond": false,
+     "N": 64,
+     "n": 63,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.01743006706237793
+    },
+    {
+     "E": 2.6929495858885502e-15,
+     "cond": 32.491956950997,
+     "rank_def": 0,
+     "E_d1": 3.276009526190749e-13,
+     "E_d2": 3.5974473399481885e-11,
+     "ill_cond": false,
+     "N": 84,
+     "n": 83,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.023602962493896484
+    },
+    {
+     "E": 4.774701314884474e-15,
+     "cond": 280.0868329205856,
+     "rank_def": 0,
+     "E_d1": 1.7009904263227713e-12,
+     "E_d2": 2.6472473873212983e-10,
+     "ill_cond": false,
+     "N": 111,
+     "n": 110,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0315401554107666
+    },
+    {
+     "E": 3.190776174750899e-13,
+     "cond": 1733.4377405257073,
+     "rank_def": 0,
+     "E_d1": 1.3190443421098355e-10,
+     "E_d2": 2.2092400372266638e-08,
+     "ill_cond": false,
+     "N": 128,
+     "n": 127,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.04028916358947754
+    },
+    {
+     "E": 2.0556388706952184e-13,
+     "cond": 19157.153300507336,
+     "rank_def": 0,
+     "E_d1": 9.058362048416277e-11,
+     "E_d2": 1.6746398605474464e-08,
+     "ill_cond": false,
+     "N": 147,
+     "n": 146,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.04312396049499512
+    },
+    {
+     "E": 3.8287214669934856e-10,
+     "cond": 38347747.24407376,
+     "rank_def": 0,
+     "E_d1": 1.8601865754424963e-07,
+     "E_d2": 3.958004162257578e-05,
+     "ill_cond": false,
+     "N": 194,
+     "n": 193,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.059179067611694336
+    },
+    {
+     "E": 0.05239095881702396,
+     "cond": 29630666371291.113,
+     "rank_def": 2,
+     "E_d1": 28.018385033569448,
+     "E_d2": 6789.850287047014,
+     "ill_cond": true,
+     "N": 256,
+     "n": 255,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0952451229095459
+    }
+   ],
+   "wall": 0.3638269901275635,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 16,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": 21,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@1e-06": {
+     "N_tol": 27,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@1e-08": {
+     "N_tol": 27,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.1": {
+     "N_tol": 16,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": 16,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.001": {
+     "N_tol": 21,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.0001": {
+     "N_tol": 21,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@1e-05": {
+     "N_tol": 27,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@1e-06": {
+     "N_tol": 27,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.1": {
+     "N_tol": 16,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.01": {
+     "N_tol": 21,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.001": {
+     "N_tol": 21,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@0.0001": {
+     "N_tol": 27,
+     "N_tol_strict": null,
+     "unreached": null,
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "ill_cond",
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "ill_cond",
+     "ill_cond": true,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "RBF",
+   "key": "00d122169527170c",
+   "records": [
+    {
+     "E": 0.627262594804607,
+     "cond": 6.256544788087706,
+     "rank_def": 0,
+     "E_d1": 0.9819458683162556,
+     "E_d2": 0.9922514622370365,
+     "ill_cond": false,
+     "N": 4,
+     "n": 4,
+     "L": 4,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.003050088882446289
+    },
+    {
+     "E": 0.576619043983997,
+     "cond": 6.782591668981376,
+     "rank_def": 0,
+     "E_d1": 0.9350177181796668,
+     "E_d2": 0.9715012411978345,
+     "ill_cond": false,
+     "N": 5,
+     "n": 5,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.001894235610961914
+    },
+    {
+     "E": 0.46747654381815124,
+     "cond": 7.118965786514665,
+     "rank_def": 0,
+     "E_d1": 0.8036358928521644,
+     "E_d2": 0.8868755446470278,
+     "ill_cond": false,
+     "N": 6,
+     "n": 6,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0021567344665527344
+    },
+    {
+     "E": 0.10004289437470501,
+     "cond": 7.637105294198504,
+     "rank_def": 0,
+     "E_d1": 0.3384098372585505,
+     "E_d2": 0.4033106506593975,
+     "ill_cond": false,
+     "N": 9,
+     "n": 9,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.002747058868408203
+    },
+    {
+     "E": 0.026729491197966585,
+     "cond": 7.8686242163225035,
+     "rank_def": 0,
+     "E_d1": 0.13806312756787031,
+     "E_d2": 0.23443631465344397,
+     "ill_cond": false,
+     "N": 12,
+     "n": 12,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0037841796875
+    },
+    {
+     "E": 0.004621288861453664,
+     "cond": 8.026311717470241,
+     "rank_def": 0,
+     "E_d1": 0.0366748711182039,
+     "E_d2": 0.095251257886393,
+     "ill_cond": false,
+     "N": 16,
+     "n": 16,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.004384040832519531
+    },
+    {
+     "E": 0.007603644862206911,
+     "cond": 8.128500604613647,
+     "rank_def": 0,
+     "E_d1": 0.08147474641659783,
+     "E_d2": 0.2627335522731608,
+     "ill_cond": false,
+     "N": 21,
+     "n": 21,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0053250789642333984
+    },
+    {
+     "E": 0.009569468293246418,
+     "cond": 8.194490340462611,
+     "rank_def": 0,
+     "E_d1": 0.1342336741338009,
+     "E_d2": 0.5668094985043021,
+     "ill_cond": false,
+     "N": 27,
+     "n": 27,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.004851102828979492
+    },
+    {
+     "E": 0.010007146730332336,
+     "cond": 8.24635164158168,
+     "rank_def": 0,
+     "E_d1": 0.1900878843248885,
+     "E_d2": 1.0870907801089953,
+     "ill_cond": false,
+     "N": 36,
+     "n": 36,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.007297039031982422
+    },
+    {
+     "E": 0.009583660830028776,
+     "cond": 8.280507232400037,
+     "rank_def": 0,
+     "E_d1": 0.24518709468899977,
+     "E_d2": 1.8863466729252998,
+     "ill_cond": false,
+     "N": 48,
+     "n": 48,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.00801992416381836
+    },
+    {
+     "E": 0.008828460394558294,
+     "cond": 8.302581867624895,
+     "rank_def": 0,
+     "E_d1": 0.3030818347587599,
+     "E_d2": 3.1215170685898905,
+     "ill_cond": false,
+     "N": 64,
+     "n": 64,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.01269221305847168
+    },
+    {
+     "E": 0.008028241419407417,
+     "cond": 8.31594835572881,
+     "rank_def": 0,
+     "E_d1": 0.36302596947635996,
+     "E_d2": 4.908115574045966,
+     "ill_cond": false,
+     "N": 84,
+     "n": 84,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.01544809341430664
+    },
+    {
+     "E": 0.007223239050796434,
+     "cond": 8.324629063388299,
+     "rank_def": 0,
+     "E_d1": 0.4322865768962578,
+     "E_d2": 7.697923151151138,
+     "ill_cond": false,
+     "N": 111,
+     "n": 111,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.022355079650878906
+    },
+    {
+     "E": 0.006834504285845405,
+     "cond": 8.32770061107067,
+     "rank_def": 0,
+     "E_d1": 0.47165958937278246,
+     "E_d2": 9.655427389263092,
+     "ill_cond": false,
+     "N": 128,
+     "n": 128,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.023686885833740234
+    },
+    {
+     "E": 0.0064767997833015,
+     "cond": 8.330031600689116,
+     "rank_def": 0,
+     "E_d1": 0.5130102937850954,
+     "E_d2": 12.012055816721034,
+     "ill_cond": false,
+     "N": 147,
+     "n": 147,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.02918410301208496
+    },
+    {
+     "E": 0.005828148339428568,
+     "cond": 8.33327659643234,
+     "rank_def": 0,
+     "E_d1": 0.6070924473474089,
+     "E_d2": 18.539874133693687,
+     "ill_cond": false,
+     "N": 194,
+     "n": 194,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.03867793083190918
+    },
+    {
+     "E": 0.005284238558997975,
+     "cond": 8.33523003879514,
+     "rank_def": 0,
+     "E_d1": 0.7202599663973426,
+     "E_d2": 28.499940062336083,
+     "ill_cond": false,
+     "N": 256,
+     "n": 256,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.05791521072387695
+    }
+   ],
+   "wall": 0.2435169219970703,
+   "summary": {
+    "E@0.01": {
+     "N_tol": 48,
+     "N_tol_strict": 48,
+     "unreached": null,
+     "ill_cond": false,
+     "C": 0.04101594200116285,
+     "p": 0.3693251651894334,
+     "forecast": 46,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.04101594200116285,
+     "p": 0.3693251651894334,
+     "forecast": 11883330,
+     "forced_unreached": true
+    },
+    "E@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.04101594200116285,
+     "p": 0.3693251651894334,
+     "forecast": 3091863696509,
+     "forced_unreached": true
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.04101594200116285,
+     "p": 0.3693251651894334,
+     "forecast": 804456488215967104,
+     "forced_unreached": true
+    },
+    "E_d1@0.1": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E_d1@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.1": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    }
+   }
+  },
+  {
+   "target": "ET:1,5",
+   "par": "FOURIER",
+   "key": "b782244767a10417",
+   "records": [
+    {
+     "E": 0.6572796606367242,
+     "cond": 1.4142135623730951,
+     "rank_def": 0,
+     "E_d1": 0.9927542196635458,
+     "E_d2": 0.998069431771705,
+     "ill_cond": false,
+     "N": 3,
+     "n": 1,
+     "L": 4,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0025551319122314453
+    },
+    {
+     "E": 0.6215320279574719,
+     "cond": 1.414213562373095,
+     "rank_def": 0,
+     "E_d1": 0.945318141026099,
+     "E_d2": 0.9745830417379905,
+     "ill_cond": false,
+     "N": 5,
+     "n": 2,
+     "L": 5,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.003030061721801758
+    },
+    {
+     "E": 0.6215320279574719,
+     "cond": 1.414213562373095,
+     "rank_def": 0,
+     "E_d1": 0.945318141026099,
+     "E_d2": 0.9745830417379905,
+     "ill_cond": false,
+     "N": 5,
+     "n": 2,
+     "L": 6,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.002485990524291992
+    },
+    {
+     "E": 0.3000517657622168,
+     "cond": 1.4142135623730956,
+     "rank_def": 0,
+     "E_d1": 0.6215589140012636,
+     "E_d2": 0.6614029833350552,
+     "ill_cond": false,
+     "N": 9,
+     "n": 4,
+     "L": 9,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.0023589134216308594
+    },
+    {
+     "E": 0.24631925944871483,
+     "cond": 1.4142135623730954,
+     "rank_def": 0,
+     "E_d1": 0.6461525491936984,
+     "E_d2": 0.7062061407149469,
+     "ill_cond": false,
+     "N": 11,
+     "n": 5,
+     "L": 12,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.002825021743774414
+    },
+    {
+     "E": 0.19518944091298748,
+     "cond": 1.4142135623730956,
+     "rank_def": 0,
+     "E_d1": 0.7307414854050791,
+     "E_d2": 0.9478214283769927,
+     "ill_cond": false,
+     "N": 15,
+     "n": 7,
+     "L": 16,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.004318952560424805
+    },
+    {
+     "E": 0.15878765743297313,
+     "cond": 1.4142135623730956,
+     "rank_def": 0,
+     "E_d1": 0.8561979479761106,
+     "E_d2": 1.4757653802230006,
+     "ill_cond": false,
+     "N": 21,
+     "n": 10,
+     "L": 21,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.005150318145751953
+    },
+    {
+     "E": 0.13813526646783747,
+     "cond": 1.4142135623730963,
+     "rank_def": 0,
+     "E_d1": 0.9686695680139629,
+     "E_d2": 2.1166044303045735,
+     "ill_cond": false,
+     "N": 27,
+     "n": 13,
+     "L": 27,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.005083322525024414
+    },
+    {
+     "E": 0.12049121926601408,
+     "cond": 1.4142135623730965,
+     "rank_def": 0,
+     "E_d1": 1.1023701288114698,
+     "E_d2": 3.1012303176320146,
+     "ill_cond": false,
+     "N": 35,
+     "n": 17,
+     "L": 36,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.00716400146484375
+    },
+    {
+     "E": 0.10373455950502743,
+     "cond": 1.4142135623730965,
+     "rank_def": 0,
+     "E_d1": 1.2784256774301301,
+     "E_d2": 4.809219475219172,
+     "ill_cond": false,
+     "N": 47,
+     "n": 23,
+     "L": 48,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.008781194686889648
+    },
+    {
+     "E": 0.08974171088876975,
+     "cond": 1.4142135623730971,
+     "rank_def": 0,
+     "E_d1": 1.482775736006351,
+     "E_d2": 7.454189471853143,
+     "ill_cond": false,
+     "N": 63,
+     "n": 31,
+     "L": 64,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.012362003326416016
+    },
+    {
+     "E": 0.07852433063989833,
+     "cond": 1.4142135623730967,
+     "rank_def": 0,
+     "E_d1": 1.7064417957091076,
+     "E_d2": 11.271234564793074,
+     "ill_cond": false,
+     "N": 83,
+     "n": 41,
+     "L": 84,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.01731085777282715
+    },
+    {
+     "E": 0.0684053936594326,
+     "cond": 1.4142135623730983,
+     "rank_def": 0,
+     "E_d1": 1.9813516451547837,
+     "E_d2": 17.446591188629096,
+     "ill_cond": false,
+     "N": 111,
+     "n": 55,
+     "L": 111,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.024615049362182617
+    },
+    {
+     "E": 0.06423813803706843,
+     "cond": 1.4142135623730976,
+     "rank_def": 0,
+     "E_d1": 2.1244680234862368,
+     "E_d2": 21.368250798373275,
+     "ill_cond": false,
+     "N": 127,
+     "n": 63,
+     "L": 128,
+     "aux": true,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.03168988227844238
+    },
+    {
+     "E": 0.06004958669586145,
+     "cond": 1.4142135623730976,
+     "rank_def": 0,
+     "E_d1": 2.2927690373050362,
+     "E_d2": 26.64150756560642,
+     "ill_cond": false,
+     "N": 147,
+     "n": 73,
+     "L": 147,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.034124135971069336
+    },
+    {
+     "E": 0.05310648054506024,
+     "cond": 1.4142135623731023,
+     "rank_def": 0,
+     "E_d1": 2.647046013268347,
+     "E_d2": 40.2230149041163,
+     "ill_cond": false,
+     "N": 193,
+     "n": 96,
+     "L": 194,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.04236292839050293
+    },
+    {
+     "E": 0.04703496083564446,
+     "cond": 1.4142135623731047,
+     "rank_def": 0,
+     "E_d1": 3.076359621829552,
+     "E_d2": 61.48748745680276,
+     "ill_cond": false,
+     "N": 255,
+     "n": 127,
+     "L": 256,
+     "aux": false,
+     "th": [
+      1.0,
+      5.0
+     ],
+     "t": 0.06497883796691895
+    }
+   ],
+   "wall": 0.2712409496307373,
+   "summary": {
+    "E@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.4530226432168222,
+     "p": 0.4714654853190717,
+     "forecast": null,
+     "forced_unreached": false
+    },
+    "E@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.4530226432168222,
+     "p": 0.4714654853190717,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.4530226432168222,
+     "p": 0.4714654853190717,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E@1e-08": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": 0.4530226432168222,
+     "p": 0.4714654853190717,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.1": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d1@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.1": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.01": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@0.0001": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@1e-05": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    },
+    "E_d2@1e-06": {
+     "N_tol": null,
+     "N_tol_strict": null,
+     "unreached": "expressivity",
+     "ill_cond": false,
+     "C": null,
+     "p": null,
+     "forecast": null,
+     "forced_unreached": true
+    }
+   }
+  }
+ ],
+ "censor": [
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 84,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E@1e-08",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 147,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d1@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 64,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "B",
+   "metric": "E_d2@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E@1e-08",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d1@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "RBF",
+   "metric": "E_d2@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 36,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 111,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E@1e-08",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 84,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 194,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d1@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 147,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CB3",
+   "metric": "E_d2@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E@1e-08",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d1@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@0.1",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 16,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@0.01",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@0.001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 21,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@0.0001",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": 27,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@1e-05",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec",
+   "X": "CHEB",
+   "metric": "E_d2@1e-06",
+   "role": "upper",
+   "N_s": 5,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E@0.0001",
+   "role": "hyp",
+   "N_s": 36,
+   "N_x": 84,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ],
+   "dense": [
+    35,
+    70
+   ],
+   "outcome_scan": "WIN"
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E@1e-06",
+   "role": "hyp",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 21,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 147,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 64,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "B",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E@0.0001",
+   "role": "hyp",
+   "N_s": 36,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E@1e-06",
+   "role": "hyp",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 21,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "RBF",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E@0.0001",
+   "role": "A-4",
+   "N_s": 36,
+   "N_x": 36,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E@1e-06",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 111,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 21,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 48,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 84,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 194,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": 48,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 147,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CB3",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E@0.0001",
+   "role": "A-4",
+   "N_s": 36,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E@1e-06",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 21,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec+0.05",
+   "X": "CHEB",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E@0.0001",
+   "role": "hyp",
+   "N_s": 36,
+   "N_x": 84,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ],
+   "dense": [
+    34,
+    70
+   ],
+   "outcome_scan": "WIN"
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E@1e-06",
+   "role": "hyp",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 16,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 147,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 64,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "B",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 48,
+   "outcome": "WIN",
+   "excl": null,
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E@0.0001",
+   "role": "hyp",
+   "N_s": 36,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E@1e-06",
+   "role": "hyp",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 16,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": null,
+   "outcome": "WIN",
+   "excl": "ceiling",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "ceiling",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "RBF",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E@0.0001",
+   "role": "A-4",
+   "N_s": 36,
+   "N_x": 36,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E@1e-06",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 111,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 16,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 48,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 84,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 194,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": 48,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 147,
+   "outcome": "A-4",
+   "excl": null,
+   "outcome_strict": "A-4",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CB3",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": "both_fu",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    true
+   ],
+   "ill": [
+    false,
+    false
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E@0.01",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E@0.0001",
+   "role": "A-4",
+   "N_s": 36,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E@1e-06",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E@1e-08",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.01",
+   "role": "A-4",
+   "N_s": 16,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.001",
+   "role": "A-4",
+   "N_s": 48,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@0.0001",
+   "role": "A-4",
+   "N_s": 147,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d1@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.1",
+   "role": "A-4",
+   "N_s": 12,
+   "N_x": 16,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.01",
+   "role": "A-4",
+   "N_s": 64,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "WIN",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 21,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    false,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@0.0001",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": 27,
+   "outcome": "A-4",
+   "excl": "ill_cond_rule",
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@1e-05",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  },
+  {
+   "target": "ET:1,5",
+   "spec": "spec-0.05",
+   "X": "CHEB",
+   "metric": "E_d2@1e-06",
+   "role": "A-4",
+   "N_s": null,
+   "N_x": null,
+   "outcome": "not_comparable",
+   "excl": null,
+   "outcome_strict": "not_comparable",
+   "fu": [
+    true,
+    false
+   ],
+   "ill": [
+    false,
+    true
+   ]
+  }
+ ]
+}

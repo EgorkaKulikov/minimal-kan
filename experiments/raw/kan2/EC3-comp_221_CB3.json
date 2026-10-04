@@ -1,0 +1,622 @@
+{
+ "exp": "EC3",
+ "part": "comp_221_CB3",
+ "records": [
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 1,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.6112449294006819,
+   "loss_final": 2.146883073420392e-06,
+   "n_step_calls": 25,
+   "E": 0.0024547301620452687,
+   "E_inf": 0.009983304052562052,
+   "E_dx": 0.016543277856730886,
+   "E_dy": 0.023546529983954564,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.20024578963907494,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.20024578963907494
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.06659205211977576,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 68.27697661916794,
+   "success": false,
+   "t_sec": 8.712339878082275,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 1,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 2,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.9987470213783656,
+   "loss_final": 2.968060174734278e-07,
+   "n_step_calls": 25,
+   "E": 0.0008666567035354164,
+   "E_inf": 0.002960190182388027,
+   "E_dx": 0.008364287863847424,
+   "E_dy": 0.00949698826699229,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.009734583466094803,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.009734583466094803
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.02197760503998283,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 3.319160562176423,
+   "success": true,
+   "t_sec": 7.965253829956055,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 2,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 3,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.727845660644191,
+   "loss_final": 1.8984613725462458e-06,
+   "n_step_calls": 25,
+   "E": 0.0022926124647003688,
+   "E_inf": 0.008706192001440119,
+   "E_dx": 0.01566310359523063,
+   "E_dy": 0.026486291550216184,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.18670817879225696,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.18670817879225696
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.06329115173007548,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 63.66111357938286,
+   "success": false,
+   "t_sec": 8.134964942932129,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 3,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 4,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.9274881633230316,
+   "loss_final": 1.0184348441271657e-06,
+   "n_step_calls": 25,
+   "E": 0.001643032106944804,
+   "E_inf": 0.004348799465689612,
+   "E_dx": 0.013344794544184845,
+   "E_dy": 0.017232850518637138,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.013959814388322165,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.013959814388322165
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.027926320023401882,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 4.759820030759873,
+   "success": false,
+   "t_sec": 8.610578060150146,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 4,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 5,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.7913582203861266,
+   "loss_final": 8.627974179907568e-07,
+   "n_step_calls": 25,
+   "E": 0.0015289328845445353,
+   "E_inf": 0.006056381366584645,
+   "E_dx": 0.012866685839370043,
+   "E_dy": 0.017620081147593707,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.027351355075124505,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.027351355075124505
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.016912067215247052,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 9.325878133731448,
+   "success": false,
+   "t_sec": 8.0139319896698,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 5,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 6,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.8928156665379783,
+   "loss_final": 5.102894595436303e-06,
+   "n_step_calls": 25,
+   "E": 0.0038522498999094823,
+   "E_inf": 0.013945114383867127,
+   "E_dx": 0.026526066485985735,
+   "E_dy": 0.03752146526294824,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.02524792859285081,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.02524792859285081
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.07379770909183433,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 8.608681527454761,
+   "success": false,
+   "t_sec": 8.11918330192566,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 6,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 7,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.6149177610636485,
+   "loss_final": 6.109423646188994e-07,
+   "n_step_calls": 25,
+   "E": 0.0012580949617375804,
+   "E_inf": 0.004320399161381592,
+   "E_dx": 0.011162614130915747,
+   "E_dy": 0.012625489685683422,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.018091446315285496,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.018091446315285496
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.00800400782844467,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 6.1685654380153,
+   "success": false,
+   "t_sec": 8.248242855072021,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 7,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 8,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.7307286419328645,
+   "loss_final": 1.0092652876134143e-06,
+   "n_step_calls": 25,
+   "E": 0.0016359091718255725,
+   "E_inf": 0.005303495793247477,
+   "E_dx": 0.013702185219678148,
+   "E_dy": 0.018847118479714004,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.02855554650159038,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.02855554650159038
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.0144076001492985,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 9.736466291504975,
+   "success": false,
+   "t_sec": 8.241381883621216,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 8,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 9,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.8452426288707645,
+   "loss_final": 9.220196848806059e-07,
+   "n_step_calls": 25,
+   "E": 0.001583217565580778,
+   "E_inf": 0.003998342311762862,
+   "E_dx": 0.013665125336246425,
+   "E_dy": 0.015966324553539538,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.028587190904588933,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.028587190904588933
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.02460510499343599,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 9.747255952389002,
+   "success": false,
+   "t_sec": 8.132252931594849,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 9,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  },
+  {
+   "exp": "EC3",
+   "target": "comp",
+   "arch": "[2,2,1]",
+   "variant": "CB3",
+   "delta": 0.0,
+   "seed": 10,
+   "replicate_kind": "seeds",
+   "status": "ok",
+   "error": null,
+   "D_init": 0.9262085916227071,
+   "loss_final": 1.3631102996237067e-06,
+   "n_step_calls": 25,
+   "E": 0.0019217606530936785,
+   "E_inf": 0.005709445658679375,
+   "E_dx": 0.014153799204516085,
+   "E_dy": 0.020741505913032494,
+   "n_params": 60,
+   "oor_frac": 0.0,
+   "D": 0.03839544353417189,
+   "S_star": "A",
+   "D_by_S": {
+    "A": 0.03839544353417189
+   },
+   "dead_input": false,
+   "t_unchecked": false,
+   "D_2": 0.01687942261126128,
+   "D_floor": 0.0029328450021446663,
+   "D_floor_by_S": {
+    "A": 0.0029328450021446663
+   },
+   "q": 13.091535183787386,
+   "success": false,
+   "t_sec": 8.426567077636719,
+   "t_kind": "wall_clock",
+   "arch_key": "221",
+   "seed_key": 10,
+   "interval2": [
+    -2.7263459887044097,
+    2.744112822067423
+   ]
+  }
+ ],
+ "protocol": {
+  "torch_num_threads": 2,
+  "stochastic": true,
+  "noise_floor": 1e-13,
+  "mode": "a",
+  "loss": "MSE on training points",
+  "n_tr": 2000,
+  "seed_data": 12345,
+  "n_test": "101x101",
+  "adam_steps": 3000,
+  "adam_lr": 0.001,
+  "lbfgs": {
+   "lr": 1.0,
+   "max_iter": 20,
+   "max_eval": 25,
+   "history_size": 100,
+   "tolerance_grad": 0.0,
+   "tolerance_change": 0.0,
+   "line_search_fn": "strong_wolfe"
+  },
+  "lbfgs_step_calls": 25,
+  "init_std": 0.1,
+  "intervals_quadratic": 8,
+  "intervals_cubic": 7,
+  "coeffs_per_edge": 10,
+  "margin2": 0.2,
+  "budget": "x1",
+  "plan": "experiment-plan-EC-p3/p5 v4",
+  "ok_E": 0.001,
+  "npt": 2001,
+  "dead_rms": 1e-08,
+  "cheb_degree": 9,
+  "rbf_m": 10,
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ]
+ },
+ "stamp": {
+  "timestamp_utc": "2026-10-03T04:33:04+00:00",
+  "repo": {
+   "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "name": "Scientific Agents",
+   "head": "dd34f5b23d239fe6abc324631aa3ca14915f57a5",
+   "head_short": "dd34f5b",
+   "branch": "main",
+   "dirty": true,
+   "changed_paths": 10
+  },
+  "extra_repos": {},
+  "python": {
+   "version": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
+   "version_short": "3.12.4",
+   "executable": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.venv-kan/bin/python",
+   "implementation": "CPython"
+  },
+  "packages": {
+   "torch": "2.13.0",
+   "numpy": "2.5.2",
+   "sympy": "1.14.0"
+  },
+  "java": null,
+  "platform": {
+   "platform": "macOS-15.5-arm64-arm-64bit",
+   "machine": "arm64",
+   "processor": "arm",
+   "cpu_count": 8
+  },
+  "blas_threads": {
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "OPENBLAS_NUM_THREADS": "2",
+   "VECLIB_MAXIMUM_THREADS": "2",
+   "NUMEXPR_NUM_THREADS": "unset"
+  },
+  "files": [
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec3_common.py",
+    "size": 4048,
+    "sha256": "d8ac55935ad23958aa6a90fd183f295ea29e727eb53be3ed3cadb87cf968d08f"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec3_io.py",
+    "size": 2968,
+    "sha256": "ca7be68d6fe231597d2be37d5290d994075dac85db1018d78fc4cca0fa8862a3"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec3_nets.py",
+    "size": 4346,
+    "sha256": "b07efbf5048fb876ba5c1a3789cad9de20c5af64be966356bc048fc741af8405"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/run_ec3.py",
+    "size": 5173,
+    "sha256": "6cb22103108675ca0bfa64d64d531ee85a0ceef50a0bab66ea0a8b4d023affcd"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es5_models.py",
+    "size": 5016,
+    "sha256": "f36758b9bbcb0eb27051992f7d3ff275b17ddfb23f7770d92e22d5592ac04d2b"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es5_train.py",
+    "size": 5551,
+    "sha256": "4013a5c404b46d95634bdcbd580dabb8b3651e2e3d6895d1619adb378f6f9dac"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es5_problems.py",
+    "size": 4116,
+    "sha256": "18d5a336c8071becf663e9815d4e68ca6509d6f0da2c544f6fbf73f0bc8e8340"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/_phi.py",
+    "size": 2057,
+    "sha256": "b17e940a15a75f38edc8b7f07b82125615b89fe3bf66d47a94e2e00569afba42"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/basis.py",
+    "size": 5947,
+    "sha256": "45d2623f48ef45b4f22882ca1fb834538e47b8d8059f5f555b2df13562ef19fb"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/competitor_nets.py",
+    "size": 3828,
+    "sha256": "ee50cfa124c829d924cb4c75cca0e80bdccdd50db897431142d3855460d13368"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/competitors.py",
+    "size": 5660,
+    "sha256": "095330ef5762cb289e2b7287a12a871cd0fccfc02dac2c08b5598cd795b83822"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/edge_spec.py",
+    "size": 3438,
+    "sha256": "e4c090f0cf78f4eac1688340d62feb0d3240b7f49b95110fbb6cb27f9d48ca13"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/families.py",
+    "size": 11852,
+    "sha256": "bda91c44e7f3de730bcaa3aef0f2c1719adc9c8108f256f90bde2e7ad06e400d"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/generating.py",
+    "size": 7610,
+    "sha256": "3132367b5b108d1cc38fe194b693645d051a364536075863eabb824b97e27fcc"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/grids.py",
+    "size": 4210,
+    "sha256": "cf1798f2d6570e91b0454bf36c65dd26cdcda57fc17caac79d3c85b69a88256a"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/layer_ops.py",
+    "size": 3477,
+    "sha256": "dd06c8fadec9292bd251984dda2102fd312a88447ee413ce4e4f952daa234b40"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/layers.py",
+    "size": 5927,
+    "sha256": "b9db3dac59cf0ba6efc579e27e28afc94c229f9b69acd808898bb1526ae8280e"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/lsq.py",
+    "size": 6795,
+    "sha256": "ce6c90a705eda1c93986a55fac05d88328b6a01e7e215940622ce84d8d42b4a4"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/qi.py",
+    "size": 8058,
+    "sha256": "513781325dc7c7f9d9fa6deccf170a61c1c85ff1c93713b1e27df675d67dbc3a"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/reference_mp.py",
+    "size": 4912,
+    "sha256": "72db117e21fe53948934e418231401e92e52d7110c54672499d0d43f930d7953"
+   },
+   {
+    "path": "papers/new-kan2/src/kan2/wronskian.py",
+    "size": 2869,
+    "sha256": "d6f6f34e949e747108903025f6752c0f846a0d20e93cb28e2e04d039b27062e6"
+   }
+  ],
+  "seeds": "1..10",
+  "command": "python run_ec3.py --part comp_221_CB3 --targets comp --archs 221 --vars CB3",
+  "partial": false
+ },
+ "torch_num_threads": 2
+}

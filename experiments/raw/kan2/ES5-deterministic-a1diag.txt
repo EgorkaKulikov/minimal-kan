@@ -1,0 +1,12 @@
+P1 1     A1(train 2000 rnd)=0.1241  A1(fit on test grid)=0.1235  ceiling(trapz 2001^2)=0.1198
+P1 2     A1(train 2000 rnd)=0.7246  A1(fit on test grid)=0.7225  ceiling(trapz 2001^2)=0.7197
+P1 3     A1(train 2000 rnd)=0.8454  A1(fit on test grid)=0.8429  ceiling(trapz 2001^2)=0.8413
+P2 1     A1(train 2000 rnd)=0.1993  A1(fit on test grid)=0.1976  ceiling(trapz 2001^2)=0.1894
+P2 2     A1(train 2000 rnd)=1.0021  A1(fit on test grid)=1.0000  ceiling(trapz 2001^2)=1.0000
+P2 4     A1(train 2000 rnd)=1.0031  A1(fit on test grid)=1.0000  ceiling(trapz 2001^2)=1.0000
+P3 0.1   A1(train 2000 rnd)=0.3992  A1(fit on test grid)=0.3981  ceiling(trapz 2001^2)=0.3893
+P3 0.05  A1(train 2000 rnd)=0.4235  A1(fit on test grid)=0.4219  ceiling(trapz 2001^2)=0.4129
+P3 0.02  A1(train 2000 rnd)=0.4404  A1(fit on test grid)=0.4354  ceiling(trapz 2001^2)=0.4264
+P4 2     A1(train 2000 rnd)=0.9421  A1(fit on test grid)=0.9184  ceiling(trapz 2001^2)=0.9173
+P4 8     A1(train 2000 rnd)=0.9421  A1(fit on test grid)=0.9184  ceiling(trapz 2001^2)=0.9173
+P4 32    A1(train 2000 rnd)=0.9421  A1(fit on test grid)=0.9184  ceiling(trapz 2001^2)=0.9173

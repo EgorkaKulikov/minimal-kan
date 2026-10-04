@@ -1,0 +1,53 @@
+== ES24-A21 smoke 2026-10-02T16:17:41Z (search_theta.py A-21 vs pre-A-21 grid; smoke_a21.py)
+[a] neg f2 eps=0.01 uniform grid: th=[5445.0] e_th=[53.45] J=1.470390e-07 J*=1.285077e-07 ok=False evals=63 t=0.11s
+[a] neg f2 eps=0.01 uniform a21: th=[4925.987335] e_th=[48.259873] J=1.470390e-07 J*=1.285077e-07 ok=False evals=202 t=0.30s
+[a] neg ET eps=None uniform grid: th=[0.497656, 4.979409] e_th=[0.004688, 0.000899] J=3.186255e-08 J*=7.941222e-29 ok=False evals=434 t=0.51s
+[a] neg ET eps=None uniform a21: th=[0.5, 4.974937] e_th=[0.0, 0.0] J=8.499597e-26 J*=7.941222e-29 ok=True evals=937 t=1.08s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) grid: m2 lam=88.041 ok=True; m3(mu=1) lam=99.763 ok=False; m3(mu=100) lam=99.763 ok=True t=0.27s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) a21: m2 lam=87.894 ok=True; m3(mu=1) lam=99.981 ok=True; m3(mu=100) lam=99.268 ok=True t=0.71s
+== 2026-10-02T16:18:47Z search_theta.py v2: starts = best discrete local minima of grid (v1 '5 best nodes' missed lam* well, see probe/A21-negf2-diag.txt; v1 lines above kept)
+[a] neg f2 eps=0.01 uniform grid: th=[5445.0] e_th=[53.45] J=1.470390e-07 J*=1.285077e-07 ok=False evals=63 t=0.10s
+[a] neg f2 eps=0.01 uniform a21: th=[99.990565] e_th=[9.4e-05] J=1.284703e-07 J*=1.285077e-07 ok=True evals=180 t=0.26s
+[a] neg ET eps=None uniform grid: th=[0.497656, 4.979409] e_th=[0.004688, 0.000899] J=3.186255e-08 J*=7.941222e-29 ok=False evals=434 t=0.50s
+[a] neg ET eps=None uniform a21: th=[0.961982, 25.132741] e_th=[0.923964, 4.051871] J=5.182316e-26 J*=7.941222e-29 ok=True evals=986 t=1.16s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) grid: m2 lam=88.041 ok=True; m3(mu=1) lam=99.763 ok=False; m3(mu=100) lam=99.763 ok=True t=0.27s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) a21: m2 lam=87.894 ok=True; m3(mu=1) lam=99.981 ok=True; m3(mu=100) lam=99.268 ok=True t=0.66s
+[b] ET(0.5, 3.0) n=4 K=200 s=0 seed1 grid: th=[0.14161, 3.18873] e_th=[0.71677, 0.06291] crit=1.30e-02 crit*=3.30e-15 ok=False rec s2b/dir=False/False evals=434 t=0.40s
+[b] ET(0.5, 3.0) n=4 K=200 s=0 seed1 a21: th=[0.5, 3.0] e_th=[0.0, 0.0] crit=7.85e-15 crit*=3.30e-15 ok=False rec s2b/dir=True/True evals=1224 t=1.13s
+[b] ET(0.25, 8.0) n=4 K=200 s=0 seed1 grid: th=[0.24741, 8.02121] e_th=[0.01037, 0.00265] crit=1.35e-02 crit*=7.50e-16 ok=False rec s2b/dir=False/False evals=434 t=0.40s
+[b] ET(0.25, 8.0) n=4 K=200 s=0 seed1 a21: th=[0.25, 8.0] e_th=[0.0, 0.0] crit=2.50e-14 crit*=7.50e-16 ok=False rec s2b/dir=True/True evals=1760 t=1.64s
+[b] EP(5.0, 30.0) n=4 K=1000 s=0 seed1 grid: th=[5.03354, 30.10584] e_th=[0.00671, 0.00353] crit=5.28e-05 crit*=9.08e-16 ok=False rec s2b/dir=False/True evals=362 t=0.50s
+[b] EP(5.0, 30.0) n=4 K=1000 s=0 seed1 a21: th=[5.0, 30.0] e_th=[0.0, 0.0] crit=8.42e-15 crit*=9.08e-16 ok=False rec s2b/dir=True/True evals=978 t=1.34s
+[b] TE(3.0,) n=16 K=200 s=0 seed1 grid: th=[2.99705] e_th=[0.00098] crit=7.01e-09 crit*=1.02e-15 ok=False rec s2b/dir=True/True evals=63 t=0.06s
+[b] TE(3.0,) n=16 K=200 s=0 seed1 a21: th=[3.0] e_th=[0.0] crit=1.90e-15 crit*=1.02e-15 ok=True rec s2b/dir=True/True evals=199 t=0.18s
+[b] ET(1.0, 5.0) n=16 K=200 s=0 seed1 grid: th=[0.99844, 4.97941] e_th=[0.00156, 0.00412] crit=5.32e-05 crit*=8.36e-16 ok=False rec s2b/dir=False/True evals=434 t=0.42s
+[b] ET(1.0, 5.0) n=16 K=200 s=0 seed1 a21: th=[1.0, 5.0] e_th=[0.0, 0.0] crit=8.12e-15 crit*=8.36e-16 ok=False rec s2b/dir=True/True evals=1005 t=0.98s
+[c] STLSQ ET(1,5) K=50 K_fit=30 s=0 coarse: terms=29 cls_ok=False und_before_cap=True thr=0.001 E_test=1.18e-05 top=[['e', 0.6393, 0.0, 4369719.39672415], ['e', 0.8709, 0.0, -2911321.65721711], ['c', 0.2528, 1.1802, 2404182.362422401]]
+[c] STLSQ ET(1,5) K=50 K_fit=30 s=0 refined: terms=24 cls_ok=False und_before_cap=True thr=0.01 E_test=4.76e-02 top=[['e', 1.0869, 0.0, -300286178702.0089], ['e', 1.0138, 0.0, -269004948716.0301], ['e', 0.9929, 0.0, 268159191350.67148]]
+[c] t=0.14s
+[c] STLSQ ET(1,5) K=200 K_fit=120 s=0 coarse: terms=118 cls_ok=False und_before_cap=True thr=0.001 E_test=5.48e-15 top=[['s', 1.6164, 5.2415, 0.12050376291558504], ['s', 2.2021, 1.0, 0.11774689903346941], ['c', 2.2021, 5.2415, 0.08920278277882161]]
+[c] STLSQ ET(1,5) K=200 K_fit=120 s=0 refined: terms=119 cls_ok=False und_before_cap=True thr=0.001 E_test=1.89e-13 top=[['c', 0.7131, 4.7802, 4.415115507770225], ['c', 0.6984, 4.7802, -4.004032123245292], ['c', 0.8231, 5.4511, -3.0376430571042086]]
+[c] t=0.37s
+== 2026-10-02T16:19:42Z search_theta.py v3: local steps confined to grid box (v2 ES4-ET neg left box to omega=8pi); rerun part a
+[a] neg f2 eps=0.01 uniform grid: th=[5445.0] e_th=[53.45] J=1.470390e-07 J*=1.285077e-07 ok=False evals=63 t=0.10s
+[a] neg f2 eps=0.01 uniform a21: th=[99.990565] e_th=[9.4e-05] J=1.284703e-07 J*=1.285077e-07 ok=True evals=180 t=0.26s
+[a] neg ET eps=None uniform grid: th=[0.497656, 4.979409] e_th=[0.004688, 0.000899] J=3.186255e-08 J*=7.941222e-29 ok=False evals=434 t=0.50s
+[a] neg ET eps=None uniform a21: th=[0.5, 4.974937] e_th=[0.0, 0.0] J=8.499597e-26 J*=7.941222e-29 ok=True evals=795 t=0.93s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) grid: m2 lam=88.041 ok=True; m3(mu=1) lam=99.763 ok=False; m3(mu=100) lam=99.763 ok=True t=0.27s
+[a] ES4 f2 block s=.01 seed1 (m2+2*m3) a21: m2 lam=87.894 ok=True; m3(mu=1) lam=99.981 ok=True; m3(mu=100) lam=99.268 ok=True t=0.66s
+== timing ES2 cells (seed 1, sigma=.01), n=4 with STLSQ, n=16 without
+[t] ET(1.0, 5.0) K=50: grid: n4+stlsq=0.82s n16=0.43s ok=True/True | a21: n4+stlsq=1.36s n16=1.09s ok=True/True
+[t] ET(1.0, 5.0) K=1000: grid: n4+stlsq=3.83s n16=0.55s ok=True/True | a21: n4+stlsq=4.31s n16=1.18s ok=True/True
+[t] EP(5.0, 30.0) K=50: grid: n4+stlsq=0.89s n16=0.44s ok=True/True | a21: n4+stlsq=1.49s n16=1.62s ok=True/True
+[t] EP(5.0, 30.0) K=1000: grid: n4+stlsq=4.25s n16=0.57s ok=True/True | a21: n4+stlsq=5.10s n16=1.48s ok=True/True
+[t] TE(20.0,) K=50: grid: n4+stlsq=0.93s n16=0.06s ok=True/True | a21: n4+stlsq=1.03s n16=0.19s ok=True/True
+[t] TE(20.0,) K=1000: grid: n4+stlsq=5.73s n16=0.08s ok=True/True | a21: n4+stlsq=5.83s n16=0.20s ok=True/True
+== estimate (A-21 vs pre-A-21; pre-A-21 wall from JSON stamps: ES2 7 parts 171-258 s, sum 1486 s; ES4 f2 15.8 s, ET 20.0 s, f1 0.3 s)
+cell time ratio a21/grid: ES2 n=4+STLSQ x1.0-1.7, n=8/16 search-only x2.1-3.7 (sigma=0: 1.0-1.8 s/cell, up to 1760 evals); ES4 f2 block x2.4, ET neg x1.9
+ES2 per theta (60 settings x n=4,8,16): ET ~5-6.5 min, EP ~6-8 min, TE ~3.5 min; ES2 total ~40 min; ES4 total ~1.5-2 min
+parts (<=7 min each, 13 parts); BEFORE: move old raw/ES2-*.json, raw/ES4-*.json to raw/v1-A20/ (summarize_es24.py globs ES2-*.json)
+ cd papers/new-kan2/experiments/scripts; PY=../../../../.venv-kan/bin/python; T="perl -e 'alarm shift; exec @ARGV' 480"
+ ET:  for i in 0 1 2: $T $PY run_es2.py --fam ET --th $i --K 50,200 --part t${i}a ; $T $PY run_es2.py --fam ET --th $i --K 1000 --part t${i}b
+ EP:  for i in 0 1:   $T $PY run_es2.py --fam EP --th $i --K 50,200 --part t${i}a ; $T $PY run_es2.py --fam EP --th $i --K 1000 --part t${i}b
+ TE:  for i in 0 1:   $T $PY run_es2.py --fam TE --th $i --part t$i
+ ES4: $T $PY run_es4.py --prob f2 ; $T $PY run_es4.py --prob ET ; $T $PY run_es4.py --prob f1

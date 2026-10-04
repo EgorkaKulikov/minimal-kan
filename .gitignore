@@ -4,3 +4,7 @@ __pycache__/
 tests/raw/
 .DS_Store
 .pytest_cache/
+experiments/raw/kan2/probe/
+experiments/raw/kan2/logs/
+experiments/raw/kan2/backups/
+experiments/raw/kan2/EX1-cache-probe/

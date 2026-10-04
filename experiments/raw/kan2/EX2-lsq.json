@@ -1,0 +1,524 @@
+{
+ "exp": "EX2",
+ "part": "EX2_lsq",
+ "target": "ET:1,5",
+ "records": [],
+ "e_fit_exact": 3.5444307266040903e-16,
+ "tau_t": 0.005218457778839727,
+ "tau_src": {
+  "B": 0.0440789214595588,
+  "CB3": 0.04324149964698679,
+  "CHEB": 0.018473377141685936,
+  "RBF": 0.026729491197966585,
+  "RBFw": 0.0026092288894198636
+ },
+ "tau_pre": 0.00013615308810021475,
+ "c12": 3.0,
+ "stlsq_note": "STLSQ-oracle: secondary row, does not discriminate parametrizations (A-44 (a))",
+ "theta_n": {
+  "1": [
+   1.0034810300556998,
+   5.002414887075296
+  ],
+  "2": [
+   0.9994925055829239,
+   5.000598274506321
+  ],
+  "3": [
+   0.9978688289062553,
+   5.001084035076649
+  ],
+  "4": [
+   1.0001199701871728,
+   5.003035920137477
+  ],
+  "5": [
+   0.9978967360384293,
+   4.991716126455118
+  ]
+ },
+ "replicate_kind": "data seeds",
+ "deviations": {
+  "mlp": "13 parameters, nearest to 12 (mlp_width_for_budget; A-44 (c))"
+ },
+ "lsq": [
+  {
+   "variant": "B",
+   "data_seed": null,
+   "E_lsq": 0.0440789214595588,
+   "e_theta_fit": 0.0035940483175016646,
+   "r_fit": 0.04370855517170765,
+   "theta_fit": [
+    1.0057145593909107,
+    4.982587631493972
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 2.1405942209690645,
+    "n_terms": 478
+   }
+  },
+  {
+   "variant": "CB3",
+   "data_seed": null,
+   "E_lsq": 0.04324149964698679,
+   "e_theta_fit": 0.005719801468072024,
+   "r_fit": 0.042464865015163125,
+   "theta_fit": [
+    1.0059731230058433,
+    4.971452825862352
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 2.080377933490414,
+    "n_terms": 493
+   }
+  },
+  {
+   "variant": "CHEB",
+   "data_seed": null,
+   "E_lsq": 0.018473377141685936,
+   "e_theta_fit": 0.0017128153127761185,
+   "r_fit": 0.018272489290669894,
+   "theta_fit": [
+    1.0027001121082373,
+    4.99169418647629
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 0.39933199268855907,
+    "n_terms": 643
+   }
+  },
+  {
+   "variant": "RBF",
+   "data_seed": null,
+   "E_lsq": 0.026729491197966585,
+   "e_theta_fit": 0.004443141636052877,
+   "r_fit": 0.02582813483957097,
+   "theta_fit": [
+    1.000652586292797,
+    4.977353734774159
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.4807087245380428,
+    "n_terms": 291
+   }
+  },
+  {
+   "variant": "RBFw",
+   "data_seed": null,
+   "E_lsq": 0.0026092288894198636,
+   "e_theta_fit": 4.057964864222457e-05,
+   "r_fit": 0.002599750756508827,
+   "theta_fit": [
+    0.9999914489479838,
+    4.999793260346108
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 0.6272695227976323,
+    "n_terms": 642
+   }
+  },
+  {
+   "variant": "spec+0.05",
+   "data_seed": null,
+   "E_lsq": 0.005805625229257286,
+   "e_theta_fit": 0.0003340446759810226,
+   "r_fit": 0.005789044500647818,
+   "theta_fit": [
+    1.0001891556461366,
+    5.001692764639833
+   ],
+   "e_theta_dir": 0.05000000000000001,
+   "e_al_dir": 0.5081821477514589,
+   "r_dir": 6.014877655944785e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.5022733606105116,
+    "n_terms": 301
+   }
+  },
+  {
+   "variant": "spec-0.05",
+   "data_seed": null,
+   "E_lsq": 0.005226519702504954,
+   "e_theta_fit": 0.0003411973159033725,
+   "r_fit": 0.005206516894335857,
+   "theta_fit": [
+    1.0001163494336758,
+    4.9982641230956215
+   ],
+   "e_theta_dir": 0.05000000000000001,
+   "e_al_dir": 0.49263492380928003,
+   "r_dir": 6.862094443327973e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.421486911923297,
+    "n_terms": 615
+   }
+  },
+  {
+   "variant": "spec_hat_n",
+   "data_seed": 1,
+   "E_lsq": 9.490157948325312e-05,
+   "e_theta_fit": 4.355839517911885e-06,
+   "r_fit": 9.448292824597368e-05,
+   "theta_fit": [
+    1.0000192258766551,
+    5.000011120811679
+   ],
+   "e_theta_dir": 0.00083087650279032,
+   "e_al_dir": 0.008456593956025956,
+   "r_dir": 9.59963664516284e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.730287620599535,
+    "n_terms": 383
+   }
+  },
+  {
+   "variant": "spec_hat_n",
+   "data_seed": 2,
+   "E_lsq": 2.103094329990596e-05,
+   "e_theta_fit": 1.292621916995785e-06,
+   "r_fit": 2.0944686659321137e-05,
+   "theta_fit": [
+    0.9999960647801724,
+    5.000005287409747
+   ],
+   "e_theta_dir": 0.00015385844746650695,
+   "e_al_dir": 0.0014602235425688606,
+   "r_dir": 9.047395838353964e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.7116232152999817,
+    "n_terms": 383
+   }
+  },
+  {
+   "variant": "spec_hat_n",
+   "data_seed": 3,
+   "E_lsq": 6.590707285590296e-05,
+   "e_theta_fit": 3.7139642085217995e-06,
+   "r_fit": 6.560970100502368e-05,
+   "theta_fit": [
+    0.9999851801405655,
+    5.000011789976677
+   ],
+   "e_theta_dir": 0.00046891947308589564,
+   "e_al_dir": 0.004379455126406246,
+   "r_dir": 1.0481521343680063e-15,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.730287620599535,
+    "n_terms": 383
+   }
+  },
+  {
+   "variant": "spec_hat_n",
+   "data_seed": 4,
+   "E_lsq": 6.807654405010738e-05,
+   "e_theta_fit": 4.325193752807146e-06,
+   "r_fit": 6.785092131670761e-05,
+   "theta_fit": [
+    0.999997151984473,
+    5.0000218695823815
+   ],
+   "e_theta_dir": 0.0005958576213179118,
+   "e_al_dir": 0.006035346866624296,
+   "r_dir": 6.828587776854711e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 0.5423206222408404,
+    "n_terms": 304
+   }
+  },
+  {
+   "variant": "spec_hat_n",
+   "data_seed": 5,
+   "E_lsq": 0.0001824932239115719,
+   "e_theta_fit": 1.108645650038771e-05,
+   "r_fit": 0.0001818832622751702,
+   "theta_fit": [
+    0.9999967284736317,
+    4.999943564686797
+   ],
+   "e_theta_dir": 0.001676148058904954,
+   "e_al_dir": 0.017115205655802584,
+   "r_dir": 1.146770582616529e-15,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 1.4152572272314208,
+    "n_terms": 277
+   }
+  },
+  {
+   "variant": "FOURIER",
+   "data_seed": null,
+   "E_lsq": 0.2157092393682745,
+   "e_theta_fit": 0.03995111764724568,
+   "r_fit": 0.19111160457116175,
+   "theta_fit": [
+    0.8220998681517409,
+    5.099246813154064
+   ],
+   "dir_note": "not applicable: basis without a shape parameter, formula not readable from coefficients (no K1 / chain columns)",
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 0.23799720748200132,
+    "n_terms": 382
+   }
+  },
+  {
+   "variant": "spec",
+   "data_seed": null,
+   "E_lsq": 7.899630084340882e-16,
+   "e_theta_fit": 3.2659897309636594e-16,
+   "r_fit": 1.098222263823389e-15,
+   "theta_fit": [
+    0.9999999999999983,
+    5.0
+   ],
+   "e_theta_dir": 0.0,
+   "e_al_dir": 1.8682974507641085e-15,
+   "r_dir": 6.806688782235593e-16,
+   "stlsq": {
+    "cls_ok": false,
+    "cls_ok_rel": false,
+    "e_theta": 0.020475125621855574,
+    "n_terms": 199
+   }
+  }
+ ],
+ "N_tol": {
+  "B": {
+   "E@0.0001": [
+    84,
+    84
+   ],
+   "E@1e-06": [
+    null,
+    null
+   ]
+  },
+  "spec": {
+   "E@0.0001": [
+    5,
+    5
+   ],
+   "E@1e-06": [
+    5,
+    5
+   ]
+  },
+  "spec+0.05": {
+   "E@0.0001": [
+    36,
+    36
+   ],
+   "E@1e-06": [
+    147,
+    147
+   ]
+  },
+  "spec-0.05": {
+   "E@0.0001": [
+    36,
+    36
+   ],
+   "E@1e-06": [
+    147,
+    147
+   ]
+  },
+  "spec_hat": {
+   "E@0.0001": [
+    9,
+    9
+   ],
+   "E@1e-06": [
+    9,
+    9
+   ]
+  },
+  "spec_hat_n": {
+   "E@0.0001": [
+    16,
+    16
+   ],
+   "E@1e-06": [
+    48,
+    48
+   ]
+  },
+  "CB3": {
+   "E@0.0001": [
+    36,
+    36
+   ],
+   "E@1e-06": [
+    111,
+    111
+   ]
+  },
+  "CHEB": {
+   "E@0.0001": [
+    21,
+    null
+   ],
+   "E@1e-06": [
+    27,
+    null
+   ]
+  },
+  "RBF": {
+   "E@0.0001": [
+    null,
+    null
+   ],
+   "E@1e-06": [
+    null,
+    null
+   ]
+  },
+  "FOURIER": {
+   "E@0.0001": [
+    null,
+    null
+   ],
+   "E@1e-06": [
+    null,
+    null
+   ]
+  },
+  "RBFw": {
+   "E@0.0001": [
+    21,
+    21
+   ],
+   "E@1e-06": [
+    36,
+    36
+   ]
+  },
+  "RBFw_n": {
+   "E@0.0001": [
+    21,
+    21
+   ],
+   "E@1e-06": [
+    64,
+    111
+   ]
+  }
+ },
+ "stamp": {
+  "timestamp_utc": "2026-10-03T22:50:42+00:00",
+  "repo": {
+   "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+   "name": "Scientific Agents",
+   "head": "dd34f5b23d239fe6abc324631aa3ca14915f57a5",
+   "head_short": "dd34f5b",
+   "branch": "main",
+   "dirty": true,
+   "changed_paths": 13
+  },
+  "extra_repos": {},
+  "python": {
+   "version": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
+   "version_short": "3.12.4",
+   "executable": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.venv-kan/bin/python",
+   "implementation": "CPython"
+  },
+  "packages": {
+   "torch": "2.13.0",
+   "numpy": "2.5.2"
+  },
+  "java": null,
+  "platform": {
+   "platform": "macOS-15.5-arm64-arm-64bit",
+   "machine": "arm64",
+   "processor": "arm",
+   "cpu_count": 8
+  },
+  "blas_threads": {
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset",
+   "VECLIB_MAXIMUM_THREADS": "unset",
+   "NUMEXPR_NUM_THREADS": "unset"
+  },
+  "files": [
+   {
+    "path": "papers/new-kan2/experiments/scripts/run_ex2.py",
+    "size": 4999,
+    "sha256": "699bc29f4950e82b19b6d275613bd10abbbe42ef06bd0f7eba0a4bf62f89a83b"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ex2_common.py",
+    "size": 4931,
+    "sha256": "0460e8db4937d31b3f9dd9e9fbe71481b3e4f64972059aeacc15f44414312165"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ex2_interp.py",
+    "size": 3070,
+    "sha256": "88ff05124ceb69c1bcf32ae52a69a86c3e9b898e4a32a9e1973709807e1f020e"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ex2_io.py",
+    "size": 1202,
+    "sha256": "6fe5b1b0c9cacd0c000032a07540b0778c9acab8981eb5132dc77a4c618ca51e"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ex1_rbfw.py",
+    "size": 2934,
+    "sha256": "838a77b0fc04e20405f90b96c9a1c172681732a09f4da9283aee6e7f384a63a4"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/run_ec2.py",
+    "size": 4932,
+    "sha256": "096b69726f5d0f66447adf4f48bc66dfb1df459c16784309f70bb31c7466dd56"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/ec2_nets.py",
+    "size": 4454,
+    "sha256": "91f34fcce883a1c2a16e7c5c3c6ba0535ab7726f70c3b469c899e9644431eab6"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/es2_stlsq.py",
+    "size": 4334,
+    "sha256": "fbf9333e98f4398256a8b4ed7748a142fb589963115b18952405a694d4a7d4ce"
+   },
+   {
+    "path": "papers/new-kan2/experiments/scripts/stlsq_select.py",
+    "size": 2553,
+    "sha256": "8b17063e383c0f64f027565b676923b524b823c247e876e35eb36b20cb6d8043"
+   }
+  ],
+  "seeds": "1,2,3,4,5",
+  "command": "run_ex2.py --part EX2_lsq --lsq --out papers/new-kan2/experiments/raw/EX2-lsq.json",
+  "partial": false
+ }
+}
