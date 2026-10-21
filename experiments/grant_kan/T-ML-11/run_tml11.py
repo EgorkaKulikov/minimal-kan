@@ -148,15 +148,37 @@ def main():
     logs = os.path.join(raw, "logs")
     os.makedirs(logs, exist_ok=True)
     a.ckpt = os.path.join("/tmp", "tml11_ckpt") + "/"
+    # Resume/dedup guard (2026-10-21): two drivers may share one tag. Skip a run
+    # that already succeeded, and claim the run atomically before starting it.
+    rkey = [a.dataset, a.horizon, a.method, a.seed, a.lradj, a.epochs]
+    out_p = os.path.join(raw, f"{a.tag}.jsonl")
+    if os.path.exists(out_p):
+        for ln in open(out_p):
+            r = json.loads(ln)
+            if r.get("returncode") == 0 and [r.get("dataset"), r.get("horizon"),
+                    r.get("method"), r.get("seed"), r.get("lradj"),
+                    r.get("epochs")] == rkey:
+                print("SKIP done", rkey)
+                return 0
+    claims = os.path.join(raw, "claims", a.tag)
+    os.makedirs(claims, exist_ok=True)
+    claim = os.path.join(claims, "_".join(str(x) for x in rkey))
+    try:
+        os.close(os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        print("SKIP claimed", rkey)
+        return 0
     if a.method == "TimeKAN":
         cmd, mid = timekan_cmd(a)
         cwd = TIMEKAN
     else:
         cmd, mid = build_cmd(a)
         cwd = TSLIB
-    env = dict(os.environ, MINIMAL_KAN_SRC=SRC, OMP_NUM_THREADS=str(a.threads),
-               MKL_NUM_THREADS=str(a.threads), TML11_THREADS=str(a.threads),
-               PYTHONHASHSEED=str(a.seed))
+    th = str(a.threads)
+    env = dict(os.environ, MINIMAL_KAN_SRC=SRC, OMP_NUM_THREADS=th,
+               MKL_NUM_THREADS=th, OPENBLAS_NUM_THREADS=th,
+               VECLIB_MAXIMUM_THREADS=th, NUMEXPR_NUM_THREADS=th,
+               TML11_THREADS=th, PYTHONHASHSEED=str(a.seed))
     t0 = time.time()
     pr = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True,
                         text=True)
@@ -171,6 +193,8 @@ def main():
     with open(os.path.join(raw, f"{a.tag}.jsonl"), "a") as f:
         f.write(json.dumps(rec) + "\n")
     print(json.dumps(rec))
+    if pr.returncode != 0:
+        os.remove(claim)  # allow a retry of a failed run
     return pr.returncode
 
 

@@ -67,9 +67,19 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--tag", default="pilot")
+    ap.add_argument("--methods", default="", help="comma list; empty = all")
+    ap.add_argument("--datasets", default="", help="comma list; empty = all")
+    ap.add_argument("--exclude", default="", help="comma list dataset:method")
     a = ap.parse_args()
+    a.workers = min(a.workers, 4)  # 8 cores, shared with other experiments
     have = done(a.tag)
-    todo = [j for j in jobs() if key(j) not in have]
+    meth = set(filter(None, a.methods.split(",")))
+    dsets = set(filter(None, a.datasets.split(",")))
+    excl = set(filter(None, a.exclude.split(",")))
+    todo = [j for j in jobs() if key(j) not in have
+            and (not meth or j["method"] in meth)
+            and (not dsets or j["dataset"] in dsets)
+            and f'{j["dataset"]}:{j["method"]}' not in excl]
     # longest (ETTm1 x 720) first so the tail is short
     todo.sort(key=lambda j: (j["dataset"] != "ETTm1", j["method"] in "ABCD"))
     print(f"{len(todo)} runs to do, {len(have)} done", flush=True)
