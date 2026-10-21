@@ -18,7 +18,7 @@ def _eo(widths: List[int]) -> Tuple[int, int]:
     return (sum(a * b for a, b in zip(widths[:-1], widths[1:])), sum(widths[1:]))
 
 
-def count(method: str, cfg: Dict, widths: List[int], size: int) -> int:
+def count(method: str, cfg: Dict, widths: List[int], size: int, layernorm: bool = True) -> int:
     E, O = _eo(widths)
     if method == "phi_hat":
         return E * (size + 2)
@@ -29,7 +29,8 @@ def count(method: str, cfg: Dict, widths: List[int], size: int) -> int:
     if method == "effkan":
         return E * (size + cfg["k"] + 1 + int(cfg["base"]))
     if method == "rbf":
-        return E * (size + int(cfg["base"]))
+        ln = sum(2 * i for i in widths[:-1] if i > 2 and layernorm)  # FastKAN LayerNorm (affine)
+        return E * (size + int(cfg["base"])) + ln
     if method == "cheb":
         return E * (size + 1)
     if method == "fourier":
@@ -40,11 +41,11 @@ def count(method: str, cfg: Dict, widths: List[int], size: int) -> int:
 
 
 def match_params(method: str, cfg: Dict, widths: List[int], P: int,
-                 max_size: int = 5000) -> Optional[Tuple[int, int]]:
+                 max_size: int = 5000, layernorm: bool = True) -> Optional[Tuple[int, int]]:
     """(size, P_act) closest to P (ties -> smaller size); None if outside +-5 %."""
     best = None
     for s in range(MIN_SIZE[method], max_size + 1):
-        c = count(method, cfg, widths, s)
+        c = count(method, cfg, widths, s, layernorm)
         if best is None or abs(c - P) < abs(best[1] - P):
             best = (s, c)
         if c > P * (1 + TOL) + 1:

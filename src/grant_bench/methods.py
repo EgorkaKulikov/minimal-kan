@@ -4,12 +4,20 @@ A configuration is a dict; its size parameter (n, num, G, m, deg, width) is NOT 
 of the grid: it is chosen by ``budget.match_params`` for the cell's P.
 phi-hat uses the families of paper M: B, T_gamma, H_{k,k}, EP = span{1, e^{-pt}, e^{-qt}}
 (code: l1 = -p, l2 = -q), ET = span{1, e^{-mu t} cos(gamma t), e^{-mu t} sin(gamma t)}.
+
+Initialisation of the own edges (phi-hat and B), variant (b) of rule 13 (decision of the
+author, reports/rule-conflicts.md, 2026-10-21): c_j ~ N(0, sigma_phi^2) with
+sigma_phi = sigma_ref * s_B / s_phi, s_phi = sqrt(mean_x sum_j omega_j(x)^2) over 2001
+uniform points of the edge domain, s_B the same for B with the same n on [-1, 1]. Only one
+scalar per basis is computed; coefficients are never fitted to a function. sigma_ref = 0.3
+for phi-hat; for B it is 0.1 x init (the selection axis init in {1, 3}), so B is unchanged.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import math
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 METHODS = ["phi_hat", "B", "pykan", "effkan", "rbf", "cheb", "fourier", "mlp"]
 
@@ -54,26 +62,66 @@ def lam_abs(cfg: Dict) -> float:
     return math.hypot(cfg["mu"], cfg["gamma"])
 
 
-def build(method: str, cfg: Dict, widths: List[int], size: int):
-    """Model for one configuration; the global torch seed must be set by the caller."""
+SIGMA_REF_PHI = 0.3
+N_SCALE_PTS = 2001
+
+
+def _kw(cfg: Dict) -> Tuple:
+    f = cfg["family"]
+    kw = {"B": {}, "T": {"gamma": cfg.get("gamma")},
+          "H": {"p": cfg.get("kappa"), "q": cfg.get("kappa")},
+          "EP": {"l1": -cfg.get("p", 0), "l2": -cfg.get("q", 0)},
+          "ET": {"mu": cfg.get("mu"), "gamma": cfg.get("gamma")}}[f]
+    return f, tuple(sorted(kw.items()))
+
+
+@functools.lru_cache(maxsize=None)
+def basis_scale(family: str, kw: Tuple, n: int, a: float = -1.0, b: float = 1.0) -> float:
+    """s_phi = sqrt(mean_x sum_j omega_j(x)^2) on N_SCALE_PTS uniform points of [a, b]."""
+    import torch
+    from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+    bc = BasisConfig(family, n=n, a=a, b=b, **dict(kw))
+    t = torch.linspace(a, b, N_SCALE_PTS, dtype=torch.float64)
+    W = MinimalSplineBasis(bc).basis(t)
+    return float(torch.sqrt((W ** 2).sum(-1).mean()))
+
+
+def own_sigma(method: str, cfg: Dict, size: int) -> Tuple[float, float, float]:
+    """(sigma_phi, s_phi, s_B) of the own edges, variant (b) of rule 13."""
+    s_B = basis_scale("B", (), size)
+    if method == "phi_hat":
+        f, kw = _kw(cfg)
+        s_phi = basis_scale(f, kw, size)
+        return SIGMA_REF_PHI * s_B / s_phi, s_phi, s_B
+    d = cfg["delta"]
+    s_phi = basis_scale("B", (), size, -1.0 - d, 1.0 + d)
+    return 0.1 * cfg["init"] * s_B / s_phi, s_phi, s_B
+
+
+def build(method: str, cfg: Dict, widths: List[int], size: int, rbf_layernorm: bool = True):
+    """Model for one configuration; the global torch seed must be set by the caller.
+
+    The attribute ``init_info`` of the model records the initialisation scale.
+    rbf_layernorm=False switches off the FastKAN LayerNorm (control of check N5 only).
+    """
     import torch
     if method in ("phi_hat", "B"):
         from minimal_spline_basis import BasisConfig
         from kan_model import MinimalSplineKAN
         from init_schemes import InitConfig
+        sigma, s_phi, s_B = own_sigma(method, cfg, size)
         if method == "phi_hat":
-            f = cfg["family"]
-            kw = {"B": {}, "T": {"gamma": cfg.get("gamma")},
-                  "H": {"p": cfg.get("kappa"), "q": cfg.get("kappa")},
-                  "EP": {"l1": -cfg.get("p", 0), "l2": -cfg.get("q", 0)},
-                  "ET": {"mu": cfg.get("mu"), "gamma": cfg.get("gamma")}}[f]
-            bc = BasisConfig(f, n=size, **kw)
-            return MinimalSplineKAN(widths, bc, use_base=False,
-                                    init=InitConfig(scheme="coef", sigma=0.1))
-        d = cfg["delta"]
-        bc = BasisConfig("B", n=size, a=-1.0 - d, b=1.0 + d)
-        return MinimalSplineKAN(widths, bc, use_base=cfg["base"],
-                                init=InitConfig(scheme="coef", sigma=0.1 * cfg["init"]))
+            f, kw = _kw(cfg)
+            bc = BasisConfig(f, n=size, **dict(kw))
+            model = MinimalSplineKAN(widths, bc, use_base=False,
+                                     init=InitConfig(scheme="coef", sigma=sigma))
+        else:
+            d = cfg["delta"]
+            bc = BasisConfig("B", n=size, a=-1.0 - d, b=1.0 + d)
+            model = MinimalSplineKAN(widths, bc, use_base=cfg["base"],
+                                     init=InitConfig(scheme="coef", sigma=sigma))
+        model.init_info = {"sigma_init": sigma, "s_phi": s_phi, "s_B": s_B}
+        return model
     if method == "pykan":
         from .edges_ext import PykanNet
         r = cfg["grid_range"]
@@ -87,7 +135,8 @@ def build(method: str, cfg: Dict, widths: List[int], size: int):
     pairs = list(zip(widths[:-1], widths[1:]))
     if method == "rbf":
         c = cfg["centers"]
-        return eo.Stack([eo.RBFLayer(i, o, size, cfg["width"], (-c, c), cfg["base"])
+        return eo.Stack([eo.RBFLayer(i, o, size, cfg["width"], (-c, c), cfg["base"],
+                                     layernorm=(i > 2) and rbf_layernorm)
                          for i, o in pairs])
     if method == "cheb":
         return eo.Stack([eo.ChebLayer(i, o, size, cfg["a"], cfg["tanh"], cfg["init"])
@@ -100,9 +149,9 @@ def build(method: str, cfg: Dict, widths: List[int], size: int):
     raise ValueError(method)
 
 
-def budget_size(method: str, cfg: Dict, widths: List[int], P: int):
+def budget_size(method: str, cfg: Dict, widths: List[int], P: int, rbf_layernorm: bool = True):
     from .budget import match_params
-    return match_params(method, cfg, widths, P)
+    return match_params(method, cfg, widths, P, layernorm=rbf_layernorm)
 
 
 def n_trainable(model) -> int:

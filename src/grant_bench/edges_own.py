@@ -2,7 +2,10 @@
 
 All layers act edge-wise: y_q = sum_p g_{q,p}(x_p) (+ bias for Fourier-KAN).
 RBF basis: Gaussian exp(-((t - c_i)/w)^2), as ``kan2.competitors.GaussianRBFBasis``
-(FastKAN type; FastKAN's input LayerNorm is not used: it degenerates for 1-D input).
+(FastKAN type). LayerNorm (FastKAN, ``nn.LayerNorm(input_dim)``, affine) is applied to the
+input of the RBF expansion only in layers with input_dim > 2: FastKAN forbids it for 1-D
+inputs, and for 2-D inputs it maps every point to (+-1, -+1) (protocol T-ML-10-p6, B2).
+The base branch acts on the raw input, as in FastKAN.
 ChebyKAN: T_k(s) by the three-term recurrence, s = tanh(x)/a or x/a, init std
 1/(n_in (deg+1)) as in ChebyKAN (SynodicMonth). Fourier-KAN: cos/sin(k w0 x),
 k = 1..G, bias per output, init as FourierKAN (GistNoesis), smooth_init divides
@@ -47,13 +50,20 @@ class EdgeLayer(nn.Module):
 
 
 class RBFLayer(EdgeLayer):
-    def __init__(self, n_in, n_out, m, width_ratio=1.0, centers=(-2.0, 2.0), base=True):
+    def __init__(self, n_in, n_out, m, width_ratio=1.0, centers=(-2.0, 2.0), base=True,
+                 layernorm=None):
         super().__init__(n_in, n_out, m, 0.1, base=base)
         c0, c1 = centers
         self.register_buffer("centers", torch.linspace(c0, c1, m, dtype=DT))
         self.width = width_ratio * (c1 - c0) / (m - 1)
+        use_ln = (n_in > 2) if layernorm is None else bool(layernorm)
+        if use_ln and n_in <= 2:
+            raise ValueError("LayerNorm on inputs of dimension <= 2 is not used (T-ML-10-p6)")
+        self.layernorm = nn.LayerNorm(n_in, dtype=DT) if use_ln else None
 
     def feats(self, x):
+        if self.layernorm is not None:
+            x = self.layernorm(x)
         r = (x[..., None] - self.centers) / self.width
         return torch.exp(-r * r)
 

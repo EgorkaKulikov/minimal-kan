@@ -84,3 +84,71 @@ def test_run_job_smoke():
     rec = train.run_job(job)
     assert rec["status"] == "ok" and rec["P_model"] == rec["P_act"]
     assert math.isfinite(rec["rmse_val_10"])
+
+
+# ---- r6/r7 amendments: RBF LayerNorm, own-edge init (variant (b)), report point ----
+
+def test_rbf_layernorm_only_above_two_inputs():
+    from grant_bench import edges_own as eo
+    cfg = methods.grids()["rbf"][0]
+    m = methods.build("rbf", cfg, [2, 5, 1], 6)
+    assert m.layers[0].layernorm is None and m.layers[1].layernorm is not None
+    assert methods.build("rbf", cfg, [1, 1], 6).layers[0].layernorm is None
+    m0 = methods.build("rbf", cfg, [2, 5, 1], 6, rbf_layernorm=False)
+    assert all(l.layernorm is None for l in m0.layers)
+    with pytest.raises(ValueError):
+        eo.RBFLayer(2, 3, 5, layernorm=True)
+    # parameter count with and without LayerNorm (affine: 2 x 5 on the second layer)
+    assert methods.n_trainable(m) - methods.n_trainable(m0) == 10
+    assert budget.count("rbf", cfg, [2, 5, 1], 6) == methods.n_trainable(m)
+    assert budget.count("rbf", cfg, [2, 5, 1], 6, layernorm=False) == methods.n_trainable(m0)
+
+
+def _first_coef(model):
+    return model.layers[0].coef.detach().clone()
+
+
+def test_own_init_is_scalar_rescaling_of_one_draw():
+    """Variant (b): the same normal draw for every family, multiplied by one scalar."""
+    zs = []
+    for cfg in methods.grids()["phi_hat"]:
+        torch.manual_seed(7)
+        m = methods.build("phi_hat", cfg, [2, 5, 1], 8)
+        zs.append(_first_coef(m) / m.init_info["sigma_init"])
+    for z in zs[1:]:
+        assert torch.allclose(z, zs[0], rtol=1e-12, atol=0)
+
+
+def test_own_init_equal_edge_rms_across_families():
+    """RMS of the initial edge function is equal across families (ratio max/min <= 1.2)."""
+    t = torch.linspace(-1, 1, 401)[:, None]
+    rms = {}
+    for cfg in methods.grids()["phi_hat"]:
+        vals = []
+        for seed in range(50):
+            torch.manual_seed(seed)
+            m = methods.build("phi_hat", cfg, [1, 1], 20)
+            with torch.no_grad():
+                vals.append(float(m(t).pow(2).mean()))
+        rms[str(cfg)] = math.sqrt(sum(vals) / len(vals))
+    r = max(rms.values()) / min(rms.values())
+    assert r <= 1.2, rms
+
+
+def test_own_sigma_reference_values():
+    s, s_phi, s_B = methods.own_sigma("phi_hat", {"family": "B"}, 20)
+    assert s == pytest.approx(0.3) and s_phi == pytest.approx(s_B)
+    for init in (1.0, 3.0):
+        s, _, _ = methods.own_sigma("B", {"delta": 0.0, "base": False, "init": init}, 20)
+        assert s == pytest.approx(0.1 * init)
+
+
+def test_report_point_best_upto():
+    job = {"method": "phi_hat", "cfg": {"family": "T", "gamma": 3}, "target": "a1",
+           "P": 25, "seed": 101, "epochs": [20, 60], "lr": 5e-2, "phase": "refit"}
+    rec = train.run_job(job)
+    assert rec["status"] == "ok" and rec["report_point"] == "min_train_loss"
+    assert rec["best_epoch_20"] <= 20 and rec["best_epoch_60"] <= 60
+    assert rec["rmse_train_60"] <= rec["rmse_train_20"] + 1e-15
+    assert rec["rmse_train_60"] <= rec["rmse_train_final"] + 1e-15
+    assert "rmse_test_60" in rec and "sigma_init" in rec
