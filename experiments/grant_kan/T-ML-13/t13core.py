@@ -123,7 +123,8 @@ def feature_fn(cfg: Dict, K: int) -> Callable[[torch.Tensor], torch.Tensor]:
     """t (1-D tensor) -> (len, K) features, differentiable in t (needed for hidden layers).
 
     Same definitions as grant_bench.edges12 (checked by a unit test); inputs clamped to [a, b]."""
-    s = C.to_spec(cfg, K)
+    s = C.to_spec(cfg, kind_K(cfg, K))
+    K = s.K
     a, b = float(s.a), float(s.b)
     p = s.params
     if s.kind == "ms":
@@ -169,6 +170,12 @@ def feature_fn(cfg: Dict, K: int) -> Callable[[torch.Tensor], torch.Tensor]:
     raise ValueError(s.kind)
 
 
+def kind_K(cfg: Dict, K: int) -> int:
+    """Largest admissible number of columns <= K for the edge kind (Fourier needs odd K: 12 -> 11),
+    as edges12.feasible_K in T-ML-12; the model therefore never exceeds the nominal K."""
+    return int(E.feasible_K(str(cfg["kind"]), int(K)))
+
+
 @torch.no_grad()
 def basis_scale(cfg: Dict, K: int) -> float:
     """s_phi = sqrt(mean_x sum_k e_k(x)^2) on 2001 uniform points of [-1, 1]."""
@@ -191,7 +198,7 @@ class EdgeLayer(nn.Module):
     def __init__(self, n_in: int, n_out: int, cfg: Dict, K: int, sigma: float):
         super().__init__()
         self.fe = feature_fn(cfg, K)
-        self.coef = nn.Parameter(sigma * torch.randn(n_out, n_in, K, dtype=DT))
+        self.coef = nn.Parameter(sigma * torch.randn(n_out, n_in, kind_K(cfg, K), dtype=DT))
         self.bias = nn.Parameter(torch.zeros(n_out, dtype=DT))
 
     def forward(self, x):
