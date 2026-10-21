@@ -38,7 +38,9 @@ def grids() -> Dict[str, List[Dict]]:
         "B": _grid(delta=(0.0, 0.05, 0.1, 0.2), base=(False, True), init=(1.0, 3.0)),
         "pykan": _grid(k=(1, 2, 3, 4), grid_range=(1.0, 1.2), base=(True, False)),
         "effkan": _grid(k=(1, 2, 3, 4), grid_range=(1.0, 1.2), base=(True, False)),
-        "rbf": _grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), base=(True, False)),
+        # r10 (finding N6): LayerNorm in {on, off} is an axis of RBF-KAN (on applies only to
+        # layers with input dimension > 2, i.e. the second layer of [2, 5, 1]); base branch on.
+        "rbf": _grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), ln=(True, False), base=(True,)),
         "cheb": _grid(a=(1.0, 1.1, 1.25, 1.5), tanh=(True, False), init=(1.0, 3.0)),
         "fourier": _grid(w0=(0.5, 1.0, 1.5, 2.0, 3.0, math.pi, 4.0, 5.0), smooth=(True, False)),
         "mlp": _grid(depth=(1, 2, 3, 4), act=("silu", "tanh", "relu", "gelu")),
@@ -136,7 +138,7 @@ def build(method: str, cfg: Dict, widths: List[int], size: int, rbf_layernorm: b
     if method == "rbf":
         c = cfg["centers"]
         return eo.Stack([eo.RBFLayer(i, o, size, cfg["width"], (-c, c), cfg["base"],
-                                     layernorm=(i > 2) and rbf_layernorm)
+                                     layernorm=(i > 2) and rbf_layernorm and cfg.get("ln", True))
                          for i, o in pairs])
     if method == "cheb":
         return eo.Stack([eo.ChebLayer(i, o, size, cfg["a"], cfg["tanh"], cfg["init"])
@@ -151,7 +153,7 @@ def build(method: str, cfg: Dict, widths: List[int], size: int, rbf_layernorm: b
 
 def budget_size(method: str, cfg: Dict, widths: List[int], P: int, rbf_layernorm: bool = True):
     from .budget import match_params
-    return match_params(method, cfg, widths, P, layernorm=rbf_layernorm)
+    return match_params(method, cfg, widths, P, layernorm=rbf_layernorm and cfg.get("ln", True))
 
 
 def n_trainable(model) -> int:

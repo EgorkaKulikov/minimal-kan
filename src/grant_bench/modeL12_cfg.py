@@ -22,8 +22,9 @@ from typing import Dict, List, Optional
 from grant_bench import edges12 as E
 from grant_bench import lattice12 as L
 
-METHODS = ("phi_hat", "B", "bspl3", "cheb", "fourier", "rbf")
-OPTIONAL = ("fourier_per",)
+# r10 (minor m-a): the periodic Fourier arm is a declared full baseline (best base of scout-2)
+METHODS = ("phi_hat", "B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")
+OPTIONAL = ()
 KIND = {"phi_hat": "ms", "B": "ms", "bspl3": "bspl", "cheb": "cheb", "fourier": "fourier",
         "rbf": "rbf", "fourier_per": "fourier"}
 LAM_H_MAX = 2.0

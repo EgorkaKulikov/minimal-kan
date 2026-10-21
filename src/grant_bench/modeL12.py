@@ -29,7 +29,7 @@ from grant_bench import targets12 as T
 
 SEL_SEEDS = (101, 102, 103)
 FINAL_SEEDS = tuple(range(1, 11))
-COND_MAX = 1e10
+COND_MAX = 1e10          # r10 (N1): reported only, NOT a gate for P_eps; one metric = cond2_nz
 GRID_1D = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536)
 
 
@@ -182,11 +182,17 @@ def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> L
     return out
 
 
-def counts(r: Dict, eps: float, cond_key: str = "cond2") -> bool:
-    """A final row counts for P_eps: ok, finite, cond (declared: 'cond2') <= COND_MAX, rmse <= eps."""
-    c = r.get(cond_key, r.get("cond2"))
-    return (r.get("status") == "ok" and math.isfinite(r["rmse"]) and c is not None
-            and c <= COND_MAX and r["rmse"] <= eps)
+def counts(r: Dict, eps: float) -> bool:
+    """r10 (finding N1): a final row counts for P_eps iff the fit is ok, finite and rmse <= eps.
+    cond2_nz is printed (stability, section 4.11 item 5) but never censors a method."""
+    return r.get("status") == "ok" and math.isfinite(r["rmse"]) and r["rmse"] <= eps
+
+
+def cheb_K_max(P: int) -> int:
+    """r10 (N1(b)): least squares with Chebyshev polynomials on N uniform random points is stable
+    only for K <= sqrt(N) (declared before the pilot); larger K are not computed for 'cheb' and the
+    cell is excluded from H12 (printed), never counted as a sign for phi_hat."""
+    return int(math.isqrt(n_tr(P)))
 
 
 def holds_all(history: List[List[Dict]], eps: float = 1e-5) -> bool:

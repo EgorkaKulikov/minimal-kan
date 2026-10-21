@@ -114,7 +114,11 @@ def _bspl(s: EdgeSpec, t: np.ndarray) -> np.ndarray:
     k = int(s.params.get("k", 3))
     G = s.K - k
     h = (s.b - s.a) / G
-    knots = s.a + h * np.arange(-k, G + k + 1)
+    # r10 (finding N2 of plan-critique-protocols-9): the interior knots are np.linspace(a, b, G + 1),
+    # so the end knots are exactly a and b; s.a + h * arange(...) gave b - 2e-16 and t = b raised
+    # ValueError at some K (e.g. 512, 768). Points are clipped to [a, b].
+    inner = np.linspace(s.a, s.b, G + 1)
+    knots = np.concatenate([s.a - h * np.arange(k, 0, -1), inner, s.b + h * np.arange(1, k + 1)])
     return BSpline.design_matrix(np.clip(t, s.a, s.b), knots, k).toarray()
 
 

@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "s
 from grant_bench import modeL12 as ML    # noqa: E402
 from grant_bench import peps12 as PE     # noqa: E402
 
-BASES = ("B", "bspl3", "cheb", "fourier", "rbf")
+BASES = ("B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")   # r10: fourier_per declared
 EPS = (1e-3, 1e-5)
 
 
@@ -42,7 +42,7 @@ def curves(nodes, eps, cond_key, dim):
         cv = []
         for n in nodes:
             f = next((x for x in n.get("final", []) if x["seed"] == s), None)
-            ok = f is not None and f.get("status") == "ok" and (f.get(cond_key) or math.inf) <= ML.COND_MAX
+            ok = f is not None and f.get("status") == "ok"     # r10 (N1): no cond gate
             cv.append((n["P_budget"], f["rmse"] if ok else None))
         # a stopped sweep held eps=1e-5 at its last three nodes: treat the remaining grid as holding
         out[s] = (cv, complete or stopped)
@@ -57,7 +57,7 @@ def main():
     by = load(path)
     targets = sorted({t for t, _ in by})
     res = {"cells": {}, "ratios": {}, "k_eff": {}, "cond": {}, "m1": {}}
-    for cond_key in ("cond2", "cond2_nz"):
+    for cond_key in ("cond2_nz",):            # r10 (N1(d)): one declared metric, printed only
         for t in targets:
             for m in {mm for tt, mm in by if tt == t}:
                 nodes = by[(t, m)]
@@ -88,7 +88,7 @@ def main():
             res["m1"][t] = [(n["P_budget"], [e["val"] for e in n["sel_log"]][-6:])
                             for n in nodes if n.get("status") == "ok"]
     json.dump(res, open(path.replace(".jsonl", "-analysis.json"), "w"), default=float, indent=0)
-    for ck in ("cond2", "cond2_nz"):
+    for ck in ("cond2_nz",):
         print("==", ck)
         for t in targets:
             for eps in EPS:

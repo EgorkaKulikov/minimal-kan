@@ -122,7 +122,7 @@ def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
 #
 # Declared rule, fixed before any r9 run and independent of every outcome (scout included):
 #  * base parameters are those of r8 (omega levels 4.3, 8.7, 15.4; rates 1.2, 3.3; kappa 2.4;
-#    damping 0.6 and 1.1/1.3; L2 parameters 3, 2, 3, 1.5);
+#    damping 1 (r10, N4; r9 wrongly had 0.6) and 1.1/1.3; L2 parameters 3, 2, 3, 1.5);
 #  * a base parameter vector is moved by the smallest multiplicative perturbation
 #    1 -+ 0.01 j (j = 0, 1, 2, ...; minus first) applied to all its lattice-parametrised
 #    components at once, until lattice12.phi_hat_distance >= 5 % (lattice12.first_passing);
@@ -146,7 +146,8 @@ def _perturb_seq(jmax: int = 60):
 
 def _pick(base: Tuple[float, ...], make_sig) -> Tuple[float, ...]:
     """First perturbation m (declared order) with phi_hat_distance(sig(base * m)) >= 5 %."""
-    cands = [tuple(b * m for b in base) for m in _perturb_seq()]
+    # r10, minor m-c: the shift is capped, |m - 1| <= lattice12.MAX_SHIFT (j <= 20)
+    cands = [tuple(b * m for b in base) for m in _perturb_seq(int(round(100 * _L.MAX_SHIFT)))]
     return _L.first_passing(cands, make_sig)
 
 
@@ -173,10 +174,11 @@ _reg9("p3", "polynomial", 1, _1d(lambda x: 1.0 / (1.0 + 25.0 * x ** 2)), [])
 
 _LEVELS = {"low": 4.3, "mid": 8.7, "high": 15.4}
 _W: Dict[str, float] = {}      # harmonic frequency per level (class G and the harm part of C)
-_WD: Dict[str, float] = {}     # frequency of the damped component per level (mu = 0.6)
+_WD: Dict[str, float] = {}     # frequency of the damped component per level (mu = MU_C)
+MU_C = 1.0                     # r10, finding N4: damping e^{-t} of r8 restored (r9 had 0.6)
 for _lv, _w0 in _LEVELS.items():
     (_W[_lv],) = _pick((_w0,), lambda v: [("harm", v[0])])
-    (_WD[_lv],) = _pick((_w0,), lambda v: [("damped", 0.6, v[0])])
+    (_WD[_lv],) = _pick((_w0,), lambda v: [("damped", MU_C, v[0])])
 
 # class G (harmonic)
 for _lv in _LEVELS:
@@ -184,7 +186,11 @@ for _lv in _LEVELS:
           [("harm", _W[_lv])])
 
 # class E (exponential)
-_r1, _r2 = _pick((1.2, 3.3), lambda v: [("exp", -v[0]), ("exp", -v[1])])
+# r10, minor m-c: no shift |m - 1| <= 0.2 of the r8 rates (1.2, 3.3) passes (r9 needed x1.45);
+# declared replacement of the base value (recorded in T-ML-12-p10.md): rates (2.25, 3.97), the
+# midpoints of the gaps (2.1, 2.4) and (3.75, 4.2) of the EP/H lattice (relative distance >= 5.5 %);
+# 3.97 < 4.785 of r9, so e1 is less steep than in r9 (no boundary-layer profile, year-2 boundary).
+_r1, _r2 = _pick((2.25, 3.97), lambda v: [("exp", -v[0]), ("exp", -v[1])])
 _reg9("e1", "exponential", 1,
       _1d(lambda x: 0.3 + np.exp(-_r1 * x) - 0.6 * np.exp(-_r2 * x)), [("exp", -_r1), ("exp", -_r2)])
 (_k2,) = _pick((2.4,), lambda v: [("hyp", v[0])])
@@ -201,11 +207,11 @@ for _lv in _LEVELS:
     _reg9(f"c_hp_{_lv}", "mixed", 1, _1d(lambda x, w=w: np.sin(w * x + 0.4) + _peak(x)),
           [("harm", w), ("peak", 0.2, PEAK_W)])
     _reg9(f"c_dk_{_lv}", "mixed", 1,
-          _1d(lambda x, w=wd: np.exp(-0.6 * x) * np.sin(w * x + 0.4) + _kink(x)),
-          [("damped", 0.6, wd), ("kink", 0.3)])
+          _1d(lambda x, w=wd: np.exp(-MU_C * x) * np.sin(w * x + 0.4) + _kink(x)),
+          [("damped", MU_C, wd), ("kink", 0.3)])
     _reg9(f"c_dp_{_lv}", "mixed", 1,
-          _1d(lambda x, w=wd: np.exp(-0.6 * x) * np.sin(w * x + 0.4) + _peak(x)),
-          [("damped", 0.6, wd), ("peak", 0.2, PEAK_W)])
+          _1d(lambda x, w=wd: np.exp(-MU_C * x) * np.sin(w * x + 0.4) + _peak(x)),
+          [("damped", MU_C, wd), ("peak", 0.2, PEAK_W)])
 
 # class A (additive, two variables)
 _a1 = [lambda x: np.sin(_W["mid"] * x + 0.4), lambda x: np.sinh(_k2 * x)]
@@ -215,10 +221,10 @@ _a2 = [lambda x: np.sin(_W["mid"] * x + 0.4) + _kink(x),
        lambda x: 0.3 + np.exp(-_r1 * x) - 0.6 * np.exp(-_r2 * x)]
 _reg9("a2", "additive", 2, lambda X: _a2[0](X[:, 0]) + _a2[1](X[:, 1]),
       [("harm", _W["mid"]), ("kink", 0.3), ("exp", -_r1), ("exp", -_r2)], components=_a2)
-_a3 = [lambda x: np.exp(-0.6 * x) * np.sin(_WD["low"] * x + 0.4) + _peak(x),
+_a3 = [lambda x: np.exp(-MU_C * x) * np.sin(_WD["low"] * x + 0.4) + _peak(x),
        lambda x: 1.0 / (1.0 + 25.0 * x ** 2)]
 _reg9("a3", "additive", 2, lambda X: _a3[0](X[:, 0]) + _a3[1](X[:, 1]),
-      [("damped", 0.6, _WD["low"]), ("peak", 0.2, PEAK_W)], components=_a3)
+      [("damped", MU_C, _WD["low"]), ("peak", 0.2, PEAK_W)], components=_a3)
 
 # classes S/K (separable, compositional; L = 2, secondary)
 (_s1,) = _pick((3.0,), lambda v: [("harm", v[0])])

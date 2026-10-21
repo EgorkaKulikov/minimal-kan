@@ -25,6 +25,7 @@ import itertools
 from typing import Dict, Iterable, List, Sequence, Tuple
 
 MIN_REL_DIST = 0.05
+MAX_SHIFT = 0.20          # r10, minor m-c: |m - 1| <= 0.2 for the lattice shift of a target
 MULT: Tuple[float, ...] = (0.7, 0.8, 0.9, 1.1, 1.25, 1.4)
 DELTA2: Tuple[float, ...] = (0.02, 0.05, 0.1, 0.15, 0.2, 0.3)
 
@@ -33,7 +34,10 @@ PHI_STAGE1: List[Dict[str, object]] = [
     {"family": "T", "gamma": 2.0}, {"family": "T", "gamma": 4.5}, {"family": "T", "gamma": 10.0},
     {"family": "H", "kappa": 1.0}, {"family": "H", "kappa": 3.0},
     {"family": "EP", "p": 0.5, "q": 1.5}, {"family": "EP", "p": 1.0, "q": 3.0},
-    {"family": "ET", "mu": 0.5, "gamma": 3.0}, {"family": "ET", "mu": 1.0, "gamma": 8.0},
+    # r10 (finding N3 of plan-critique-protocols-9): ET points satisfy P-3, gamma (b - a) < pi on
+    # [-1, 1] (gamma < pi / (2 (1 + delta)) with delta = 0); r9 had (0.5, 3), (1, 8), inadmissible
+    # at every P. Stage-2 multiples with gamma >= pi / 2 are inadmissible and excluded (K_eff).
+    {"family": "ET", "mu": 0.5, "gamma": 1.0}, {"family": "ET", "mu": 1.0, "gamma": 1.4},
 ]
 STAGE1_AXIS: Dict[str, Tuple[float, ...]] = {
     "B": (0.0, 0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.4),

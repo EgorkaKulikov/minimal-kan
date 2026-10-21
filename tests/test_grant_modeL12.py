@@ -123,8 +123,7 @@ def test_stop_rule_holds_all():
     assert not ML.holds_all([ok, ok])
     assert not ML.holds_all([ok, bad, ok])
     assert ML.holds_all([ok, ok, ill])               # stop rule: RMSE only (budget, not P_eps)
-    assert not ML.counts(ill[0], 1e-5)               # cond2 > 1e10 does not count for P_eps (M8)
-    assert ML.counts(dict(ill[0], cond2_nz=1e3), 1e-5, "cond2_nz")
+    assert ML.counts(ill[0], 1e-5)                   # r10 (N1): cond is printed, not a gate
 
 
 def test_select_small_integration():
