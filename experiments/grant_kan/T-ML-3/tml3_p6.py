@@ -12,6 +12,12 @@ Setup (identical for every variant and control):
   (--second-layer B --n2 20 --domain2 3);
 * init (B1, rule 13): every coefficient of both layers ~ N(0, sigma_c^2), sigma_c = 0.3,
   drawn from torch.Generator(seed) layer by layer; no projection through the basis;
+* init --init random-scaled (decision of the author 2026-10-21, rule-conflicts 2026-10-21,
+  variant (b)): the SAME normalised draws xi ~ N(0, 1) as above, first-layer coefficients
+  c = sigma_phi * xi with sigma_phi = sigma_0 / s_phi, s_phi = sqrt(mean_x sum_j w_j(x)^2)
+  over 2001 uniform points of [-1, 1], sigma_0 = 0.3 * s_B (B is unchanged); a single
+  scalar per family, no fit of coefficients to any function; second layer (always B)
+  unchanged (sigma_c = 0.3);
 * schedule: Adam, lr 1e-2 -> 1e-4 cosine over E = 20000 epochs, full batch, float64,
   then LBFGS (strong Wolfe, history 50) up to 500 iterations started from the best
   Adam state; the training loss is checked at EVERY Adam epoch and EVERY LBFGS
@@ -56,6 +62,8 @@ from baseline_kan import BSplineKANLayer  # noqa: E402
 
 F64 = torch.float64
 SIGMA_C = 0.3
+INIT_MODES = ("random", "random-scaled")
+N_SCALE_PTS = 2001
 SCALES = (0.5, 1.0, 1.5)
 FLOOR_EXCL = 3e-4
 LEARN_TOL, CLIP_TOL = 1e-3, 0.01
@@ -87,12 +95,21 @@ class TwoLayerKAN(nn.Module):
     def forward(self, x):
         return self.layers[1](self.layers[0](x))
 
-    def init_random(self, seed: int, sigma: float = SIGMA_C) -> None:
-        """B1 / rule 13: N(0, sigma^2) for every coefficient, same law for all variants."""
+    def init_random(self, seed: int, sigma: float = SIGMA_C, mode: str = "random") -> None:
+        """B1 / rule 13: the same normalised draws xi ~ N(0, 1) for every variant.
+
+        mode 'random': every coefficient = sigma * xi (same law for all variants).
+        mode 'random-scaled' (variant (b)): first layer = sigma_phi * xi with
+        sigma_phi = first_layer_sigma(variant); second layer = sigma * xi.
+        """
+        if mode not in INIT_MODES:
+            raise ValueError(mode)
         g = torch.Generator().manual_seed(int(seed))
         with torch.no_grad():
-            for lay in self.layers:
-                lay.coef.normal_(0.0, sigma, generator=g)
+            for k, lay in enumerate(self.layers):
+                lay.coef.normal_(0.0, 1.0, generator=g)
+                sc = first_layer_sigma(self.variant, self.n1, sigma) if (k == 0 and mode == "random-scaled") else sigma
+                lay.coef.mul_(sc)
 
     def features0(self, t):
         """(T, m0) first-layer basis at points t (T,)."""
@@ -109,6 +126,39 @@ class TwoLayerKAN(nn.Module):
     def edges0(self, t):
         """(T, w, 2) first-layer edge functions."""
         return torch.einsum("ti,qpi->tqp", self.features0(t), self.layers[0].coef)
+
+
+_SCALE_CACHE: Dict[Tuple[str, int], float] = {}
+
+
+def basis_size(variant: str, n1: int = 20) -> float:
+    """s_phi = sqrt(mean_x sum_j w_j(x)^2) over N_SCALE_PTS uniform points of [-1, 1].
+
+    For independent coefficients c_j ~ N(0, sigma^2) the initial edge function g = sum c_j w_j
+    has mean-square amplitude sigma^2 * mean_x sum_j w_j(x)^2 = (sigma * s_phi)^2.
+    Uses the family with its default shape (the varied variant at init).
+    """
+    key = (variant, int(n1))
+    if key not in _SCALE_CACHE:
+        m = TwoLayerKAN(variant, 1, n1=n1)
+        t = torch.linspace(-1.0, 1.0, N_SCALE_PTS, dtype=F64)
+        with torch.no_grad():
+            f = m.features0(t)
+        _SCALE_CACHE[key] = float(torch.sqrt((f ** 2).sum(dim=1).mean()))
+    return _SCALE_CACHE[key]
+
+
+def first_layer_sigma(variant: str, n1: int = 20, sigma_c: float = SIGMA_C) -> float:
+    """sigma_phi = sigma_0 / s_phi with sigma_0 = sigma_c * s_B (so that B is unchanged)."""
+    return sigma_c * basis_size("B", n1) / basis_size(variant, n1)
+
+
+def init_rms(model: TwoLayerKAN, npts: int = N_SCALE_PTS) -> float:
+    """RMS over x in [-1,1] and over first-layer edges of the current edge functions."""
+    t = torch.linspace(-1.0, 1.0, npts, dtype=F64)
+    with torch.no_grad():
+        e = model.edges0(t)
+    return float(torch.sqrt((e ** 2).mean()))
 
 
 def clip_share(model: TwoLayerKAN, x) -> float:
@@ -149,7 +199,7 @@ def _rmse(model, x, y) -> float:
 
 
 def train_p6(model: TwoLayerKAN, data, seed: int, epochs: int = 20000, lbfgs_iter: int = 500,
-             lr0: float = 1e-2, lr1: float = 1e-4) -> Dict[str, object]:
+             lr0: float = 1e-2, lr1: float = 1e-4, init_mode: str = "random") -> Dict[str, object]:
     """Adam cosine lr0 -> lr1 over `epochs`, then LBFGS from the best Adam state.
 
     The training loss is tracked at every Adam epoch (value before the step, i.e. of
@@ -157,7 +207,7 @@ def train_p6(model: TwoLayerKAN, data, seed: int, epochs: int = 20000, lbfgs_ite
     minimal training RMSE is restored at the end.  No test information is used.
     """
     x_tr, y_tr, x_te, y_te = data
-    model.init_random(seed)
+    model.init_random(seed, mode=init_mode)
     best = {"train": float("inf"), "where": "init"}
     state = {k: v.detach().clone() for k, v in model.state_dict().items()}
 
@@ -287,15 +337,20 @@ def one_start(target: str, variant: str, w: int, seed: int, epochs: int, lbfgs_i
     shape = s_star if variant == fam else None
     data = H.make_data(T.get_target(target))
     m = TwoLayerKAN(variant, w, int(args["n1"]), int(args["n2"]), float(args["domain2"]), shape)
-    m.init_random(seed)
+    init_mode = str(args.get("init", "random"))
+    m.init_random(seed, mode=init_mode)
     pi0 = pi_of(m, own)
     clip0 = clip_share(m, data[0])
-    r = train_p6(m, data, seed, epochs, lbfgs_iter)
+    rms0 = init_rms(m)
+    r = train_p6(m, data, seed, epochs, lbfgs_iter, init_mode=init_mode)
     pi1 = pi_of(m, own)
     clip1 = clip_share(m, data[0])
     r.update({"shape": shape, "pi": pi1["pi"], "n_significant": pi1["n_significant"],
               "edges": pi1["edges"], "pi_init": pi0["pi"], "n_significant_init": pi0["n_significant"],
-              "clip_train_init": clip0, "clip_train": clip1,
+              "clip_train_init": clip0, "clip_train": clip1, "init": init_mode,
+              "rms_init": rms0, "s_phi": basis_size(variant, int(args["n1"])),
+              "sigma_phi": (first_layer_sigma(variant, int(args["n1"])) if init_mode == "random-scaled"
+                            else SIGMA_C),
               "learned": bool(r["rmse_test"] <= LEARN_TOL and clip1 <= CLIP_TOL and not r["diverged"])})
     return r
 
@@ -342,7 +397,7 @@ def main():
     ap.add_argument("--n1", type=int, default=20)
     ap.add_argument("--n2", type=int, default=20)
     ap.add_argument("--domain2", type=float, default=3.0)
-    ap.add_argument("--init", default="random", choices=("random",))
+    ap.add_argument("--init", default="random", choices=INIT_MODES)
     ap.add_argument("--sigma-c", type=float, default=SIGMA_C)
     ap.add_argument("--schedule", default="cosine-lbfgs", choices=("cosine-lbfgs",))
     ap.add_argument("--ladder", type=int, default=1, choices=(1, 2, 3))
@@ -357,6 +412,12 @@ def main():
                (PILOT_TARGETS if a.mode in ("pilot", "floor") else tuple(R3.TARGETS)))
     args = {"n1": a.n1, "n2": a.n2, "domain2": a.domain2, "second_layer": a.second_layer,
             "init": a.init, "sigma_c": a.sigma_c, "schedule": a.schedule}
+    if a.mode in ("pilot", "full") or a.init == "random-scaled":
+        print(f"init={a.init}", flush=True)
+        for v in H.VARIANTS:
+            sp = basis_size(v, a.n1)
+            sg = first_layer_sigma(v, a.n1) if a.init == "random-scaled" else SIGMA_C
+            print(f"  {v:7s} s_phi={sp:.4f} sigma_phi={sg:.4f} sigma*s_phi={sg*sp:.4f}", flush=True)
     if a.mode == "floor":
         rows = [floor_rmse(tg, v, a.n1, a.n2, a.domain2) for tg in targets for v in H.VARIANTS]
         H.write_json(os.path.join(raw, "p6-floor.json"),
@@ -371,12 +432,17 @@ def main():
     if a.mode == "plan":
         print(len(jobs), "runs")
         return
-    tag = f"p6-{mode}-L{a.ladder}" + ("-double" if a.double_check else "")
+    tag = (f"p6-{mode}-L{a.ladder}" + ("-double" if a.double_check else "")
+           + ("-scaled" if a.init == "random-scaled" else ""))
     H.write_json(os.path.join(raw, f"{tag}-meta.json"),
                  {"protocol": "T-ML-3 r6", "mode": mode, "ladder": a.ladder,
                   "double_check": a.double_check, "provenance": H.provenance(), "args": args,
                   "n_jobs": len(jobs), "targets": list(targets), "variants": list(H.VARIANTS),
-                  "learned": {"rmse_test_max": LEARN_TOL, "clip_train_max": CLIP_TOL}})
+                  "learned": {"rmse_test_max": LEARN_TOL, "clip_train_max": CLIP_TOL},
+                  "init_scales": {v: {"s_phi": basis_size(v, a.n1),
+                                       "sigma_phi": (first_layer_sigma(v, a.n1)
+                                                     if a.init == "random-scaled" else SIGMA_C)}
+                                   for v in H.VARIANTS}})
     run_jobs(jobs, worker, os.path.join(raw, f"{tag}.jsonl"), a.nproc)
 
 

@@ -83,3 +83,47 @@ def test_plan_sizes():
     j = P.plan("pilot", 2, False, ("comp2d_harm",), args)[0]
     assert j["starts"] == [j["seed"], j["seed"] + 100, j["seed"] + 200]
     assert all(x["w"] == 5 for x in P.plan("pilot", 3, False, ("comp2d_harm",), args))
+
+
+# ---------------------------------------------------------------------------
+# --init random-scaled (variant (b), author decision 2026-10-21; rule-conflicts 2026-10-21)
+# ---------------------------------------------------------------------------
+
+def test_random_mode_unchanged_bitwise():
+    """'random' reproduces the r6 law N(0, 0.3^2) bitwise (the variant-(a) control stays valid)."""
+    for v in H.VARIANTS:
+        m = P.TwoLayerKAN(v, 2)
+        m.init_random(7, mode="random")
+        g = torch.Generator().manual_seed(7)
+        ref = P.TwoLayerKAN(v, 2)
+        with torch.no_grad():
+            for lay in ref.layers:
+                lay.coef.normal_(0.0, 0.3, generator=g)
+        for a, b in zip(m.layers, ref.layers):
+            assert torch.equal(a.coef, b.coef), v
+
+
+def test_scaled_only_by_a_scalar():
+    """Coefficients = (the same normalised draws xi) * sigma_phi: a scalar per family, no fit."""
+    for v in H.VARIANTS:
+        m = P.TwoLayerKAN(v, 2)
+        m.init_random(11, mode="random-scaled")
+        g = torch.Generator().manual_seed(11)
+        sig = (P.first_layer_sigma(v, 20), P.SIGMA_C)
+        for k, lay in enumerate(m.layers):
+            xi = torch.empty_like(lay.coef).normal_(0.0, 1.0, generator=g)
+            assert torch.equal(lay.coef, xi * sig[k]), (v, k)
+    assert P.first_layer_sigma("B", 20) == pytest.approx(P.SIGMA_C, rel=0, abs=1e-15)
+
+
+def test_scaled_init_equalises_rms_of_edge_functions():
+    """RMS of the initial first-layer edge functions over 200 seeds: max/min <= 1.2."""
+    rms = {}
+    for v in H.VARIANTS:
+        m = P.TwoLayerKAN(v, 2)
+        vals = []
+        for s in range(1, 201):
+            m.init_random(s, mode="random-scaled")
+            vals.append(P.init_rms(m) ** 2)
+        rms[v] = math.sqrt(sum(vals) / len(vals))
+    assert max(rms.values()) / min(rms.values()) <= 1.2, rms
