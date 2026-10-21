@@ -13,8 +13,8 @@ import torch.nn as nn
 from .local_fused import local_fused
 
 
-def bspline_sparse(x: torch.Tensor, G: int, k: int, a: float = -1.0, b: float = 1.0):
-    """(vals, dvals, idx), each (..., k+1); dvals = d/dx."""
+def bspline_sparse(x: torch.Tensor, G: int, k: int, a: float = -1.0, b: float = 1.0, need_d: bool = True):
+    """(vals, dvals, idx), each (..., k+1); dvals = d/dx (None when need_d is False)."""
     h = (b - a) / G
     inside = (x >= a) & (x <= b)
     y = (x.clamp(a, b) - a) / h
@@ -32,7 +32,7 @@ def bspline_sparse(x: torch.Tensor, G: int, k: int, a: float = -1.0, b: float = 
     else:
         raise ValueError("k must be 2 or 3")
     vals = torch.stack(v, -1)
-    dvals = torch.stack(d, -1) / h * inside.unsqueeze(-1).to(vals.dtype)
+    dvals = torch.stack(d, -1) / h * inside.unsqueeze(-1).to(vals.dtype) if need_d else None
     idx = s.unsqueeze(-1) + torch.arange(k + 1, device=x.device)
     return vals, dvals, idx
 
@@ -44,8 +44,8 @@ class SparseBSplineLayer(nn.Module):
         self.n_in, self.n_out, self.G, self.k, self.a, self.b = n_in, n_out, grid, k, a, b
         self.coef = nn.Parameter(coef_std * torch.randn(n_out, n_in, grid + k, dtype=dtype))
 
-    def _eval(self, x):
-        return bspline_sparse(x, self.G, self.k, self.a, self.b)
+    def _eval(self, x, need_d: bool = True):
+        return bspline_sparse(x, self.G, self.k, self.a, self.b, need_d)
 
     def forward(self, x):
         return local_fused(x, self.coef, self._eval)
