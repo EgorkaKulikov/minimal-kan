@@ -170,3 +170,40 @@ def test_minor_single_candidate_count_and_cheb_line_and_label():
     assert hp["H12-G"]["rbf"]["0.001"]["outcome"] == "win"
     assert hp["H12-G"]["rbf"]["0.001"]["label"] == "secondary, no correction across bases"
     assert hp["H12-G"]["cheb"]["0.001"]["label"] is None
+
+
+# ---- closure-check minors (critique r14 closure, 2026-10-22) ----
+def test_cheb_line_counts_only_nonexcluded_cells():
+    both = "both censored: excluded"
+    n1c = "censored base with a failed / not-computed node: excluded (N1(c))"
+    nb1 = "Chebyshev did not reach eps: excluded (NB1)"
+    vals = [2.0] * 7 + [(1.0, nb1), (1.0, nb1), (1.0, both), (1.0, n1c), (1.0, n1c)]
+    r = _ratios({"cheb": vals, "B": [2.0] * 12, "bspl3": [2.0] * 12,
+                 "fourier": [2.0] * 12, "fourier_per": [2.0] * 12, "rbf": [2.0] * 12})
+    g = AN.hypotheses_p14(r, CHEB_OK)["H12-G"]["cheb"]["0.001"]
+    c = g["cheb_counts"]
+    assert c == {"reached": 7, "won": 7, "lost": 0, "not_reached": 2, "both_censored": 1, "n1c": 2}
+    assert "reached eps=0.001 in 7 cells" in g["cheb_line"]
+    assert "excluded both censored 1" in g["cheb_line"] and "excluded N1(c) 2" in g["cheb_line"]
+
+
+def test_superseded_h12_has_formal_outcome():
+    bases = {"B": [3.0] * 12, "bspl3": [3.0] * 12, "cheb": [3.0] * 12,
+             "fourier": [3.0] * 12, "fourier_per": [3.0] * 12, "rbf": [3.0] * 12}
+    h = AN.hypotheses(_ratios(bases), CHEB_OK)
+    assert h["0.001"]["H12"]["outcome"] == "win" and h["0.001"]["H12"]["loss_vs"] == []
+    assert all(x["outcome"] == "win" for x in h["0.001"]["bases"].values())
+    bases["fourier_per"] = [0.4] * 12                     # loss against periodic Fourier
+    h = AN.hypotheses(_ratios(bases), CHEB_OK)
+    assert h["0.001"]["bases"]["fourier_per"]["outcome"] == "loss"
+    assert h["0.001"]["H12"]["outcome"] == "difference not established"
+    assert h["0.001"]["H12"]["loss_vs"] == ["fourier_per"]
+
+
+def test_superseded_outcome_rule():
+    so = AN.superseded_outcome
+    assert so([]) == "not testable"
+    assert so(["win", "win"]) == "win"
+    assert so(["equivalence", "equivalence"]) == "equivalence"
+    assert so(["loss", "loss"]) == "loss"
+    assert so(["win", "equivalence"]) == "difference not established"

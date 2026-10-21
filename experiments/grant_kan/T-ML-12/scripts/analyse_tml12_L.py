@@ -174,8 +174,11 @@ def main():
                 if "cheb_line" in x:
                     print("   " + x["cheb_line"])
         for eps, h in res["hypotheses"].items():
-            print(f"(superseded r9 H12, descriptive only)({eps}):", h["H12"],
-                  {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"]) for b, x in h["bases"].items()})
+            # p14 closure minor 1: the superseded r9 H12 is reported as a result with a README r4 outcome
+            print(f"(superseded r9 H12, formal outcome)({eps}): outcome={h['H12']['outcome']} "
+                  f"against={h['H12']['against']} loss_vs={h['H12']['loss_vs']}",
+                  {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"], x["outcome"])
+                   for b, x in h["bases"].items()})
 
 
 def cheb_testable(ratios):
@@ -253,12 +256,34 @@ def hypotheses(ratios, cheb, bases=BASES, target_prefix="c_"):
         rej = ST.holm(ps)
         for e, row, rj in zip(EPS, rows, rej):
             row["reject"] = bool(rj and row["pos"] > row["neg"])
+            # p14 closure minor 1: README r4 outcome per base (win / loss / equivalence / not established)
+            rhos = [r["rho"] for r in _cells(ratios, b, e, target_prefix).values()
+                    if r.get("note", "") not in EXCLUDED and r.get("rho") is not None
+                    and not _isnan(r["rho"])]
+            rjb = bool(rj) and not row["untestable"]
+            row["outcome"] = ("not testable" if row["untestable"]
+                              else _outcome(row["pos"], row["neg"], rhos, rjb))
             res[f"{e:g}"]["bases"][b] = row
     for e in EPS:
         h = res[f"{e:g}"]["bases"]
         used = [b for b in bases if not (b == "cheb" and not cheb[f"{e:g}"]["testable"])]
-        res[f"{e:g}"]["H12"] = {"against": used, "accepted": all(h[b]["reject"] for b in used)}
+        res[f"{e:g}"]["H12"] = {"against": used, "accepted": all(h[b]["reject"] for b in used),
+                                "outcome": superseded_outcome([h[b]["outcome"] for b in used]),
+                                "loss_vs": [b for b in used if h[b]["outcome"] == "loss"]}
     return res
+
+
+def superseded_outcome(outcomes):
+    """p14 closure minor 1: outcome of the superseded r9 H12 (intersection-union over the used bases) by the
+    README r4 rule: 'win' iff phi_hat wins against every used base; 'equivalence' iff equivalence with every
+    used base; 'loss' iff loss against every used base; otherwise 'difference not established' (the bases
+    with a loss are printed separately as loss_vs). No used base -> 'not testable'."""
+    if not outcomes:
+        return "not testable"
+    for oc in ("win", "equivalence", "loss"):
+        if all(o == oc for o in outcomes):
+            return oc
+    return "difference not established"
 
 
 # ---- r14 (T-ML-12-p14): headline H12-B vs local polynomial bases, secondary H12-G vs global bases ----
@@ -366,6 +391,8 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
         for e in EPS:
             allc = _cells(ratios, b, e, target_prefix)
             not_reached = sum(1 for r in allc.values() if r["note"] == NB1_NOTE)
+            both_cens = sum(1 for r in allc.values() if r["note"] == EXCLUDED[0])
+            n1c = sum(1 for r in allc.values() if r["note"] == EXCLUDED[1])
             cells = {t: r for t, r in allc.items() if r["note"] not in EXCLUDED}
             pos, neg = _signed(cells)
             untestable = (pos + neg == 0) or (b == "cheb" and not cheb[f"{e:g}"]["testable"])
@@ -373,8 +400,13 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
             rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
                          "rhos": [r["rho"] for r in cells.values()]})
             if b == "cheb":                                                   # p14 fix m3 (mandatory line)
-                rows[-1]["cheb_line"] = (f"Chebyshev reached eps={e:g} in {len(allc) - not_reached} cells; "
-                                         f"phi_hat won {pos} / lost {neg}; not reached {not_reached}")
+                # p14 closure minor 2: 'reached' counts only non-excluded cells; other exclusions separately
+                rows[-1]["cheb_line"] = (f"Chebyshev reached eps={e:g} in {len(cells)} cells; "
+                                         f"phi_hat won {pos} / lost {neg}; not reached {not_reached}; "
+                                         f"excluded both censored {both_cens}; excluded N1(c) {n1c}")
+                rows[-1]["cheb_counts"] = {"reached": len(cells), "won": pos, "lost": neg,
+                                           "not_reached": not_reached, "both_censored": both_cens,
+                                           "n1c": n1c}
             ps.append(p)
         assert len(ps) == HOLM_FAMILY
         rej = ST.holm(ps)
