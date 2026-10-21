@@ -2,7 +2,7 @@
 
 The synthetic analysis files are produced by the REAL analysis functions where possible
 (analyse_tml12_L.hypotheses_p14 / cheb_testable on fake ratios; analyse_region12.hl_cells / outcome /
-descriptive_local on fake rows; analyse12c.verdict on fake rows), so the generators are tested against the
+descriptive / local_wording on fake rows; analyse12c.verdict on fake rows), so the generators are tested against the
 actual output schema, not a hand-written copy of it. No real experiment data are read.
 """
 import importlib.util
@@ -150,36 +150,88 @@ def test_gen_tml12(tmp_path):
 
 
 def fake_region_rows():
+    """Synthetic p2-schema rows (tag T-ML-12L-p1 unchanged): kink and peak targets, a verification target,
+    one global base stopped early (exercises the common node), and a target without enough ok seeds."""
     rows = []
-    for t in TARGETS[:8] + ["a2"]:
+    base = {"phi_hat": 1e-6, "B": 2e-6, "bspl3": 8e-7, "cheb": 1e-4, "fourier": 3e-4, "fourier_per": 2e-4,
+            "rbf": 5e-5}
+    for i, t in enumerate(TARGETS[:8] + ["c_zz_ver", "c_zz_nod", "a2"]):
+        kind = "peak" if "p_" in t else "kink"
         for m in METHODS:
-            base = {"phi_hat": 1e-6, "B": 2e-6, "bspl3": 8e-7, "cheb": 1e-4, "fourier": 3e-4,
-                    "fourier_per": 2e-4, "rbf": 5e-5}[m]
-            fin = [{"status": "ok", "seed": s, "away": {d: {"rmse": base * (1 + 0.01 * s), "max": 3 * base, "n": 100}
-                                                     for d in ("0.05", "0.1", "0.2")}} for s in range(10)]
-            rows.append({"target": t, "method": m, "P_budget": 1536, "status": "ok", "final": fin,
-                         "region_addendum": "T-ML-12L-p1"})
+            v = 1e-15 if t == "c_zz_ver" else base[m] * (1 + 0.05 * i)
+            nodes = (768, 1536) if not (m == "rbf" and t == TARGETS[0]) else (768,)   # rbf stops at 768
+            for P in nodes:
+                ok = 3 if (t == "c_zz_nod" and m == "phi_hat") else 10
+                fin = [{"status": "ok" if s < ok else "fail", "seed": s, "sing": {"kind": kind},
+                        "away": {d: {"rmse": v * (1 + 0.01 * s) * (1536 / P), "max": 3 * v, "n": 100}
+                                 for d in ("0.05", "0.1", "0.2")}} for s in range(10)]
+                rows.append({"target": t, "method": m, "P_budget": P, "status": "ok", "final": fin,
+                             "region_addendum": "T-ML-12L-p1"})
     return rows
 
 
-def test_gen_tml12L(tmp_path):
-    if not hasattr(RG, "descriptive_local"):     # analyse_region12.py not yet at the T-ML-12L-p1 schema
-        pytest.skip("analyse_region12.descriptive_local not available")
-    rows = fake_region_rows()
+def fake_region_analysis(rows):
+    """Exactly the JSON of analyse_region12.main, built by its own functions."""
+    desc = {f"{d}|{m}|{k or 'all'}": {"global": RG.descriptive(rows, RG.GLOBAL, d, m, kind=k),
+                                       "local": RG.descriptive(rows, RG.LOCAL, d, m, kind=k)}
+            for d in ("0.05", "0.1", "0.2") for m in ("rmse", "max") for k in (None, "kink", "peak")}
     cells = RG.hl_cells(rows)
-    an = {"HL": RG.outcome(cells), "cells": cells,
-          "descriptive": {f"{d}|{m}": RG.descriptive_local(rows, d, m) for d in ("0.05", "0.1", "0.2")
-                          for m in ("rmse", "max")},
-          "additive": {p: RG.hl_cells(rows, prefix=p) for p in ("a2", "a3")}}
+    return {"HL": RG.outcome(cells), "cells": cells, "descriptive": desc,
+            "local_wording": RG.local_wording(desc["0.1|rmse|all"]["local"]["bspl3"]),
+            "additive": {p: RG.hl_cells(rows, prefix=p) for p in ("a2", "a3")}}
+
+
+def test_gen_tml12L(tmp_path):
+    rows = fake_region_rows()
+    an = fake_region_analysis(rows)
     ap = tmp_path / "region.json"
     json.dump(an, open(ap, "w"), default=float)
     out = tmp_path / "gen"
     w = G12L.main([str(ap), "--out", str(out)])
-    assert [os.path.basename(x) for x in w] == ["tml12L_local.tex"]
-    tex = (out / "tml12L_local.tex").read_text()
-    assert an["HL"]["outcome"] in tex
-    assert r"\label{tab:local}" in tex and r"\label{tab:local-bases}" in tex
-    assert "B3" in tex                       # descriptive local rows present
+    names = ["tml12L_hl.tex", "tml12L_local.tex", "tml12L_sens.tex"]
+    assert [os.path.basename(x) for x in w] == names
+    hl = (out / "tml12L_hl.tex").read_text()
+    assert G12L.G.outcome(an["HL"]["outcome"]) in hl and r"\label{tab:local}" in hl
+    assert f"not counted: {an['HL']['n_verification']}" in hl and an["HL"]["n_verification"] == 1
+    assert "c\\_zz\\_ver" in hl and "verification" in hl and "no data" in hl      # separate rows
+    c0 = an["cells"][TARGETS[0]]                                    # common node: rbf stopped at 768
+    assert c0["node"] == 768 and an["cells"][TARGETS[1]]["node"] == 1536
+    assert "kink:" in hl and "peak:" in hl                          # subgroups in the note
+    loc = (out / "tml12L_local.tex").read_text()
+    assert r"\label{tab:local-bases}" in loc and "B3" in loc and "B2" in loc
+    assert an["local_wording"] in G12L.WORDING and an["local_wording"] in loc
+    for k in ("all", "kink", "peak"):
+        assert f"\n{k} & " in loc
+    sens = (out / "tml12L_sens.tex").read_text()
+    assert r"\label{tab:local-sens}" in sens and all(f"${d}$" in sens for d in ("0.05", "0.1", "0.2"))
+    for f in names:
+        t = (out / f).read_text().lower()
+        assert "comparable" not in t and "parity" not in t and "same way" not in t
+    check_latex(tmp_path, [out / n for n in names])
+
+
+def test_gen_tml12L_refuses_unfrozen_wording(tmp_path):
+    an = fake_region_analysis(fake_region_rows())
+    an["local_wording"] = "cubic B-spline edges are comparable"
+    ap = tmp_path / "bad.json"
+    json.dump(an, open(ap, "w"), default=float)
+    with pytest.raises(ValueError):
+        G12L.main([str(ap), "--out", str(tmp_path / "gen")])
+
+
+def test_gen_tml12L_more_accurate_wording(tmp_path):
+    rows = fake_region_rows()
+    for r in rows:                                    # B3 ten times more accurate away from the singularity
+        if r["method"] == "bspl3":
+            for f in r["final"]:
+                for d in f["away"].values():
+                    d["rmse"] *= 0.01
+    an = fake_region_analysis(rows)
+    assert an["local_wording"] == "cubic B-spline edges are more accurate away from the singularity"
+    ap = tmp_path / "r.json"
+    json.dump(an, open(ap, "w"), default=float)
+    G12L.main([str(ap), "--out", str(tmp_path / "gen")])
+    assert an["local_wording"] in (tmp_path / "gen" / "tml12L_local.tex").read_text()
 
 
 def fake_12c():
