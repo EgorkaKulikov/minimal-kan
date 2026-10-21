@@ -1,0 +1,15 @@
+--- a/run.py	2026-10-21 09:00:01
++++ b/run.py	2026-10-21 09:00:01
+@@ -157,6 +157,12 @@
+     parser.add_argument('--pos', type=int, choices=[0, 1], default=1, help='Positional Embedding. Set pos to 0 or 1')
+ 
+     args = parser.parse_args()
++    # grant-kan T-ML-11 seed patch: seed every RNG with --seed (same for all models)
++    random.seed(args.seed)
++    np.random.seed(args.seed)
++    torch.manual_seed(args.seed)
++    if torch.cuda.is_available():
++        torch.cuda.manual_seed_all(args.seed)
+     if torch.cuda.is_available() and args.use_gpu:
+         args.device = torch.device('cuda:{}'.format(args.gpu))
+         print('Using GPU')

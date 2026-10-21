@@ -8,3 +8,5 @@ experiments/raw/kan2/probe/
 experiments/raw/kan2/logs/
 experiments/raw/kan2/backups/
 experiments/raw/kan2/EX1-cache-probe/
+third_party/
+experiments/grant_kan/T-ML-11/raw/logs/

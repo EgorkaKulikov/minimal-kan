@@ -1,0 +1,21 @@
+--- a/run.py	2026-10-21 09:02:52
++++ b/run.py	2026-10-21 09:02:52
+@@ -164,6 +164,9 @@
+     parser.add_argument('--kan_cal_n', type=int, default=5)
+ 
+     args = parser.parse_args()
++    # grant-kan T-ML-11 instrumentation (all models): CPU thread count from env
++    if os.environ.get('TML11_THREADS'):
++        torch.set_num_threads(int(os.environ['TML11_THREADS']))
+     # grant-kan T-ML-11 seed patch: seed every RNG with --seed (same for all models)
+     random.seed(args.seed)
+     np.random.seed(args.seed)
+@@ -216,6 +219,8 @@
+         for ii in range(args.itr):
+             # setting record of experiments
+             exp = Exp(args)  # set experiments
++            # grant-kan T-ML-11 instrumentation (all models): trainable parameter count
++            print('PARAMS {}'.format(sum(p.numel() for p in exp.model.parameters() if p.requires_grad)))
+             setting = '{}_{}_{}_{}_ft{}_sl{}_ll{}_pl{}_dm{}_nh{}_el{}_dl{}_df{}_expand{}_dc{}_fc{}_eb{}_dt{}_{}_{}'.format(
+                 args.task_name,
+                 args.model_id,
