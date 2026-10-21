@@ -162,12 +162,17 @@ def main():
         for eps, x in hp["H12-B"].items():
             print(f"H12-B({eps}) [headline, vs best of {LOCAL_BASES} per cell]: n={x['n']} "
                   f"pos={x['pos']} neg={x['neg']} p={x['p']:.4g} holm_reject={x['holm_reject']} "
-                  f"outcome={x['outcome']} median_rho={x['median_rho']} ci={x['ci']} k={x['k_cons_median']}")
+                  f"outcome={x['outcome']} median_rho={x['median_rho']} ci={x['ci']} k={x['k_cons_median']} "
+                  f"untestable={x['untestable']} single-candidate cells={x['n_single_candidate']}")
+            print("   n_cand per cell:", {t: c["n_cand"] for t, c in sorted(x["cells"].items())})
         for b, d in hp["H12-G"].items():
             for eps, x in d.items():
                 print(f"H12-G {b}({eps}) [secondary]: n={x['n']} pos={x['pos']} neg={x['neg']} "
                       f"p={x['p']:.4g} untestable={x['untestable']} outcome={x['outcome']} "
-                      f"median_rho={x['median_rho']} ci={x['ci']}")
+                      f"median_rho={x['median_rho']} ci={x['ci']}"
+                      + (f" [{x['label']}]" if x.get("label") else ""))
+                if "cheb_line" in x:
+                    print("   " + x["cheb_line"])
         for eps, h in res["hypotheses"].items():
             print(f"(superseded r9 H12, descriptive only)({eps}):", h["H12"],
                   {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"]) for b, x in h["bases"].items()})
@@ -261,6 +266,11 @@ LOCAL_BASES = ("B", "bspl3")
 GLOBAL_BASES = ("cheb", "fourier", "fourier_per", "rbf")
 EQ_BAND = (0.8, 1.25)       # README rule: equivalence band, declared before the run
 EQ_MIN_CELLS = 6            # -c-p9: with k <= 5 cells there is no equivalence
+#                             (p14 fix m2: a 'cell' here = any non-excluded cell, ties included)
+H12B_MIN_N = 6              # p14 fix M2: n <= 5 signed cells -> H12-B(eps) untestable (p = 1);
+#                             n = 6 is testable but can win only at Holm step 2 (6/6, p = 0.03125)
+SECONDARY_LABEL = "secondary, no correction across bases"   # p14 fix m4
+NB1_NOTE = "Chebyshev did not reach eps: excluded (NB1)"
 
 
 def _cells(ratios, b, e, target_prefix="c_", cond_key="cond2_nz"):
@@ -287,7 +297,10 @@ def best_local_cells(ratios, e, bases=LOCAL_BASES, target_prefix="c_"):
         if not cand:
             continue
         rho, b, r = min(cand, key=lambda x: x[0])
-        out[t] = {"best": b, "rho": rho, "sign": r["sign"], "k_cons": r["k_cons"], "note": r["note"]}
+        ks = [c[2]["k_cons"] for c in cand if not _isnan(c[2]["k_cons"]) and c[2]["k_cons"] is not None]
+        k_cons = min(ks) if ks else r["k_cons"]       # p14 fix M3: conservative k = min over all candidates
+        out[t] = {"best": b, "rho": rho, "sign": r["sign"], "k_cons": k_cons, "note": r["note"],
+                  "n_cand": len(cand)}                 # p14 fix m1: number of non-excluded local rivals
     return out
 
 
@@ -330,10 +343,13 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
     for e in EPS:
         cells = best_local_cells(ratios, e, target_prefix=target_prefix)
         pos, neg = _signed(cells)
-        p = 1.0 if pos + neg == 0 else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
+        untestable = pos + neg < H12B_MIN_N                                   # p14 fix M2 (table)
+        p = 1.0 if untestable else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
         rhos = [c["rho"] for c in cells.values()]
         ks = [c["k_cons"] for c in cells.values() if c["sign"] == 1 and not _isnan(c["k_cons"])]
-        rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "cells": cells, "rhos": rhos,
+        rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
+                     "cells": cells, "rhos": rhos,
+                     "n_single_candidate": sum(1 for c in cells.values() if c["n_cand"] == 1),
                      "k_cons_median": PE.median(ks) if ks else None,
                      "best_counts": {b: sum(1 for c in cells.values() if c["best"] == b) for b in LOCAL_BASES}})
         ps.append(p)
@@ -341,19 +357,24 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
     rej = ST.holm(ps)
     for e, row, rj in zip(EPS, rows, rej):
         ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
-        row.update({"holm_reject": bool(rj), "outcome": _outcome(row["pos"], row["neg"], row["rhos"], rj),
+        rj = bool(rj) and not row["untestable"]
+        row.update({"holm_reject": rj, "outcome": _outcome(row["pos"], row["neg"], row["rhos"], rj),
                     "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})
         res["H12-B"][f"{e:g}"] = row
     for b in GLOBAL_BASES:
         ps, rows = [], []
         for e in EPS:
-            cells = _cells(ratios, b, e, target_prefix)
-            cells = {t: r for t, r in cells.items() if r["note"] not in EXCLUDED}
+            allc = _cells(ratios, b, e, target_prefix)
+            not_reached = sum(1 for r in allc.values() if r["note"] == NB1_NOTE)
+            cells = {t: r for t, r in allc.items() if r["note"] not in EXCLUDED}
             pos, neg = _signed(cells)
             untestable = (pos + neg == 0) or (b == "cheb" and not cheb[f"{e:g}"]["testable"])
             p = 1.0 if untestable else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
             rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
                          "rhos": [r["rho"] for r in cells.values()]})
+            if b == "cheb":                                                   # p14 fix m3 (mandatory line)
+                rows[-1]["cheb_line"] = (f"Chebyshev reached eps={e:g} in {len(allc) - not_reached} cells; "
+                                         f"phi_hat won {pos} / lost {neg}; not reached {not_reached}")
             ps.append(p)
         assert len(ps) == HOLM_FAMILY
         rej = ST.holm(ps)
@@ -361,8 +382,9 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
         for e, row, rj in zip(EPS, rows, rej):
             rj = bool(rj) and not row["untestable"]
             ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
-            row.update({"holm_reject": rj, "outcome": "not testable" if row["untestable"] else
-                        _outcome(row["pos"], row["neg"], row["rhos"], rj),
+            oc = "not testable" if row["untestable"] else _outcome(row["pos"], row["neg"], row["rhos"], rj)
+            row.update({"holm_reject": rj, "outcome": oc,
+                        "label": SECONDARY_LABEL if oc == "win" else None,          # p14 fix m4
                         "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})
             res["H12-G"][b][f"{e:g}"] = row
     return res

@@ -108,3 +108,65 @@ def test_superseded_r9_function_unchanged():
                  "fourier_per": [2.0] * 12, "rbf": [2.0] * 12})
     h = AN.hypotheses(r, CHEB_OK)
     assert not h["1e-05"]["H12"]["accepted"]                    # r9 IU over all bases fails on cheb
+
+
+# ---- p14 fixes after critique r14 (M2, M3, minors) ----
+def _ratios_eps(per_eps):
+    """per_eps: {eps: {base: list of (rho, k_cons, note)}} -> ratios with targets c_00.. per eps."""
+    out = {}
+    for e, per_base in per_eps.items():
+        for b, vals in per_base.items():
+            for i, (rho, k, note) in enumerate(vals):
+                sign = 0 if note.startswith("tie") else (1 if rho > 1 else (-1 if rho < 1 else 0))
+                out[f"cond2_nz|c_{i:02d}|{b}|{e:g}"] = {"rho": rho, "sign": sign, "k_cons": k, "note": note}
+    return out
+
+
+def test_m3_k_cons_is_min_over_candidates():
+    r = _ratios_eps({1e-3: {"B": [(1.5, 1.0, "")], "bspl3": [(1.6, 0.7, "")]}})
+    c = AN.best_local_cells(r, 1e-3)["c_00"]
+    assert c["best"] == "B" and c["k_cons"] == 0.7 and c["n_cand"] == 2
+
+
+def test_m2_n6_no_win_at_step1():
+    six = [(2.0, 1.0, "")] * 6
+    r = _ratios_eps({1e-3: {"B": six, "bspl3": six}, 1e-5: {"B": six, "bspl3": six}})
+    h = AN.hypotheses_p14(r, CHEB_OK)["H12-B"]
+    for e in ("0.001", "1e-05"):
+        assert h[e]["n"] == 6 and not h[e]["untestable"]
+        assert abs(h[e]["p"] - 0.03125) < 1e-12
+        assert not h[e]["holm_reject"] and h[e]["outcome"] != "win"
+
+
+def test_m2_n6_win_only_at_step2():
+    twelve = [(2.0, 1.0, "")] * 11 + [(0.5, 0.25, "")]
+    six = [(2.0, 1.0, "")] * 6
+    r = _ratios_eps({1e-3: {"B": twelve, "bspl3": twelve}, 1e-5: {"B": six, "bspl3": six}})
+    h = AN.hypotheses_p14(r, CHEB_OK)["H12-B"]
+    assert h["0.001"]["outcome"] == "win"          # step 1: 11/12, p = 0.0063 <= 0.025
+    assert h["1e-05"]["outcome"] == "win"          # step 2: 6/6, p = 0.031 <= 0.05
+
+
+def test_m2_n5_untestable():
+    five = [(2.0, 1.0, "")] * 5
+    twelve = [(2.0, 1.0, "")] * 12
+    r = _ratios_eps({1e-3: {"B": twelve, "bspl3": twelve}, 1e-5: {"B": five, "bspl3": five}})
+    h = AN.hypotheses_p14(r, CHEB_OK)["H12-B"]
+    assert h["1e-05"]["untestable"] and h["1e-05"]["p"] == 1.0 and h["1e-05"]["outcome"] != "win"
+
+
+def test_minor_single_candidate_count_and_cheb_line_and_label():
+    nan = float("nan")
+    B = [(2.0, 1.0, "")] * 12
+    b3 = [(nan, nan, "both censored: excluded")] * 3 + [(3.0, 1.5, "")] * 9
+    cheb = [(nan, nan, "Chebyshev did not reach eps: excluded (NB1)")] * 2 + [(0.5, 0.25, "")] * 10
+    rbf = [(5.0, 2.5, "")] * 12
+    per = {"B": B, "bspl3": b3, "cheb": cheb, "rbf": rbf}
+    r = _ratios_eps({1e-3: per, 1e-5: per})
+    hp = AN.hypotheses_p14(r, CHEB_OK)
+    assert hp["H12-B"]["0.001"]["n_single_candidate"] == 3
+    line = hp["H12-G"]["cheb"]["0.001"]["cheb_line"]
+    assert "reached eps=0.001 in 10 cells" in line and "won 0 / lost 10" in line and "not reached 2" in line
+    assert hp["H12-G"]["rbf"]["0.001"]["outcome"] == "win"
+    assert hp["H12-G"]["rbf"]["0.001"]["label"] == "secondary, no correction across bases"
+    assert hp["H12-G"]["cheb"]["0.001"]["label"] is None
