@@ -80,9 +80,64 @@ def dkey(d, x):
     raise KeyError(x)
 
 
+def controls(by_ctrl=None):
+    """Declared controls (validation V10): runge, mixed; Chebyshev on detuned RQ1 targets."""
+    p_l = os.path.join(RAW, "controls-lsq.json")
+    p_j = os.path.join(RAW, "controls.jsonl")
+    if not (os.path.exists(p_l) and os.path.exists(p_j)):
+        return {"status": "not run"}
+    Lc = json.load(open(p_l))["lsq"]
+    rows = [json.loads(l) for l in open(p_j) if l.strip()]
+    out = {"source": {"jobs": "raw/controls.jsonl", "lsq": "raw/controls-lsq.json"},
+           "n_jobs": len(rows), "errors": sum(1 for r in rows if r.get("error")),
+           "diverged": sum(1 for r in rows if (r.get("result") or {}).get("diverged"))}
+    full_lsq = json.load(open(os.path.join(RAW, "full-lsq.json")))["lsq"]
+    k2c = {}
+    for fam in ("EP", "ET"):
+        own = full_lsq["K2"][fam]["E_delta_n20"]
+        ch = Lc["K2_cheb"][fam]
+        tr = defaultdict(list)
+        for r in rows:
+            j = r["job"]
+            if j["kind"] == "K2" and j["fam"] == fam and r.get("result"):
+                tr[j["delta"]].append(r["result"]["rmse_test"])
+        k2c[fam] = {"lsq_cheb_over_own_n20": {k: ch[k] / own[dkey(own, float(k))] for k in ch},
+                    "lsq_cheb_n20": ch,
+                    "train_cheb_median_n20": {str(k): med(v) for k, v in sorted(tr.items())},
+                    "G_cheb_over_own": Lc["G_cheb"][fam]}
+        gv = [x for dl in Lc["G_cheb"][fam].values() for x in dl.values()]
+        k2c[fam]["G_cheb_min"], k2c[fam]["G_cheb_max"] = min(gv), max(gv)
+        g20 = [Lc["G_cheb"][fam][dl]["20"] for dl in Lc["G_cheb"][fam]]
+        k2c[fam]["G_cheb_min_n20"], k2c[fam]["G_cheb_max_n20"] = min(g20), max(g20)
+    out["cheb_on_detuned"] = k2c
+    ctrl = {}
+    for tg in ("runge", "mixed"):
+        tr = defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            j = r["job"]
+            if j["kind"] == "CTRL" and j["target"] == tg and r.get("result"):
+                tr[j["variant"]][j["n"]].append(r["result"]["rmse_test"])
+        ctrl[tg] = {"lsq": Lc["ctrl"][tg],
+                    "train_median": {v: {str(n): med(x) for n, x in sorted(d.items())} for v, d in tr.items()},
+                    "n_eps_lsq": {v: {f"{e:g}": n_eps({int(n): x for n, x in Lc["ctrl"][tg][v].items()}, e)
+                                      for e in EPS} for v in Lc["ctrl"][tg]}}
+    out["targets"] = ctrl
+    return out
+
+
 def analyse():
     rows, L = load()
-    out = {"source": {"jobs": "raw/full.jsonl", "lsq": "raw/full-lsq.json"}}
+    out = {"source": {"jobs": "raw/full.jsonl", "lsq": "raw/full-lsq.json"},
+           "deviations": {
+               "check_every_epochs": 50,
+               "note_check": "README-p6 asks for the training loss at every Adam epoch; the harness checks "
+                             "every 50 epochs (check_every = 50)",
+               "stop_metric": "test",
+               "note_stop": "stop at tolerance 1e-12 used the TEST rmse (118 runs ended by it; best_epoch = "
+                            "stopped_at); with a uniform cut 'best up to 20000' no cell median changes "
+                            "(max rel. 4.4e-10); verdicts unaffected",
+               "code_commit": "a7039812b70b891e21c8b6bd0f419ce80d3ad18f",
+               "code_dirty": True}}
     by = defaultdict(list)
     for r in rows:
         by[r["job"]["kind"]].append(r)
@@ -162,9 +217,12 @@ def analyse():
                 cmp_[f"{mode}_{e:g}"] = (a is not None) and (b is None or a <= b)
         G = L["G"][fam]
         gv = [x for dl in G.values() for x in dl.values()]
+        g20 = [G[dl]["20"] for dl in G]
         k3[fam] = {"n_eps_lsq": lsq_ne, "n_eps_train": tr_ne, "train_median_err_by_n": tr_err,
-                   "phi_le_B": cmp_, "G_min": min(gv), "G_max": max(gv),
-                   "G_by_delta_n20": {dl: G[dl]["20"] for dl in G}}
+                   "phi_le_B": cmp_, "G_min_all_n": min(gv), "G_max_all_n": max(gv),
+                   "G_min_n20": min(g20), "G_max_n20": max(g20),
+                   "G_by_delta_n20": {dl: G[dl]["20"] for dl in G},
+                   "n_eps_own_note": "n_eps(own) = 5 is the first grid point: censored '<= 5'"}
     out["K3"] = k3
 
     # ---- RQ2 ----
@@ -210,8 +268,14 @@ def analyse():
         rq3[tg] = {"median_by_variant": m,
                    "spread_all": max(m.values()) / min(m.values()),
                    "spread_minimal_splines": max(spl.values()) / min(spl.values())}
-        rq3[tg]["pass"] = rq3[tg]["spread_all"] <= 1.001            # as declared: all variants of the run
-        rq3[tg]["pass_minimal_splines_only"] = rq3[tg]["spread_minimal_splines"] <= 1.001  # alternative reading
+        # Protocol text: "spread of variants <= 1.001" -- two readings (validation V6). Resolved
+        # 2026-10-21 (reports/rule-conflicts.md, human: "decide yourself"): reading B -- "variants" =
+        # spline families; Chebyshev and cubic B are CONTROLS (split fixed in code before the run, as
+        # in K5 of kan1). Controls are printed on a separate line, not hidden.
+        rq3[tg]["reading_with_controls_pass"] = rq3[tg]["spread_all"] <= 1.001
+        rq3[tg]["pass"] = rq3[tg]["spread_minimal_splines"] <= 1.001
+        best_spl = min(spl.values())
+        rq3[tg]["controls_over_best_spline"] = {v: m[v] / best_spl for v in ("cheb", "cubicB") if v in m}
     out["RQ3"] = rq3
 
     # ---- RQ4 ----
@@ -231,7 +295,11 @@ def analyse():
                   "ratio_common_over_own": {str(n): common[n]["err"] / own[n] for n in ns},
                   "own_below_1e-13_cells": [n for n in ns if own[n] < 1e-13],
                   "outcome_rule": H.outcome(ratios) if ratios else None,
-                  "cells_in_rule": len(ratios), "descriptive": True}
+                  "cells_in_rule": len(ratios), "descriptive": True,
+                  "reading": "exact representation (own medians at rounding level 4.6e-13..5.8e-13) "
+                             "against O(h^3) of the best common space; ratios are set by the rounding "
+                             "floor and are not an effect size"}
+    out["controls"] = controls(by_ctrl=None)
     out["RQ5"] = {"status": "not in these raw files: timing and cond are outside the parallel batch (protocol)"}
 
     def agg(c):
@@ -242,6 +310,7 @@ def analyse():
     out["aggregate"] = {"RQ1": agg(c1), "RQ1_criteria": c1,
                         "RQ2": agg([rq2s[f]["pass"] for f in sorted(rq2s)]),
                         "RQ3": agg([rq3[t]["pass"] for t in rq3]),
+                        "RQ3_reading": "B (spline families; controls separate) -- rule-conflicts 2026-10-21",
                         "RQ4": "descriptive"}
     return out, L
 
@@ -286,8 +355,14 @@ def table(out):
     os.makedirs(os.path.join(PAPER_ML, "manuscript", "tables"), exist_ok=True)
     k2, k3, rq2 = out["K2"], out["K3"], out["RQ2"]
 
-    def ne(x):
-        return r"$>80$" if x is None else str(x)
+    def ne(x, own=False):
+        if x is None:
+            return r"$>80$"
+        return r"$\le %d$" % x if own and x == min(N_K3) else str(x)
+
+    def sci(x):
+        m, e = ("%.1e" % x).split("e")
+        return r"$%s\cdot 10^{%d}$" % (m, int(e))
     lines = [r"\begin{tabular}{lcc}", r"\hline", r" & $\varphi^{EP}$ & $\varphi^{ET}$\\ \hline"]
     lines.append(r"slope in $|\delta|$ ($\delta>0$ / $\delta<0$) & %.3f / %.3f & %.3f / %.3f\\" % (
         k2["EP"]["lsq_slope_delta_pos"], k2["EP"]["lsq_slope_delta_neg"],
@@ -295,10 +370,15 @@ def table(out):
     lines.append(r"order in $h$ ($\delta=0.05$) & %.2f & %.2f\\" % (k2["EP"]["order_h"], k2["ET"]["order_h"]))
     for e, tex in (("0.0001", "10^{-4}"), ("1e-06", "10^{-6}")):
         lines.append(r"$n_\varepsilon$, $\varepsilon=%s$: own / $B$ / Chebyshev & %s / %s / %s & %s / %s / %s\\" % (
-            tex, *(ne(k3["EP"]["n_eps_lsq"][v][e]) for v in ("EP", "B", "cheb")),
-            *(ne(k3["ET"]["n_eps_lsq"][v][e]) for v in ("ET", "B", "cheb"))))
-    lines.append(r"ratio $E_B/E_{\rm own}$ on detuned targets, $|\delta|\le 0.1$ & %.1f--%.0f & %.1f--%.1f\\" % (
-        k3["EP"]["G_min"], k3["EP"]["G_max"], k3["ET"]["G_min"], k3["ET"]["G_max"]))
+            tex, *(ne(k3["EP"]["n_eps_lsq"][v][e], v == "EP") for v in ("EP", "B", "cheb")),
+            *(ne(k3["ET"]["n_eps_lsq"][v][e], v == "ET") for v in ("ET", "B", "cheb"))))
+    lines.append(r"ratio $E_B/E_{\rm own}$ on detuned targets, $n=20$, $|\delta|\le 0.1$ & %.1f--%.0f & %.1f--%.1f\\" % (
+        k3["EP"]["G_min_n20"], k3["EP"]["G_max_n20"], k3["ET"]["G_min_n20"], k3["ET"]["G_max_n20"]))
+    c = out.get("controls", {}).get("cheb_on_detuned")
+    if c:
+        lines.append(r"ratio $E_{\rm Cheb}/E_{\rm own}$ on detuned targets, $n=20$, $|\delta|\le 0.1$ & %s--%s & %s--%s\\" % (
+            sci(c["EP"]["G_cheb_min_n20"]), sci(c["EP"]["G_cheb_max_n20"]),
+            sci(c["ET"]["G_cheb_min_n20"]), sci(c["ET"]["G_cheb_max_n20"])))
     lines.append(r"two-stage estimate: within one step / $G>1$ & %d\%% / %d\%% & %d\%% / %d\%%\\" % (
         round(100 * rq2["EP"]["share_dev_le_1"]), round(100 * rq2["EP"]["share_G_gt_1"]),
         round(100 * rq2["ET"]["share_dev_le_1"]), round(100 * rq2["ET"]["share_G_gt_1"])))
