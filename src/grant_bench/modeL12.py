@@ -1,0 +1,199 @@
+"""Mode L of protocol T-ML-12 r9: equal 10 + 6 selection, final refits, P-sweep with stop rule.
+
+Selection (T-ML-12b-p9): for budget P, N_tr = max(800, 3P) training and N_va = max(200, P)
+validation points, data seeds 101-103; the criterion of a configuration is the median over the
+three seeds of the validation RMSE of the least-squares fit. Stage 1 = 10 configurations of the
+method's axis, stage 2 = winner x MULT (6); the chosen configuration is the best of the 16.
+K_eff = number of admissible configurations with distinct criterion values (relative 1e-8): two
+configurations spanning the same space give the same least-squares fit, so this counts the
+spaces that are really different. Several variables: one cyclic coordinatewise pass (stage 1 with
+a common configuration, then for each coordinate stage 1 + stage 2 of that coordinate) - an
+implementation choice, identical for all methods.
+Final: refit on N_tr + N_va points of data seeds 1..10, test RMSE on a uniform grid of
+max(2000, 4P) points. cond2 = s_1 / s_r of the centred design, r = number of columns minus the
+number of edges whose span contains the constants (the centring makes exactly these columns
+dependent), i.e. the conditioning on the column space of the model.
+"""
+from __future__ import annotations
+
+import math
+import time
+from typing import Dict, List, Optional, Sequence
+
+import numpy as np
+
+from grant_bench import additive12 as A
+from grant_bench import edges12 as E
+from grant_bench import modeL12_cfg as C
+from grant_bench import targets12 as T
+
+SEL_SEEDS = (101, 102, 103)
+FINAL_SEEDS = tuple(range(1, 11))
+COND_MAX = 1e10
+GRID_1D = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536)
+
+
+def p_grid(dim: int) -> List[int]:
+    return [P * dim for P in GRID_1D]
+
+
+def n_tr(P: int) -> int:
+    return max(800, 3 * P)
+
+
+def n_va(P: int) -> int:
+    return max(200, P)
+
+
+def test_points(dim: int, n: int) -> np.ndarray:
+    if dim == 1:
+        return np.linspace(-1.0, 1.0, n)[:, None]
+    m = int(math.ceil(math.sqrt(n)))
+    g = np.linspace(-1.0, 1.0, m)
+    a, b = np.meshgrid(g, g, indexing="ij")
+    return np.stack([a.ravel(), b.ravel()], axis=1)
+
+
+def fit(cfgs: Sequence[Dict], K: int, X: np.ndarray, y: np.ndarray, cond: bool = True):
+    """Least squares as additive12.fit; also returns cond2 on the model column space (declared
+    cond2 of the design) and cond2_nz (structurally zero columns removed); both reported."""
+    specs = [C.to_spec(c, K) for c in cfgs]
+    t0 = time.perf_counter()
+    Ad, cs = A.design(specs, X)
+    ym = float(np.mean(y))
+    coef, _, rank, sv = np.linalg.lstsq(Ad, y - ym, rcond=None)
+    f = A.Fit(list(specs), coef, ym, cs, int(rank), A.n_params(specs), time.perf_counter() - t0)
+    if not cond:
+        return f, None, None
+    r = Ad.shape[1] - sum(1 for s in specs if A.has_const(s))
+    c2 = float(sv[0] / sv[r - 1]) if r >= 1 and sv[r - 1] > 0 else math.inf
+    return f, c2, _cond_nz(specs, X, r)
+
+
+def _cond_nz(specs, X, r_full) -> float:
+    """cond2 after dropping columns identically zero on the training sample (a domain margin can
+    put whole basis functions outside the data: such columns do not enter the fit at all)."""
+    blocks, nconst = [], 0
+    for i, s in enumerate(specs):
+        F = E.features(s, X[:, i])
+        keep = np.any(np.abs(F) > 0.0, axis=0)
+        F = F[:, keep]
+        blocks.append(F - F.mean(axis=0))
+        nconst += 1 if A.has_const(s) else 0
+    Ad = np.hstack(blocks)
+    sv = np.linalg.svd(Ad, compute_uv=False)
+    r = Ad.shape[1] - nconst
+    return float(sv[0] / sv[r - 1]) if r >= 1 and sv[r - 1] > 0 else math.inf
+
+
+def _val(cfgs, K, data) -> float:
+    errs = []
+    for (Xtr, ytr, Xva, yva) in data:
+        try:
+            f = fit(cfgs, K, Xtr, ytr, cond=False)[0]
+            e = A.errors(f, Xva, yva)["rmse"]
+        except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError):
+            e = math.nan
+        errs.append(e if math.isfinite(e) else math.inf)
+    return float(np.median(errs))
+
+
+def _stage(method, cands, cur, i, K, data, log):
+    best = None
+    for c in cands:
+        if not C.admissible(c, K):
+            log.append({"cfg": C.describe(c), "coord": i, "val": None, "admissible": False})
+            continue
+        trial = list(cur)
+        trial[i] = c
+        v = _val(trial, K, data)
+        log.append({"cfg": C.describe(c), "coord": i, "val": v, "admissible": True,
+                    "mult": c.get("delta", None)})
+        if best is None or v < best[0]:
+            best = (v, c)
+    return best
+
+
+def select(method: str, name: str, P: int) -> Optional[Dict]:
+    """Equal 10 + 6 selection of one method at budget P; None if no admissible configuration."""
+    tgt = T.get(name)
+    K = C.K_for_budget(method, P, tgt.dim)
+    if K is None:
+        return None
+    t0 = time.perf_counter()
+    data = []
+    for s in SEL_SEEDS:
+        Xtr, ytr = T.sample(name, n_tr(P), 1000 * s + 1)
+        Xva, yva = T.sample(name, n_va(P), 1000 * s + 2)
+        data.append((Xtr, ytr, Xva, yva))
+    log: List[Dict] = []
+    s1 = C.stage1(method)
+    if tgt.dim == 1:
+        b1 = _stage(method, s1, [s1[0]], 0, K, data, log)
+        if b1 is None:
+            return None
+        b2 = _stage(method, C.stage2(method, b1[1]), [b1[1]], 0, K, data, log)
+        best = min([b1] + ([b2] if b2 else []), key=lambda x: x[0])
+        chosen = [best[1]]
+        crit = best[0]
+    else:                                       # one cyclic coordinatewise pass
+        common = None
+        for c in s1:
+            if C.admissible(c, K):
+                v = _val([c] * tgt.dim, K, data)
+                log.append({"cfg": C.describe(c), "coord": "all", "val": v, "admissible": True})
+                if common is None or v < common[0]:
+                    common = (v, c)
+        if common is None:
+            return None
+        chosen, crit = [common[1]] * tgt.dim, common[0]
+        for i in range(tgt.dim):
+            b1 = _stage(method, s1, chosen, i, K, data, log)
+            b2 = _stage(method, C.stage2(method, b1[1]), chosen, i, K, data, log) if b1 else None
+            for b in (b1, b2):
+                if b and b[0] < crit:
+                    crit = b[0]
+                    chosen = list(chosen)
+                    chosen[i] = b[1]
+    vals = sorted({round(math.log10(e["val"]), 8) for e in log
+                   if e.get("admissible") and e["val"] is not None and math.isfinite(e["val"])
+                   and e["val"] > 0})
+    return {"K": K, "chosen": chosen, "chosen_desc": [C.describe(c) for c in chosen],
+            "val": crit, "K_eff": len(vals), "n_admissible": sum(1 for e in log if e["admissible"]),
+            "n_solves": 3 * sum(1 for e in log if e["admissible"]),
+            "t_select": time.perf_counter() - t0, "log": log}
+
+
+def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> List[Dict]:
+    tgt = T.get(name)
+    Xte = test_points(tgt.dim, max(2000, 4 * P))
+    yte = tgt(Xte)
+    out = []
+    for s in seeds:
+        X, y = T.sample(name, n_tr(P) + n_va(P), 1000 * s + 1)
+        try:
+            f, cond, cond_nz = fit(sel["chosen"], sel["K"], X, y)
+            e = A.errors(f, Xte, yte)
+            out.append({"seed": s, "P": f.P, "rmse": e["rmse"], "max": e["max"], "cond2": cond,
+                        "cond2_nz": cond_nz,
+                        "rank": f.rank, "t_fit": f.t_lsq, "status": "ok"})
+        except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError) as ex:
+            out.append({"seed": s, "status": f"fail: {type(ex).__name__}"})
+    return out
+
+
+def counts(r: Dict, eps: float, cond_key: str = "cond2") -> bool:
+    """A final row counts for P_eps: ok, finite, cond (declared: 'cond2') <= COND_MAX, rmse <= eps."""
+    c = r.get(cond_key, r.get("cond2"))
+    return (r.get("status") == "ok" and math.isfinite(r["rmse"]) and c is not None
+            and c <= COND_MAX and r["rmse"] <= eps)
+
+
+def holds_all(history: List[List[Dict]], eps: float = 1e-5) -> bool:
+    """Stop rule: eps holds at the last three computed nodes for every final seed."""
+    if len(history) < 3:
+        return False
+    # the stop rule ignores the cond gate (it only saves budget; P_eps is recomputed in analysis
+    # under both cond definitions): stop when the RMSE holds for every seed at three nodes
+    return all(node and all(r.get("status") == "ok" and r["rmse"] <= eps for r in node)
+               for node in history[-3:])

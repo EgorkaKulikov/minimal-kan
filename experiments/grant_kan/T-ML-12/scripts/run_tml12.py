@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Mode L of T-ML-12 r9: P-sweep with the equal 10 + 6 selection, stop rule, final seeds 1-10.
+
+One task = (target, method). For P along the declared grid (1-D: 8 ... 1536; 2-D: x2 up to 3072)
+the method is selected (modeL12.select) and refitted on final seeds (modeL12.final); one JSON line
+per (target, method, P) is appended to the output. The sweep of a task stops when eps = 1e-5
+holds at the last three nodes for every final seed (declared stop rule, T-ML-12c-p9) or at P_max.
+Tasks already present in the output are skipped (resumable).
+
+Usage:
+  run_tml12.py --mode pilot --nproc 3          # pilot P-12: c_hk_mid, c_dp_mid, g_mid, p3
+  run_tml12.py --mode full  --nproc 3          # all 24 L = 1 r9 targets (classes P, G, E, C, A)
+  run_tml12.py --targets c_hk_low --methods phi_hat B --out raw/L/x.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+from multiprocessing import Pool
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+
+from grant_bench import modeL12 as ML          # noqa: E402
+from grant_bench import modeL12_cfg as C       # noqa: E402
+from grant_bench import targets12 as T         # noqa: E402
+
+PILOT = ("c_hk_mid", "c_dp_mid", "g_mid", "p3")
+L1_CLASSES = ("polynomial", "harmonic", "exponential", "mixed", "additive")
+
+
+def _git():
+    try:
+        h = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"]).decode().strip()
+        d = subprocess.call(["git", "-C", ROOT, "diff", "--quiet"]) != 0
+        return h, d
+    except Exception:
+        return "?", True
+
+
+def task(args):
+    name, method, out = args
+    import torch
+    torch.set_num_threads(1)
+    tgt = T.get(name)
+    grid = ML.p_grid(tgt.dim)
+    history, rows = [], 0
+    commit, dirty = _git()
+    for P in grid:
+        t0 = time.perf_counter()
+        sel = ML.select(method, name, P)
+        if sel is None:
+            row = {"target": name, "cls": tgt.cls, "method": method, "P_budget": P,
+                   "status": "no admissible configuration"}
+            history.append([])
+        else:
+            fin = ML.final(name, P, sel)
+            history.append(fin)
+            log = [e for e in sel["log"] if e.get("admissible")]
+            row = {"target": name, "cls": tgt.cls, "method": method, "P_budget": P,
+                   "status": "ok", "K": sel["K"], "chosen": sel["chosen_desc"],
+                   "val": sel["val"], "K_eff": sel["K_eff"], "n_admissible": sel["n_admissible"],
+                   "n_solves": sel["n_solves"], "t_select": sel["t_select"],
+                   "sel_log": log, "final": fin}
+        row.update({"seconds": time.perf_counter() - t0, "commit": commit, "dirty": dirty,
+                    "protocol": "T-ML-12 r9 (README-p9, -12b/c/d/e-p9)"})
+        with open(out, "a") as fh:
+            fh.write(json.dumps(row, default=float) + "\n")
+        rows += 1
+        if ML.holds_all(history, 1e-5):
+            break
+    return name, method, rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=("pilot", "full"), default=None)
+    ap.add_argument("--targets", nargs="*")
+    ap.add_argument("--methods", nargs="*", default=list(C.METHODS) + list(C.OPTIONAL))
+    ap.add_argument("--nproc", type=int, default=2)
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    if a.targets:
+        names = a.targets
+    elif a.mode == "pilot":
+        names = list(PILOT)
+    else:
+        names = [n for c in L1_CLASSES for n in T.r9_names(c)]
+    out = a.out or os.path.join(HERE, "..", "raw", "L", f"{a.mode or 'custom'}.jsonl")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    done = set()
+    if os.path.exists(out):
+        for line in open(out):
+            r = json.loads(line)
+            done.add((r["target"], r["method"]))
+    jobs = [(n, m, out) for n in names for m in a.methods if (n, m) not in done]
+    print(f"{len(jobs)} tasks -> {out}", flush=True)
+    with Pool(a.nproc) as pool:
+        for n, m, k in pool.imap_unordered(task, jobs):
+            print(time.strftime("%H:%M:%S"), n, m, k, "nodes", flush=True)
+
+
+if __name__ == "__main__":
+    main()
