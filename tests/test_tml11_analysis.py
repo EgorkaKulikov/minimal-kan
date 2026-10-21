@@ -79,7 +79,7 @@ def test_A_vs_D_wording_and_secondary_uncorrected():
 def test_missing_cells_and_seed_count_reported():
     rows = [r for r in rows_from({"A": 1.0, "B": 1.2, "C": 1.3}) if r["seed"] <= 5]
     res, _, _ = A.full(rows)
-    assert res["cells_with_fewer_than_10_seeds"]
+    assert res["cells_with_fewer_seeds_than_expected"]
     assert ("ETTh1", 96, "D") in [tuple(x) for x in res["missing_arm_cells"]]
 
 
@@ -134,18 +134,45 @@ def test_p7_seed_sets():
 
 
 def test_p7_patchtst_ettm1_descriptive_and_not_short():
-    rows = [r for r in rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0, "PatchTST": 0.9})
+    rows = [r for r in rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0, "PatchTST": 0.9, "DLinear": 1.1})
             if not (r["method"] == "PatchTST" and r["dataset"] == "ETTm1" and r["seed"] > 3)]
     res, _, _ = A.full(rows)
-    assert not any(k.endswith("|PatchTST") and k.startswith("ETTm1") for k in res["cells_with_fewer_than_10_seeds"])
-    sec = res["secondary"]["PatchTST"]
-    assert all(c.startswith("ETTh1") for c in sec["cells"])
+    assert not any(k.endswith("|PatchTST") and k.startswith("ETTm1")
+                   for k in res["cells_with_fewer_seeds_than_expected"])
+    # closure M2: a reduced-seed method enters no test at all, not even on its 10-seed ETTh1 cells
+    assert "PatchTST" not in res["secondary"]
     d = res["descriptive_reduced_seeds"]["PatchTST"]
-    assert set(d) == {f"ETTm1|{h}" for h in (96, 192, 336, 720)}
+    assert set(d) == {f"{ds}|{h}" for ds in ("ETTh1", "ETTm1") for h in (96, 192, 336, 720)}
+    for k, v in d.items():
+        lo, hi = v["spread_mse"]  # rule 4: every median comes with its spread
+        assert lo <= v["median_mse"] <= hi
+        assert v["n_seeds"] == (3 if k.startswith("ETTm1") else 10)
     assert "A_vs_B" in res and "A_vs_C" in res
+    assert "DLinear" in res["secondary"]  # full-seed baselines still get the uncorrected test
 
 
 def test_p7_reported_patchtst_ettm1_values():
+    # Primary sources, read 2026-10-22:
+    # Nie et al. 2023, arXiv:2211.14730v2, Table 9, supervised PatchTST/42, ETTm1 block,
+    # column L = 96 (header "96(48)"). The L = 336 column (0.290/0.342 ... 0.420/0.424) equals
+    # Table 3 and must NOT be used.
+    nie = {96: (0.321, 0.360), 192: (0.362, 0.384), 336: (0.392, 0.402), 720: (0.450, 0.435)}
+    # Liu et al. 2024 (iTransformer), arXiv:2310.06625v4, Table 10, input length 96, PatchTST, ETTm1.
+    liu = {96: (0.329, 0.367), 192: (0.367, 0.385), 336: (0.399, 0.410), 720: (0.454, 0.439)}
     r = A.REPORTED_PATCHTST_ETTM1
-    assert r["Nie2023-Tab9-L96"][96] == (0.290, 0.342) and r["Nie2023-Tab9-L96"][720] == (0.420, 0.424)
-    assert r["Liu2024-Tab10"][96] == (0.329, 0.367) and r["Liu2024-Tab10"][720] == (0.454, 0.439)
+    assert r["Nie2023-Tab9-L96"] == nie and r["Liu2024-Tab10"] == liu
+    assert (0.290, 0.342) not in r["Nie2023-Tab9-L96"].values()
+
+
+def test_p7_bases_table_caption_and_reported_column():
+    res, med, mae = A.full(rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0, "PatchTST": 0.9}))
+    t = A.latex_table(med, mae, ("A",) + A.BASES, "tab:signals-bases", "cap", reported=A.reported_column())
+    assert "reported" in t
+    etm = [ln for ln in t.splitlines() if ln.startswith("ETTm1 & 720")][0]
+    assert etm.rstrip(" \\\\").split(" & ")[-2:] == ["0.450", "0.435"]
+    eth = [ln for ln in t.splitlines() if ln.startswith("ETTh1 & 96")][0]
+    assert eth.rstrip(" \\\\").split(" & ")[-2:] == ["--", "--"]
+    rep_t = A.latex_reported()
+    assert "0.321" in rep_t and "0.454" in rep_t and "0.417" in rep_t
+    src = open(A.__file__, encoding="utf-8").read()
+    assert "PatchTST on ETTm1: 3 seeds (1--3)" in src

@@ -46,11 +46,12 @@ def expected_seeds(dataset, method):
 
 # Published numbers, context only (skeleton §6.3; 'as reported in [TimeKAN]';
 # MoK/WavKAN from Han et al. 2024, Tab. 2). Averages over H on ETTh1.
-# Published PatchTST on ETTm1, window 96, MSE/MAE per H (T-ML-11-p7; context only):
-# Nie et al. 2023 (arXiv:2211.14730v2) Table 9, PatchTST/42, L = 96;
-# Liu et al. 2024 (iTransformer, arXiv:2310.06625v4) Table 10, input length 96.
+# Published PatchTST on ETTm1, window 96, MSE/MAE per H (T-ML-11-p7; context only, never compared):
+# Nie et al. 2023 (arXiv:2211.14730v2) Table 9, supervised PatchTST/42, ETTm1 block, column L = 96
+#   (header "96(48)"); NOT the L = 336 column, which equals Table 3 (corrected 2026-10-22);
+# Liu et al. 2024 (iTransformer, arXiv:2310.06625v4) Table 10, input length 96, PatchTST column.
 REPORTED_PATCHTST_ETTM1 = {
-    "Nie2023-Tab9-L96": {96: (0.290, 0.342), 192: (0.332, 0.369), 336: (0.366, 0.392), 720: (0.420, 0.424)},
+    "Nie2023-Tab9-L96": {96: (0.321, 0.360), 192: (0.362, 0.384), 336: (0.392, 0.402), 720: (0.450, 0.435)},
     "Liu2024-Tab10": {96: (0.329, 0.367), 192: (0.367, 0.385), 336: (0.399, 0.410), 720: (0.454, 0.439)},
 }
 REPORTED_ETTH1_AVG = {
@@ -172,7 +173,7 @@ def full(rows):
     missing = [(d, h, m) for (d, h) in CELLS for m in ARMS if (d, h, m) not in med]
     res = {"missing_arm_cells": missing, "seeds_per_cell": {f"{k[0]}|{k[1]}|{k[2]}": v for k, v in cnt.items()}}
     seeds_short = [k for k, v in cnt.items() if v < len(expected_seeds(k[0], k[2])) and k[2] in ARMS + BASES]
-    res["cells_with_fewer_than_10_seeds"] = sorted(f"{k[0]}|{k[1]}|{k[2]}" for k in seeds_short)
+    res["cells_with_fewer_seeds_than_expected"] = sorted(f"{k[0]}|{k[1]}|{k[2]}" for k in seeds_short)
     have = [c for c in CELLS if all((c[0], c[1], m) in med for m in ("A", "B", "C"))]
     res["n_cells_primary"] = len(have)
 
@@ -193,13 +194,11 @@ def full(rows):
     for rival in ("D",) + BASES:
         cs, r = r_of(rival)
         if rival in {m for (_, m) in REDUCED_SEEDS}:
-            # T-ML-11-p7: cells with reduced seeds are descriptive only (no sign test, no p).
-            red = [c for c in cs if (c[0], rival) in REDUCED_SEEDS]
-            keep = [i for i, c in enumerate(cs) if (c[0], rival) not in REDUCED_SEEDS]
-            if red:
-                res.setdefault("descriptive_reduced_seeds", {})[rival] = {
-                    f"{c[0]}|{c[1]}": med[(c[0], c[1], rival)] / med[(c[0], c[1], "A")] for c in red}
-            cs, r = [cs[i] for i in keep], [r[i] for i in keep]
+            # T-ML-11-p7 (closure M2): a method with reduced seeds on any dataset enters no test at
+            # all, not even on its full-seed cells; descriptive summary over all its cells instead.
+            if cs:
+                res.setdefault("descriptive_reduced_seeds", {})[rival] = descriptive(rows, rival, cs, r)
+            continue
         if cs:
             o = S.compare_secondary(r)
             o["cells"] = [f"{c[0]}|{c[1]}" for c in cs]
@@ -213,11 +212,27 @@ def full(rows):
     return res, med, mae
 
 
-def latex_table(med, mae, methods, label, caption):
-    """PAA-style table: rows = dataset x H, columns = methods, MSE / MAE (TSLib convention)."""
-    cols = "l r " + " ".join("cc" for _ in methods)
+def descriptive(rows, rival, cs, ratios):
+    """Per cell: median MSE of rival with spread (min, max over seeds, rule 4), seeds used, ratio rival/A."""
+    out = {}
+    for c, q in zip(cs, ratios):
+        v = sorted(r["mse"] for r in rows if ok(r) and r.get("lradj") == "type1" and r.get("epochs") == 10
+                   and (r["dataset"], r["horizon"], r["method"]) == (c[0], c[1], rival))
+        out[f"{c[0]}|{c[1]}"] = {"median_mse": st.median(v) if v else None,
+                                 "spread_mse": [v[0], v[-1]] if v else None,
+                                 "n_seeds": len(v), "ratio_to_A": q}
+    return out
+
+
+def latex_table(med, mae, methods, label, caption, reported=None):
+    """PAA-style table: rows = dataset x H, columns = methods, MSE / MAE (TSLib convention).
+    reported: optional {(dataset, H): (mse, mae)} printed in a separate last column 'reported'."""
+    cols = "l r " + " ".join("cc" for _ in methods) + (" cc" if reported is not None else "")
     head = " & ".join(r"\multicolumn{2}{c}{%s}" % m for m in methods)
     sub = " & ".join("MSE & MAE" for _ in methods)
+    if reported is not None:
+        head += r" & \multicolumn{2}{c}{reported}"
+        sub += " & MSE & MAE"
     lines = [r"\begin{table}[t]", r"\centering", r"\caption{%s}" % caption, r"\label{%s}" % label,
              r"\small", r"\begin{tabular}{%s}" % cols, r"\toprule", r"Data & $H$ & " + head + r" \\",
              r" & & " + sub + r" \\", r"\midrule"]
@@ -227,16 +242,29 @@ def latex_table(med, mae, methods, label, caption):
             for m in methods:
                 a, b = med.get((d, h, m)), mae.get((d, h, m))
                 cells += ["--" if a is None else f"{a:.3f}", "--" if b is None else f"{b:.3f}"]
+            if reported is not None:
+                rp = reported.get((d, h))
+                cells += ["--", "--"] if rp is None else [f"{rp[0]:.3f}", f"{rp[1]:.3f}"]
             lines.append(f"{d} & {h} & " + " & ".join(cells) + r" \\")
         lines.append(r"\midrule" if d != DATASETS[-1] else r"\bottomrule")
     lines += [r"\end{tabular}", r"\end{table}"]
     return "\n".join(lines) + "\n"
 
 
+def reported_column():
+    """Reported column of tab:signals-bases: PatchTST on ETTm1, Nie et al. 2023, Table 9, L = 96."""
+    return {("ETTm1", h): v for h, v in REPORTED_PATCHTST_ETTM1["Nie2023-Tab9-L96"].items()}
+
+
 def latex_reported():
     lines = [r"\begin{tabular}{lcc}", r"\toprule", r"Method & MSE & MAE \\", r"\midrule"]
     for m, (a, b) in REPORTED_ETTH1_AVG.items():
         lines.append(f"{m} & {a:.3f} & {b:.3f} " + r"\\")
+    lines += [r"\midrule", r"\multicolumn{3}{l}{PatchTST, ETTm1, window 96, reported} \\"]
+    for src, per_h in REPORTED_PATCHTST_ETTM1.items():
+        for h in HORIZONS:
+            a, b = per_h[h]
+            lines.append(f"{src}, $H={h}$ & {a:.3f} & {b:.3f} " + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 
@@ -265,7 +293,10 @@ def main():
         "ETTh1 and ETTm1, window 96: median over seeds 1--10 of MSE and MAE of the calendar arms."))
     open(os.path.join(tdir, "tab_tml11_bases.tex"), "w").write(latex_table(
         med, mae, ("A",) + BASES, "tab:signals-bases",
-        "ETTh1 and ETTm1: arm A and the baselines rerun under the same conditions (no SOTA claim)."))
+        ("ETTh1 and ETTm1: arm A and the baselines rerun under the same conditions (no SOTA claim). "
+         "PatchTST on ETTm1: 3 seeds (1--3) due to compute cost on CPU, descriptive only; published "
+         "numbers are in the reported column (Nie et al. 2023, Table 9, $L=96$; Liu et al. 2024, Table 10 "
+         "in tab_tml11_reported)."), reported=reported_column()))
     open(os.path.join(tdir, "tab_tml11_reported.tex"), "w").write(latex_reported())
     print(json.dumps(res, indent=1, ensure_ascii=False, default=str))
     return 0
