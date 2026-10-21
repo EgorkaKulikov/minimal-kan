@@ -38,9 +38,18 @@ os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 from grant_bench import modeL12 as ML          # noqa: E402
 from grant_bench import modeL12_cfg as C       # noqa: E402
 from grant_bench import targets12 as T         # noqa: E402
+from grant_bench import edges12_stable as ES    # noqa: E402  (p13: stable T/H frames)
 
 PILOT = ("c_hk_mid", "c_dp_mid", "g_mid", "p3", "a2")   # r12 (m5): a2 measures [2,1] at P >= 1536
 L1_CLASSES = ("polynomial", "harmonic", "exponential", "mixed", "additive")
+
+
+def _enable_stable():
+    """p13: every minimal-spline edge uses the well-conditioned T/H frames (generating_local, commit c777ff5).
+    Called in the parent and in every worker task; returns the frame label written into each row."""
+    ES.use_stable_ms(True)
+    assert ES.stable_ms_enabled()
+    return "stable-c777ff5"
 
 
 def _git():
@@ -95,6 +104,7 @@ def task(args):
     start, history = (args[3], list(args[4])) if len(args) > 3 else (0, [])
     import torch
     torch.set_num_threads(1)
+    frames = _enable_stable()
     tgt = T.get(name)
     grid = ML.p_grid(tgt.dim)
     rows = 0
@@ -116,7 +126,7 @@ def task(args):
                    "n_solves": sel["n_solves"], "t_select": sel["t_select"],
                    "sel_log": log, "final": fin}
         row.update({"seconds": time.perf_counter() - t0, "commit": commit, "dirty": dirty,
-                    "protocol": "T-ML-12 r12 (README-p12; r9-r11 files as amended)"})
+                    "protocol": "T-ML-12 r13 (README-p13; r9-r12 files as amended)", "ms_frames": frames})
         with open(out, "a") as fh:
             fh.write(json.dumps(row, default=float) + "\n")
             fh.flush()
@@ -141,7 +151,8 @@ def main():
         names = list(PILOT)
     else:
         names = [n for c in L1_CLASSES for n in T.r9_names(c)]
-    default = {"pilot": "pilot-r12"}.get(a.mode, a.mode or "custom")            # r12: new pilot file
+    _enable_stable()
+    default = {"pilot": "pilot-r13"}.get(a.mode, a.mode or "custom")            # r13: new pilot file (stable frames)
     out = a.out or os.path.join(HERE, "..", "raw", "L", f"{default}.jsonl")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     jobs = plan(names, a.methods, out)
