@@ -180,9 +180,35 @@ def main():
                VECLIB_MAXIMUM_THREADS=th, NUMEXPR_NUM_THREADS=th,
                TML11_THREADS=th, PYTHONHASHSEED=str(a.seed))
     t0 = time.time()
-    pr = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True,
-                        text=True)
+    # Live progress log (2026-10-22): stdout is streamed line by line, with a
+    # wall-clock stamp, to raw/logs/live/<mid>.log and flushed, so per-epoch
+    # progress (TSLib "iters"/"Epoch: N cost time"/"Vali Loss" lines) is visible
+    # while the run is going. Training command and environment are unchanged.
+    live = os.path.join(logs, "live")
+    os.makedirs(live, exist_ok=True)
+    live_p = os.path.join(live, mid + ".log")
+    err_p = os.path.join(live, mid + ".stderr")
+    out_lines = []
+    with open(live_p, "w") as lf, open(err_p, "w") as ef:
+        lf.write(f"# start {time.strftime('%Y-%m-%d %H:%M:%S')} " + " ".join(cmd) + "\n")
+        lf.flush()
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                stderr=ef, text=True, bufsize=1)
+        for line in proc.stdout:
+            out_lines.append(line)
+            lf.write(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {line}")
+            lf.flush()
+        rc = proc.wait()
+        lf.write(f"# end {time.strftime('%Y-%m-%d %H:%M:%S')} rc={rc}\n")
     wall = time.time() - t0
+    stdout = "".join(out_lines)
+    with open(err_p) as ef:
+        stderr = ef.read()
+
+    class _PR:  # keeps the record code below unchanged
+        returncode = rc
+    pr = _PR()
+    pr.stdout, pr.stderr = stdout, stderr
     log = pr.stdout + "\n--- STDERR ---\n" + pr.stderr
     with open(os.path.join(logs, mid + ".log"), "w") as f:
         f.write(" ".join(cmd) + "\n" + log)
