@@ -1,0 +1,37 @@
+{
+ "RQ2|f_EP|EP|20|1|0.0|EP": {
+  "wall": 13.777191790984944,
+  "rmse": 3.4035732833227026e-05,
+  "sel": {
+   "p": 1.9096832078208328,
+   "q": 2.6390158215457884
+  },
+  "G": 2.33045368293221,
+  "stopped": null,
+  "diverged": null
+ },
+ "RQ3|sep2d_et|B|10|1|None|": {
+  "wall": 19.030817832797766,
+  "rmse": 0.10535919931959124,
+  "sel": null,
+  "G": null,
+  "stopped": 40000,
+  "diverged": false
+ },
+ "RQ4|add2d_tet|TET|5|1|None|ET": {
+  "wall": 0.9495227080769837,
+  "rmse": 2.420099842133195e-13,
+  "sel": null,
+  "G": null,
+  "stopped": 1700,
+  "diverged": false
+ },
+ "RQ4|add2d_tet|T|5|1|None|ET": {
+  "wall": 17.39155345899053,
+  "rmse": 0.001780369567551506,
+  "sel": null,
+  "G": null,
+  "stopped": 40000,
+  "diverged": false
+ }
+}
