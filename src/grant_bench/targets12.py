@@ -31,6 +31,7 @@ class Target:
     raw: Callable[[np.ndarray], np.ndarray]          # X (N, dim) -> (N,), before normalisation
     components: Optional[List[Fn]] = None            # additive targets: raw f_i(x_i)
     oracle: Optional[List[Dict[str, object]]] = None
+    sig: List[tuple] = field(default_factory=list)
     scale: float = field(default=float("nan"))
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
@@ -114,3 +115,136 @@ def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(seed)
     X = rng.uniform(-1.0, 1.0, size=(n, t.dim))
     return X, t(X)
+
+
+# =====================================================================================
+# Targets of protocol T-ML-12 r9 (finding B1 of plan-critique-protocols-8).
+#
+# Declared rule, fixed before any r9 run and independent of every outcome (scout included):
+#  * base parameters are those of r8 (omega levels 4.3, 8.7, 15.4; rates 1.2, 3.3; kappa 2.4;
+#    damping 0.6 and 1.1/1.3; L2 parameters 3, 2, 3, 1.5);
+#  * a base parameter vector is moved by the smallest multiplicative perturbation
+#    1 -+ 0.01 j (j = 0, 1, 2, ...; minus first) applied to all its lattice-parametrised
+#    components at once, until lattice12.phi_hat_distance >= 5 % (lattice12.first_passing);
+#  * the Fourier proximity is printed, not gated (a Fourier edge with J harmonics always has
+#    some j w0 near omega; exact Fourier representability needs omega = j w0 and periodicity).
+# The scout targets above are kept for the scout files only (r9 = False); claims use r9 targets.
+# Peak width 0.1 (decision on finding m2, coordination/year2-boundary.md, 2026-10-21).
+# =====================================================================================
+from grant_bench import lattice12 as _L
+
+PEAK_W = 0.1
+_R9: List[str] = []
+
+
+def _perturb_seq(jmax: int = 60):
+    yield 1.0
+    for j in range(1, jmax + 1):
+        yield 1.0 - 0.01 * j
+        yield 1.0 + 0.01 * j
+
+
+def _pick(base: Tuple[float, ...], make_sig) -> Tuple[float, ...]:
+    """First perturbation m (declared order) with phi_hat_distance(sig(base * m)) >= 5 %."""
+    cands = [tuple(b * m for b in base) for m in _perturb_seq()]
+    return _L.first_passing(cands, make_sig)
+
+
+def _reg9(name, cls, dim, raw, sig, components=None):
+    t = Target(name, cls, dim, raw, components=components)
+    t.sig = sig
+    _reg(t)
+    _R9.append(name)
+
+
+def _kink(x):
+    return 0.5 * np.abs(x - 0.3)
+
+
+def _peak(x):
+    return 0.3 * np.exp(-((x - 0.2) / PEAK_W) ** 2)
+
+
+# class P (polynomial): p1, p2 are verification cells (p1 in V_B; p2 in cubic B-splines and
+# Chebyshev), declared before the run (finding m3); only p3 (Runge) is a comparison.
+_reg9("p1", "polynomial", 1, _1d(lambda x: 1 + 0.5 * x - 0.8 * x ** 2), [("poly", 2)])
+_reg9("p2", "polynomial", 1, _1d(lambda x: 0.3 * x ** 3 - x), [("poly", 3)])
+_reg9("p3", "polynomial", 1, _1d(lambda x: 1.0 / (1.0 + 25.0 * x ** 2)), [])
+
+_LEVELS = {"low": 4.3, "mid": 8.7, "high": 15.4}
+_W: Dict[str, float] = {}      # harmonic frequency per level (class G and the harm part of C)
+_WD: Dict[str, float] = {}     # frequency of the damped component per level (mu = 0.6)
+for _lv, _w0 in _LEVELS.items():
+    (_W[_lv],) = _pick((_w0,), lambda v: [("harm", v[0])])
+    (_WD[_lv],) = _pick((_w0,), lambda v: [("damped", 0.6, v[0])])
+
+# class G (harmonic)
+for _lv in _LEVELS:
+    _reg9(f"g_{_lv}", "harmonic", 1, _1d(lambda x, w=_W[_lv]: np.sin(w * x + 0.4)),
+          [("harm", _W[_lv])])
+
+# class E (exponential)
+_r1, _r2 = _pick((1.2, 3.3), lambda v: [("exp", -v[0]), ("exp", -v[1])])
+_reg9("e1", "exponential", 1,
+      _1d(lambda x: 0.3 + np.exp(-_r1 * x) - 0.6 * np.exp(-_r2 * x)), [("exp", -_r1), ("exp", -_r2)])
+(_k2,) = _pick((2.4,), lambda v: [("hyp", v[0])])
+_reg9("e2", "exponential", 1, _1d(lambda x: np.sinh(_k2 * x)), [("hyp", _k2)])
+_m3, _w3 = _pick((1.1, 1.3), lambda v: [("damped", v[0], v[1])])
+_reg9("e3", "exponential", 1, _1d(lambda x: np.exp(-_m3 * x) * np.sin(_w3 * x + 0.4)),
+      [("damped", _m3, _w3)])
+
+# class C (mixed, main class of H12): {harmonic, damped} x {kink, peak} x {low, mid, high} = 12
+for _lv in _LEVELS:
+    w, wd = _W[_lv], _WD[_lv]
+    _reg9(f"c_hk_{_lv}", "mixed", 1, _1d(lambda x, w=w: np.sin(w * x + 0.4) + _kink(x)),
+          [("harm", w), ("kink", 0.3)])
+    _reg9(f"c_hp_{_lv}", "mixed", 1, _1d(lambda x, w=w: np.sin(w * x + 0.4) + _peak(x)),
+          [("harm", w), ("peak", 0.2, PEAK_W)])
+    _reg9(f"c_dk_{_lv}", "mixed", 1,
+          _1d(lambda x, w=wd: np.exp(-0.6 * x) * np.sin(w * x + 0.4) + _kink(x)),
+          [("damped", 0.6, wd), ("kink", 0.3)])
+    _reg9(f"c_dp_{_lv}", "mixed", 1,
+          _1d(lambda x, w=wd: np.exp(-0.6 * x) * np.sin(w * x + 0.4) + _peak(x)),
+          [("damped", 0.6, wd), ("peak", 0.2, PEAK_W)])
+
+# class A (additive, two variables)
+_a1 = [lambda x: np.sin(_W["mid"] * x + 0.4), lambda x: np.sinh(_k2 * x)]
+_reg9("a1", "additive", 2, lambda X: _a1[0](X[:, 0]) + _a1[1](X[:, 1]),
+      [("harm", _W["mid"]), ("hyp", _k2)], components=_a1)
+_a2 = [lambda x: np.sin(_W["mid"] * x + 0.4) + _kink(x),
+       lambda x: 0.3 + np.exp(-_r1 * x) - 0.6 * np.exp(-_r2 * x)]
+_reg9("a2", "additive", 2, lambda X: _a2[0](X[:, 0]) + _a2[1](X[:, 1]),
+      [("harm", _W["mid"]), ("kink", 0.3), ("exp", -_r1), ("exp", -_r2)], components=_a2)
+_a3 = [lambda x: np.exp(-0.6 * x) * np.sin(_WD["low"] * x + 0.4) + _peak(x),
+       lambda x: 1.0 / (1.0 + 25.0 * x ** 2)]
+_reg9("a3", "additive", 2, lambda X: _a3[0](X[:, 0]) + _a3[1](X[:, 1]),
+      [("damped", 0.6, _WD["low"]), ("peak", 0.2, PEAK_W)], components=_a3)
+
+# classes S/K (separable, compositional; L = 2, secondary)
+(_s1,) = _pick((3.0,), lambda v: [("harm", v[0])])
+_reg9("s1", "separable", 2, lambda X: np.sin(_s1 * X[:, 0]) * np.cos(_s1 * X[:, 1]), [("harm", _s1)])
+(_s2,) = _pick((3.0,), lambda v: [("hyp", v[0])])
+_reg9("s2", "separable", 2, lambda X: np.sinh(_s2 * X[:, 0]) * np.cosh(_s2 * X[:, 1]), [("hyp", _s2)])
+(_c1,) = _pick((2.0,), lambda v: [("harm", v[0])])
+_reg9("k1", "compositional", 2, lambda X: np.sin(_c1 * (X[:, 0] + X[:, 1]) + 4.0), [("harm", _c1)])
+(_c2,) = _pick((1.5,), lambda v: [("hyp", v[0])])
+_reg9("k2", "compositional", 2, lambda X: np.sinh(_c2 * (X[:, 0] + X[:, 1])), [("hyp", _c2)])
+
+
+def r9_names(cls: Optional[str] = None) -> List[str]:
+    return [n for n in _R9 if cls is None or REGISTRY[n].cls == cls]
+
+
+def check_lattice(names_: Optional[List[str]] = None) -> List[Tuple[str, float, float, str]]:
+    """(name, phi_hat distance, Fourier proximity, nearest point) for r9 targets.
+
+    Raises ValueError if a target is within 5 % of the phi_hat selection lattice (finding B1).
+    """
+    out = []
+    for n in names_ or _R9:
+        sig = getattr(REGISTRY[n], "sig", [])
+        d, where = _L.phi_hat_distance(sig)
+        if d < _L.MIN_REL_DIST:
+            raise ValueError(f"target {n} is {d:.3%} from the selection lattice: {where}")
+        out.append((n, d, _L.fourier_proximity(sig), where))
+    return out
