@@ -7,7 +7,15 @@ raw/L/<mode>-analysis.json and prints a compact table.
 r11 (plan-critique-protocols-10): a censored base whose curve has a failed / not-computed node is
 excluded (N1(c)); a Chebyshev cell where Chebyshev does not reach eps is excluded, no sign for
 phi_hat (NB1); n(cheb, eps) = number of class-C cells with a Chebyshev ratio; if n < 7, H(cheb, eps)
-is "not testable" and H12(eps) is stated against all bases except Chebyshev (declared in -p11)."""
+is "not testable" and H12(eps) is stated against all bases except Chebyshev (declared in -p11).
+
+r12 (plan-critique-protocols-11): M-A a sweep counts as stopped only if the declared stop rule holds
+at its last three computed nodes (modeL12.sweep_state); a partial sweep gets None at every missing grid
+node, so N1(c) excludes a censored cell; M-B rank / K of every final fit is printed; m1 the Holm family
+is fixed before the pilot (2 hypotheses per base, eps in {1e-3, 1e-5}), an untestable hypothesis
+enters with p = 1; m2 with n(cheb, eps) < 7 the remaining Chebyshev cell signs are printed; m3 the
+number of non-censored cells whose curves contain a failed / not-computed node is printed.
+Hypothesis outcomes (sign tests) are computed only with --hypotheses (full run, not the pilot)."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "src")))
 from grant_bench import modeL12 as ML    # noqa: E402
 from grant_bench import peps12 as PE     # noqa: E402
+from grant_bench import stats as ST      # noqa: E402
 
 BASES = ("B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")   # r10: fourier_per declared
 N_CHEB_MIN = 7      # r11 (NB1): H(cheb, eps) testable only with >= 7 class-C cells
@@ -37,12 +46,23 @@ def load(path):
     return by
 
 
+def sweep_state(nodes, dim):
+    """r12 (M-A): 'complete' | 'stopped' (declared rule on the last three nodes) | 'partial'."""
+    hist = [n.get("final", []) if n.get("status") == "ok" else [] for n in nodes]
+    return ML.sweep_state([n["P_budget"] for n in nodes], hist, dim)
+
+
 def curves(nodes, eps, cond_key, dim):
-    """Per final seed: list of (P_budget, E or None), and whether the grid is complete."""
+    """Per final seed: list of (P_budget, E or None) and the 'complete' flag for peps12.p_eps.
+    r12 (M-A): a complete or stopped sweep is passed as is (a stopped sweep held eps = 1e-5 at its
+    last three nodes for every seed, so the remaining grid is treated as holding); a partial sweep
+    (crash / kill) gets None at every missing grid node, so the curve has a failed / not-computed
+    node and N1(c) excludes a censored cell; it is never treated as stopped."""
     grid = ML.p_grid(dim)
-    complete = len(nodes) == len(grid) or (nodes and nodes[-1]["P_budget"] == grid[-1])
-    stopped = not complete
+    state = sweep_state(nodes, dim)
     seeds = sorted({f["seed"] for n in nodes if n.get("status") == "ok" for f in n["final"]})
+    if not seeds:
+        seeds = list(ML.FINAL_SEEDS)
     out = {}
     for s in seeds:
         cv = []
@@ -50,19 +70,22 @@ def curves(nodes, eps, cond_key, dim):
             f = next((x for x in n.get("final", []) if x["seed"] == s), None)
             ok = f is not None and f.get("status") == "ok"     # r10 (N1): no cond gate
             cv.append((n["P_budget"], f["rmse"] if ok else None))
-        # a stopped sweep held eps=1e-5 at its last three nodes: treat the remaining grid as holding
-        out[s] = (cv, complete or stopped)
+        if state == "partial":
+            cv += [(P, None) for P in grid[len(nodes):]]
+        out[s] = (cv, True)
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="pilot")
+    ap.add_argument("--hypotheses", action="store_true",
+                    help="compute H(b, eps) and H12 (full run only; never on the pilot)")
     a = ap.parse_args()
     path = os.path.join(HERE, "..", "raw", "L", f"{a.mode}.jsonl")
     by = load(path)
     targets = sorted({t for t, _ in by})
-    res = {"cells": {}, "ratios": {}, "k_eff": {}, "cond": {}, "m1": {}}
+    res = {"cells": {}, "ratios": {}, "k_eff": {}, "cond": {}, "m1": {}, "rank": {}, "state": {}}
     for cond_key in ("cond2_nz",):            # r10 (N1(d)): one declared metric, printed only
         for t in targets:
             for m in {mm for tt, mm in by if tt == t}:
@@ -93,10 +116,15 @@ def main():
                                     for n in nodes]
         res["cond"][f"{t}|{m}"] = [(n["P_budget"], max((f.get("cond2_nz") or 0) for f in n["final"]))
                                    for n in nodes if n.get("status") == "ok"]   # N1: cond2_nz only
+        res["rank"][f"{t}|{m}"] = rank_rows(nodes)                              # r12 (M-B)
+        res["state"][f"{t}|{m}"] = sweep_state(nodes, 2 if nodes[0]["cls"] == "additive" else 1)
         if m == "phi_hat":
             res["m1"][t] = [(n["P_budget"], [e["val"] for e in n["sel_log"]][-6:])
                             for n in nodes if n.get("status") == "ok"]
     res["cheb_testable"] = cheb_testable(res["ratios"])
+    res["fail_noncensored"] = fail_noncensored(res["cells"])                   # r12 (m3)
+    if a.hypotheses:
+        res["hypotheses"] = hypotheses(res["ratios"], res["cheb_testable"])
     json.dump(res, open(path.replace(".jsonl", "-analysis.json"), "w"), default=float, indent=0)
     for ck in ("cond2_nz",):
         print("==", ck)
@@ -115,20 +143,106 @@ def main():
                 print("   rho", eps, " ".join(rs))
     for eps, v in res["cheb_testable"].items():
         print(f"n(cheb, {eps}) = {v['n']}: {v['statement']}")
+        if not v["testable"]:                                                  # r12 (m2)
+            print("   remaining Chebyshev cell signs:", v["signs"])
+    print("failed / not-computed nodes in non-censored cells (m3):", res["fail_noncensored"]["n"])
+    res_t = node_times(by)                                                     # r12 (m5)
+    json.dump(res_t, open(path.replace(".jsonl", "-times.json"), "w"), default=float, indent=0)
+    print("== seconds per node at P >= 768 per edge (m5; median over targets, max)")
+    for m, v in sorted(res_t.items()):
+        print("   " + m, " ".join(f"{P}:{x['median']:.0f}s/{x['max']:.0f}s" for P, x in sorted(v.items())))
+    print("== rank / K of final fits (M-B; min..max over seeds; rcond = %g)" % ML.RCOND)
+    for k, v in sorted(res["rank"].items()):
+        low = [(P, lo) for P, lo, hi in v if lo is not None and lo < 1.0]
+        print(f"   {k:28s} {res['state'][k]:8s} rank-deficient nodes: "
+              + (" ".join(f"{P}:{lo:.3f}" for P, lo in low) if low else "none"))
+    if a.hypotheses:
+        for eps, h in res["hypotheses"].items():
+            print(f"H12({eps}):", h["H12"], {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"])
+                                             for b, x in h["bases"].items()})
 
 
 def cheb_testable(ratios):
-    """r11 (NB1): n(cheb, eps) over class C (targets c_*); < N_CHEB_MIN -> not testable."""
+    """r11 (NB1): n(cheb, eps) over class C (targets c_*); < N_CHEB_MIN -> not testable.
+    r12 (m2): the signs of all Chebyshev class-C cells are kept (printed when not testable)."""
     out = {}
     for eps in EPS:
+        cells = {k.split("|")[1]: r["sign"] for k, r in ratios.items()
+                 if k.split("|")[1].startswith("c_") and k.split("|")[2] == "cheb"
+                 and k.endswith(f"|{eps:g}")}
         n = sum(1 for k, r in ratios.items()
                 if k.split("|")[1].startswith("c_") and k.split("|")[2] == "cheb"
                 and k.endswith(f"|{eps:g}") and r["sign"] != 0 and "excluded" not in r["note"])
-        out[f"{eps:g}"] = {"n": n, "testable": n >= N_CHEB_MIN,
+        out[f"{eps:g}"] = {"n": n, "testable": n >= N_CHEB_MIN, "signs": cells,
                            "statement": "H(cheb, eps) tested" if n >= N_CHEB_MIN else
                            "H(cheb, eps) not testable; H12(eps) stated against all bases except "
                            "Chebyshev"}
     return out
+
+
+def rank_rows(nodes):
+    """r12 (M-B): per node (P, min rank/K, max rank/K) over the final seeds (None if not written)."""
+    out = []
+    for n in nodes:
+        fr = [f["rank"] / f["n_cols"] for f in n.get("final", [])
+              if f.get("status") == "ok" and f.get("n_cols")]
+        out.append((n["P_budget"], min(fr) if fr else None, max(fr) if fr else None))
+    return out
+
+
+def fail_noncensored(cells):
+    """r12 (m3): cells whose median P_eps is finite but some seed curve has a failed / not-computed
+    node (such a node can only delay P_eps of that base)."""
+    ks = [k for k, c in cells.items()
+          if math.isfinite(c["median"]) and c["has_fail"] > 0]
+    return {"n": len(ks), "cells": ks}
+
+
+def node_times(by, p_min_per_edge=768):
+    """r12 (m5): wall seconds of one node (selection + final refits) at P/dim >= 768, per method
+    and architecture: {"method|[d,1]": {P: {"median", "max", "n"}}}."""
+    acc = defaultdict(lambda: defaultdict(list))
+    for (t, m), nodes in by.items():
+        dim = 2 if nodes[0]["cls"] == "additive" else 1
+        for n in nodes:
+            if n["P_budget"] // dim >= p_min_per_edge and "seconds" in n:
+                acc[f"{m}|[{dim},1]"][n["P_budget"]].append(n["seconds"])
+    out = {}
+    for k, v in acc.items():
+        out[k] = {P: {"median": sorted(x)[len(x) // 2], "max": max(x), "n": len(x)} for P, x in v.items()}
+    return out
+
+
+HOLM_FAMILY = len(EPS)          # r12 (m1): fixed before the pilot, per base
+
+
+def hypotheses(ratios, cheb, bases=BASES, target_prefix="c_"):
+    """H(b, eps) over class C by the sign test (README rule), Holm over eps within each base with the
+    family size fixed to HOLM_FAMILY; an untestable hypothesis (no signed cell, or Chebyshev with
+    n < N_CHEB_MIN) enters with p = 1 (r12, m1). H12(eps) by intersection-union over the bases, except
+    Chebyshev when H(cheb, eps) is not testable (declared in -p11)."""
+    res = {f"{e:g}": {"bases": {}} for e in EPS}
+    for b in bases:
+        ps, rows = [], []
+        for e in EPS:
+            sg = [r["sign"] for k, r in ratios.items()
+                  if k.split("|")[1].startswith(target_prefix) and k.split("|")[2] == b
+                  and k.endswith(f"|{e:g}") and r["sign"] != 0]
+            pos, neg = sg.count(1), sg.count(-1)
+            untestable = (pos + neg == 0) or (b == "cheb" and not cheb[f"{e:g}"]["testable"])
+            p = 1.0 if untestable else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
+            ps.append(p)
+            rows.append({"pos": pos, "neg": neg, "p": p, "untestable": untestable})
+        assert len(ps) == HOLM_FAMILY
+        rej = ST.holm(ps)
+        for e, row, rj in zip(EPS, rows, rej):
+            row["reject"] = bool(rj and row["pos"] > row["neg"])
+            res[f"{e:g}"]["bases"][b] = row
+    for e in EPS:
+        h = res[f"{e:g}"]["bases"]
+        used = [b for b in bases if not (b == "cheb" and not cheb[f"{e:g}"]["testable"])]
+        res[f"{e:g}"]["H12"] = {"against": used, "accepted": all(h[b]["reject"] for b in used)}
+    return res
 
 
 if __name__ == "__main__":
