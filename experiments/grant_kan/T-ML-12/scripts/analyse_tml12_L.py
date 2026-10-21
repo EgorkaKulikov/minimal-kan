@@ -124,7 +124,8 @@ def main():
     res["cheb_testable"] = cheb_testable(res["ratios"])
     res["fail_noncensored"] = fail_noncensored(res["cells"])                   # r12 (m3)
     if a.hypotheses:
-        res["hypotheses"] = hypotheses(res["ratios"], res["cheb_testable"])
+        res["hypotheses"] = hypotheses(res["ratios"], res["cheb_testable"])   # r9 H12 (superseded, p14)
+        res["hypotheses_p14"] = hypotheses_p14(res["ratios"], res["cheb_testable"])
     json.dump(res, open(path.replace(".jsonl", "-analysis.json"), "w"), default=float, indent=0)
     for ck in ("cond2_nz",):
         print("==", ck)
@@ -157,9 +158,19 @@ def main():
         print(f"   {k:28s} {res['state'][k]:8s} rank-deficient nodes: "
               + (" ".join(f"{P}:{lo:.3f}" for P, lo in low) if low else "none"))
     if a.hypotheses:
+        hp = res["hypotheses_p14"]
+        for eps, x in hp["H12-B"].items():
+            print(f"H12-B({eps}) [headline, vs best of {LOCAL_BASES} per cell]: n={x['n']} "
+                  f"pos={x['pos']} neg={x['neg']} p={x['p']:.4g} holm_reject={x['holm_reject']} "
+                  f"outcome={x['outcome']} median_rho={x['median_rho']} ci={x['ci']} k={x['k_cons_median']}")
+        for b, d in hp["H12-G"].items():
+            for eps, x in d.items():
+                print(f"H12-G {b}({eps}) [secondary]: n={x['n']} pos={x['pos']} neg={x['neg']} "
+                      f"p={x['p']:.4g} untestable={x['untestable']} outcome={x['outcome']} "
+                      f"median_rho={x['median_rho']} ci={x['ci']}")
         for eps, h in res["hypotheses"].items():
-            print(f"H12({eps}):", h["H12"], {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"])
-                                             for b, x in h["bases"].items()})
+            print(f"(superseded r9 H12, descriptive only)({eps}):", h["H12"],
+                  {b: (x["pos"], x["neg"], round(x["p"], 4), x["reject"]) for b, x in h["bases"].items()})
 
 
 def cheb_testable(ratios):
@@ -242,6 +253,118 @@ def hypotheses(ratios, cheb, bases=BASES, target_prefix="c_"):
         h = res[f"{e:g}"]["bases"]
         used = [b for b in bases if not (b == "cheb" and not cheb[f"{e:g}"]["testable"])]
         res[f"{e:g}"]["H12"] = {"against": used, "accepted": all(h[b]["reject"] for b in used)}
+    return res
+
+
+# ---- r14 (T-ML-12-p14): headline H12-B vs local polynomial bases, secondary H12-G vs global bases ----
+LOCAL_BASES = ("B", "bspl3")
+GLOBAL_BASES = ("cheb", "fourier", "fourier_per", "rbf")
+EQ_BAND = (0.8, 1.25)       # README rule: equivalence band, declared before the run
+EQ_MIN_CELLS = 6            # -c-p9: with k <= 5 cells there is no equivalence
+
+
+def _cells(ratios, b, e, target_prefix="c_", cond_key="cond2_nz"):
+    """{target: ratio dict} of base b at eps e over class C (target prefix)."""
+    out = {}
+    for k, r in ratios.items():
+        ck, t, bb, ee = k.split("|")
+        if ck == cond_key and t.startswith(target_prefix) and bb == b and ee == f"{e:g}":
+            out[t] = r
+    return out
+
+
+def best_local_cells(ratios, e, bases=LOCAL_BASES, target_prefix="c_"):
+    """Per class-C target: the rival with the smallest rho among the non-excluded local bases (the base
+    needing the fewest parameters). Its sign is the cell sign (intersection-union: a + sign means phi_hat
+    beats every non-excluded local base, since rho is minimal; a tie of the best base gives 0). A target
+    where every local base is excluded gives no cell."""
+    per = {b: _cells(ratios, b, e, target_prefix) for b in bases}
+    targets = sorted(set().union(*[set(d) for d in per.values()]))
+    out = {}
+    for t in targets:
+        cand = [(per[b][t]["rho"], b, per[b][t]) for b in bases
+                if t in per[b] and per[b][t]["note"] not in EXCLUDED and not _isnan(per[b][t]["rho"])]
+        if not cand:
+            continue
+        rho, b, r = min(cand, key=lambda x: x[0])
+        out[t] = {"best": b, "rho": rho, "sign": r["sign"], "k_cons": r["k_cons"], "note": r["note"]}
+    return out
+
+
+def _isnan(x):
+    return isinstance(x, float) and math.isnan(x)
+
+
+EXCLUDED = ("both censored: excluded", "censored base with a failed / not-computed node: excluded (N1(c))",
+            "Chebyshev did not reach eps: excluded (NB1)")
+
+
+def _outcome(pos, neg, rhos, holm_reject):
+    """README rule: win / loss by the sign test after the declared correction; equivalence if the median
+    rho and its >= 95 % sign-method CI lie in EQ_BAND (only with >= EQ_MIN_CELLS cells); otherwise
+    'difference not established'."""
+    if holm_reject and pos > neg:
+        return "win"
+    if holm_reject and neg > pos:
+        return "loss"
+    ci = ST.median_ci_sign([r for r in rhos if not _isnan(r)]) if rhos else None
+    if (ci is not None and len(rhos) >= EQ_MIN_CELLS and all(math.isfinite(v) for v in ci)
+            and EQ_BAND[0] <= ci[1] and ci[2] <= EQ_BAND[1]):
+        return "equivalence"
+    return "difference not established"
+
+
+def _signed(cells):
+    sg = [c["sign"] for c in cells.values() if c["sign"] != 0]
+    return sg.count(1), sg.count(-1)
+
+
+def hypotheses_p14(ratios, cheb, target_prefix="c_"):
+    """T-ML-12-p14. H12-B (headline): phi_hat vs the best local polynomial base per class-C cell
+    (intersection-union), sign test, Holm over eps (family 2, fixed; untestable -> p = 1).
+    H12-G (secondary): phi_hat vs each global base separately, as in -c-p9/-p11/-p12 (Holm over eps within
+    each base, family 2; Chebyshev untestable with n < N_CHEB_MIN -> p = 1); its Holm families are separate
+    from H12-B. Every outcome is reported (win / loss / equivalence / difference not established)."""
+    res = {"H12-B": {}, "H12-G": {}}
+    rows, ps = [], []
+    for e in EPS:
+        cells = best_local_cells(ratios, e, target_prefix=target_prefix)
+        pos, neg = _signed(cells)
+        p = 1.0 if pos + neg == 0 else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
+        rhos = [c["rho"] for c in cells.values()]
+        ks = [c["k_cons"] for c in cells.values() if c["sign"] == 1 and not _isnan(c["k_cons"])]
+        rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "cells": cells, "rhos": rhos,
+                     "k_cons_median": PE.median(ks) if ks else None,
+                     "best_counts": {b: sum(1 for c in cells.values() if c["best"] == b) for b in LOCAL_BASES}})
+        ps.append(p)
+    assert len(ps) == HOLM_FAMILY
+    rej = ST.holm(ps)
+    for e, row, rj in zip(EPS, rows, rej):
+        ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
+        row.update({"holm_reject": bool(rj), "outcome": _outcome(row["pos"], row["neg"], row["rhos"], rj),
+                    "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})
+        res["H12-B"][f"{e:g}"] = row
+    for b in GLOBAL_BASES:
+        ps, rows = [], []
+        for e in EPS:
+            cells = _cells(ratios, b, e, target_prefix)
+            cells = {t: r for t, r in cells.items() if r["note"] not in EXCLUDED}
+            pos, neg = _signed(cells)
+            untestable = (pos + neg == 0) or (b == "cheb" and not cheb[f"{e:g}"]["testable"])
+            p = 1.0 if untestable else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
+            rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
+                         "rhos": [r["rho"] for r in cells.values()]})
+            ps.append(p)
+        assert len(ps) == HOLM_FAMILY
+        rej = ST.holm(ps)
+        res["H12-G"][b] = {}
+        for e, row, rj in zip(EPS, rows, rej):
+            rj = bool(rj) and not row["untestable"]
+            ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
+            row.update({"holm_reject": rj, "outcome": "not testable" if row["untestable"] else
+                        _outcome(row["pos"], row["neg"], row["rhos"], rj),
+                        "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})
+            res["H12-G"][b][f"{e:g}"] = row
     return res
 
 
