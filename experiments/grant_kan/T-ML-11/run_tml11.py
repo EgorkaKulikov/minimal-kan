@@ -27,11 +27,15 @@ TSLIB_COMMIT = "4e938a1767106324dd753b2a44832bf870a0252e"
 DATA = {"ETTh1": ("ETTh1.csv", "h"), "ETTm1": ("ETTm1.csv", "t")}
 
 # Official ETT scripts of the pinned commit (scripts/long_term_forecast/
-# ETT_script). iTransformer has no ETTh1/ETTm1 script at this commit; its
-# ETTh2 script (d_model = d_ff = 128, e_layers 2) is used for both datasets.
+# ETT_script) for DLinear and PatchTST. iTransformer has no ETTh1/ETTm1 script
+# in TSLib at this commit; its own official scripts are used instead
+# (thuml/iTransformer, scripts/multivariate_forecasting/ETT/iTransformer_ETTh1.sh
+# and iTransformer_ETTm1.sh, branch main, checked 2026-10-21): e_layers 2;
+# ETTh1 d_model = d_ff = 256 for H 96/192 and 512 for H 336/720; ETTm1 128.
 BASELINE_HP = {
     "DLinear": lambda d, H: [],
-    "iTransformer": lambda d, H: ["--d_model", "128", "--d_ff", "128"],
+    "iTransformer": lambda d, H: (lambda w: ["--d_model", w, "--d_ff", w])(
+        {"ETTh1": "256" if H in (96, 192) else "512", "ETTm1": "128"}[d]),
     "PatchTST": lambda d, H: {
         ("ETTh1", 96): ["--e_layers", "1", "--n_heads", "2"],
         ("ETTh1", 192): ["--e_layers", "1", "--n_heads", "8"],

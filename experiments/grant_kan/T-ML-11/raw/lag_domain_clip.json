@@ -1,0 +1,30 @@
+{
+ "ETTh1": {
+  "train": {
+   "max_abs": 4.989862711108004,
+   "frac_clipped": 0.0
+  },
+  "val": {
+   "max_abs": 5.584866837635109,
+   "frac_clipped": 0.0
+  },
+  "test": {
+   "max_abs": 4.68069172001624,
+   "frac_clipped": 0.0
+  }
+ },
+ "ETTm1": {
+  "train": {
+   "max_abs": 5.149466277003552,
+   "frac_clipped": 0.0
+  },
+  "val": {
+   "max_abs": 5.471410183827292,
+   "frac_clipped": 0.0
+  },
+  "test": {
+   "max_abs": 4.705331821292019,
+   "frac_clipped": 0.0
+  }
+ }
+}

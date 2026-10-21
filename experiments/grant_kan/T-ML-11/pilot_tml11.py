@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUNNER = os.path.join(HERE, "run_tml11.py")
 CELLS = [("ETTh1", 96), ("ETTm1", 720)]
-SEEDS = [1, 2]
+SEEDS = [1, 2]  # pilot only; the full run uses seeds 1-10 for every arm and baseline (T-ML-11-p6, M6)
 MAIN = ["A", "B", "C", "D", "DLinear", "PatchTST", "iTransformer", "TimeKAN"]
 
 
