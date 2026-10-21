@@ -1,0 +1,7 @@
+n=  10: hetero=3.307e-15  best=H_1.75 1.936e-04  gap=10.77  scanned=49
+n=  20: hetero=2.603e-15  best=H_1.75 2.379e-05  gap=9.96  scanned=49
+n=  40: hetero=1.038e-14  best=H_1.75 2.979e-06  gap=8.46  scanned=49
+n=  80: hetero=3.806e-14  best=H_1.75 3.806e-07  gap=7.00  scanned=49
+n= 160: hetero=1.540e-13  best=H_1.75 4.796e-08  gap=5.49  scanned=49
+n= 320: hetero=6.271e-13  best=H_1.75 6.173e-09  gap=3.99  scanned=49
+[saved] raw/E12-scan-all-n.json

@@ -104,4 +104,3 @@ comp2d_exp     compositional                  1             1          2.76
 comp2d_poly    compositional                  1             1          5.57
 
 JSON записан: raw/E16-structure.json
-EXIT=0
