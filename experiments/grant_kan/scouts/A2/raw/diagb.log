@@ -1,0 +1,10 @@
+S1 sigma=0.01: global-ET(2D fine) 0.0064  AR 0.0037  ratio AR/ms 0.58
+S1 sigma=0.05: global-ET(2D fine) 0.0122  AR 0.0182  ratio AR/ms 1.49
+S1 sigma=0.1: global-ET(2D fine) 0.0227  AR 0.0332  ratio AR/ms 1.46
+S2 sigma=0.01: global-ET(2D fine) 0.0158  AR 0.0036  ratio AR/ms 0.23
+S2 sigma=0.05: global-ET(2D fine) 0.0238  AR 0.0197  ratio AR/ms 0.83
+S2 sigma=0.1: global-ET(2D fine) 0.0305  AR 0.0414  ratio AR/ms 1.36
+S6 sigma=0.01: global-ET(2D fine) 0.0356  AR 0.0045  ratio AR/ms 0.13
+S6 sigma=0.05: global-ET(2D fine) 0.0376  AR 0.0258  ratio AR/ms 0.69
+S6 sigma=0.1: global-ET(2D fine) 0.0455  AR 0.0456  ratio AR/ms 1.00
+DONE

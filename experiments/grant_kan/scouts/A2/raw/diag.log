@@ -1,0 +1,7 @@
+sigma=0.01: last-piece 0.0257 | global-on-selected 0.0260 | oracle-global 0.0006
+sigma=0.05: last-piece 0.1189 | global-on-selected 0.1285 | oracle-global 0.0028
+sigma=0.1: last-piece 0.2256 | global-on-selected 0.1608 | oracle-global 0.0056
+selected ET mu median 1.5 gamma median 34.54552248913787 true mu 1.3 gamma 34.55751918948772
+(d) 2-D fine search sigma=0.05: median 0.1019, mu median 1.35, n=15
+(d) 2-D fine search sigma=0.1: median 0.2008, mu median 1.20, n=15
+DONE
