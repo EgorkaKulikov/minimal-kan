@@ -6,7 +6,7 @@
 # from E9 (category C) and E810 (part D).  E11 is not run.
 set -u
 cd "$(dirname "$0")/../scripts"
-P=${PY:-/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python}
+P=${PY:-python}   # interpreter: env PY (e.g. PY=<repo>/.venv/bin/python), default python on PATH
 L=../rerun-logs
 R=../raw
 export GRANT_Y1_ONLY=1
