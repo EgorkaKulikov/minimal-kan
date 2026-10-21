@@ -193,7 +193,8 @@ log("-" * 78)
 log(f"{'k':>5}{'лучш. сплайн.':>15}{'chebyshev':>12}{'fourier':>12}"
     f"{'сплайн/cheb':>13}")
 dscan = []
-for k in (2, 4, 8, 16, 32, 64):
+# GRANT_Y1_ONLY: boundary-layer targets e^{-k(u+1)} belong to year 2 -- skipped.
+for k in (() if os.environ.get("GRANT_Y1_ONLY") else (2, 4, 8, 16, 32, 64)):
     t = make_target("layer", float(k))
     vals = {}
     for lab, kw in (("B", {"family": "B"}), ("T(g=4)", {"family": "T", "gamma": 4.0}),
