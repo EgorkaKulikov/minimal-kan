@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Analysis of mode L of T-ML-12 r9 (pilot or full): P_eps (M4), ratios and censoring (M3),
-K_eff (M2), cond2 (M8), stage-2 sensitivity curve (m1). Reads raw/L/<mode>.jsonl, writes
-raw/L/<mode>-analysis.json and prints a compact table. Both cond definitions are reported
-(declared 'cond2' and 'cond2_nz' with structurally zero columns removed)."""
+"""Analysis of mode L of T-ML-12 (r9 scheme, r11 amendments; pilot or full): P_eps (M4) with the
+nearest grid node >= P_eps (m1), ratios and censoring (M3), ties (m-b), K_eff (M2), cond2_nz (the one
+reported conditioning metric, N1), stage-2 sensitivity curve. Reads raw/L/<mode>.jsonl, writes
+raw/L/<mode>-analysis.json and prints a compact table.
+
+r11 (plan-critique-protocols-10): a censored base whose curve has a failed / not-computed node is
+excluded (N1(c)); a Chebyshev cell where Chebyshev does not reach eps is excluded, no sign for
+phi_hat (NB1); n(cheb, eps) = number of class-C cells with a Chebyshev ratio; if n < 7, H(cheb, eps)
+is "not testable" and H12(eps) is stated against all bases except Chebyshev (declared in -p11)."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +23,7 @@ from grant_bench import modeL12 as ML    # noqa: E402
 from grant_bench import peps12 as PE     # noqa: E402
 
 BASES = ("B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")   # r10: fourier_per declared
+N_CHEB_MIN = 7      # r11 (NB1): H(cheb, eps) testable only with >= 7 class-C cells
 EPS = (1e-3, 1e-5)
 
 
@@ -65,42 +71,64 @@ def main():
                 for eps in EPS:
                     cv = curves(nodes, eps, cond_key, dim)
                     pe = [PE.p_eps(c, eps, comp) for c, comp in cv.values()]
+                    med = PE.median([x.value for x in pe])
                     res["cells"][f"{cond_key}|{t}|{m}|{eps:g}"] = {
-                        "median": PE.median([x.value for x in pe]),
+                        "median": med, "node": ML.node_at_or_above(med, dim),   # m1
                         "censored": sum(x.censored for x in pe), "n": len(pe),
-                        "pe": [[x.value, x.p_low, x.p_high, x.censored] for x in pe]}
-            pmax = ML.p_grid(2 if by[(t, "phi_hat")][0]["cls"] == "additive" else 1)[-1] \
-                if (t, "phi_hat") in by else None
+                        "has_fail": sum(x.has_fail for x in pe),
+                        "pe": [[x.value, x.p_low, x.p_high, x.censored, x.at_first_node,
+                                x.has_fail] for x in pe]}
+            dim_t = 2 if (t, "phi_hat") in by and by[(t, "phi_hat")][0]["cls"] == "additive" else 1
+            pmax = ML.P_MAX[dim_t] if (t, "phi_hat") in by else None     # r11 (NM4)
             for b in BASES:
                 for eps in EPS:
                     kp, kb = f"{cond_key}|{t}|phi_hat|{eps:g}", f"{cond_key}|{t}|{b}|{eps:g}"
                     if kp in res["cells"] and kb in res["cells"]:
                         mk = lambda c: [PE.PEps(*v) for v in res["cells"][c]["pe"]]
-                        r = PE.ratio(mk(kp), mk(kb), pmax)
+                        r = PE.ratio(mk(kp), mk(kb), pmax, grid=ML.p_grid(dim_t),
+                                     exclude_censored_base=(b == "cheb"))
                         res["ratios"][f"{cond_key}|{t}|{b}|{eps:g}"] = r.__dict__
     for (t, m), nodes in by.items():
         res["k_eff"][f"{t}|{m}"] = [(n["P_budget"], n.get("K_eff"), n.get("n_admissible"))
                                     for n in nodes]
-        res["cond"][f"{t}|{m}"] = [(n["P_budget"], max((f.get("cond2") or 0) for f in n["final"]),
-                                    max((f.get("cond2_nz") or 0) for f in n["final"]))
-                                   for n in nodes if n.get("status") == "ok"]
+        res["cond"][f"{t}|{m}"] = [(n["P_budget"], max((f.get("cond2_nz") or 0) for f in n["final"]))
+                                   for n in nodes if n.get("status") == "ok"]   # N1: cond2_nz only
         if m == "phi_hat":
             res["m1"][t] = [(n["P_budget"], [e["val"] for e in n["sel_log"]][-6:])
                             for n in nodes if n.get("status") == "ok"]
+    res["cheb_testable"] = cheb_testable(res["ratios"])
     json.dump(res, open(path.replace(".jsonl", "-analysis.json"), "w"), default=float, indent=0)
     for ck in ("cond2_nz",):
         print("==", ck)
         for t in targets:
             for eps in EPS:
                 line = [f"{t:10s} {eps:g}"]
-                for m in ("phi_hat",) + BASES + ("fourier_per",):
+                for m in ("phi_hat",) + BASES:                       # r11: no duplicated column
                     c = res["cells"].get(f"{ck}|{t}|{m}|{eps:g}")
-                    line.append(f"{m}:{c['median']:.4g}({c['censored']}c)" if c else f"{m}:-")
+                    line.append(f"{m}:{c['median']:.4g}[{c['node']}]({c['censored']}c)" if c
+                                else f"{m}:-")
                 print(" ".join(line))
             for eps in EPS:
-                rs = [f"{b}:rho={res['ratios'][k]['rho']:.3g},k={res['ratios'][k]['k_cons']}"
+                rs = [f"{b}:rho={res['ratios'][k]['rho']:.3g},s={res['ratios'][k]['sign']},"
+                      f"k={res['ratios'][k]['k_cons']}"
                       for b in BASES if (k := f"{ck}|{t}|{b}|{eps:g}") in res["ratios"]]
                 print("   rho", eps, " ".join(rs))
+    for eps, v in res["cheb_testable"].items():
+        print(f"n(cheb, {eps}) = {v['n']}: {v['statement']}")
+
+
+def cheb_testable(ratios):
+    """r11 (NB1): n(cheb, eps) over class C (targets c_*); < N_CHEB_MIN -> not testable."""
+    out = {}
+    for eps in EPS:
+        n = sum(1 for k, r in ratios.items()
+                if k.split("|")[1].startswith("c_") and k.split("|")[2] == "cheb"
+                and k.endswith(f"|{eps:g}") and r["sign"] != 0 and "excluded" not in r["note"])
+        out[f"{eps:g}"] = {"n": n, "testable": n >= N_CHEB_MIN,
+                           "statement": "H(cheb, eps) tested" if n >= N_CHEB_MIN else
+                           "H(cheb, eps) not testable; H12(eps) stated against all bases except "
+                           "Chebyshev"}
+    return out
 
 
 if __name__ == "__main__":

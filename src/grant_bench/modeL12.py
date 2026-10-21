@@ -1,4 +1,5 @@
-"""Mode L of protocol T-ML-12 r9: equal 10 + 6 selection, final refits, P-sweep with stop rule.
+"""Mode L of protocol T-ML-12 (r9 scheme, r11 amendments): equal 10 + 6 selection, final refits,
+P-sweep with stop rule.
 
 Selection (T-ML-12b-p9): for budget P, N_tr = max(800, 3P) training and N_va = max(200, P)
 validation points, data seeds 101-103; the criterion of a configuration is the median over the
@@ -10,9 +11,11 @@ spaces that are really different. Several variables: one cyclic coordinatewise p
 a common configuration, then for each coordinate stage 1 + stage 2 of that coordinate) - an
 implementation choice, identical for all methods.
 Final: refit on N_tr + N_va points of data seeds 1..10, test RMSE on a uniform grid of
-max(2000, 4P) points. cond2 = s_1 / s_r of the centred design, r = number of columns minus the
-number of edges whose span contains the constants (the centring makes exactly these columns
-dependent), i.e. the conditioning on the column space of the model.
+max(2000, 4P) points. Conditioning (r10/r11, finding N1): the one reported metric is cond2_nz =
+s_1 / s_r of the centred design after dropping columns identically zero on the training sample,
+r = number of kept columns minus the number of edges whose span contains the constants. It is
+printed only and never censors a method or a cell. Every method, Chebyshev included, is computed
+on the whole declared P grid (r11, finding NB1: no K <= sqrt(N) restriction).
 """
 from __future__ import annotations
 
@@ -29,12 +32,23 @@ from grant_bench import targets12 as T
 
 SEL_SEEDS = (101, 102, 103)
 FINAL_SEEDS = tuple(range(1, 11))
-COND_MAX = 1e10          # r10 (N1): reported only, NOT a gate for P_eps; one metric = cond2_nz
 GRID_1D = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536)
+# r11 (finding NM4): one P_max per architecture, aligned with protocol T-ML-12-p11 and the budget:
+# [1,1] -> 1536; [2,1] -> 3072 (= 1536 per coordinate, the same per-edge grid as [1,1]).
+P_MAX = {1: 1536, 2: 3072}
 
 
 def p_grid(dim: int) -> List[int]:
-    return [P * dim for P in GRID_1D]
+    g = [P * dim for P in GRID_1D]
+    assert g[-1] == P_MAX[dim]
+    return g
+
+
+def node_at_or_above(p: float, dim: int) -> Optional[int]:
+    """m1: the nearest grid node >= P_eps (the model that is actually built); None if censored."""
+    if not math.isfinite(p):
+        return None
+    return next((P for P in p_grid(dim) if P >= p - 1e-9 * p), None)
 
 
 def n_tr(P: int) -> int:
@@ -55,8 +69,8 @@ def test_points(dim: int, n: int) -> np.ndarray:
 
 
 def fit(cfgs: Sequence[Dict], K: int, X: np.ndarray, y: np.ndarray, cond: bool = True):
-    """Least squares as additive12.fit; also returns cond2 on the model column space (declared
-    cond2 of the design) and cond2_nz (structurally zero columns removed); both reported."""
+    """Least squares as additive12.fit; also returns cond2 of the centred design (kept in the raw
+    rows for audit only) and cond2_nz (structurally zero columns removed), the one reported metric."""
     specs = [C.to_spec(c, K) for c in cfgs]
     t0 = time.perf_counter()
     Ad, cs = A.design(specs, X)
@@ -188,18 +202,10 @@ def counts(r: Dict, eps: float) -> bool:
     return r.get("status") == "ok" and math.isfinite(r["rmse"]) and r["rmse"] <= eps
 
 
-def cheb_K_max(P: int) -> int:
-    """r10 (N1(b)): least squares with Chebyshev polynomials on N uniform random points is stable
-    only for K <= sqrt(N) (declared before the pilot); larger K are not computed for 'cheb' and the
-    cell is excluded from H12 (printed), never counted as a sign for phi_hat."""
-    return int(math.isqrt(n_tr(P)))
-
-
 def holds_all(history: List[List[Dict]], eps: float = 1e-5) -> bool:
     """Stop rule: eps holds at the last three computed nodes for every final seed."""
     if len(history) < 3:
         return False
-    # the stop rule ignores the cond gate (it only saves budget; P_eps is recomputed in analysis
-    # under both cond definitions): stop when the RMSE holds for every seed at three nodes
+    # stop when the RMSE holds for every final seed at the last three nodes (saves budget only)
     return all(node and all(r.get("status") == "ok" and r["rmse"] <= eps for r in node)
                for node in history[-3:])

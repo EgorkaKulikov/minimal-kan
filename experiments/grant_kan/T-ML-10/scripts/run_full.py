@@ -63,9 +63,9 @@ def _load(path):
 
 
 def select_jobs(cells, lr=LR):
-    g = methods.grids()
     out = []
     for name, P in cells:
+        g = methods.grids(targets10.ARCH[name])     # r11 (NM3): RBF grid depends on the architecture
         for m in methods.METHODS:
             for ci, cfg in enumerate(g[m]):
                 for s in SEL_SEEDS:
@@ -97,9 +97,9 @@ def choose(recs):
 
 
 def refit_jobs(choice, seeds, cap, lr=LR, phase="refit"):
-    g = methods.grids()
     out = []
     for (name, P, m), ci in sorted(choice.items()):
+        g = methods.grids(targets10.ARCH[name])
         for s in seeds:
             out.append({"method": m, "cfg": g[m][ci], "cfg_id": ci, "target": name, "P": P,
                         "seed": s, "epochs": [cap], "lr": lr, "phase": phase, "cap": cap,
@@ -181,7 +181,6 @@ def plan():
             h += ms[(j["method"], str(w), j["P"])] * epochs / 3.6e6
         return n, h
 
-    g = methods.grids()
     sel = select_jobs(cells)
     fake = {(n, P, m): 0 for n, P in cells for m in methods.METHODS}
     rows = [("select", *cost(sel, CAP)),

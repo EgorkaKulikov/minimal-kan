@@ -35,13 +35,13 @@ def test_class_c_damping_restored_and_shift_capped():  # N4, m-c
 def test_cond_is_not_a_gate():                          # N1
     r = {"status": "ok", "rmse": 1e-6, "cond2": 1e16, "cond2_nz": 1e16}
     assert ML.counts(r, 1e-5)
-    assert ML.cheb_K_max(100) == int(math.isqrt(ML.n_tr(100)))
+    assert not hasattr(ML, "cheb_K_max")          # r11 (NB1): withdrawn
 
 
 def test_fourier_per_is_declared():                     # m-a
     assert "fourier_per" in C.METHODS and len(C.stage1("fourier_per")) == 10
 
 
-def test_rbf_grid_has_layernorm_axis():                 # N6
-    g = methods.grids()["rbf"]
+def test_rbf_grid_has_layernorm_axis():                 # N6, as amended by r11 (NM3)
+    g = methods.grids([2, 5, 1])["rbf"]
     assert len(g) == 16 and {c["ln"] for c in g} == {True, False} and all(c["base"] for c in g)

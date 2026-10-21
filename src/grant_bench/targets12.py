@@ -126,6 +126,8 @@ def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
 #  * a base parameter vector is moved by the smallest multiplicative perturbation
 #    1 -+ 0.01 j (j = 0, 1, 2, ...; minus first) applied to all its lattice-parametrised
 #    components at once, until lattice12.phi_hat_distance >= 5 % (lattice12.first_passing);
+#  * r11 (NM1): damped components are measured against the T lattice as well (ET only at
+#    P-3-admissible points); r11 (NM2): if no shift passes, lattice12.gap_midpoint replaces it;
 #  * the Fourier proximity is printed, not gated (a Fourier edge with J harmonics always has
 #    some j w0 near omega; exact Fourier representability needs omega = j w0 and periodicity).
 # The scout targets above are kept for the scout files only (r9 = False); claims use r9 targets.
@@ -149,6 +151,29 @@ def _pick(base: Tuple[float, ...], make_sig) -> Tuple[float, ...]:
     # r10, minor m-c: the shift is capped, |m - 1| <= lattice12.MAX_SHIFT (j <= 20)
     cands = [tuple(b * m for b in base) for m in _perturb_seq(int(round(100 * _L.MAX_SHIFT)))]
     return _L.first_passing(cands, make_sig)
+
+
+REPLACED: Dict[str, Tuple[Tuple[float, ...], Tuple[float, ...]]] = {}
+
+
+def _pick_or_replace(name: str, base: Tuple[float, ...], kinds: Tuple[str, ...], make_sig
+                     ) -> Tuple[float, ...]:
+    """r11 (NM2): _pick; if no shift |m - 1| <= MAX_SHIFT passes, every component is replaced by
+    the declared mechanical rule lattice12.gap_midpoint (kinds: 'harm' | 'hyp' | 'exp-' | 'exp+')."""
+    try:
+        return _pick(base, make_sig)
+    except ValueError:
+        pass
+    new = []
+    for x, k in zip(base, kinds):
+        kind, sign = (k[:-1], -1 if k.endswith("-") else 1) if k.startswith("exp") else (k, 1)
+        new.append(_L.gap_midpoint(x, _L.kind_values(kind, sign)))
+    new = tuple(new)
+    d = _L.phi_hat_distance(make_sig(new))[0]
+    if d < _L.MIN_REL_DIST:
+        raise ValueError(f"{name}: replacement {new} is {d:.3%} from the lattice")
+    REPLACED[name] = (tuple(base), new)
+    return new
 
 
 def _reg9(name, cls, dim, raw, sig, components=None):
@@ -186,11 +211,11 @@ for _lv in _LEVELS:
           [("harm", _W[_lv])])
 
 # class E (exponential)
-# r10, minor m-c: no shift |m - 1| <= 0.2 of the r8 rates (1.2, 3.3) passes (r9 needed x1.45);
-# declared replacement of the base value (recorded in T-ML-12-p10.md): rates (2.25, 3.97), the
-# midpoints of the gaps (2.1, 2.4) and (3.75, 4.2) of the EP/H lattice (relative distance >= 5.5 %);
-# 3.97 < 4.785 of r9, so e1 is less steep than in r9 (no boundary-layer profile, year-2 boundary).
-_r1, _r2 = _pick((2.25, 3.97), lambda v: [("exp", -v[0]), ("exp", -v[1])])
+# r11 (NM2): no shift |m - 1| <= 0.2 of the r8 rates (1.2, 3.3) passes; the base value is replaced
+# by the declared mechanical rule (lattice12.gap_midpoint), giving (0.95, 3.525) (min distance
+# 5.26 %). The ad-hoc r10 replacement (2.25, 3.97) is withdrawn. Affects e1 and a2 (not in H12).
+_r1, _r2 = _pick_or_replace("e1", (1.2, 3.3), ("exp-", "exp-"),
+                            lambda v: [("exp", -v[0]), ("exp", -v[1])])
 _reg9("e1", "exponential", 1,
       _1d(lambda x: 0.3 + np.exp(-_r1 * x) - 0.6 * np.exp(-_r2 * x)), [("exp", -_r1), ("exp", -_r2)])
 (_k2,) = _pick((2.4,), lambda v: [("hyp", v[0])])

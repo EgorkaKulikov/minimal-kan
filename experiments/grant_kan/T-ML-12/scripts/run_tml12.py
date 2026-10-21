@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Mode L of T-ML-12 r9: P-sweep with the equal 10 + 6 selection, stop rule, final seeds 1-10.
+"""Mode L of T-ML-12 (r9 scheme, r11 amendments): P-sweep with the equal 10 + 6 selection, stop rule, final seeds 1-10.
 
-One task = (target, method). For P along the declared grid (1-D: 8 ... 1536; 2-D: x2 up to 3072)
+One task = (target, method). For P along the declared grid (1-D: 8 ... 1536; 2-D: x2 up to
+P_MAX[2] = 3072, one value in grid, protocol T-ML-12-p11 and budget T-ML-12e-p11)
 the method is selected (modeL12.select) and refitted on final seeds (modeL12.final); one JSON line
 per (target, method, P) is appended to the output. The sweep of a task stops when eps = 1e-5
-holds at the last three nodes for every final seed (declared stop rule, T-ML-12c-p9) or at P_max.
+holds at the last three nodes for every final seed (declared stop rule, T-ML-12c-p9) or at P_max. Every method, Chebyshev included, runs on the whole
+grid (r11, NB1).
 Tasks already present in the output are skipped (resumable).
 
 Usage:
@@ -72,7 +74,7 @@ def task(args):
                    "n_solves": sel["n_solves"], "t_select": sel["t_select"],
                    "sel_log": log, "final": fin}
         row.update({"seconds": time.perf_counter() - t0, "commit": commit, "dirty": dirty,
-                    "protocol": "T-ML-12 r9 (README-p9, -12b/c/d/e-p9)"})
+                    "protocol": "T-ML-12 r11 (README-p11; r9/r10 files as amended)"})
         with open(out, "a") as fh:
             fh.write(json.dumps(row, default=float) + "\n")
         rows += 1

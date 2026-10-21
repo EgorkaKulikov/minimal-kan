@@ -1,8 +1,8 @@
-"""P_eps, ratios and censoring of protocol T-ML-12 r9 (T-ML-12c-p9, findings M3, M4, m4).
+"""P_eps, ratios and censoring of protocol T-ML-12 (T-ML-12c-p9, M3, M4, m4; r11: N1(c), NB1, m-b).
 
 A curve is a list of nodes (P, E) in increasing P, where E is the test RMSE of one final seed at
-that node, or None when the node does not count (failed fit, cond2 above the declared limit, or
-not computed). ``complete`` tells whether the curve reaches P_max of the declared grid (False when
+that node, or None when the node does not count (failed fit or not computed; conditioning is
+never a reason, r10 N1). ``complete`` tells whether the curve reaches P_max of the declared grid (False when
 the sweep stopped early by the declared stop rule).
 
 P_eps (M4): the smallest node P_i such that E <= eps at node i and at the two following nodes;
@@ -13,6 +13,7 @@ below eps that does not hold is not counted. The value is interpolated linearly 
 """
 from __future__ import annotations
 
+import bisect
 import math
 from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple
@@ -27,6 +28,7 @@ class PEps:
     p_high: float         # right node (first holding node); math.inf if censored
     censored: bool
     at_first_node: bool = False
+    has_fail: bool = False      # r11 N1(c): the curve has a failed / not-computed node (None)
 
 
 def _ok(E: Optional[float], eps: float) -> bool:
@@ -35,6 +37,12 @@ def _ok(E: Optional[float], eps: float) -> bool:
 
 def p_eps(curve: Sequence[Tuple[float, Optional[float]]], eps: float,
           complete: bool = True) -> PEps:
+    r = _p_eps(curve, eps, complete)
+    r.has_fail = any(E is None for _, E in curve)
+    return r
+
+
+def _p_eps(curve, eps, complete) -> PEps:
     n = len(curve)
     for i in range(n):
         tail = curve[i:i + HOLD]
@@ -91,13 +99,30 @@ class Ratio:
     note: str
 
 
-def ratio(phi: List[PEps], base: List[PEps], p_max: float) -> Ratio:
-    """Cell ratio by the censoring table of T-ML-12c-p9 (medians over final seeds)."""
+EXCLUDED_NOTES = ("both censored: excluded", "censored base with a failed / not-computed node: "
+                  "excluded (N1(c))", "Chebyshev did not reach eps: excluded (NB1)")
+
+
+def interval(v: float, grid: Sequence[float]) -> int:
+    """Index i of the grid interval (grid[i-1], grid[i]] containing v (0 if v <= grid[0])."""
+    return bisect.bisect_left(list(grid), v - 1e-9 * abs(v))
+
+
+def ratio(phi: List[PEps], base: List[PEps], p_max: float, grid: Optional[Sequence[float]] = None,
+          exclude_censored_base: bool = False) -> Ratio:
+    """Cell ratio by the censoring table of T-ML-12c-p9 (medians over final seeds), with r11:
+    a censored base whose censored curves contain a failed / not-computed node is excluded (N1(c));
+    with exclude_censored_base (Chebyshev, NB1) every censored base cell is excluded; with ``grid``
+    both medians in the same grid interval give a tie, sign 0 (m-b, T-ML-12e-p10)."""
     mp = median([x.value for x in phi])
     mb = median([x.value for x in base])
     pc, bc = math.isinf(mp), math.isinf(mb)
     if pc and bc:
-        return Ratio(math.nan, 0, math.nan, "both censored: excluded")
+        return Ratio(math.nan, 0, math.nan, EXCLUDED_NOTES[0])
+    if bc and exclude_censored_base:
+        return Ratio(math.nan, 0, math.nan, EXCLUDED_NOTES[2])
+    if bc and any(b.censored and b.has_fail for b in base):
+        return Ratio(math.nan, 0, math.nan, EXCLUDED_NOTES[1])
     if pc:
         return Ratio(0.0, -1, 0.0, "phi_hat censored, base reached: against phi_hat, rho=0")
     if bc:
@@ -107,5 +132,7 @@ def ratio(phi: List[PEps], base: List[PEps], p_max: float) -> Ratio:
           for p, b in zip(phi, base)]
     k = median_ci_lower(ks)
     rho = mb / mp
-    return Ratio(rho, +1 if rho > 1 else (-1 if rho < 1 else 0),
-                 math.floor(10 * k) / 10 if math.isfinite(k) else k, "")
+    kc = math.floor(10 * k) / 10 if math.isfinite(k) else k
+    if grid is not None and interval(mp, grid) == interval(mb, grid):
+        return Ratio(rho, 0, kc, "tie: both medians in one grid interval (m-b)")
+    return Ratio(rho, +1 if rho > 1 else (-1 if rho < 1 else 0), kc, "")

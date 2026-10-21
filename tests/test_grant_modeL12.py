@@ -22,8 +22,8 @@ def test_equal_scheme_10_plus_6(method):
         assert len(s2) == 6
 
 
-@pytest.mark.parametrize("method", [m for m in ALL if m != "phi_hat"])
-def test_stage2_multiplies_axis_by_mult(method):
+@pytest.mark.parametrize("method", [m for m in ALL if m not in ("phi_hat", "cheb")])
+def test_stage2_multiplies_axis_by_mult(method):          # cheb: margin rule r11, test_grant_r11
     for w in C.stage1(method):
         s2 = C.stage2(method, w)
         if w["axis"] == 0.0:                       # zero margin: stage 2 = DELTA2 (as phi_hat B)

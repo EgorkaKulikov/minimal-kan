@@ -17,7 +17,7 @@ from __future__ import annotations
 import functools
 import itertools
 import math
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 METHODS = ["phi_hat", "B", "pykan", "effkan", "rbf", "cheb", "fourier", "mlp"]
 
@@ -27,7 +27,17 @@ def _grid(**axes) -> List[Dict]:
     return [dict(zip(keys, v)) for v in itertools.product(*(axes[k] for k in keys))]
 
 
-def grids() -> Dict[str, List[Dict]]:
+def wide_input(widths: Optional[List[int]]) -> bool:
+    """True if some layer has input dimension > 2 (the FastKAN LayerNorm is applicable there)."""
+    return widths is not None and any(i > 2 for i in widths[:-1])
+
+
+def grids(widths: Optional[List[int]] = None) -> Dict[str, List[Dict]]:
+    """K = 16 selection grids. r11 (finding NM3 of plan-critique-protocols-10): the RBF-KAN grid
+    depends on the architecture. With a layer of input dimension > 2 ([2, 5, 1]): width x centres x
+    LayerNorm {on, off}, base branch on. Otherwise ([1, 1], [2, 1], widths=None): width x centres x
+    base {on, off} - the grid of the T-ML-10 pilot (LayerNorm is not applicable on inputs <= 2, so an
+    LN axis would only duplicate configurations). Configuration ids are per architecture."""
     phi = [{"family": "B"}]
     phi += [{"family": "T", "gamma": g} for g in (1, 2, 3, 4, 5)]
     phi += [{"family": "H", "kappa": k} for k in (1, 2, 3, 4)]
@@ -38,9 +48,9 @@ def grids() -> Dict[str, List[Dict]]:
         "B": _grid(delta=(0.0, 0.05, 0.1, 0.2), base=(False, True), init=(1.0, 3.0)),
         "pykan": _grid(k=(1, 2, 3, 4), grid_range=(1.0, 1.2), base=(True, False)),
         "effkan": _grid(k=(1, 2, 3, 4), grid_range=(1.0, 1.2), base=(True, False)),
-        # r10 (finding N6): LayerNorm in {on, off} is an axis of RBF-KAN (on applies only to
-        # layers with input dimension > 2, i.e. the second layer of [2, 5, 1]); base branch on.
-        "rbf": _grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), ln=(True, False), base=(True,)),
+        "rbf": (_grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), ln=(True, False), base=(True,))
+                if wide_input(widths) else
+                _grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), base=(True, False))),
         "cheb": _grid(a=(1.0, 1.1, 1.25, 1.5), tanh=(True, False), init=(1.0, 3.0)),
         "fourier": _grid(w0=(0.5, 1.0, 1.5, 2.0, 3.0, math.pi, 4.0, 5.0), smooth=(True, False)),
         "mlp": _grid(depth=(1, 2, 3, 4), act=("silu", "tanh", "relu", "gelu")),

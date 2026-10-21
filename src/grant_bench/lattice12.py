@@ -1,4 +1,5 @@
-"""Selection lattices of protocol T-ML-12 r9 and the lattice-distance check of targets (finding B1).
+"""Selection lattices of protocol T-ML-12 (r9; damped targets and the replacement rule r11) and the
+lattice-distance check of targets (finding B1; r11: NM1, NM2 of plan-critique-protocols-10).
 
 Selection scheme r9 (equal for every method, finding M2): stage 1 = 10 configurations along the
 method's *space axis*; stage 2 = 6 configurations = winner of stage 1 with its space parameter
@@ -22,6 +23,7 @@ protocol T-ML-12-p9). No outcome of any run is used here.
 from __future__ import annotations
 
 import itertools
+import math
 from typing import Dict, Iterable, List, Sequence, Tuple
 
 MIN_REL_DIST = 0.05
@@ -100,11 +102,52 @@ def phi_hat_distance(sig: Sequence[Tuple]) -> Tuple[float, str]:
                 d = _rel(abs(comp[1]), c["kappa"])
             elif kind == "exp" and fam == "EP" and comp[1] < 0:
                 d = min(_rel(-comp[1], c["p"]), _rel(-comp[1], c["q"]))
-            elif kind == "damped" and fam == "ET":
+            elif kind == "damped" and fam == "ET" and et_admissible(c):
                 d = max(_rel(comp[1], c["mu"]), _rel(comp[2], c["gamma"]))
+            elif kind == "damped" and fam == "T":
+                # r11 (NM1): after N3 the ET points of the lattice are restricted by P-3, so phi_hat
+                # reaches a damped harmonic e^{-mu t} sin(w t) through T_gamma; w is compared with T
+                d = _rel(comp[2], c["gamma"])
             if d is not None and d < best:
                 best, where = d, f"{comp} ~ {c}"
     return best, where
+
+
+def et_admissible(c: Dict[str, object]) -> bool:
+    """P-3 for an ET lattice point on [-1, 1] (no domain margin): gamma (b - a) = 2 gamma < pi."""
+    return 2.0 * float(c["gamma"]) < math.pi
+
+
+# r11 (NM2): declared mechanical replacement of a base value that no shift |m - 1| <= MAX_SHIFT
+# moves off the lattice. Each lattice-parametrised component is replaced, independently, by the
+# midpoint (a + b) / 2 of the nearest gap (a, b) of consecutive lattice values of its kind whose
+# midpoint is >= MIN_REL_DIST from both ends, i.e. (b - a) / (a + b) >= MIN_REL_DIST (relative width
+# about 10 %); "nearest" = smallest |log(midpoint) - log(x)|. Only one-parameter components
+# (harm, hyp, exp) are replaced; the result must pass phi_hat_distance (checked by the caller).
+def kind_values(kind: str, sign: int = -1) -> List[float]:
+    """Sorted lattice values against which a one-parameter component of this kind is measured."""
+    lat = phi_lattice()
+    if kind == "harm":
+        vals = [c["gamma"] for c in lat if c["family"] == "T"]
+    elif kind == "hyp":
+        vals = [c["kappa"] for c in lat if c["family"] == "H"]
+    elif kind == "exp":
+        vals = [c["kappa"] for c in lat if c["family"] == "H"]
+        if sign < 0:
+            vals += [c[k] for c in lat if c["family"] == "EP" for k in ("p", "q")]
+    else:
+        raise ValueError(kind)
+    return sorted({round(float(v), 12) for v in vals})
+
+
+def gap_midpoint(x: float, values: Sequence[float]) -> float:
+    """Midpoint of the nearest admissible gap (rule NM2 above)."""
+    gaps = [(a, b) for a, b in zip(values[:-1], values[1:])
+            if (b - a) / (a + b) >= MIN_REL_DIST - 1e-12]
+    if not gaps:
+        raise ValueError("no admissible gap")
+    mids = [0.5 * (a + b) for a, b in gaps]
+    return min(mids, key=lambda m: (abs(math.log(m) - math.log(abs(x))), m))
 
 
 def fourier_proximity(sig: Sequence[Tuple], kmax: int = 3) -> float:

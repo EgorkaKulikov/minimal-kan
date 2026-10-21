@@ -1,4 +1,5 @@
-"""Mode L of protocol T-ML-12 r9: methods, selection configurations, admissibility.
+"""Mode L of protocol T-ML-12 (r9 scheme, r11 amendments): methods, selection configurations,
+admissibility.
 
 Every method has one *space axis* (lattice12.STAGE1_AXIS / PHI_STAGE1). Stage 1 = 10
 configurations along the axis, stage 2 = 6 configurations = winner x lattice12.MULT along the same
@@ -98,6 +99,13 @@ def stage2(method: str, winner: Dict[str, object]) -> List[Dict[str, object]]:
         # delta = 0 x MULT would repeat one configuration six times; the declared stage 2 of a
         # zero margin is DELTA2 - the same rule phi_hat uses for its winner B (equal scheme).
         return [_axis_cfg(method, d) for d in L.DELTA2]
+    if method == "cheb":
+        # r11 (minor of plan-critique-protocols-10): the Chebyshev axis is a domain margin
+        # a = 1 + m, as for B; stage 2 multiplies the margin (zero margin -> DELTA2), never a < 1
+        # (a x {0.7, 0.8, 0.9} was narrower than the data: empty configurations).
+        m = float(winner["axis"]) - 1.0
+        margins = L.DELTA2 if m <= 1e-12 else tuple(m * k for k in L.MULT)
+        return [_axis_cfg(method, 1.0 + d) for d in margins]
     return [_axis_cfg(method, float(winner["axis"]) * m) for m in L.MULT]
 
 
