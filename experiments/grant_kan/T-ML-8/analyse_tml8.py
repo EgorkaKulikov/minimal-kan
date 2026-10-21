@@ -41,7 +41,8 @@ def fig_style():
                                 "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7,
                                 "pdf.fonttype": 42, "axes.linewidth": 0.6, "lines.linewidth": 0.9})
 
-PAPER_ML = "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/papers/grant-kan/paper-ml"
+# Output root for manuscript tables/figures: env PAPER_ML, default <repo>/paper (no absolute paths).
+PAPER_ML = os.environ.get("PAPER_ML", os.path.join(HERE, "..", "..", "..", "paper"))
 RAW = os.path.join(HERE, "raw")
 EPS = (1e-4, 1e-6)
 N_K3 = (5, 10, 20, 40, 80)
