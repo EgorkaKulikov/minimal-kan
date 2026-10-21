@@ -1,0 +1,11 @@
+init=random-scaled
+  B       s_phi=0.7416 sigma_phi=0.3000 sigma*s_phi=0.2225
+  T       s_phi=0.7410 sigma_phi=0.3003 sigma*s_phi=0.2225
+  H       s_phi=0.7423 sigma_phi=0.2997 sigma*s_phi=0.2225
+  EP      s_phi=0.7420 sigma_phi=0.2999 sigma*s_phi=0.2225
+  ET      s_phi=0.7415 sigma_phi=0.3000 sigma*s_phi=0.2225
+  cheb    s_phi=3.3559 sigma_phi=0.0663 sigma*s_phi=0.2225
+  cubicB  s_phi=0.6924 sigma_phi=0.3213 sigma*s_phi=0.2225
+[runner] 42 jobs to run, 0 already done -> /Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/synth/experiments/grant_kan/T-ML-3/raw/p6-pilot-L3-scaled.jsonl
+/opt/homebrew/Cellar/python@3.12/3.12.4/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
