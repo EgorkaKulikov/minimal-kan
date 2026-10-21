@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""T-ML-11 full-run driver (T-ML-11-p6: seeds 1-10 for every arm and baseline).
+"""T-ML-11 full-run driver (T-ML-11-p6: seeds 1-10 for every arm and baseline;
+T-ML-11-p7, reserve step (iii) decided by the author 2026-10-22: PatchTST on ETTm1
+with seeds 1-3 only, compute cost on CPU; it enters no hypothesis).
 
 Jobs: 8 cells (ETTh1, ETTm1 x H 96/192/336/720) x {A, B, C, D, DLinear,
 PatchTST, iTransformer, TimeKAN} x seeds 1-10, lradj type1, 10 epochs.
@@ -24,16 +26,23 @@ RUNNER = os.path.join(HERE, "run_tml11.py")
 DATASETS = ("ETTh1", "ETTm1")
 HORIZONS = (96, 192, 336, 720)
 SEEDS = tuple(range(1, 11))
+# T-ML-11-p7: reduced seeds for (dataset, method) pairs, compute cost only.
+REDUCED_SEEDS = {("ETTm1", "PatchTST"): (1, 2, 3)}
+
+
+def seeds_for(dataset, method):
+    return REDUCED_SEEDS.get((dataset, method), SEEDS)
 METHODS = ("DLinear", "A", "B", "C", "D", "TimeKAN", "iTransformer", "PatchTST")
 COST_RANK = {m: i for i, m in enumerate(METHODS)}
 
 
 def jobs(supp=False, exclude=()):
     out = []
-    for d, h, m, s in itertools.product(DATASETS, HORIZONS, METHODS, SEEDS):
+    for d, h, m in itertools.product(DATASETS, HORIZONS, METHODS):
         if f"{d}:{m}" in exclude:
             continue
-        out.append(dict(dataset=d, horizon=h, method=m, seed=s, lradj="type1", epochs=10))
+        for s in seeds_for(d, m):
+            out.append(dict(dataset=d, horizon=h, method=m, seed=s, lradj="type1", epochs=10))
     if supp:
         for h, m, s in itertools.product(HORIZONS, "ABCD", SEEDS):
             out.append(dict(dataset="ETTh1", horizon=h, method=m, seed=s, lradj="cosine", epochs=20))

@@ -111,9 +111,41 @@ def test_latex_tables(tmp_path):
 
 
 def test_full_driver_order_and_counts():
+    # T-ML-11-p7: PatchTST x ETTm1 has seeds 1-3 (12 runs instead of 40).
     j = F.jobs()
-    assert len(j) == 8 * 8 * 10
+    assert len(j) == 8 * 8 * 10 - 28
     assert j[0]["dataset"] == "ETTh1" and j[0]["horizon"] == 96
-    assert all(x["method"] == "PatchTST" and x["dataset"] == "ETTm1" for x in j[-40:])
-    assert len(F.jobs(exclude=("ETTm1:TimeKAN",))) == 8 * 8 * 10 - 40
-    assert len(F.jobs(supp=True)) == 640 + 160
+    assert all(x["method"] == "PatchTST" and x["dataset"] == "ETTm1" for x in j[-12:])
+    assert not any(x["method"] == "PatchTST" and x["dataset"] == "ETTm1" for x in j[:-12])
+    assert len(F.jobs(exclude=("ETTm1:TimeKAN",))) == 8 * 8 * 10 - 28 - 40
+    assert len(F.jobs(supp=True)) == 640 - 28 + 160
+
+
+def test_p7_seed_sets():
+    j = F.jobs()
+    pm = sorted({x["seed"] for x in j if x["method"] == "PatchTST" and x["dataset"] == "ETTm1"})
+    ph = sorted({x["seed"] for x in j if x["method"] == "PatchTST" and x["dataset"] == "ETTh1"})
+    assert pm == [1, 2, 3] and ph == list(range(1, 11))
+    for m in ("A", "B", "C", "D", "DLinear", "iTransformer", "TimeKAN"):
+        for d in ("ETTh1", "ETTm1"):
+            assert sorted({x["seed"] for x in j if x["method"] == m and x["dataset"] == d}) == list(range(1, 11))
+    for h in (96, 192, 336, 720):
+        assert sum(1 for x in j if x["method"] == "PatchTST" and x["dataset"] == "ETTm1" and x["horizon"] == h) == 3
+
+
+def test_p7_patchtst_ettm1_descriptive_and_not_short():
+    rows = [r for r in rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0, "PatchTST": 0.9})
+            if not (r["method"] == "PatchTST" and r["dataset"] == "ETTm1" and r["seed"] > 3)]
+    res, _, _ = A.full(rows)
+    assert not any(k.endswith("|PatchTST") and k.startswith("ETTm1") for k in res["cells_with_fewer_than_10_seeds"])
+    sec = res["secondary"]["PatchTST"]
+    assert all(c.startswith("ETTh1") for c in sec["cells"])
+    d = res["descriptive_reduced_seeds"]["PatchTST"]
+    assert set(d) == {f"ETTm1|{h}" for h in (96, 192, 336, 720)}
+    assert "A_vs_B" in res and "A_vs_C" in res
+
+
+def test_p7_reported_patchtst_ettm1_values():
+    r = A.REPORTED_PATCHTST_ETTM1
+    assert r["Nie2023-Tab9-L96"][96] == (0.290, 0.342) and r["Nie2023-Tab9-L96"][720] == (0.420, 0.424)
+    assert r["Liu2024-Tab10"][96] == (0.329, 0.367) and r["Liu2024-Tab10"][720] == (0.454, 0.439)

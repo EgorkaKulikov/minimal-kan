@@ -37,9 +37,22 @@ BASES = ("DLinear", "PatchTST", "iTransformer", "TimeKAN")
 TEST_WINDOWS = {("ETTh1", 96): 2785, ("ETTm1", 720): 10801}  # T-ML-11-p5
 BUDGET, STOP = 95.0, 143.0  # CPU-h, T-ML-11-p6
 FULL_SEEDS = tuple(range(1, 11))  # T-ML-11-p6, M6
+# T-ML-11-p7: PatchTST on ETTm1 with seeds 1-3 (compute); descriptive only, no test.
+REDUCED_SEEDS = {("ETTm1", "PatchTST"): (1, 2, 3)}
+
+
+def expected_seeds(dataset, method):
+    return REDUCED_SEEDS.get((dataset, method), FULL_SEEDS)
 
 # Published numbers, context only (skeleton §6.3; 'as reported in [TimeKAN]';
 # MoK/WavKAN from Han et al. 2024, Tab. 2). Averages over H on ETTh1.
+# Published PatchTST on ETTm1, window 96, MSE/MAE per H (T-ML-11-p7; context only):
+# Nie et al. 2023 (arXiv:2211.14730v2) Table 9, PatchTST/42, L = 96;
+# Liu et al. 2024 (iTransformer, arXiv:2310.06625v4) Table 10, input length 96.
+REPORTED_PATCHTST_ETTM1 = {
+    "Nie2023-Tab9-L96": {96: (0.290, 0.342), 192: (0.332, 0.369), 336: (0.366, 0.392), 720: (0.420, 0.424)},
+    "Liu2024-Tab10": {96: (0.329, 0.367), 192: (0.367, 0.385), 336: (0.399, 0.410), 720: (0.454, 0.439)},
+}
 REPORTED_ETTH1_AVG = {
     "TimeKAN": (0.417, 0.427), "DLinear": (0.461, 0.457),
     "PatchTST": (0.516, 0.484), "iTransformer": (0.454, 0.447),
@@ -158,7 +171,7 @@ def full(rows):
     mae, _ = cell_medians(rows, "mae")
     missing = [(d, h, m) for (d, h) in CELLS for m in ARMS if (d, h, m) not in med]
     res = {"missing_arm_cells": missing, "seeds_per_cell": {f"{k[0]}|{k[1]}|{k[2]}": v for k, v in cnt.items()}}
-    seeds_short = [k for k, v in cnt.items() if v < len(FULL_SEEDS) and k[2] in ARMS + BASES]
+    seeds_short = [k for k, v in cnt.items() if v < len(expected_seeds(k[0], k[2])) and k[2] in ARMS + BASES]
     res["cells_with_fewer_than_10_seeds"] = sorted(f"{k[0]}|{k[1]}|{k[2]}" for k in seeds_short)
     have = [c for c in CELLS if all((c[0], c[1], m) in med for m in ("A", "B", "C"))]
     res["n_cells_primary"] = len(have)
@@ -179,6 +192,14 @@ def full(rows):
     sec = {}
     for rival in ("D",) + BASES:
         cs, r = r_of(rival)
+        if rival in {m for (_, m) in REDUCED_SEEDS}:
+            # T-ML-11-p7: cells with reduced seeds are descriptive only (no sign test, no p).
+            red = [c for c in cs if (c[0], rival) in REDUCED_SEEDS]
+            keep = [i for i, c in enumerate(cs) if (c[0], rival) not in REDUCED_SEEDS]
+            if red:
+                res.setdefault("descriptive_reduced_seeds", {})[rival] = {
+                    f"{c[0]}|{c[1]}": med[(c[0], c[1], rival)] / med[(c[0], c[1], "A")] for c in red}
+            cs, r = [cs[i] for i in keep], [r[i] for i in keep]
         if cs:
             o = S.compare_secondary(r)
             o["cells"] = [f"{c[0]}|{c[1]}" for c in cs]
