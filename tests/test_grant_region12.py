@@ -86,3 +86,36 @@ def test_driver_flag(tmp_path, monkeypatch):
     r1 = json.loads(open(out1).read().splitlines()[0])
     r2 = json.loads(open(out2).read().splitlines()[0])
     assert "region_addendum" not in r1 and r2["region_addendum"] == "T-ML-12L-p1"
+
+
+def _rows(vals):
+    """vals: {(target, method): E_away(0.1) for 10 seeds}"""
+    out = []
+    for (t, m), v in vals.items():
+        fin = [{"seed": s, "status": "ok", "rmse": v, "max": v,
+                "away": {d: {"rmse": v, "max": v, "n": 100} for d in ("0.05", "0.1", "0.2")}}
+               for s in range(1, 11)]
+        out.append({"target": t, "method": m, "P_budget": 1536, "status": "ok", "final": fin,
+                    "region_addendum": "T-ML-12L-p1"})
+    return out
+
+
+def test_analyse_region12_fake():
+    AN = _load("analyse_region12")
+    ts = [f"c_hk_{i}" for i in range(12)]
+    vals = {}
+    for i, t in enumerate(ts):
+        vals[(t, "phi_hat")] = 1e-6
+        vals[(t, "bspl3")] = 5e-7                                 # local base better: descriptive only
+        vals[(t, "cheb")] = 1e-4 if i < 11 else 1e-7               # 11 wins, 1 loss
+        vals[(t, "fourier")] = 1e-3
+    cells = AN.hl_cells(_rows(vals))
+    assert all(c["status"] == "ok" for c in cells.values())
+    assert cells["c_hk_0"]["rival"] == "cheb"
+    o = AN.outcome(cells)
+    assert (o["pos"], o["neg"]) == (11, 1) and o["outcome"] == "win"
+    d = AN.descriptive_local(_rows(vals))
+    assert abs(d["bspl3"]["median_ci"][0] - 0.5) < 1e-12           # B3/phi = 0.5, reported, no test
+    # too few cells -> not testable
+    small = {k: v for k, v in vals.items() if k[0] in ts[:5]}
+    assert AN.outcome(AN.hl_cells(_rows(small)))["outcome"] == "not testable"
