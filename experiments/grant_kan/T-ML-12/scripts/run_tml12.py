@@ -39,6 +39,7 @@ from grant_bench import modeL12 as ML          # noqa: E402
 from grant_bench import modeL12_cfg as C       # noqa: E402
 from grant_bench import targets12 as T         # noqa: E402
 from grant_bench import edges12_stable as ES    # noqa: E402  (p13: stable T/H frames)
+from grant_bench import region12 as RG          # noqa: E402  (T-ML-12L-p1: error away from the singularity)
 
 PILOT = ("c_hk_mid", "c_dp_mid", "g_mid", "p3", "a2")   # r12 (m5): a2 measures [2,1] at P >= 1536
 L1_CLASSES = ("polynomial", "harmonic", "exponential", "mixed", "additive")
@@ -102,6 +103,7 @@ def plan(names, methods, out):
 def task(args):
     name, method, out = args[:3]
     start, history = (args[3], list(args[4])) if len(args) > 3 else (0, [])
+    region = bool(args[5]) if len(args) > 5 else False          # T-ML-12L-p1: --region-errors
     import torch
     torch.set_num_threads(1)
     frames = _enable_stable()
@@ -117,7 +119,7 @@ def task(args):
                    "status": "no admissible configuration"}
             history.append([])
         else:
-            fin = ML.final(name, P, sel)
+            fin = ML.final(name, P, sel, extra=RG.extra_for(tgt) if region else None)
             history.append(fin)
             log = [e for e in sel["log"] if e.get("admissible")]
             row = {"target": name, "cls": tgt.cls, "method": method, "P_budget": P,
@@ -127,6 +129,8 @@ def task(args):
                    "sel_log": log, "final": fin}
         row.update({"seconds": time.perf_counter() - t0, "commit": commit, "dirty": dirty,
                     "protocol": "T-ML-12 r13 (README-p13; r9-r12 files as amended)", "ms_frames": frames})
+        if region:
+            row["region_addendum"] = "T-ML-12L-p1"
         with open(out, "a") as fh:
             fh.write(json.dumps(row, default=float) + "\n")
             fh.flush()
@@ -144,6 +148,8 @@ def main():
     ap.add_argument("--methods", nargs="*", default=list(C.METHODS) + list(C.OPTIONAL))
     ap.add_argument("--nproc", type=int, default=2)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--region-errors", action="store_true",
+                    help="T-ML-12L-p1: also record RMSE/max on {|x-c|>delta} for kink/peak targets")
     a = ap.parse_args()
     if a.targets:
         names = a.targets
@@ -155,7 +161,7 @@ def main():
     default = {"pilot": "pilot-r13"}.get(a.mode, a.mode or "custom")            # r13: new pilot file (stable frames)
     out = a.out or os.path.join(HERE, "..", "raw", "L", f"{default}.jsonl")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    jobs = plan(names, a.methods, out)
+    jobs = [j + (a.region_errors,) for j in plan(names, a.methods, out)]
     print(f"{len(jobs)} tasks -> {out} (resumed partial: {sum(1 for j in jobs if j[3] > 0)})",
           flush=True)
     with Pool(a.nproc) as pool:

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import math
 import time
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -190,7 +190,10 @@ def select(method: str, name: str, P: int) -> Optional[Dict]:
             "t_select": time.perf_counter() - t0, "log": log}
 
 
-def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> List[Dict]:
+def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS,
+          extra: Optional[Callable] = None) -> List[Dict]:
+    """Final refits. ``extra`` (T-ML-12L-p1, region12.extra_for) adds fields computed from the same fit
+    and test grid; with ``extra=None`` (default) the rows are exactly as in r13."""
     tgt = T.get(name)
     Xte = test_points(tgt.dim, max(2000, 4 * P))
     yte = tgt(Xte)
@@ -204,6 +207,8 @@ def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> L
                         "cond2_nz": cond_nz, "rank": f.rank, "n_cols": f.n_cols,
                         "rank_frac": f.rank / f.n_cols, "rcond": RCOND,          # r12 (M-B)
                         "t_fit": f.t_lsq, "status": "ok"})
+            if extra is not None:
+                out[-1].update(extra(f, Xte, yte))
         except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError) as ex:
             out.append({"seed": s, "status": f"fail: {type(ex).__name__}"})
     return out
