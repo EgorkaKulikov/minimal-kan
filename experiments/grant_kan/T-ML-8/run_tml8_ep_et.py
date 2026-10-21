@@ -230,9 +230,50 @@ def plan(mode):
     return uniq
 
 
+# --------------------------------------------------------------------------
+#  Declared controls not run in the full run (validation V10, 2026-10-21):
+#  runge / mixed targets and Chebyshev on ALL RQ1 targets (incl. detuned K2/G).
+#  Same procedure and seeds as the full run; output raw/controls*.json(l).
+# --------------------------------------------------------------------------
+CONTROL_TARGETS = ("runge", "mixed")
+
+
+def lsq_controls(fams):
+    out = {"K2_cheb": {}, "G_cheb": {}, "ctrl": {}}
+    for fam in fams:
+        out["K2_cheb"][fam] = {d: lsq_err(detuned_target(fam, d), "cheb", 20) for d in DELTAS}
+        out["G_cheb"][fam] = {d: {n: lsq_err(detuned_target(fam, d), "cheb", n)
+                                  / max(lsq_err(detuned_target(fam, d), fam, n, S_STAR[fam]), 1e-300)
+                                  for n in (10, 20, 40)} for d in DELTAS}
+    for tg in CONTROL_TARGETS:
+        f = T.get_target(tg)
+        out["ctrl"][tg] = {v: {n: lsq_err(f, v, n, S_STAR.get(v)) for n in N_K3}
+                           for v in ("EP", "ET", "B", "cheb")}
+    return out
+
+
+def plan_controls():
+    jobs = []
+    for fam in ("EP", "ET"):
+        for s in (1, 2, 3, 4, 5):
+            for d in DELTAS:
+                jobs.append(dict(kind="K2", fam=fam, target=OWN_TARGET[fam], variant="cheb", shape=None,
+                                 n=20, seed=s, delta=d))
+    for tg in CONTROL_TARGETS:
+        for v in ("EP", "ET", "B", "cheb"):
+            for n in N_K3:
+                for s in (1, 2, 3, 4, 5):
+                    jobs.append(dict(kind="CTRL", fam=v if v in S_STAR else "ET", target=tg, variant=v,
+                                     shape=S_STAR.get(v), n=n, seed=s))
+    for j in jobs:
+        j["id"] = "|".join(str(x) for x in (j["kind"], j["target"], j["variant"], j["n"], j["seed"],
+                                            j.get("delta"), j["fam"]))
+    return jobs
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("pilot", "full", "plan", "smoke", "lsq-only"), required=True)
+    ap.add_argument("--mode", choices=("pilot", "full", "plan", "smoke", "lsq-only", "controls"), required=True)
     ap.add_argument("--nproc", type=int, default=4)
     a = ap.parse_args()
     raw = os.path.join(_HERE, "raw")
@@ -240,6 +281,18 @@ def main():
         from collections import Counter
         jobs = plan("full")
         print(len(jobs), Counter(j["kind"] for j in jobs))
+        return
+    if a.mode == "controls":
+        torch.set_num_threads(1)
+        prov = H.provenance()
+        jobs = plan_controls()
+        H.write_json(os.path.join(raw, "controls-meta.json"),
+                     {"protocol": "T-ML-8 r3 (declared controls, validation V10)", "mode": a.mode,
+                      "provenance": prov, "n_jobs": len(jobs), "cap": CAP, "extend_to_seeds_1_2": EXT,
+                      "s_star": S_STAR})
+        H.write_json(os.path.join(raw, "controls-lsq.json"),
+                     {"provenance": prov, "lsq": lsq_controls(("EP", "ET"))})
+        run_jobs(jobs, worker, os.path.join(raw, "controls.jsonl"), a.nproc)
         return
     jobs = plan(a.mode)
     prov = H.provenance()
