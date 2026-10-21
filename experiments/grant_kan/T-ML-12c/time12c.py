@@ -16,10 +16,16 @@ def needed_nodes(path):
     need = {}
     for key, c in res["cells"].items():
         _, t, m, eps = key.split("|")
-        if c.get("node") is None or not math.isfinite(c.get("median", math.inf)):
+        med = c.get("median", math.inf)
+        if med is None or not math.isfinite(med):
             continue
         dim = 2 if t.startswith(("a", "add")) else 1
-        need.setdefault((dim, m), set()).add(int(c["node"]))
+        node = c.get("node")
+        if node is None:            # analyses before r11 have no 'node': next grid node >= median
+            from grant_bench.modeL12 import node_at_or_above
+            node = node_at_or_above(med, dim)
+        if node is not None:
+            need.setdefault((dim, m), set()).add(int(node))
     return need
 
 
