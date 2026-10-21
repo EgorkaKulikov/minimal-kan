@@ -126,14 +126,23 @@ def _rmse(model, x, y) -> float:
 def train_tol(model, data, seed: int, lr: float = 1e-2, cap: int = 20000,
               extend_to: Optional[int] = None, check_every: int = 50,
               tols: Sequence[float] = (1e-12,), stop_tol: Optional[float] = 1e-12,
-              metric: str = "test") -> Dict[str, object]:
+              metric: str = "test", slices: Sequence[int] = ()) -> Dict[str, object]:
     """Adam, full batch, float64; init from a dedicated generator (rule 13).
 
-    Every `check_every` epochs the `metric` RMSE (test by default) is recorded;
-    epochs_to[tol] = first checked epoch with RMSE <= tol (None if never).
-    Training stops at `stop_tol` or at `cap`; if `extend_to` > cap the run
-    continues to `extend_to` (doubling check) and epochs_to_ext records the
-    tolerances first reached after the cap.  NaN/inf => diverged = True.
+    Every `check_every` epochs the `metric` RMSE (test by default) and the
+    training RMSE are recorded; epochs_to[tol] = first checked epoch with
+    metric RMSE <= tol (None if never).  Training stops at `stop_tol` or at
+    `cap`; if `extend_to` > cap the run continues to `extend_to` (doubling
+    check) and epochs_to_ext records the tolerances first reached after the cap.
+    NaN/inf => diverged = True.
+
+    Reported point (supervisor decision, round-log ML wave 1, stream S): the
+    state with the minimal TRAINING RMSE over the checkpoints of the run.  It
+    uses no test information and is the same rule for every variant.  On return
+    the model holds that state; `rmse_test` / `rmse_train` refer to it,
+    `best_epoch` is its checkpoint, and `*_final` are the values at the last
+    epoch.  For every k in `slices` (and for `cap`), `best_upto[k]` is the
+    minimal-training-RMSE state among checkpoints <= k ("best up to epoch k").
     """
     x_tr, y_tr, x_te, y_te = data
     model.reset_parameters(torch.Generator().manual_seed(seed))
@@ -141,7 +150,11 @@ def train_tol(model, data, seed: int, lr: float = 1e-2, cap: int = 20000,
     last = extend_to if (extend_to and extend_to > cap) else cap
     ep_to: Dict[str, Optional[int]] = {f"{t:g}": None for t in tols}
     ep_ext: Dict[str, Optional[int]] = {f"{t:g}": None for t in tols}
-    curve: List[Tuple[int, float]] = []
+    curve: List[Tuple[int, float, float]] = []
+    marks = sorted({int(k) for k in slices} | {int(cap)})
+    best_upto: Dict[str, Optional[Dict[str, float]]] = {str(k): None for k in marks}
+    best = {"train": float("inf"), "test": float("nan"), "epoch": 0}
+    best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
     diverged, stopped_at, rmse_cap = False, last, None
     t0 = time.perf_counter()
     for ep in range(1, last + 1):
@@ -150,18 +163,27 @@ def train_tol(model, data, seed: int, lr: float = 1e-2, cap: int = 20000,
         loss.backward()
         opt.step()
         if ep % check_every == 0 or ep == last:
-            e = _rmse(model, x_te, y_te) if metric == "test" else math.sqrt(float(loss))
-            if not math.isfinite(e):
+            e_tr = _rmse(model, x_tr, y_tr)
+            e_te = _rmse(model, x_te, y_te)
+            e = e_te if metric == "test" else e_tr
+            if not (math.isfinite(e) and math.isfinite(e_tr)):
                 diverged, stopped_at = True, ep
                 break
-            curve.append((ep, e))
+            curve.append((ep, e, e_tr))
+            if e_tr < best["train"]:
+                best = {"train": e_tr, "test": e_te, "epoch": ep}
+                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            for k in marks:
+                if ep <= k:
+                    best_upto[str(k)] = {"rmse_train": best["train"], "rmse_test": best["test"],
+                                         "epoch": best["epoch"]}
             for t in tols:
-                k = f"{t:g}"
+                kk = f"{t:g}"
                 if e <= t:
-                    if ep <= cap and ep_to[k] is None:
-                        ep_to[k] = ep
-                    elif ep > cap and ep_to[k] is None and ep_ext[k] is None:
-                        ep_ext[k] = ep
+                    if ep <= cap and ep_to[kk] is None:
+                        ep_to[kk] = ep
+                    elif ep > cap and ep_to[kk] is None and ep_ext[kk] is None:
+                        ep_ext[kk] = ep
             if ep == cap:
                 rmse_cap = e
             if stop_tol is not None and e <= stop_tol:
@@ -170,10 +192,16 @@ def train_tol(model, data, seed: int, lr: float = 1e-2, cap: int = 20000,
                     rmse_cap = e
                 break
     secs = time.perf_counter() - t0
+    rmse_test_final, rmse_train_final = _rmse(model, x_te, y_te), _rmse(model, x_tr, y_tr)
+    if best["epoch"] > 0:
+        model.load_state_dict(best_state)
     return {"seed": seed, "epochs_to": ep_to, "epochs_to_ext": ep_ext, "stopped_at": stopped_at,
             "cap": cap, "extend_to": extend_to, "diverged": diverged, "seconds": secs,
+            "report_point": "min_train_rmse_checkpoint", "best_epoch": best["epoch"],
             "rmse_test": _rmse(model, x_te, y_te), "rmse_train": _rmse(model, x_tr, y_tr),
-            "rmse_test_at_cap": rmse_cap, "curve": curve[:: max(1, len(curve) // 40)]}
+            "rmse_test_final": rmse_test_final, "rmse_train_final": rmse_train_final,
+            "best_upto": best_upto, "rmse_test_at_cap": rmse_cap,
+            "curve": curve[:: max(1, len(curve) // 40)]}
 
 
 # ==========================================================================

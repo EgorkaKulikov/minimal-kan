@@ -1,6 +1,6 @@
 {
  "provenance": {
-  "commit": "8db52ac909e697a8137cba14c243db665fded3ee",
+  "commit": "5e4e2613cf8d69dd88a92bdcbb3af43ce7278e58",
   "branch": "grant-kan-synth",
   "dirty": true,
   "python": "3.12.4",
@@ -8,7 +8,7 @@
   "platform": "macOS-15.5-arm64-arm-64bit",
   "machine": "arm64",
   "torch_threads": 6,
-  "utc": "2026-10-21T06:00:39Z"
+  "utc": "2026-10-21T06:28:07Z"
  },
  "lsq": {
   "K1": {

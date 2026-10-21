@@ -5,8 +5,13 @@
 Part S  : d_s g by eq:ds-omega [M] (src/shape_derivative.py) against central
           differences (eta in {1e-3, 1e-4, 1e-5}*|s|) and autograd, for T (gamma),
           H (kappa), EP (p, q) and ET (mu, gamma); n in {5, 20}, 25 points per
-          interval, all j including the boundary ones.  Criterion: min_eta rel.
-          diff. <= 1e-8 and diff. with autograd <= 1e-12.
+          interval, all j including the boundary ones.  Criterion (protocol r3,
+          amended by the supervisor after the pilot, round-log ML wave 1): the
+          reference is mpmath (tml6_mpref.py, dps = 50) on 3 points per interval;
+          formula vs mpmath <= 1e-10 relative to max|d_s omega|; autograd vs
+          mpmath <= 1e-10 (secondary); central differences min_eta <= 1e-8 kept.
+          (The r3 bound autograd <= 1e-12 is not attainable in double at n = 20:
+          both double paths lose ~1e-11, raw/diag-S-mpmath.json.)
 Gate    : d_t g (basis deriv=1, prop:edge(iii)) against autograd <= 1e-10 on all
           families and n, boundary intervals reported separately.
 Part D  : e' = ||g' - f'||_2 / ||f'||_inf on 2000 interior points of trained
@@ -26,6 +31,7 @@ import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "..", "common"))
+sys.path.insert(0, _HERE)
 
 import torch  # noqa: E402
 
@@ -34,6 +40,7 @@ import gk_targets as T  # noqa: E402
 from gk_runner import run_jobs  # noqa: E402
 from minimal_spline_basis import MinimalSplineBasis  # noqa: E402
 from shape_derivative import dbasis_dshape  # noqa: E402
+import tml6_mpref as MPR  # noqa: E402
 
 F64 = torch.float64
 CAP, EXT = 20000, 40000
@@ -62,6 +69,14 @@ def _points(n):
     h = 2.0 / n
     loc = (torch.arange(25, dtype=F64) + 0.5) / 25
     return torch.cat([-1.0 + (k + loc) * h for k in range(n)])
+
+
+TOL_MP = 1e-10
+
+
+def _ref_points(n):
+    """Indices into _points(n): 3 points per interval (first, middle, last of 25)."""
+    return [k * 25 + j for k in range(n) for j in (0, 12, 24)]
 
 
 def part_S():
@@ -94,10 +109,21 @@ def part_S():
                         gs = torch.autograd.grad(vals[i, c], prm, retain_graph=True)
                         J[i, idx[i, c]] += sum(gs)
                 ad = float((D.detach() - J).abs().max() / J.abs().max())
+                sel = _ref_points(n)
+                R = torch.zeros(len(sel), n + 2, dtype=F64)
+                for r_i, i in enumerate(sel):
+                    k, w = MPR.ref_ds(fam, kw, lib, n, MPR.mp.mpf(float(t[i])), d)
+                    for c in range(3):
+                        R[r_i, k + c] = float(w[c])
+                sc = float(R.abs().max())
+                f_mp = float((D.detach()[sel] - R).abs().max()) / sc
+                a_mp = float((J[sel] - R).abs().max()) / sc
                 rows.append({"family": fam, "param": pname, "lib_param": lib, "sign": sign, "n": n,
                              "deriv": d, "fd_rel": fd_rel, "min_fd_rel": min(fd_rel.values()),
-                             "autograd_rel": ad,
-                             "pass": min(fd_rel.values()) <= 1e-8 and ad <= 1e-12})
+                             "autograd_rel": ad, "formula_vs_mp": f_mp, "autograd_vs_mp": a_mp,
+                             "n_ref_points": len(sel),
+                             "pass": (f_mp <= TOL_MP and a_mp <= TOL_MP
+                                      and min(fd_rel.values()) <= 1e-8)})
     return rows
 
 
