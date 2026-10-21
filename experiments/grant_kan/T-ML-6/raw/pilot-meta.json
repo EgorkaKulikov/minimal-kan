@@ -1,8 +1,8 @@
 {
- "protocol": "T-ML-6 r3",
+ "protocol": "T-ML-6 r3+p5+p6",
  "mode": "pilot",
  "provenance": {
-  "commit": "8db52ac909e697a8137cba14c243db665fded3ee",
+  "commit": "aeea296723d7084e4047a82af912a7e3c07b3639",
   "branch": "grant-kan-synth",
   "dirty": true,
   "python": "3.12.4",
@@ -10,11 +10,11 @@
   "platform": "macOS-15.5-arm64-arm-64bit",
   "machine": "arm64",
   "torch_threads": 1,
-  "utc": "2026-10-21T05:59:50Z"
+  "utc": "2026-10-21T08:57:22Z"
  },
  "n_jobs": 56,
  "cap": 20000,
  "extend_to_seeds_1_2": 40000,
- "part_S_passed": false,
- "diagnostic_only": true
+ "part_S_passed": true,
+ "diagnostic_only": false
 }

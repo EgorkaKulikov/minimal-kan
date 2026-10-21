@@ -16,7 +16,7 @@ Gate    : d_t g (basis deriv=1, prop:edge(iii)) against autograd <= 1e-10 on all
           families and n, boundary intervals reported separately.
 Part D  : e' = ||g' - f'||_2 / ||f'||_inf on 2000 interior points of trained
           edges (L = 1, [1, 1], w^r = 0), 7 variants x 12 targets x n in {5,10,20,40}
-          x seeds 1-5; stop at test RMSE 1e-12 or 20000 epochs (+ doubling to 40000
+          x seeds 1-5; stop at TRAINING RMSE 1e-12 (r6 M7 reading) or 20000 epochs (+ doubling to 40000
           on seeds 1, 2); least-squares ceiling and noise_floor separately.
 
 Usage:  --mode pilot | plan | full.   Raw: raw/<mode>-S.json, raw/<mode>.jsonl, raw/<mode>-lsq.json
@@ -184,7 +184,8 @@ def worker(job):
     data = H.make_data(tgt)
     m = H.build_model(job["variant"], [1, 1], job["n"])
     ext = EXT if job["seed"] in (1, 2) else None
-    r = H.train_tol(m, data, job["seed"], cap=CAP, extend_to=ext, tols=(1e-12,), stop_tol=1e-12)
+    r = H.train_tol(m, data, job["seed"], cap=CAP, extend_to=ext, tols=(1e-12,), stop_tol=1e-12,
+                    metric="train")  # README-p5/p6: test plays no role in stopping or report point
     r["e_prime"] = e_prime(m, job["variant"], tgt)
     r["n_coef_edge"] = H.n_coef_per_edge(job["variant"], job["n"])
     return r
@@ -253,7 +254,7 @@ def main():
     lsq = lsq_part(["f_ET"] if a.mode == "pilot" else TARGETS)
     H.write_json(os.path.join(raw, f"{a.mode}-lsq.json"), {"provenance": prov, **lsq})
     H.write_json(os.path.join(raw, f"{a.mode}-meta.json"),
-                 {"protocol": "T-ML-6 r3", "mode": a.mode, "provenance": prov, "n_jobs": len(jobs),
+                 {"protocol": "T-ML-6 r3+p5+p6", "mode": a.mode, "provenance": prov, "n_jobs": len(jobs),
                   "cap": CAP, "extend_to_seeds_1_2": EXT, "part_S_passed": s_ok,
                   "diagnostic_only": (not s_ok)})
     run_jobs(jobs, worker, os.path.join(raw, f"{a.mode}.jsonl"), a.nproc)
