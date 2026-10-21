@@ -17,13 +17,18 @@ import torch.nn as nn
 from grant_bench import edges12 as E
 from grant_bench import modeL12_cfg as C
 from minimal_spline_basis import MinimalSplineBasis
+from generating_local import make_generating_stable  # p3 amendment (b2): stable T/H frames, c777ff5
 
 DT = torch.float64
 TASKS: Tuple[Tuple[float, float], ...] = ((-1.0, -0.5), (-0.5, 0.0), (0.0, 0.5), (0.5, 1.0))
 N_FIT, N_VAL, N_TEST = 800, 200, 2000
 SIGMA_REF = 0.3
-LAMBDA_GRID = tuple(10.0 ** k for k in range(-2, 7))       # 1e-2 ... 1e6, 9 values
-BUFFER_GRID = (50, 200)
+# p3 pilot rules (declared before counting), applied after the pilot (2026-10-22):
+#  lambda: 6/12 selections at an edge (both edges hit: 1e-2 four times, 1e6 twice) > 25 %
+#          -> grid extended by one decade towards each hit edge: 1e-3 ... 1e7 (11 values);
+#  buffer: B = 200 chosen in 21/21 pairs > 75 % -> 500 added.
+LAMBDA_GRID = tuple(10.0 ** k for k in range(-3, 8))       # 1e-3 ... 1e7, 11 values
+BUFFER_GRID = (50, 200, 500)
 STEPS = 1500
 NOMINAL = (6.0, 12.0, 18.0)
 
@@ -128,7 +133,10 @@ def feature_fn(cfg: Dict, K: int) -> Callable[[torch.Tensor], torch.Tensor]:
     a, b = float(s.a), float(s.b)
     p = s.params
     if s.kind == "ms":
-        basis = MinimalSplineBasis(E.ms_config(s))
+        cfg_ms = E.ms_config(s)
+        # p3 implementation amendment (2026-10-22, before any outcome): stable local frames for T and
+        # H_{p,p} (same space by property (T) of paper M; the old frames lose ~(lambda h)^2).
+        basis = MinimalSplineBasis(cfg_ms, generating=make_generating_stable(cfg_ms))
         return lambda t: basis.basis(t.clamp(a, b))
     if s.kind == "bspl":
         k = int(p.get("k", 3))

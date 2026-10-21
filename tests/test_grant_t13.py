@@ -180,3 +180,23 @@ def test_mlp_params_within_10_percent():
     # at least 4 admissible MLP architectures in every cell
     for widths, K in (([1, 1], 25), ([2, 1], 25), ([2, 5, 1], 12)):
         assert sum(S.mlp_admissible(c, widths, K) for c in S.MLP_GRID) >= 4
+
+
+def test_p3_amendment_grids_and_stable_frames():
+    """p3 amendment (2026-10-22, before outcomes): lambda grid 1e-3..1e7, buffer adds 500;
+    ms features use the stable T/H frames and agree with the old frames at moderate lambda*h."""
+    import numpy as np
+    import torch
+    import t13core as T
+    from grant_bench import edges12 as E
+    from grant_bench import modeL12_cfg as C
+    from minimal_spline_basis import MinimalSplineBasis
+    assert T.LAMBDA_GRID[0] == 1e-3 and T.LAMBDA_GRID[-1] == 1e7 and len(T.LAMBDA_GRID) == 11
+    assert T.BUFFER_GRID == (50, 200, 500)
+    t = torch.linspace(-1, 1, 101, dtype=torch.float64)
+    for cfg in ({"kind": "ms", "a": -1.0, "b": 1.0, "family": "T", "gamma": 4.5},
+                {"kind": "ms", "a": -1.0, "b": 1.0, "family": "H", "p": 1.0}):
+        new = T.feature_fn(cfg, 25)(t)
+        old = MinimalSplineBasis(E.ms_config(C.to_spec(cfg, 25))).basis(t)
+        assert float((new - old).abs().max()) < 1e-11
+        assert float((new.sum(1) - 1).abs().max()) < 1e-13
