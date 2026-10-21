@@ -127,3 +127,48 @@ def test_scaled_init_equalises_rms_of_edge_functions():
             vals.append(P.init_rms(m) ** 2)
         rms[v] = math.sqrt(sum(vals) / len(vals))
     assert max(rms.values()) / min(rms.values()) <= 1.2, rms
+
+
+def test_lbfgs_runs_more_than_one_iteration_on_unlearned_net():
+    """LBFGS-fix: from a stationary Adam state of an unlearned net LBFGS must not stop
+    after its first evaluation (formerly g.d ~ -1e-18 > -tolerance_change = -1e-16)."""
+    data = H.make_data(T.get_target("sep2d_harm3"), n_train=200, n_test=300)
+    m = P.TwoLayerKAN("T", 2)
+    r = P.train_p6(m, data, seed=1, epochs=2000, lbfgs_iter=30, init_mode="random-scaled")
+    assert r["rmse_train"] > 1e-3          # the net is not learned
+    assert r["lbfgs_iters"] > 1
+    assert r["lbfgs_evals"] > 1
+    assert r["rmse_train"] <= r["rmse_train_adam_best"] + 1e-15
+
+
+
+def test_lbfgs_does_not_stop_at_small_gradient():
+    """LBFGS-fix, discriminating: at a state with |g|^2 ~ 3e-18 (as at the end of the
+    20000-epoch Adam phase of the 18 unlearned L1 runs) the old absolute tolerances
+    (1e-14 / 1e-16) stopped LBFGS after one evaluation; make_lbfgs must not."""
+    data = H.make_data(T.get_target("sep2d_harm3"), n_train=200, n_test=300)
+    x, y = data[0], data[1] * 1e-8
+    m = P.TwoLayerKAN("T", 2)
+    m.init_random(1, mode="random-scaled")
+    with torch.no_grad():
+        m.layers[1].coef.mul_(1e-8)
+    st = {k: v.detach().clone() for k, v in m.state_dict().items()}
+
+    def run(lb):
+        n = [0]
+
+        def cl():
+            lb.zero_grad()
+            l = P._mse(m, x, y)
+            n[0] += 1
+            l.backward()
+            return l
+        lb.step(cl)
+        return n[0]
+    old = torch.optim.LBFGS(m.parameters(), lr=1.0, max_iter=50, history_size=50,
+                            line_search_fn="strong_wolfe", tolerance_grad=1e-14, tolerance_change=1e-16)
+    assert run(old) == 1                    # the defect, reproduced
+    m.load_state_dict(st)
+    l0 = float(P._mse(m, x, y))
+    assert run(P.make_lbfgs(m.parameters(), 50)) > 1
+    assert float(P._mse(m, x, y)) < l0

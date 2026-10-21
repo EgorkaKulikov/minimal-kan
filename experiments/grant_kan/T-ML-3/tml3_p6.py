@@ -198,6 +198,13 @@ def _rmse(model, x, y) -> float:
         return float(torch.sqrt(_mse(model, x, y)))
 
 
+def make_lbfgs(params, max_iter: int) -> torch.optim.LBFGS:
+    """LBFGS used after Adam (LBFGS-fix 2026-10-21): zero tolerances, see train_p6."""
+    return torch.optim.LBFGS(params, lr=1.0, max_iter=max_iter, history_size=50,
+                             line_search_fn="strong_wolfe", tolerance_grad=0.0,
+                             tolerance_change=0.0)
+
+
 def train_p6(model: TwoLayerKAN, data, seed: int, epochs: int = 20000, lbfgs_iter: int = 500,
              lr0: float = 1e-2, lr1: float = 1e-4, init_mode: str = "random") -> Dict[str, object]:
     """Adam cosine lr0 -> lr1 over `epochs`, then LBFGS from the best Adam state.
@@ -237,12 +244,16 @@ def train_p6(model: TwoLayerKAN, data, seed: int, epochs: int = 20000, lbfgs_ite
         track(float(_mse(model, x_tr, y_tr).detach()), f"adam:{epochs}")
     adam_best = best["train"]
     adam_secs = time.perf_counter() - t0
-    lbfgs_evals = 0
+    lbfgs_evals, lbfgs_iters = 0, 0
     if not diverged and lbfgs_iter > 0:
         model.load_state_dict(state)
-        lb = torch.optim.LBFGS(model.parameters(), lr=1.0, max_iter=lbfgs_iter, history_size=50,
-                               line_search_fn="strong_wolfe", tolerance_grad=1e-14,
-                               tolerance_change=1e-16)
+        # LBFGS-fix (2026-10-21): absolute tolerances 1e-14 / 1e-16 stopped LBFGS after its
+        # first evaluation whenever the best Adam state was stationary to ~1e-9 in the
+        # gradient (g.d = -|g|^2 ~ 1e-18 > -tolerance_change).  Both tolerances are set to
+        # zero so that LBFGS runs the same budget (max_iter) for every variant; it stops
+        # earlier only if the line search returns a zero step.  The reported point is the
+        # minimal training loss, so extra iterations cannot make the report worse.
+        lb = make_lbfgs(model.parameters(), lbfgs_iter)
 
         def closure():
             nonlocal lbfgs_evals
@@ -256,12 +267,15 @@ def train_p6(model: TwoLayerKAN, data, seed: int, epochs: int = 20000, lbfgs_ite
             lb.step(closure)
         except RuntimeError as exc:  # recorded, the best state is kept
             curve.append(("lbfgs_error", str(exc)[:120]))
+        st = lb.state[lb._params[0]]
+        lbfgs_iters = int(st.get("n_iter", 0))
     secs = time.perf_counter() - t0
     model.load_state_dict(state)
     return {"seed": seed, "epochs": epochs, "lbfgs_iter": lbfgs_iter, "diverged": diverged,
             "report_point": "min_train_rmse", "best_at": best["where"],
             "rmse_train": _rmse(model, x_tr, y_tr), "rmse_test": _rmse(model, x_te, y_te),
-            "rmse_train_adam_best": adam_best, "lbfgs_evals": lbfgs_evals,
+            "rmse_train_adam_best": adam_best, "lbfgs_evals": lbfgs_evals, "lbfgs_iters": lbfgs_iters,
+            "lbfgs_tol": "zero (LBFGS-fix 2026-10-21)",
             "seconds": secs, "seconds_adam": adam_secs, "curve": curve}
 
 
