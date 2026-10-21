@@ -1,0 +1,119 @@
+"""T-ML-11 analysis: outcome branches of the declared rule on synthetic rows."""
+import json
+import os
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+T11 = os.path.join(os.path.dirname(HERE), "experiments", "grant_kan", "T-ML-11")
+sys.path.insert(0, T11)
+import analyse_tml11 as A  # noqa: E402
+import full_tml11 as F  # noqa: E402
+import stats11 as S  # noqa: E402
+
+
+def rows_from(factors, seeds=range(1, 11), base=0.4, extra=None):
+    """factors[method] = MSE multiplier vs A (scalar or per-cell list of 8)."""
+    rows = []
+    for ci, (d, h) in enumerate(A.CELLS):
+        for m, f in factors.items():
+            fm = f[ci] if isinstance(f, (list, tuple)) else f
+            for s in seeds:
+                e = base * fm * (1 + 0.001 * s)
+                rows.append(dict(tag="full", dataset=d, horizon=h, method=m, seed=s, lradj="type1",
+                                 epochs=10, returncode=0, mse=e, mae=e * 1.1, nan=False,
+                                 n_test=A.TEST_WINDOWS.get((d, h), 1000)))
+    return rows + (extra or [])
+
+
+def test_sign_test_8_of_8():
+    p, pos, neg = S.sign_test_p([1.1] * 8)
+    assert (pos, neg) == (8, 0) and abs(p - 0.0078125) < 1e-12
+
+
+def test_holm_needs_8_of_8_first_step():
+    p7 = S.sign_test_p([1.1] * 7 + [0.9])[0]
+    assert p7 > 0.025
+    assert S.holm([p7, 0.5]) == [False, False]
+
+
+def test_win_win():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0}))
+    assert res["A_vs_B"]["outcome"] == "win" and res["A_vs_C"]["outcome"] == "win"
+    assert res["wording_primary"] == A.WORDING[("win", "win")]
+
+
+def test_win_other():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": 1.2, "C": [1.3] * 7 + [0.7], "D": 1.0}))
+    assert res["A_vs_B"]["outcome"] == "win" and res["A_vs_C"]["outcome"] != "win"
+    assert res["wording_primary"] == A.WORDING[("win", "other")]
+
+
+def test_equivalence_and_win_C():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": [1.01, 0.99] * 4, "C": 1.3, "D": 1.0}))
+    assert res["A_vs_B"]["outcome"] == "equivalence"
+    assert res["wording_primary"] == A.WORDING[("eqne", "win")]
+
+
+def test_not_established_both():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": [1.5, 0.6] * 4, "C": [1.5, 0.6] * 4, "D": 1.0}))
+    assert res["A_vs_B"]["outcome"] == "not established"
+    assert res["wording_primary"] == A.WORDING[("eqne", "eqne")]
+
+
+def test_loss():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": 0.8, "C": 1.3, "D": 1.0}))
+    assert res["A_vs_B"]["outcome"] == "loss"
+    assert res["wording_primary"] == A.WORDING[("loss", "any")]
+
+
+def test_A_vs_D_wording_and_secondary_uncorrected():
+    res, _, _ = A.full(rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0, "DLinear": 1.1}))
+    assert res["secondary"]["D"]["outcome"] in ("equivalence", "not established")
+    assert res["wording_AD"] == A.WORDING_AD
+    assert res["secondary"]["DLinear"]["outcome"] == "win"
+    assert res["no_sota_claim"] is True
+
+
+def test_missing_cells_and_seed_count_reported():
+    rows = [r for r in rows_from({"A": 1.0, "B": 1.2, "C": 1.3}) if r["seed"] <= 5]
+    res, _, _ = A.full(rows)
+    assert res["cells_with_fewer_than_10_seeds"]
+    assert ("ETTh1", 96, "D") in [tuple(x) for x in res["missing_arm_cells"]]
+
+
+def test_gates_branches():
+    good = [dict(tag="pilot", dataset="ETTh1", horizon=96, method=m, seed=s, lradj="type1", epochs=10,
+                 returncode=0, mse=0.4 + 0.01 * s, mae=0.4, nan=False, n_test=2785)
+            for m in ("A", "B", "TimeKAN") for s in (1, 2)]
+    g = A.gates(good, cpu_h_measured=100.0)
+    assert g["gate_nan"] and g["gate_seed"] and g["gate_windows"] and g["timekan_admitted"]
+    assert g["gate_budget"] and not g["over_stop"]
+    bad = good + [dict(good[0], method="C", returncode=1, mse=None)] * 2
+    assert not A.gates(bad)["gate_nan"]
+    flat = [dict(r, mse=0.4) for r in good]
+    assert not A.gates(flat)["gate_seed"]
+    wrong = good + [dict(good[0], method="PatchTST", n_test=2784)]
+    assert not A.gates(wrong)["gate_windows"]
+    assert A.gates(good, cpu_h_measured=150.0)["over_stop"]
+    cos = [dict(tag="pilot", dataset="ETTh1", horizon=96, method="A", seed=s, lradj="cosine", epochs=ep,
+                returncode=0, mse=0.4, mae=0.4, nan=False, vali_min=(0.50 if ep == 10 else 0.49))
+           for s in (1, 2) for ep in (10, 20)]
+    assert A.gates(good + cos)["supp_block"]
+
+
+def test_latex_tables(tmp_path):
+    _, med, mae = A.full(rows_from({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.0}))
+    t = A.latex_table(med, mae, A.ARMS, "tab:x", "cap")
+    assert t.count(r"\\") >= 10 and "0.40" in t and r"\toprule" in t
+    assert "0.417" in A.latex_reported()
+
+
+def test_full_driver_order_and_counts():
+    j = F.jobs()
+    assert len(j) == 8 * 8 * 10
+    assert j[0]["dataset"] == "ETTh1" and j[0]["horizon"] == 96
+    assert all(x["method"] == "PatchTST" and x["dataset"] == "ETTm1" for x in j[-40:])
+    assert len(F.jobs(exclude=("ETTm1:TimeKAN",))) == 8 * 8 * 10 - 40
+    assert len(F.jobs(supp=True)) == 640 + 160
