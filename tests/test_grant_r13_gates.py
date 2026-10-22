@@ -70,9 +70,19 @@ def test_budget_fail_branch(tmp_path, capsys):
     assert "DECISION: NO LAUNCH (budget" in out and "(i) A - only classes C and P;" in out and "(v) L [2,1]" in out
 
 
-def test_gate_fail_m3(tmp_path, capsys):
-    assert CG.main(setup(tmp_path, m3=2)) == 1
-    assert "GATE FAILED: m3 = 2 != 0" in capsys.readouterr().out
+def test_m3_logged_not_gating(tmp_path, capsys):
+    # T-ML-12-p12 m3: the number is printed, it is not a stop condition
+    assert CG.main(setup(tmp_path, m3=2)) == 0
+    out = capsys.readouterr().out
+    assert "m3 failed / not-computed nodes in non-censored cells: 2 (logged, not a stop gate" in out
+    assert "GATE FAILED" not in out and "DECISION: LAUNCH" in out
+
+
+def test_gate_fail_nonok_rows_only(tmp_path, capsys):
+    rows = [row(), row("cheb"), row("rbf", status="no admissible configuration")]
+    assert CG.main(setup(tmp_path, m3=2, rows=rows)) == 1
+    out = capsys.readouterr().out
+    assert "GATE FAILED: non-ok pilot rows" in out and "DECISION: NO LAUNCH (gate failed)" in out
 
 
 def test_gate_fail_divergence_and_nonok(tmp_path, capsys):

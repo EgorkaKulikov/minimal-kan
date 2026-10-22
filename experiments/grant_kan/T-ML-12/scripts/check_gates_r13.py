@@ -25,6 +25,10 @@ Budget projection (CPU-h, stop 250, T-ML-12e-p11):
   README-p14) declare no separate multiplier; the full/pilot scale enters through the full task list.
   Pilot seconds are wall time under load, i.e. >= single-thread CPU time, so no load correction.
 
+Stop gates: non-ok pilot rows, divergences (non-finite rmse), total > 250 CPU-h; plus file integrity
+(GATES PRINTED, no Traceback, m3 / rank / K / n(cheb, eps) lines present, projection computable).
+m3 (failed / not-computed nodes in non-censored cells) is print-only per T-ML-12-p12 m3: logged, not a stop.
+
 Exit codes: 0 all gates pass and total <= 250 (launch); 2 total > 250 (cut order printed, no launch);
 1 any other gate fails or the projection cannot be computed (no launch).
 """
@@ -181,8 +185,9 @@ def decide(g, nonok, total, l_cpuh, det, n_tasks):
     rep.append(f"pilot rows: {nonok['rows']}; non-ok rows: {sum(nonok['nonok_rows'].values())} "
                f"{dict(nonok['nonok_rows'])}; non-finite rmse (divergences): "
                f"{sum(nonok['nonfinite'].values())} {dict(nonok['nonfinite'])}; "
-               f"non-ok final seeds (logged; gated via m3): {dict(nonok['nonok_seeds'])}")
-    rep.append(f"m3 failed / not-computed nodes in non-censored cells: {g['m3']}")
+               f"non-ok final seeds (logged): {dict(nonok['nonok_seeds'])}")
+    rep.append(f"m3 failed / not-computed nodes in non-censored cells: {g['m3']} "
+               "(logged, not a stop gate: T-ML-12-p12 m3)")
     fail = []
     if not g["printed"]:
         fail.append("gates file has no 'GATES PRINTED' line")
@@ -190,8 +195,6 @@ def decide(g, nonok, total, l_cpuh, det, n_tasks):
         fail.append("Traceback in the gates file (analysis error)")
     if g["m3"] is None:
         fail.append("m3 line not found in the gates file")
-    elif g["m3"] != 0:
-        fail.append(f"m3 = {g['m3']} != 0")
     if g["rcond"] is None:
         fail.append("rank / K section not found in the gates file")
     if not g["cheb"]:
