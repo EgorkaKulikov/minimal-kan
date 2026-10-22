@@ -1,4 +1,8 @@
-"""Analysis of protocol T-ML-12c-p2 §5 (written BEFORE any timing run; p2, B3).
+"""Analysis of protocol T-ML-12c-p2 §5 with the p3 amendment (written BEFORE any timing run; p2 B3, p3).
+
+p3 (load-robust): costs are per-layer MINIMA of perf_counter (L2); r of a cell uses only the layers of that
+cell's own block (L1, same load); the crossover K* uses the curve blocks; only valid (not noisy, L3) final
+attempts of protocol-p3 records are read. Everything below (rival, exclusions, Holm, thresholds) is p2.
 
 Inputs: time12c.jsonl (valid records, main mode 1 thread float64) and T-ML-12 L full-analysis.json.
 Per class-C target (c_*) at the hypothesis tolerance eps_H:
@@ -76,6 +80,26 @@ def load_times(path, threads=1, prec="f64"):
     return t
 
 
+def load_times_p3(path, threads=1, prec="f64", stat="min"):
+    """p3: ({(target, eps): {(method, family, K, d_in): (fwd, fb)}}, curve times {same key: (fwd, fb)}).
+
+    Only valid final attempts of protocol-p3 records of the mode; statistic = per-layer minimum (L2).
+    """
+    cell, curve = {}, {}
+    for line in open(path):
+        r = json.loads(line)
+        if (r.get("protocol") != "p3" or r.get("threads") != threads or r.get("prec") != prec
+                or not r.get("valid") or not r.get("final")):
+            continue
+        key = (r["method"], r.get("family"), r["K"], r["d_in"])
+        val = (r[f"fwd_{stat}"], r[f"fb_{stat}"])
+        if r["kind"] == "cell":
+            cell.setdefault((r["target"], r["eps"]), {})[key] = val
+        else:
+            curve[key] = val
+    return cell, curve
+
+
 def cost(times, base, K, d, family=None, which=1):
     vals = [times.get((m, family if m.startswith("phi_hat") else None, K, d))
             for m in TIMING_OF[base]]
@@ -83,14 +107,20 @@ def cost(times, base, K, d, family=None, which=1):
     return min(vals) if vals else None
 
 
-def analyse(times, cells, fam_of, eps, which):
-    """Cells of class C at eps -> list of dicts with r and sign (which: 0 fwd, 1 fwd+bwd)."""
+def analyse(times, cells, fam_of, eps, which, block_times=None):
+    """Cells of class C at eps -> list of dicts with r and sign (which: 0 fwd, 1 fwd+bwd).
+
+    block_times (p3, L1): {(target, eps): times of that cell's block}; if given, every cost of a cell is
+    read from its own block only (no block -> timing missing -> excluded, p2 M2).
+    """
     from plan12c import k_per_edge
     rows = []
     targets = sorted({t for (t, m, e) in cells if t.startswith("c_") and e == eps})
     for t in targets:
         cp = cells.get((t, "phi_hat", eps))
         row = {"target": t, "eps": eps}
+        if block_times is not None:
+            times = block_times.get((t, eps), {})
         if cp is None or cp["node"] is None:
             row["note"] = "phi_hat did not reach eps (excluded, no sign)"; rows.append(row); continue
         Kp = k_per_edge("phi_hat", cp["node"], cp["dim"])
@@ -162,23 +192,23 @@ def main():
     import plan12c as PL
     import compute12c as CC
     tpath = os.path.join(HERE, "raw", "time12c-stub.jsonl" if a.stub else "time12c.jsonl")
-    times = load_times(tpath)
+    block_times, times = load_times_p3(tpath)            # p3: cell blocks + curve blocks, minima
     cells = {(c["target"], c["method"], c["eps"]): c for c in PL.cells(a.stub)}
     fam_of = {k: CC.modal_family(v)[0] for k, v in PL.families(a.stub).items()}
     nC = len({t for (t, m, e) in cells if t.startswith("c_")})
     no_glob = sum(1 for t in {t for (t, m, e) in cells if t.startswith("c_")}
                   if not any(cells.get((t, b, 1e-5), {}).get("node") for b in GLOBAL))
     eps_H = 1e-3 if no_glob >= 6 else 1e-5
-    res = {"eps_H": eps_H, "n_classC": nC, "no_global_at_1e-5": no_glob, "hypotheses": {}}
+    res = {"protocol": "p3", "statistic": "min", "eps_H": eps_H, "n_classC": nC, "no_global_at_1e-5": no_glob, "hypotheses": {}}
     for name, which, alpha in (("HC-train", 1, None), ("HC-inf", 0, None)):
-        rows = analyse(times, cells, fam_of, eps_H, which)
+        rows = analyse(times, cells, fam_of, eps_H, which, block_times)
         res["hypotheses"][name] = {"rows": rows}
     vs = {k: verdict(v["rows"], 0.05) for k, v in res["hypotheses"].items()}
     order = sorted(vs, key=lambda k: vs[k]["p"] if vs[k]["p"] is not None else 1.0)
     for i, k in enumerate(order):                     # Holm on 2; untestable counts with p = 1
         res["hypotheses"][k]["verdict"] = verdict(res["hypotheses"][k]["rows"], 0.05 / (2 - i))
     other = 1e-5 if eps_H == 1e-3 else 1e-3
-    res["descriptive_other_eps"] = {k: verdict(analyse(times, cells, fam_of, other, w), 0.05)
+    res["descriptive_other_eps"] = {k: verdict(analyse(times, cells, fam_of, other, w, block_times), 0.05)
                                     for k, w in (("train", 1), ("inf", 0))}
     res["crossover"] = {b: crossover(times, b) for b in GLOBAL if b != "fourier_per"}
     res["P_over_Kstar"] = {r["target"]: {b: (r["phi_K"] / res["crossover"][b]

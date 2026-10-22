@@ -86,7 +86,56 @@ def plan(stub, curve_Ks=None):
     return blocks
 
 
+CELL_RIVALS = ("cheb", "fourier", "fourier_per", "rbf", "bspl3")   # p3 L1: a cell block needs one of them
+
+
+def plan_p3(stub, curve_Ks=None):
+    """Blocks of protocol T-ML-12c-p3 (L1): cell blocks first, then curve blocks.
+
+    Cell block = one (target, eps) where phi_hat and at least one rival in CELL_RIVALS reached eps; it holds
+    phi_hat at K_phi (modal family, M3), every reached global base at its own K (cheb: both implementations,
+    fourier_per: the fourier timing at its own K), bspl3_s at its own K (HC-B) and bspl2_s at K_phi
+    (descriptive). Identical (method, family, shape, K) layers are timed once. Order: class C at 1e-5,
+    class C at 1e-3, other targets (1e-5 then 1e-3); then curve blocks (one (K, d_in), all CURVE_METHODS).
+    Layers are tuples (method, family, shape, K).
+    """
+    import compute12c as CC
+    from grant_bench import modeL12 as ML
+    fams = families(stub)
+    by = {(c["target"], c["method"], c["eps"]): c for c in cells(stub)}
+    keys = sorted({(t, e) for (t, m, e) in by})
+    cell_blocks = []
+    for t, e in keys:
+        cp = by.get((t, "phi_hat", e))
+        rivals = [b for b in CELL_RIVALS if (t, b, e) in by]
+        if cp is None or not rivals:
+            continue
+        d = cp["dim"]
+        Kp = k_per_edge("phi_hat", cp["node"], d)
+        ch = fams.get((t, cp["node"]))
+        fam, shape = CC.modal_family(ch) if ch else ("T", None)
+        lay = {("phi_hat", fam, json.dumps(shape, sort_keys=True) if shape else "", Kp),
+               ("bspl2_s", None, "", Kp)}
+        for b in rivals:
+            Kb = k_per_edge(b, by[(t, b, e)]["node"], d)
+            for m in CELL_MAP[b]:
+                lay.add((m, None, "", Kb))
+        cell_blocks.append({"kind": "cell", "target": t, "eps": e, "d_in": d, "K": Kp,
+                            "layers": [(m, f, json.loads(s) if s else None, K) for m, f, s, K in sorted(
+                                lay, key=lambda z: (z[0], z[1] or "", z[2], z[3]))]})
+    cell_blocks.sort(key=lambda b: (not b["target"].startswith("c_"), b["eps"] > 1e-4, b["target"]))
+    curve_blocks = []
+    for d in (1, 2):
+        for K in (curve_Ks or [P for P in ML.GRID_1D]):
+            curve_blocks.append({"kind": "curve", "target": None, "eps": None, "d_in": d, "K": K,
+                                 "layers": [(m, "T" if m.startswith("phi_hat") else None, None, K)
+                                            for m in CURVE_METHODS]})
+    return cell_blocks + curve_blocks
+
+
 if __name__ == "__main__":
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "src"))
-    bl = plan("--stub" in sys.argv)
-    print(len(bl), "blocks;", sum(len(b["methods"]) for b in bl), "layer timings per mode")
+    bl = plan_p3("--stub" in sys.argv)
+    nc = sum(1 for b in bl if b["kind"] == "cell")
+    print(len(bl), "blocks per mode (p3:", nc, "cell,", len(bl) - nc, "curve);",
+          sum(len(b["layers"]) for b in bl), "layer timings per mode")
