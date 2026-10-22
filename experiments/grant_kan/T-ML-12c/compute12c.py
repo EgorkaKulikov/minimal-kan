@@ -90,6 +90,8 @@ def make(method: str, K: int, d_in: int, dtype, family: Optional[str] = None,
     if method in ("phi_hat", "phi_hat_lib"):
         fam = family or "T"
         kw = dict(DEFAULT_SHAPE[fam] if shape is None else shape)
+        if fam == "H" and "q" not in kw:   # T-ML-12 H edges are H_{p,p} (grant_bench.edges12.ms_config)
+            kw["q"] = kw["p"]
         n = max(3, K - 2)
         if method == "phi_hat":
             # basis evaluated in float64 (library precondition); coefficients in the mode's precision
