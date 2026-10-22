@@ -98,14 +98,14 @@ def write(out_dir, name, text, src):
 
 def table(caption, label, colspec, header, rows, note=None, src_note=None):
     """PAA (sn-jnl) table with toprule/midrule/botrule."""
-    # shrink to the text width only when wider (keeps the natural size otherwise)
+    # plain tabular: sn-jnl wraps table in threeparttable, which breaks any box (\sbox, \resizebox,
+    # adjustbox) around a tabular ("Missing \endgroup inserted"); width is checked in the build log
     lines = [r"\begin{table}[t]", r"\caption{" + caption + "}", r"\label{" + label + "}",
              r"\centering\footnotesize\setlength{\tabcolsep}{4pt}",
-             r"\sbox0{\begin{tabular}{" + colspec + "}", r"\toprule",
+             r"\begin{tabular}{" + colspec + "}", r"\toprule",
              " & ".join(header) + r" \\", r"\midrule"]
     lines += [" & ".join(r) + r" \\" for r in rows]
-    lines += [r"\botrule", r"\end{tabular}}",
-              r"\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi"]
+    lines += [r"\botrule", r"\end{tabular}"]
     if note:
         lines.append(r"\par\smallskip\parbox{0.95\linewidth}{\footnotesize " + note + "}")
     if src_note:

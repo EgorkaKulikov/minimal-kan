@@ -63,7 +63,7 @@ def check_latex(tmp_path, files, figs=()):
     for f in files:
         tex = open(f).read()
         assert _braces_ok(tex), f
-        assert "|" not in "".join(l for l in tex.split("\n") if l.startswith(r"\sbox0{\begin{tabular}"))
+        assert "|" not in "".join(l for l in tex.split("\n") if l.startswith(r"\begin{tabular}"))
         assert "parity" not in tex.lower()
     if shutil.which("pdflatex") is None:
         return
