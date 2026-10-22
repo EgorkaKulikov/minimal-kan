@@ -1,0 +1,56 @@
+{
+ "n_records": 84,
+ "record_issues": [],
+ "diverged": 0,
+ "excluded_pairs": [
+  [
+   "sep2d_harm",
+   "EP"
+  ],
+  [
+   "sep2d_harm",
+   "H"
+  ]
+ ],
+ "targets": {
+  "comp2d_exp": {
+   "learned": 15,
+   "total": 28,
+   "share": 0.5357142857142857,
+   "per_width": {
+    "2": "11/14",
+    "5": "4/14"
+   },
+   "not_training_cells_0of2": "5/14",
+   "not_training_cells_proportional": "8/14",
+   "admitted": false,
+   "admitted_any_width": false
+  },
+  "sep2d_exp": {
+   "learned": 9,
+   "total": 28,
+   "share": 0.32142857142857145,
+   "per_width": {
+    "2": "6/14",
+    "5": "3/14"
+   },
+   "not_training_cells_0of2": "6/14",
+   "not_training_cells_proportional": "13/14",
+   "admitted": false,
+   "admitted_any_width": false
+  },
+  "sep2d_harm": {
+   "learned": 2,
+   "total": 20,
+   "share": 0.1,
+   "per_width": {
+    "2": "0/10",
+    "5": "2/10"
+   },
+   "not_training_cells_0of2": "8/10",
+   "not_training_cells_proportional": "10/10",
+   "admitted": false,
+   "admitted_any_width": false
+  }
+ }
+}
