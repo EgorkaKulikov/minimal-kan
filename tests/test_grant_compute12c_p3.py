@@ -41,9 +41,9 @@ def test_measure_marks_step_noisy_and_flat_clean():
     blk = {"kind": "curve", "target": None, "eps": None, "d_in": 1, "K": 16,
            "layers": [("phi_hat", "T", None, 16), ("fourier", None, None, 16)]}
     step = iter([4.0] * 3 + [5.5] * 100)
-    _, s, noisy = TM.measure(blk, 0, 1, 1, DT, 4, sampler=lambda: next(step))
+    _, s, noisy, _ = TM.measure(blk, 0, 1, 1, DT, 4, sampler=lambda: next(step), t0=0.0)
     assert noisy and len(s) == 6
-    _, s, noisy = TM.measure(blk, 0, 1, 1, DT, 4, sampler=lambda: 4.7)
+    _, s, noisy, _ = TM.measure(blk, 0, 1, 1, DT, 4, sampler=lambda: 4.7, t0=0.0)
     assert not noisy
 
 
@@ -133,4 +133,4 @@ def test_record_has_min_and_load_range():
     r = {v: [3.0, 1.0, 2.0, 5.0] for v in ("fwd", "fb", "fwd_cpu", "fb_cpu")}
     rec = TM.record(blk, 0, "fourier", None, None, 16, r, 1, "f64", False, 2, 1, [4.0, 4.5, 4.2],
                     False, True, True)
-    assert rec["fb_min"] == 1.0 and rec["load"]["range"] == 0.5 and rec["protocol"] == "p3"
+    assert rec["fb_min"] == 1.0 and rec["load"]["range"] == 0.5 and rec["protocol"] == TM.PROTOCOL

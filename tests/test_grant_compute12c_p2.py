@@ -150,7 +150,7 @@ def test_time_block_interleaves_all_methods():
     x = 2 * torch.rand(256, 1, dtype=DT) - 1
     layers = {f"{m}|": CC.make(m, 16, 1, DT, "T" if m.startswith("phi_hat") else None)
               for m in ("phi_hat", "cheb_vec", "fourier")}
-    res = TM.time_block(layers, x, reps=4, seed=1)
+    res = TM.time_block(layers, x, reps=4, seed=1, t0=0.0)
     assert set(res) == set(layers)
     for v in res.values():
         assert all(len(v[k]) == 4 for k in ("fwd", "fb", "fwd_cpu", "fb_cpu"))

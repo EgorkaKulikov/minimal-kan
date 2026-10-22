@@ -1,4 +1,9 @@
-"""Analysis of protocol T-ML-12c-p2 §5 with the p3 amendment (written BEFORE any timing run; p2 B3, p3).
+"""Analysis of protocol T-ML-12c-p2 §5 with the p3/p4 amendments (written BEFORE any timing run; p2 B3, p3, p4).
+
+p4: the primary statistic stays the per-layer minimum of wall time; the same rule is also applied to the
+process_time minimum and to the wall median (sensitivity, M1; differences are printed, the outcome rule is
+unchanged); > 20 % noisy class-C cell blocks in the main mode -> HC-train/HC-inf 'not tested due to load'
+(M3); curve K dropped as noisy are printed with the K* bound they imply (m6).
 
 p3 (load-robust): costs are per-layer MINIMA of perf_counter (L2); r of a cell uses only the layers of that
 cell's own block (L1, same load); the crossover K* uses the curve blocks; only valid (not noisy, L3) final
@@ -83,12 +88,13 @@ def load_times(path, threads=1, prec="f64"):
 def load_times_p3(path, threads=1, prec="f64", stat="min"):
     """p3: ({(target, eps): {(method, family, K, d_in): (fwd, fb)}}, curve times {same key: (fwd, fb)}).
 
-    Only valid final attempts of protocol-p3 records of the mode; statistic = per-layer minimum (L2).
+    Only valid final attempts of protocol-p3/p4 records of the mode; statistic = per-layer minimum (L2);
+    stat = "cpu_min" (process_time minimum) or "med" (wall median) for the p4 M1 sensitivity check.
     """
     cell, curve = {}, {}
     for line in open(path):
         r = json.loads(line)
-        if (r.get("protocol") != "p3" or r.get("threads") != threads or r.get("prec") != prec
+        if (r.get("protocol") not in ("p3", "p4") or r.get("threads") != threads or r.get("prec") != prec
                 or not r.get("valid") or not r.get("final")):
             continue
         key = (r["method"], r.get("family"), r["K"], r["d_in"])
@@ -185,6 +191,75 @@ def crossover(times, base, d=1):
     return None
 
 
+NOISE_SHARE_MAX = 0.20          # p3 L3 / p4 M3: > 20 % noisy class-C cell blocks -> HC not tested (load)
+STATS = ("min", "cpu_min", "med")  # p4 M1: primary statistic first, then the declared sensitivity checks
+
+
+def hc_verdicts(times, cells, fam_of, eps_H, block_times):
+    """HC-train (fwd+bwd) and HC-inf (fwd), Holm on 2 (p2): {name: {"rows", "verdict"}}."""
+    hyp = {}
+    for name, which in (("HC-train", 1), ("HC-inf", 0)):
+        hyp[name] = {"rows": analyse(times, cells, fam_of, eps_H, which, block_times)}
+    vs = {k: verdict(v["rows"], 0.05) for k, v in hyp.items()}
+    order = sorted(vs, key=lambda k: vs[k]["p"] if vs[k]["p"] is not None else 1.0)
+    for i, k in enumerate(order):                     # Holm on 2; untestable counts with p = 1
+        hyp[k]["verdict"] = verdict(hyp[k]["rows"], 0.05 / (2 - i))
+    return hyp
+
+
+def noise_share(path, plan_blocks, eps=None, threads=1, prec="f64"):
+    """p4 M3: share of class-C cell blocks (at eps = eps_H if given) of the main mode whose last final
+    attempt is noisy.
+
+    The status of a block is the last final record of its (target, eps) in file order (a rerun of a block,
+    p4 M3 decision (a), supersedes the first pass). Denominator: class-C cell blocks of the plan.
+    """
+    planned = [(b["target"], b["eps"]) for b in plan_blocks
+               if b["kind"] == "cell" and (b["target"] or "").startswith("c_") and (eps is None or b["eps"] == eps)]
+    status = {}
+    for line in open(path):
+        r = json.loads(line)
+        if (r.get("protocol") not in ("p3", "p4") or r.get("threads") != threads or r.get("prec") != prec
+                or r.get("kind") != "cell" or not r.get("final")):
+            continue
+        status[(r["target"], r["eps"])] = bool(r.get("noisy"))
+    noisy = [k for k in planned if status.get(k) is True]
+    missing = [k for k in planned if k not in status]
+    share = len(noisy) / len(planned) if planned else 0.0
+    return {"eps": eps, "classC_cell_blocks": len(planned), "noisy": len(noisy), "missing": len(missing),
+            "share": share, "threshold": NOISE_SHARE_MAX, "triggered": share > NOISE_SHARE_MAX,
+            "noisy_blocks": [list(k) for k in noisy], "missing_blocks": [list(k) for k in missing]}
+
+
+def apply_noise_rule(hyp, ns):
+    """p4 M3: if the rule triggers, HC-train/HC-inf are 'not tested due to load'; the computed verdict is
+    kept as 'descriptive_outcome' (author's decision (b)); nothing else changes."""
+    if not ns["triggered"]:
+        return hyp
+    for k in hyp:
+        v = hyp[k]["verdict"]
+        v["descriptive_outcome"] = v["outcome"]
+        v["outcome"] = "not tested due to load"
+    return hyp
+
+
+def crossover_report(times, plan_blocks, d=1):
+    """p4 m6: K* per base on the valid curve blocks, plus the curve K dropped as noisy/missing; if a dropped
+    K lies below K*, K* is only an upper bound (the crossover may lie at any dropped K below it)."""
+    planned = sorted({b["K"] for b in plan_blocks if b["kind"] == "curve" and b["d_in"] == d})
+    timed = {k for (m, f, k, dd) in times if m == "phi_hat" and f == "T" and dd == d}
+    dropped = [K for K in planned if K not in timed]
+    out = {}
+    for b in GLOBAL:
+        if b == "fourier_per":
+            continue
+        ks = crossover(times, b, d)
+        below = [K for K in dropped if ks is not None and K < ks]
+        out[b] = {"K_star": ks, "dropped_K_below": below,
+                  "K_star_is_upper_bound": bool(below)}
+    return {"d_in": d, "dropped_K": dropped, "bases": out}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stub", action="store_true")
@@ -192,36 +267,49 @@ def main():
     import plan12c as PL
     import compute12c as CC
     tpath = os.path.join(HERE, "raw", "time12c-stub.jsonl" if a.stub else "time12c.jsonl")
-    block_times, times = load_times_p3(tpath)            # p3: cell blocks + curve blocks, minima
+    plan_blocks = PL.plan_p3(a.stub)
     cells = {(c["target"], c["method"], c["eps"]): c for c in PL.cells(a.stub)}
     fam_of = {k: CC.modal_family(v)[0] for k, v in PL.families(a.stub).items()}
     nC = len({t for (t, m, e) in cells if t.startswith("c_")})
     no_glob = sum(1 for t in {t for (t, m, e) in cells if t.startswith("c_")}
                   if not any(cells.get((t, b, 1e-5), {}).get("node") for b in GLOBAL))
     eps_H = 1e-3 if no_glob >= 6 else 1e-5
-    res = {"protocol": "p3", "statistic": "min", "eps_H": eps_H, "n_classC": nC, "no_global_at_1e-5": no_glob, "hypotheses": {}}
-    for name, which, alpha in (("HC-train", 1, None), ("HC-inf", 0, None)):
-        rows = analyse(times, cells, fam_of, eps_H, which, block_times)
-        res["hypotheses"][name] = {"rows": rows}
-    vs = {k: verdict(v["rows"], 0.05) for k, v in res["hypotheses"].items()}
-    order = sorted(vs, key=lambda k: vs[k]["p"] if vs[k]["p"] is not None else 1.0)
-    for i, k in enumerate(order):                     # Holm on 2; untestable counts with p = 1
-        res["hypotheses"][k]["verdict"] = verdict(res["hypotheses"][k]["rows"], 0.05 / (2 - i))
-    other = 1e-5 if eps_H == 1e-3 else 1e-3
-    res["descriptive_other_eps"] = {k: verdict(analyse(times, cells, fam_of, other, w, block_times), 0.05)
-                                    for k, w in (("train", 1), ("inf", 0))}
-    res["crossover"] = {b: crossover(times, b) for b in GLOBAL if b != "fourier_per"}
-    res["P_over_Kstar"] = {r["target"]: {b: (r["phi_K"] / res["crossover"][b]
-                                             if res["crossover"].get(b) else None)
-                                         for b in res["crossover"]}
-                           for r in res["hypotheses"]["HC-train"]["rows"] if r.get("phi_K")}
+    ns = noise_share(tpath, plan_blocks, eps=eps_H)
+    res = {"protocol": "p4", "statistic": "min", "eps_H": eps_H, "n_classC": nC, "no_global_at_1e-5": no_glob,
+           "noise": ns, "hypotheses": {}, "sensitivity": {}}
+    for stat in STATS:                                # p4 M1: same rule on min wall, min CPU, median wall
+        block_times, times = load_times_p3(tpath, stat=stat)
+        hyp = apply_noise_rule(hc_verdicts(times, cells, fam_of, eps_H, block_times), ns)
+        if stat == "min":
+            res["hypotheses"] = hyp
+            other = 1e-5 if eps_H == 1e-3 else 1e-3
+            res["descriptive_other_eps"] = {k: verdict(analyse(times, cells, fam_of, other, w, block_times),
+                                                       0.05) for k, w in (("train", 1), ("inf", 0))}
+            res["crossover"] = crossover_report(times, plan_blocks)
+            ks = {b: v["K_star"] for b, v in res["crossover"]["bases"].items()}
+            res["P_over_Kstar"] = {r["target"]: {b: (r["phi_K"] / ks[b] if ks.get(b) else None) for b in ks}
+                                   for r in hyp["HC-train"]["rows"] if r.get("phi_K")}
+        else:
+            res["sensitivity"][stat] = {k: {x: hyp[k]["verdict"].get(x) for x in
+                                            ("outcome", "n", "plus", "median_r", "ci95", "p")} for k in hyp}
+    res["sensitivity_differs"] = {k: sorted(s for s in res["sensitivity"]
+                                            if res["sensitivity"][s][k]["outcome"]
+                                            != res["hypotheses"][k]["verdict"]["outcome"])
+                                  for k in res["hypotheses"]}
     res["thresholds"] = {n: {"single": threshold(n, 0.05), "holm1": threshold(n, 0.025)}
                          for n in range(7, 13)}
     out = os.path.join(HERE, "raw", "analyse12c-stub.json" if a.stub else "analyse12c.json")
     json.dump(res, open(out, "w"), indent=1, default=float)
+    print(f"noise: {ns['noisy']}/{ns['classC_cell_blocks']} class-C cell blocks noisy "
+          f"(share {ns['share']:.2f}, rule > {NOISE_SHARE_MAX:.2f} triggered={ns['triggered']}); "
+          f"missing {ns['missing']}")
     for k in res["hypotheses"]:
         print(k, res["hypotheses"][k]["verdict"])
-    print("crossover K*:", res["crossover"])
+        print(k, "sensitivity:", {s: res["sensitivity"][s][k]["outcome"] for s in res["sensitivity"]},
+              "differs:", res["sensitivity_differs"][k])
+    c = res["crossover"]
+    print("crossover K*:", {b: v["K_star"] for b, v in c["bases"].items()}, "dropped curve K (d=1):",
+          c["dropped_K"], "K* upper bound only:", [b for b, v in c["bases"].items() if v["K_star_is_upper_bound"]])
 
 
 if __name__ == "__main__":

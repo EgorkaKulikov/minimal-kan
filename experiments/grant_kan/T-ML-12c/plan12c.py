@@ -89,6 +89,11 @@ def plan(stub, curve_Ks=None):
 CELL_RIVALS = ("cheb", "fourier", "fourier_per", "rbf", "bspl3")   # p3 L1: a cell block needs one of them
 
 
+def layer_key(m, fam, shape, K):
+    """Same key as time12c.lkey (roles of a layer in a block are stored under it, p4 m2)."""
+    return json.dumps([m, fam, shape, K], sort_keys=True)
+
+
 def plan_p3(stub, curve_Ks=None):
     """Blocks of protocol T-ML-12c-p3 (L1): cell blocks first, then curve blocks.
 
@@ -114,13 +119,18 @@ def plan_p3(stub, curve_Ks=None):
         Kp = k_per_edge("phi_hat", cp["node"], d)
         ch = fams.get((t, cp["node"]))
         fam, shape = CC.modal_family(ch) if ch else ("T", None)
-        lay = {("phi_hat", fam, json.dumps(shape, sort_keys=True) if shape else "", Kp),
-               ("bspl2_s", None, "", Kp)}
+        ph = ("phi_hat", fam, json.dumps(shape, sort_keys=True) if shape else "", Kp)
+        roles = defaultdict(list)                    # p4 m2: roles of every (deduplicated) layer
+        roles[ph].append("phi_hat")
+        roles[("bspl2_s", None, "", Kp)].append("bspl2_desc")
         for b in rivals:
             Kb = k_per_edge(b, by[(t, b, e)]["node"], d)
             for m in CELL_MAP[b]:
-                lay.add((m, None, "", Kb))
+                roles[(m, None, "", Kb)].append(b)
+        lay = set(roles)
         cell_blocks.append({"kind": "cell", "target": t, "eps": e, "d_in": d, "K": Kp,
+                            "roles": {layer_key(m, f, json.loads(s) if s else None, K): sorted(r)
+                                      for (m, f, s, K), r in roles.items()},
                             "layers": [(m, f, json.loads(s) if s else None, K) for m, f, s, K in sorted(
                                 lay, key=lambda z: (z[0], z[1] or "", z[2], z[3]))]})
     cell_blocks.sort(key=lambda b: (not b["target"].startswith("c_"), b["eps"] > 1e-4, b["target"]))
@@ -129,7 +139,9 @@ def plan_p3(stub, curve_Ks=None):
         for K in (curve_Ks or [P for P in ML.GRID_1D]):
             curve_blocks.append({"kind": "curve", "target": None, "eps": None, "d_in": d, "K": K,
                                  "layers": [(m, "T" if m.startswith("phi_hat") else None, None, K)
-                                            for m in CURVE_METHODS]})
+                                            for m in CURVE_METHODS],
+                                 "roles": {layer_key(m, "T" if m.startswith("phi_hat") else None, None, K):
+                                           ["curve"] for m in CURVE_METHODS}})
     return cell_blocks + curve_blocks
 
 
