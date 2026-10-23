@@ -1,0 +1,9 @@
+[2026-10-22 17:44:29] CHAIN START pid=61813 load=2.91 3.23 3.83
+[2026-10-22 17:44:29] cond 1/4: T-ML-13 master log has DONE FULL
+[2026-10-22 17:44:29] cond 2/4: watcher pid 65946 has exited
+[2026-10-22 17:46:29] cond 2/4: watcher pid 78181 has exited
+[2026-10-22 17:46:29] cond 3/4: no training process (t13run\.py|run_tml12\.py|run\.py --task_name|run_tml11\.py|full_tml11\.py)
+[2026-10-22 17:46:29] load gate: load=3.83 3.36 3.79, consecutive ok=0
+[2026-10-22 17:56:30] load gate: load=5.95 4.19 3.82, consecutive ok=0
+[2026-10-22 18:06:30] load gate: load=4.62 4.52 4.06, consecutive ok=0
+[2026-10-22 18:11:17] chain stopped by supervisor: author — quiet machine will not be available; T-ML-12c timing to be re-planned (load-robust amendment), then T-ML-11
