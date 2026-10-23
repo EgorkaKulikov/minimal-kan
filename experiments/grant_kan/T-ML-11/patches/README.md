@@ -7,7 +7,8 @@ T-ML-11 runs on pinned upstream checkouts placed in `third_party/` (git-ignored)
 | `third_party/Time-Series-Library` | https://github.com/thuml/Time-Series-Library | `4e938a1767106324dd753b2a44832bf870a0252e` |
 | `third_party/TimeKAN` | https://github.com/huangst21/TimeKAN | `3a7c366a9e8547fd8840c5d27f25ee3e30615e33` |
 
-Apply the patches in this order (verified: the result equals the working copies used by the runs, file by file):
+`tools/setup_tslib.sh` does all of the following (clone, checkout, patches, TimeKAN dataset link; offline: set
+`TSLIB_URL`/`TIMEKAN_URL` to local clones). By hand: apply the patches in this order (verified: the result equals the working copies used by the runs, file by file):
 
 ```sh
 git clone https://github.com/thuml/Time-Series-Library third_party/Time-Series-Library
