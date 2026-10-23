@@ -217,9 +217,50 @@ python -m pytest -q
 
 Численные проверки к доказательствам второго набора — в `experiments/scripts/kan2/proofs/` (mpmath и sympy; выводы — в `experiments/raw/kan2/proofs/`). Как перезапустить пакеты и сверить с сохранёнными результатами: [REPRODUCE.md](REPRODUCE.md#7-kan2-experiments) (на английском).
 
+### Эксперименты ML-статьи (grant-kan)
+
+Код и данные к статье `<authors>`, *`<title of the ML paper>`*, Pattern Analysis and Applications, `<year>`, DOI `<...>`. Протоколы заморожены до полных прогонов; статья ссылается на их версии. Все эксперименты — в `experiments/grant_kan/<id>/` (скрипты, `raw/`, `PROVENANCE*`, сгенерированные таблицы); общие драйверы — в `experiments/grant_kan/common/`, генераторы LaTeX — в `experiments/grant_kan/paper_gen/`.
+
+**Установка.** То же окружение, что выше (`requirements.txt`). Эксперименту прогнозирования T-ML-11 дополнительно нужны Time-Series-Library и TimeKAN на закреплённых коммитах с нашими патчами и пакеты из `requirements-tslib.txt`:
+
+```bash
+.venv/bin/pip install -r requirements-tslib.txt   # только T-ML-11 (версии окружения полного прогона)
+bash tools/setup_tslib.sh                         # third_party/: TSLib @ 4e938a1, TimeKAN @ 3a7c366 + патчи
+# без сети / из зеркала: TSLIB_URL=<clone> TIMEKAN_URL=<clone> bash tools/setup_tslib.sh
+```
+
+`tools/setup_tslib.sh` применяет `experiments/grant_kan/T-ML-11/patches/` (патч сидов, `models/CalendarKAN.py` с аргументами `run.py`, журнал хода обучения; для TimeKAN — то же правило сидов и сохранение последнего неполного тестового батча; см. `patches/README.md`). Данные не скачиваются: положите `ETTh1.csv` и `ETTm1.csv` в `third_party/Time-Series-Library/dataset/ETT-small/`.
+
+**Пересборка таблиц и рисунков по сохранённым сырым данным** (без обучения; всё вместе — около 12 с):
+
+```bash
+.venv/bin/python tools/reproduce_paper.py --list              # элемент статьи -> прогон, raw, provenance, анализ, генератор
+.venv/bin/python tools/reproduce_paper.py --target T-ML-12c   # один эксперимент
+.venv/bin/python tools/reproduce_paper.py --target all        # все; --manuscript DIR — ещё и сверка с DIR
+```
+
+`--target` заново выполняет анализ и генератор эксперимента по закоммиченным сырым данным, пишет во временный каталог и сверяет каждый результат с сохранённой копией; полный прогон он не запускает (печатает команду). Исходы (выигрыш / проигрыш / эквивалентность / не установлено) берутся из JSON анализа; генераторы их не пересчитывают.
+
+| Эксп. | Каталог (`experiments/grant_kan/`) | Полный прогон (пути скриптов — относительно `experiments/grant_kan/`; `tools/` — в корне репозитория) | Анализ → генератор | В статье |
+|---|---|---|---|---|
+| T-ML-3 | `T-ML-3/`, `T-ML-3-rest/` | `python T-ML-3/tml3_p6.py --mode pilot --ladder 1\|2\|3 --init random-scaled …`; `sh T-ML-3-rest/run_rest.sh` (задайте `PY` в начале файла) | `analyse_ladder.py raw/p6-pilot-L*-scaled.jsonl` → `raw/ladder-analysis.json` | структура обученных рёбер (допуск целей) |
+| T-ML-6 | `T-ML-6/` | `python T-ML-6/run_tml6_deriv.py --mode full --nproc 3`; доп.: `run_tml6_supp.py --mode supp` | `analyse_tml6.py` → `raw/analysis.json`, `tables/`; `gen_tml6_paper.py OUT` | производные по входу (рисунок, таблица приложения) |
+| T-ML-8 | `T-ML-8/` | `python T-ML-8/run_tml8_ep_et.py --mode full`; контроли: `--mode controls` | `analyse_tml8.py` (корень вывода — переменная `PAPER_ML`) → `raw/analysis.json`, `tab_tml8.tex`, `fig_tml8.pdf` | пространство, выбранное по данным (EP/ET); семейство сплайнов в одном слое |
+| T-ML-11 | `T-ML-11/` | `bash tools/setup_tslib.sh`; `python T-ML-11/full_tml11.py --tag full --workers 3 --threads 2 --supp` | `analyse_tml11.py --mode full --tag full` (сначала проверка полноты), `stats11.py` | календарные рёбра в долгосрочном прогнозировании (ETTh1/ETTm1) |
+| T-ML-12 | `T-ML-12/` | `python T-ML-12/scripts/run_tml12.py --mode full --nproc 3 --region-errors` | `analyse_tml12_L.py --mode full --hypotheses` → `raw/L/full-analysis.json`; `paper_gen/gen_tml12.py` | число параметров до заданной точности (против B-сплайнов и глобальных базисов) |
+| T-ML-12L | `T-ML-12/` (тот же прогон) | — | `analyse_region12.py raw/L/full.jsonl --json OUT` → `raw/L/full-region12.json`; `paper_gen/gen_tml12L.py` → `tables/tml12L_{hl,local,sens}.tex` | ошибка вблизи изломов и пиков |
+| T-ML-12c | `T-ML-12c/` | `python T-ML-12c/time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30` (замеры времени, план `plan12c.py`; машина без посторонней нагрузки) | `analyse12c.py` → `raw/analyse12c.json`; `paper_gen/gen_tml12c.py` → `tables/tml12c_cost.tex`, `tml12c_curves.{tex,pdf}` | стоимость вычисления при равной точности |
+| T-ML-13 | `T-ML-13/` | `bash T-ML-13/run_full.sh` (две очереди; задайте `PY` и `PYTHONPATH` в начале файла) | `analyse_t13.py` → `raw/analysis_t13.json`; `make_tables_t13.py` → `tables/` | последовательности задач без хранения данных |
+| E0, E4, E12 | `experiments/scripts/`, `experiments/raw/` | `run_E0.py`, `run_e4_tolerance.py`, `run_e4_tolerance_lower.py`, `run_e12_hetero.py`, `run_e12_scan_all_n.py` ([REPRODUCE.md](REPRODUCE.md)) | `make_tables*.py` | приложение (потолок приближения, окно допуска); разные порождающие функции на рёбрах |
+| E5, E5b, E8, E13–E16 | как E0 | как в таблице выше | как выше | `<будет дополнено после перепрогона на текущем коде>` |
+
+**Сырые данные и provenance.** Сырые JSONL/JSON каждого прогона — в `<id>/raw/` (T-ML-12: `raw/L/`). У каждого полного прогона есть запись о происхождении, создаваемая при запуске командой `python tools/write_provenance.py --run-dir <dir> --cmd "<command>"`: `PROVENANCE.md`/`.json` (коммит, ветка, флаг грязного дерева, `git status`, sha256 неотслеживаемого кода, версии пакетов, платформа, переменные потоков) и, для грязного дерева, `PROVENANCE.diff`. Файлы: `T-ML-6/PROVENANCE*.{md,diff}`, `T-ML-8/PROVENANCE.md`, `T-ML-11/raw/PROVENANCE-full.*`, `T-ML-12/PROVENANCE-*`, `T-ML-12c/raw/PROVENANCE*`, `T-ML-13/PROVENANCE-full.*`, `T-ML-3-rest/PROVENANCE.md`; у более ранних прогонов есть также `raw/*-meta.json`. Прогоны, сделанные до появления инструмента, имеют восстановленные записи (T-ML-6: diff восстановлен; T-ML-8: diff не восстановим). Плановые оценки процессорного времени (Apple silicon, 8 ядер): T-ML-12 ≈ 185 ч, T-ML-11 ≈ 110–130 ч, T-ML-13 ≈ 22 ч, T-ML-12c ≈ 5 ч.
+
 ## Статья
 
 В подготовке две рукописи (специальные минимальные сплайны на рёбрах KAN; квазиинтерполяционная параметризация функций на рёбрах).
+
+ML-статья (grant-kan): `<authors>`, *`<title of the ML paper>`*, Pattern Analysis and Applications, `<year>`, DOI `<...>`; архивная версия репозитория: `<Zenodo DOI>`.
 
 ## Цитирование
 

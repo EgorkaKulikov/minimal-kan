@@ -217,9 +217,50 @@ Scripts are in `experiments/scripts/kan2/`, raw results in `experiments/raw/kan2
 
 Numerical checks used in the proofs of the second code set are in `experiments/scripts/kan2/proofs/` (mpmath and sympy; outputs in `experiments/raw/kan2/proofs/`). How to rerun the batches and compare with the stored results: [REPRODUCE.md](REPRODUCE.md#7-kan2-experiments).
 
+### Experiments of the ML paper (grant-kan)
+
+Code and data for `<authors>`, *`<title of the ML paper>`*, Pattern Analysis and Applications, `<year>`, DOI `<...>`. Protocols were frozen before the full runs; the paper cites them by version. All experiments live in `experiments/grant_kan/<id>/` (scripts, `raw/`, `PROVENANCE*`, generated tables); shared drivers are in `experiments/grant_kan/common/`, LaTeX generators in `experiments/grant_kan/paper_gen/`.
+
+**Setup.** The same venv as above (`requirements.txt`). The forecasting experiment T-ML-11 additionally needs the Time-Series-Library and TimeKAN at pinned commits with our patches, and the packages of `requirements-tslib.txt`:
+
+```bash
+.venv/bin/pip install -r requirements-tslib.txt   # T-ML-11 only (versions of the venv of the full run)
+bash tools/setup_tslib.sh                         # third_party/: TSLib @ 4e938a1, TimeKAN @ 3a7c366 + patches
+# offline / mirror: TSLIB_URL=<clone> TIMEKAN_URL=<clone> bash tools/setup_tslib.sh
+```
+
+`tools/setup_tslib.sh` applies `experiments/grant_kan/T-ML-11/patches/` (seed patch, `models/CalendarKAN.py` with its `run.py` arguments, progress logging; for TimeKAN the same seed rule and the last incomplete test batch kept — see `patches/README.md`). The datasets are not downloaded: put `ETTh1.csv` and `ETTm1.csv` into `third_party/Time-Series-Library/dataset/ETT-small/`.
+
+**Regenerating tables and figures from the stored raw data** (no training; about 12 s for everything):
+
+```bash
+.venv/bin/python tools/reproduce_paper.py --list              # paper item -> run, raw, provenance, analysis, generator
+.venv/bin/python tools/reproduce_paper.py --target T-ML-12c   # one experiment
+.venv/bin/python tools/reproduce_paper.py --target all        # all; --manuscript DIR also compares with DIR
+```
+
+`--target` reruns the analysis and the generator of an experiment on the committed raw data, writes into a temporary directory and compares every output with the stored copy; it never starts a full run (it prints the command). Outcomes (win / loss / equivalence / not established) are taken from the analysis JSON, never recomputed by a generator.
+
+| Exp. | Directory (`experiments/grant_kan/`) | Full run (script paths relative to `experiments/grant_kan/`; `tools/` is at the repository root) | Analysis → generator | In the paper |
+|---|---|---|---|---|
+| T-ML-3 | `T-ML-3/`, `T-ML-3-rest/` | `python T-ML-3/tml3_p6.py --mode pilot --ladder 1\|2\|3 --init random-scaled …`; `sh T-ML-3-rest/run_rest.sh` (set `PY` at its top) | `analyse_ladder.py raw/p6-pilot-L*-scaled.jsonl` → `raw/ladder-analysis.json` | structure of trained edges (admission of targets) |
+| T-ML-6 | `T-ML-6/` | `python T-ML-6/run_tml6_deriv.py --mode full --nproc 3`; supp.: `run_tml6_supp.py --mode supp` | `analyse_tml6.py` → `raw/analysis.json`, `tables/`; `gen_tml6_paper.py OUT` | derivatives with respect to the input (figure, supp. table) |
+| T-ML-8 | `T-ML-8/` | `python T-ML-8/run_tml8_ep_et.py --mode full`; controls: `--mode controls` | `analyse_tml8.py` (output root: env `PAPER_ML`) → `raw/analysis.json`, `tab_tml8.tex`, `fig_tml8.pdf` | space selected from data (EP/ET); spline family under one layer |
+| T-ML-11 | `T-ML-11/` | `bash tools/setup_tslib.sh`; `python T-ML-11/full_tml11.py --tag full --workers 3 --threads 2 --supp` | `analyse_tml11.py --mode full --tag full` (checks completeness first), `stats11.py` | calendar edges in long-term forecasting (ETTh1/ETTm1) |
+| T-ML-12 | `T-ML-12/` | `python T-ML-12/scripts/run_tml12.py --mode full --nproc 3 --region-errors` | `analyse_tml12_L.py --mode full --hypotheses` → `raw/L/full-analysis.json`; `paper_gen/gen_tml12.py` | parameters to a given accuracy (vs B-splines and global bases) |
+| T-ML-12L | `T-ML-12/` (same run) | — | `analyse_region12.py raw/L/full.jsonl --json OUT` → `raw/L/full-region12.json`; `paper_gen/gen_tml12L.py` → `tables/tml12L_{hl,local,sens}.tex` | error near kinks and peaks |
+| T-ML-12c | `T-ML-12c/` | `python T-ML-12c/time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30` (timing, plan `plan12c.py`; machine without other load) | `analyse12c.py` → `raw/analyse12c.json`; `paper_gen/gen_tml12c.py` → `tables/tml12c_cost.tex`, `tml12c_curves.{tex,pdf}` | evaluation cost at equal accuracy |
+| T-ML-13 | `T-ML-13/` | `bash T-ML-13/run_full.sh` (two queues; set `PY` and `PYTHONPATH` at its top) | `analyse_t13.py` → `raw/analysis_t13.json`; `make_tables_t13.py` → `tables/` | sequences of tasks without stored data |
+| E0, E4, E12 | `experiments/scripts/`, `experiments/raw/` | `run_E0.py`, `run_e4_tolerance.py`, `run_e4_tolerance_lower.py`, `run_e12_hetero.py`, `run_e12_scan_all_n.py` ([REPRODUCE.md](REPRODUCE.md)) | `make_tables*.py` | supplement (approximation ceiling, tolerance window); different generating functions on the edges |
+| E5, E5b, E8, E13–E16 | as E0 | as in the table above | as above | `<to be completed after the re-run on the current code>` |
+
+**Raw data and provenance.** Raw JSONL/JSON of every run are in `<id>/raw/` (T-ML-12: `raw/L/`). Every full run carries a provenance record, written at launch by `python tools/write_provenance.py --run-dir <dir> --cmd "<command>"`: `PROVENANCE.md`/`.json` (commit, branch, dirty flag, `git status`, sha256 of untracked code, package versions, platform, thread variables) and, for a dirty tree, `PROVENANCE.diff`. Files: `T-ML-6/PROVENANCE*.{md,diff}`, `T-ML-8/PROVENANCE.md`, `T-ML-11/raw/PROVENANCE-full.*`, `T-ML-12/PROVENANCE-*`, `T-ML-12c/raw/PROVENANCE*`, `T-ML-13/PROVENANCE-full.*`, `T-ML-3-rest/PROVENANCE.md`; older runs also keep `raw/*-meta.json`. Runs made before the tool existed carry reconstructed records (T-ML-6: diff recovered; T-ML-8: diff not recoverable). Planning estimates of CPU time (Apple silicon, 8 cores): T-ML-12 ≈ 185 h, T-ML-11 ≈ 110–130 h, T-ML-13 ≈ 22 h, T-ML-12c ≈ 5 h.
+
 ## Paper
 
 Two manuscripts in preparation (special minimal splines on KAN edges; quasi-interpolation parametrization of edge functions).
+
+ML paper (grant-kan): `<authors>`, *`<title of the ML paper>`*, Pattern Analysis and Applications, `<year>`, DOI `<...>`; archived release of this repository: `<Zenodo DOI>`.
 
 ## Citation
 

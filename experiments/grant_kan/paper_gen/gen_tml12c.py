@@ -97,6 +97,20 @@ def load_curves(path, threads=1, prec="f64", d_in=1):
     return out
 
 
+def kstar_map(crossover):
+    """K* per global base and the bases whose K* is only an upper bound.
+
+    Accepts the analyse12c.py schema (p4 m6: {d_in, dropped_K, bases: {b: {K_star, dropped_K_below,
+    K_star_is_upper_bound}}}) and the earlier flat schema {b: K}. Values are copied, never recomputed."""
+    if not crossover:
+        return {}, set()
+    if isinstance(crossover.get("bases"), dict):
+        bases = crossover["bases"]
+        return ({b: v.get("K_star") for b, v in bases.items()},
+                {b for b, v in bases.items() if v.get("K_star_is_upper_bound")})
+    return dict(crossover), set()
+
+
 def curves_figure(cv, kstar, path_pdf):
     import matplotlib
     matplotlib.use("Agg")
@@ -119,12 +133,15 @@ def curves_figure(cv, kstar, path_pdf):
     axes[0].set_ylabel("time per batch, ms")
     axes[1].legend(fontsize=6, loc="upper left")
     fig.tight_layout()
-    fig.savefig(path_pdf)
+    fig.savefig(path_pdf, metadata={"CreationDate": None})  # byte-stable on rerun
     plt.close(fig)
 
 
-def curves_tex(kstar):
-    ks = ", ".join(f"{G.METHOD_TEX.get(b, b)}: $K^*={k}$" for b, k in (kstar or {}).items() if k)
+def curves_tex(kstar, upper=()):
+    ks = ", ".join(f"{G.METHOD_TEX.get(b, b)}: $K^*" + (r"\le " if b in upper else "=") + f"{k}$"
+                   for b, k in (kstar or {}).items() if k)
+    if any(k and b in upper for b, k in (kstar or {}).items()):
+        ks += r"; $\le$: a smaller $K$ of the grid was not timed"
     none = [G.METHOD_TEX.get(b, b) for b, k in (kstar or {}).items() if not k]
     if ks and none:
         ks += "; no crossover on the measured grid for " + ", ".join(none)
@@ -152,8 +169,9 @@ def main(argv=None):
         cv = load_curves(a.times)
         if cv:
             os.makedirs(a.out, exist_ok=True)
-            curves_figure(cv, an.get("crossover"), os.path.join(a.out, "tml12c_curves.pdf"))
-            written.append(G.write(a.out, "tml12c_curves.tex", curves_tex(an.get("crossover")), __file__))
+            kstar, upper = kstar_map(an.get("crossover"))
+            curves_figure(cv, kstar, os.path.join(a.out, "tml12c_curves.pdf"))
+            written.append(G.write(a.out, "tml12c_curves.tex", curves_tex(kstar, upper), __file__))
     for w in written:
         print("wrote", w)
     return written
