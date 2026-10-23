@@ -293,7 +293,8 @@ class BasisConfig:
 
     Поля и ограничения — предусловия P1..P4 спецификации.
 
-      family     : 'B' | 'T' | 'H'  -- вариант порождающей G (D5).
+      family     : 'B' | 'T' | 'H' | 'EP' | 'ET'  -- вариант порождающей G (D5);
+                   EP/ET -- модуль generating_exp (ветка grant-kan).
       n          : число сеточных интервалов, n >= 3 (P1). Число базисных
                    функций равно n+2 (D3, следствие 2).
       a, b       : рабочий отрезок, по умолчанию [-1, 1] (A6).
@@ -322,11 +323,16 @@ class BasisConfig:
     eval_mode: str = "auto"
     trainable_shape: bool = False
     strict: bool = True
+    # EP = (1, e^{l1 t}, e^{l2 t}); ET = (1, e^{-mu t}cos gamma t, e^{-mu t}sin gamma t)
+    # (module generating_exp; grant-kan branch, paper M families).
+    l1: Optional[float] = None
+    l2: Optional[float] = None
+    mu: Optional[float] = None
 
     # ---- предусловия ----------------------------------------------------
     def __post_init__(self):
-        if self.family not in ("B", "T", "H"):
-            raise ValueError(f"family must be 'B'|'T'|'H', got {self.family!r}")
+        if self.family not in ("B", "T", "H", "EP", "ET"):
+            raise ValueError(f"family must be 'B'|'T'|'H'|'EP'|'ET', got {self.family!r}")
         if int(self.n) < 3:
             raise ValueError(f"P1 violated: n >= 3 required, got n={self.n}")
         if not (self.a < self.b):
@@ -339,7 +345,9 @@ class BasisConfig:
         if self.eval_mode not in ("dense", "sparse", "auto"):
             raise ValueError(f"eval_mode must be 'dense'|'sparse'|'auto', got {self.eval_mode!r}")
 
-        if self.family == "T":
+        if self.family in ("EP", "ET"):
+            self._check_exp_family()
+        elif self.family == "T":
             if self.gamma is None or not (self.gamma > 0):
                 raise ValueError("family='T' requires gamma > 0")
             if self.p is not None or self.q is not None:
@@ -354,6 +362,9 @@ class BasisConfig:
         else:  # 'B'
             if self.gamma is not None or self.p is not None or self.q is not None:
                 raise ValueError("family='B' has no shape parameters")
+        if self.family in ("B", "T", "H") and any(
+                v is not None for v in (self.l1, self.l2, self.mu)):
+            raise ValueError(f"family={self.family!r} does not take l1/l2/mu")
 
         # P3: связь семейства и стабилизации сдвигом (W-2, W-3).
         if self.strict and self.family == "H":
@@ -371,6 +382,26 @@ class BasisConfig:
                     "включённый сдвиг молча даёт ДРУГОЙ базис (режим отказа F3), "
                     "причём разбиение единицы всё равно проходит."
                 )
+
+    def _check_exp_family(self) -> None:
+        """Preconditions for EP / ET (shift-invariant spaces: shift=True required)."""
+        if self.p is not None or self.q is not None:
+            raise ValueError(f"family={self.family!r} does not take p/q")
+        if self.family == "EP":
+            if self.l1 is None or self.l2 is None:
+                raise ValueError("family='EP' requires l1 and l2")
+            if self.l1 == 0 or self.l2 == 0 or self.l1 == self.l2:
+                raise ValueError("family='EP' requires l1 != l2, both nonzero")
+            if self.gamma is not None or self.mu is not None:
+                raise ValueError("family='EP' does not take gamma/mu")
+        else:
+            if self.mu is None or self.gamma is None or not (self.gamma > 0):
+                raise ValueError("family='ET' requires mu and gamma > 0")
+            if self.l1 is not None or self.l2 is not None:
+                raise ValueError("family='ET' does not take l1/l2")
+        if self.strict and not self.shift:
+            raise ValueError(f"family={self.family!r}: shift=True is required "
+                             "(shift-invariant space; global coordinates lose accuracy)")
 
     # ---- производные величины ------------------------------------------
     @property
@@ -395,6 +426,10 @@ class BasisConfig:
             return self.gamma * self.h
         if self.family == "H":
             return self.q * self.h
+        if self.family == "EP":
+            return max(abs(self.l1), abs(self.l2)) * self.h
+        if self.family == "ET":
+            return (self.mu ** 2 + self.gamma ** 2) ** 0.5 * self.h
         return None
 
     def describe(self) -> str:
@@ -404,6 +439,10 @@ class BasisConfig:
             s += f"(gamma={self.gamma:g})"
         elif self.family == "H":
             s += f"(p={self.p:g},q={self.q:g})"
+        elif self.family == "EP":
+            s += f"(l1={self.l1:g},l2={self.l2:g})"
+        elif self.family == "ET":
+            s += f"(mu={self.mu:g},gamma={self.gamma:g})"
         return (f"{s} n={self.n} [{self.a:g},{self.b:g}] h={self.h:.6g} "
                 f"shift={self.shift} eval={self.eval_mode} dtype={self.dtype}")
 
@@ -426,6 +465,13 @@ def make_generating(cfg: BasisConfig) -> GeneratingFunction:
                                        trainable=cfg.trainable_shape)
     if cfg.family == "H":
         return HyperbolicGenerating(cfg.p, cfg.q, dtype=cfg.dtype,
+                                    trainable=cfg.trainable_shape)
+    if cfg.family in ("EP", "ET"):
+        from generating_exp import DampedTrigGenerating, ExponentialGenerating
+        if cfg.family == "EP":
+            return ExponentialGenerating(cfg.l1, cfg.l2, dtype=cfg.dtype,
+                                         trainable=cfg.trainable_shape)
+        return DampedTrigGenerating(cfg.mu, cfg.gamma, dtype=cfg.dtype,
                                     trainable=cfg.trainable_shape)
     raise ValueError(cfg.family)
 
