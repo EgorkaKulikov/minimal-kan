@@ -29,7 +29,7 @@ def count(method: str, cfg: Dict, widths: List[int], size: int, layernorm: bool 
     if method == "effkan":
         return E * (size + cfg["k"] + 1 + int(cfg["base"]))
     if method == "rbf":
-        ln = sum(2 * i for i in widths[:-1] if i > 2 and layernorm)  # FastKAN LayerNorm (affine)
+        ln = sum(2 * i for i in widths[:-1] if i > 2 and layernorm and cfg.get("ln", True))  # FastKAN LayerNorm (affine); r10 axis ln
         return E * (size + int(cfg["base"])) + ln
     if method == "cheb":
         return E * (size + 1)

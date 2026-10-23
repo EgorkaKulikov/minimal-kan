@@ -24,7 +24,7 @@ for arch, name in REP.items():
     d = train.make_data(name)
     for P in targets10.P_GRID[arch]:
         for m in methods.METHODS:
-            cfgs = [c for c in methods.grids()[m] if methods.budget_size(m, c, w, P)]
+            cfgs = [c for c in methods.grids(w)[m] if methods.budget_size(m, c, w, P)]
             if not cfgs:
                 out.append({"method": m, "arch": arch, "P": P, "ms_per_epoch": 0.0,
                             "note": "infeasible"})

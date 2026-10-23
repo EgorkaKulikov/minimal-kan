@@ -1,0 +1,407 @@
+{
+ "rule": "r11: damped vs T and admissible ET (NM1); e1 by gap_midpoint (NM2); MIN_REL_DIST 0.05",
+ "replaced": {
+  "e1": {
+   "base": [
+    1.2,
+    3.3
+   ],
+   "new": [
+    0.95,
+    3.525
+   ]
+  }
+ },
+ "targets": {
+  "p1": {
+   "phi_dist": Infinity,
+   "fourier_prox": Infinity,
+   "nearest": "",
+   "sig": [
+    [
+     "poly",
+     2
+    ]
+   ]
+  },
+  "p2": {
+   "phi_dist": Infinity,
+   "fourier_prox": Infinity,
+   "nearest": "",
+   "sig": [
+    [
+     "poly",
+     3
+    ]
+   ]
+  },
+  "p3": {
+   "phi_dist": Infinity,
+   "fourier_prox": Infinity,
+   "nearest": "",
+   "sig": []
+  },
+  "g_low": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": 0.003396916644891766,
+   "nearest": "('harm', 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "harm",
+     3.827
+    ]
+   ]
+  },
+  "g_mid": {
+   "phi_dist": 0.05559465165376498,
+   "fourier_prox": 0.006333567909922622,
+   "nearest": "('harm', 8.526) ~ {'family': 'T', 'gamma': 9.0}",
+   "sig": [
+    [
+     "harm",
+     8.526
+    ]
+   ]
+  },
+  "g_high": {
+   "phi_dist": 0.09090909090909093,
+   "fourier_prox": 0.05032467532467535,
+   "nearest": "('harm', 15.4) ~ {'family': 'T', 'gamma': 14.0}",
+   "sig": [
+    [
+     "harm",
+     15.4
+    ]
+   ]
+  },
+  "e1": {
+   "phi_dist": 0.052631578947368356,
+   "fourier_prox": Infinity,
+   "nearest": "('exp', -0.95) ~ {'family': 'H', 'kappa': 0.9}",
+   "sig": [
+    [
+     "exp",
+     -0.95
+    ],
+    [
+     "exp",
+     -3.525
+    ]
+   ]
+  },
+  "e2": {
+   "phi_dist": 0.05263157894736867,
+   "fourier_prox": Infinity,
+   "nearest": "('hyp', 2.28) ~ {'family': 'H', 'kappa': 2.4000000000000004}",
+   "sig": [
+    [
+     "hyp",
+     2.28
+    ]
+   ]
+  },
+  "e3": {
+   "phi_dist": 0.07692307692307682,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.1, 1.3) ~ {'family': 'T', 'gamma': 1.4}",
+   "sig": [
+    [
+     "damped",
+     1.1,
+     1.3
+    ]
+   ]
+  },
+  "c_hk_low": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": 0.003396916644891766,
+   "nearest": "('harm', 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "harm",
+     3.827
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_hp_low": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": 0.003396916644891766,
+   "nearest": "('harm', 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "harm",
+     3.827
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "c_dk_low": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     3.827
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_dp_low": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     3.827
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "c_hk_mid": {
+   "phi_dist": 0.05559465165376498,
+   "fourier_prox": 0.006333567909922622,
+   "nearest": "('harm', 8.526) ~ {'family': 'T', 'gamma': 9.0}",
+   "sig": [
+    [
+     "harm",
+     8.526
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_hp_mid": {
+   "phi_dist": 0.05559465165376498,
+   "fourier_prox": 0.006333567909922622,
+   "nearest": "('harm', 8.526) ~ {'family': 'T', 'gamma': 9.0}",
+   "sig": [
+    [
+     "harm",
+     8.526
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "c_dk_mid": {
+   "phi_dist": 0.05559465165376498,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 8.526) ~ {'family': 'T', 'gamma': 9.0}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     8.526
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_dp_mid": {
+   "phi_dist": 0.05559465165376498,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 8.526) ~ {'family': 'T', 'gamma': 9.0}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     8.526
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "c_hk_high": {
+   "phi_dist": 0.09090909090909093,
+   "fourier_prox": 0.05032467532467535,
+   "nearest": "('harm', 15.4) ~ {'family': 'T', 'gamma': 14.0}",
+   "sig": [
+    [
+     "harm",
+     15.4
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_hp_high": {
+   "phi_dist": 0.09090909090909093,
+   "fourier_prox": 0.05032467532467535,
+   "nearest": "('harm', 15.4) ~ {'family': 'T', 'gamma': 14.0}",
+   "sig": [
+    [
+     "harm",
+     15.4
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "c_dk_high": {
+   "phi_dist": 0.09090909090909093,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 15.4) ~ {'family': 'T', 'gamma': 14.0}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     15.4
+    ],
+    [
+     "kink",
+     0.3
+    ]
+   ]
+  },
+  "c_dp_high": {
+   "phi_dist": 0.09090909090909093,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 15.4) ~ {'family': 'T', 'gamma': 14.0}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     15.4
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "a1": {
+   "phi_dist": 0.05263157894736867,
+   "fourier_prox": 0.006333567909922622,
+   "nearest": "('hyp', 2.28) ~ {'family': 'H', 'kappa': 2.4000000000000004}",
+   "sig": [
+    [
+     "harm",
+     8.526
+    ],
+    [
+     "hyp",
+     2.28
+    ]
+   ]
+  },
+  "a2": {
+   "phi_dist": 0.052631578947368356,
+   "fourier_prox": 0.006333567909922622,
+   "nearest": "('exp', -0.95) ~ {'family': 'H', 'kappa': 0.9}",
+   "sig": [
+    [
+     "harm",
+     8.526
+    ],
+    [
+     "kink",
+     0.3
+    ],
+    [
+     "exp",
+     -0.95
+    ],
+    [
+     "exp",
+     -3.525
+    ]
+   ]
+  },
+  "a3": {
+   "phi_dist": 0.05827018552390903,
+   "fourier_prox": Infinity,
+   "nearest": "('damped', 1.0, 3.827) ~ {'family': 'T', 'gamma': 4.05}",
+   "sig": [
+    [
+     "damped",
+     1.0,
+     3.827
+    ],
+    [
+     "peak",
+     0.2,
+     0.1
+    ]
+   ]
+  },
+  "s1": {
+   "phi_dist": 0.05723905723905722,
+   "fourier_prox": 0.010101010101010185,
+   "nearest": "('harm', 2.9699999999999998) ~ {'family': 'T', 'gamma': 2.8}",
+   "sig": [
+    [
+     "harm",
+     2.9699999999999998
+    ]
+   ]
+  },
+  "s2": {
+   "phi_dist": 0.05263157894736824,
+   "fourier_prox": Infinity,
+   "nearest": "('hyp', 2.8499999999999996) ~ {'family': 'H', 'kappa': 2.7}",
+   "sig": [
+    [
+     "hyp",
+     2.8499999999999996
+    ]
+   ]
+  },
+  "k1": {
+   "phi_dist": 0.052631578947368356,
+   "fourier_prox": 0.01315789473684206,
+   "nearest": "('harm', 1.9) ~ {'family': 'T', 'gamma': 1.8}",
+   "sig": [
+    [
+     "harm",
+     1.9
+    ]
+   ]
+  },
+  "k2": {
+   "phi_dist": 0.06666666666666672,
+   "fourier_prox": Infinity,
+   "nearest": "('hyp', 1.5) ~ {'family': 'H', 'kappa': 1.4}",
+   "sig": [
+    [
+     "hyp",
+     1.5
+    ]
+   ]
+  }
+ }
+}

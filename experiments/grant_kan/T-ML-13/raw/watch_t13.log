@@ -1,0 +1,5 @@
+WATCH START Wed Oct 21 22:09:54 MSK 2026
+DONE FULL seen Thu Oct 22 17:43:22 MSK 2026
+{"H1": {"cheb": "loss", "fourier_per": "loss", "rbf": "win", "mlp": "win"}, "H1_lok": {"B": "not_established", "bspl3": "not_established"}, "H2": "loss", "missing": []}
+tables and figure written to tables
+ANALYSIS DONE Thu Oct 22 17:43:23 MSK 2026

@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from grant_bench import methods, train  # noqa: E402
+from grant_bench import methods, targets10, train  # noqa: E402
 
 RAW = os.path.join(HERE, "..", "raw")
 CELLS = [("a1", 100), ("comp2d_harm", 100)]
@@ -33,8 +33,8 @@ EPOCHS = [2000, 10000]
 
 def jobs():
     out = []
-    g = methods.grids()
     for name, P in CELLS:
+        g = methods.grids(targets10.ARCH[name])   # r11 (NM3)
         for m in methods.METHODS:
             for ci, cfg in enumerate(g[m]):
                 for s in SEEDS:
@@ -79,8 +79,8 @@ def run_pool(procs: int):
 def run_timings():
     os.makedirs(RAW, exist_ok=True)
     out = []
-    g = methods.grids()
     for name, P in CELLS:
+        g = methods.grids(targets10.ARCH[name])   # r11 (NM3)
         for m in methods.METHODS:
             j = {"method": m, "cfg": g[m][0], "cfg_id": 0, "target": name, "P": P,
                  "seed": 101, "epochs": [300], "lr": 1e-2, "phase": "timing", "threads": 1}
