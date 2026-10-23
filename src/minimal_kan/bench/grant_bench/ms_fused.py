@@ -14,7 +14,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 from .local_fused import local_fused
 

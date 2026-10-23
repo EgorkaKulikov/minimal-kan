@@ -25,11 +25,12 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e56 import (BASIS_GRID_MD, DEFAULT_TRAIN, MinimalSplineBasis,
                         TARGETS_MD, TrainConfig, basis_configs_md,
                         cubic_basis_for, fmt, joint_lsq_L1, make_model,
                         normalized, run_training, safe_ratio)
-from targets import TARGETS
+from minimal_kan.core.targets import TARGETS
 
 N = 10                      # умеренное n: при n>=40 Adam уходит от оптимума
 SEEDS = (1, 2, 3)

@@ -9,12 +9,11 @@ import numpy as np
 import pytest
 import torch
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from kan2 import grids  # noqa: E402
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.families import ExpPair, Hyp, TExp  # noqa: E402
-from kan2.generating import Trig  # noqa: E402
-from kan2.lsq import Reflected, evaluate, rel_linf, solve_linear_ode  # noqa: E402
+from minimal_kan.kan2 import grids  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.families import ExpPair, Hyp, TExp  # noqa: E402
+from minimal_kan.kan2.generating import Trig  # noqa: E402
+from minimal_kan.kan2.lsq import Reflected, evaluate, rel_linf, solve_linear_ode  # noqa: E402
 
 
 def _layer_u(eps):

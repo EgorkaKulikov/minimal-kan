@@ -14,7 +14,7 @@ import ec1_util as U                                     # noqa: E402
 from ex1_cells import cells  # noqa: E402
 import ex1_rbfw as X                                     # noqa: E402
 from run_ec1 import summarize, KIND, DLT                 # noqa: E402
-from kan2.competitors import GaussianRBFBasis as RBF     # noqa: E402
+from minimal_kan.kan2.competitors import GaussianRBFBasis as RBF     # noqa: E402
 RAW, REPO = _P.RAW, _P.REPO
 TG = ["f2:0.01", "f2:0.001", "ET:0.5,3", "ET:1,5", "EP:2,7", "TE:20", "es3b", "es3a:0.01", "es3c", "es3d"]
 SIDES = ("spec+0.05", "spec-0.05", "spec_hat", "spec_hat_n")

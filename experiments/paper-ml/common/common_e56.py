@@ -48,17 +48,14 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import torch
 from torch import Tensor
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis   # noqa: E402
-from targets import TARGETS, GAMMA_BASIS, KAPPA_BASIS              # noqa: E402
-from baseline_kan import BSplineBasis, BSplineKAN                  # noqa: E402
-from kan_model import MinimalSplineKAN                             # noqa: E402
-from init_schemes import InitConfig                                # noqa: E402
-from training import TrainConfig, make_dataset, train_model        # noqa: E402
-from gate import run_gate                                          # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis   # noqa: E402
+from minimal_kan.core.targets import TARGETS, GAMMA_BASIS, KAPPA_BASIS              # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineBasis, BSplineKAN                  # noqa: E402
+from minimal_kan.core.kan_model import MinimalSplineKAN                             # noqa: E402
+from minimal_kan.core.init_schemes import InitConfig                                # noqa: E402
+from minimal_kan.core.training import TrainConfig, make_dataset, train_model        # noqa: E402
+from minimal_kan.core.gate import run_gate                                          # noqa: E402
 
 __all__ = [
     "EPS_FLOOR", "GAMMA0", "KAPPA0", "safe_ratio", "fmt",

@@ -23,7 +23,6 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "src")))
 import gen_common as G  # noqa: E402
 
 LOCAL = ("B", "bspl3")
@@ -346,7 +345,7 @@ def main(argv=None):
             params_figure(cv, json.load(open(a.l_analysis)), os.path.join(a.out, "thesis_params.pdf"), a.synthetic)
             written.append(G.write(a.out, "thesis_params.tex", params_tex(), __file__))
     if rows and a.times:
-        from grant_bench import modeL12_cfg as C
+        from minimal_kan.bench.grant_bench import modeL12_cfg as C
         times = load_times(a.times)
         fwd = cost_points(rows, times, C.K_for_budget, a.cost_target, idx=1)
         fb = cost_points(rows, times, C.K_for_budget, a.cost_target, idx=2)

@@ -5,8 +5,8 @@ for T, H, EP, ET. Relative tolerances in double; not bitwise."""
 import pytest
 import torch
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
-from shape_derivative import dbasis_dshape, edge_dshape
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.shape_derivative import dbasis_dshape, edge_dshape
 
 F64 = torch.float64
 CASES = [("T", dict(gamma=2.3), "gamma"),

@@ -1,8 +1,7 @@
-import sys; sys.path.insert(0, "src")
 import torch
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
-from kan_layer import MinimalSplineKANLayer
-from lsq_fit import lsq_fit_edge
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer
+from minimal_kan.core.lsq_fit import lsq_fit_edge
 
 trig = BasisConfig(family="T", n=10, gamma=4.0)        # generator (1, sin 4t, cos 4t)
 hyp = BasisConfig(family="H", n=10, p=3.0, q=3.0)      # generator (1, sh 3t, ch 3t)

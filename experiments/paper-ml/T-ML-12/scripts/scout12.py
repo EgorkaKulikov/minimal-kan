@@ -3,7 +3,7 @@ Purpose: locate where the edges differ before the protocol P-grid is frozen. Not
 Usage: OMP_NUM_THREADS=1 PYTHONPATH=src python experiments/grant_kan/T-ML-12/scripts/scout12.py <target>
 """
 import json, os, sys, time
-from grant_bench import sweep12 as S, targets12 as T
+from minimal_kan.bench.grant_bench import sweep12 as S, targets12 as T
 target = sys.argv[1]
 is2d = T.get(target).dim == 2 if hasattr(T.get(target), "dim") else ("2d" in target)
 Ps = [9, 13, 17, 25, 33, 49, 65, 97] if not is2d else [13, 17, 25, 33, 49, 65, 97, 129]

@@ -242,7 +242,7 @@ def check_shape_differentiability(cfg, param: str = "gamma",
     Замечание: для H_{k,k} (p == q) варьируются ОБА параметра синхронно,
     иначе конфигурация нарушила бы предусловие P3 (легальность сдвига).
     """
-    from minimal_spline_basis import MinimalSplineBasis
+    from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
 
     def points(c):
         h = (c.b - c.a) / c.n

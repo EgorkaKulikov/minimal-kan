@@ -6,12 +6,11 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
-from kan2 import grids  # noqa: E402
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.families import ExpPair, ExpTrig, Hyp, TExp  # noqa: E402
-from kan2.generating import Poly, Trig  # noqa: E402
+from minimal_kan.kan2 import grids  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.families import ExpPair, ExpTrig, Hyp, TExp  # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig  # noqa: E402
 
 DT = torch.float64
 FAMS = {"B": lambda: Poly(), "T2": lambda: Trig(2.0), "H22": lambda: Hyp(2.0, 2.0),
@@ -141,8 +140,8 @@ def test_match_new_kan1(fam, n):
     """Arbiter -- mpmath (reference_mp): kan2 vs mp <= 1e-14 absolute (= 1e-15*max|omega|*10);
     kan2 vs the first-paper module src/minimal_spline_basis.py <= 5e-14 (its own error 1.3e-14 at H(2,2), n=20,
     tests/raw/mp-check-h22.txt)."""
-    import minimal_spline_basis as mk1
-    from kan2.reference_mp import basis_values
+    import minimal_kan.core.minimal_spline_basis as mk1
+    from minimal_kan.kan2.reference_mp import basis_values
     kw = {"T": {"gamma": 2.0}, "H": {"p": 2.0, "q": 2.0}}.get(fam, {})
     ref = mk1.MinimalSplineBasis(mk1.BasisConfig(family=fam, n=n, a=-1.0, b=1.0, **kw))
     gen = {"B": Poly(), "T": Trig(2.0), "H": Hyp(2.0, 2.0)}[fam]

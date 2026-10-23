@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 K2 = _P.REPO; sys.path[:0] = [str(_P.SCRIPTS), str(_P.SRC)]
 import ec1_common as EC                                   # noqa: E402
-from kan2 import lsq                                      # noqa: E402
-from kan2.competitors import GaussianRBFBasis as RBF      # noqa: E402
+from minimal_kan.kan2 import lsq                                      # noqa: E402
+from minimal_kan.kan2.competitors import GaussianRBFBasis as RBF      # noqa: E402
 if "--noisy" in sys.argv:  # A-47 N3, rule M3
     import ex1_forecast_m3  # noqa: F401
     sys.exit(0)

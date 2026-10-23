@@ -25,7 +25,7 @@ from typing import Dict, Optional, Tuple
 import numpy as np
 import torch
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 KINDS = ("ms", "bspl", "fourier", "cheb", "rbf")
 MS_FAMILIES = ("B", "T", "H", "EP", "ET")

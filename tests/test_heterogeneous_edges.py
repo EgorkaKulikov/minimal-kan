@@ -31,9 +31,9 @@ import pytest
 import torch
 from torch import Tensor
 
-from kan_layer import MinimalSplineKANLayer
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 DT = torch.float64
 A_LEFT, B_RIGHT = -1.0, 1.0

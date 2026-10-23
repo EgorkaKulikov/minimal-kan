@@ -11,8 +11,8 @@ K2 = _P.REPO; sys.path[:0] = [str(_P.SCRIPTS), str(_P.SRC)]
 import ec1_common as EC                                   # noqa: E402
 import ec1_dense as D                                     # noqa: E402
 from ex1_rbfw import VOFF                                 # noqa: E402
-from kan2 import lsq                                      # noqa: E402
-from kan2.competitors import GaussianRBFBasis as RBF      # noqa: E402
+from minimal_kan.kan2 import lsq                                      # noqa: E402
+from minimal_kan.kan2.competitors import GaussianRBFBasis as RBF      # noqa: E402
 OUT = _P.RAW / "probe/EX1-forecast-M3.txt"; L = []; P = L.append; T0 = time.time()
 LEV = sorted({int(4 * 64 ** (k / 15) + 1e-9) for k in range(16)}); CG = [.5, .75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16]
 TA, INF = ((1e-4, "E@0.0001"), (1e-6, "E@1e-06")), math.inf

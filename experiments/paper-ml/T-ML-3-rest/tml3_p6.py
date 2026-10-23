@@ -55,10 +55,10 @@ import gk_harness as H  # noqa: E402
 import gk_targets as T  # noqa: E402
 from gk_runner import run_jobs  # noqa: E402
 import run_tml3_edges as R3  # noqa: E402  (r3 measure D, edge_scores, TARGETS, FOREIGN)
-from minimal_spline_basis import BasisConfig  # noqa: E402
-from kan_layer import MinimalSplineKANLayer  # noqa: E402
-from competing_bases import StructuredKANLayer  # noqa: E402
-from baseline_kan import BSplineKANLayer  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig  # noqa: E402
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer  # noqa: E402
+from minimal_kan.core.competing_bases import StructuredKANLayer  # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineKANLayer  # noqa: E402
 
 F64 = torch.float64
 SIGMA_C = 0.3

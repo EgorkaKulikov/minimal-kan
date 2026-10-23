@@ -5,12 +5,11 @@ from pathlib import Path
 import numpy as np
 import torch
 ROOT = _P.REPO                                       # repository root
-sys.path.insert(0, str(ROOT / "src"))
-from kan2.basis import MinimalSplineBasis              # noqa: E402
-from kan2.generating import Poly, Trig                 # noqa: E402
-from kan2.families import TExp, ExpPair, Hyp, ExpTrig  # noqa: E402
-from kan2.competitors import CubicBSplineBasis, ChebyshevBasis  # noqa: E402
-from kan2 import grids, lsq                            # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis              # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig                 # noqa: E402
+from minimal_kan.kan2.families import TExp, ExpPair, Hyp, ExpTrig  # noqa: E402
+from minimal_kan.kan2.competitors import CubicBSplineBasis, ChebyshevBasis  # noqa: E402
+from minimal_kan.kan2 import grids, lsq                            # noqa: E402
 
 DT = torch.float64
 ADMISSIBLE = {"quarter": None, "node04": None, "mid": {"B", "CB3", "CHEB"}}  # DE-4

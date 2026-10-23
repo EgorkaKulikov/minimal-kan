@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from grant_bench import additive12 as A
-from grant_bench import edges12 as E
-from grant_bench import sweep12 as S
-from grant_bench import targets12 as T
+from minimal_kan.bench.grant_bench import additive12 as A
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import sweep12 as S
+from minimal_kan.bench.grant_bench import targets12 as T
 
 MS_CASES = [
     ({"family": "B"}, lambda x: 0.3 + x - 0.7 * x**2),

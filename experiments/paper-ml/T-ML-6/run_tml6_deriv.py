@@ -38,8 +38,8 @@ import torch  # noqa: E402
 import gk_harness as H  # noqa: E402
 import gk_targets as T  # noqa: E402
 from gk_runner import run_jobs  # noqa: E402
-from minimal_spline_basis import MinimalSplineBasis  # noqa: E402
-from shape_derivative import dbasis_dshape  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.shape_derivative import dbasis_dshape  # noqa: E402
 import tml6_mpref as MPR  # noqa: E402
 
 F64 = torch.float64
@@ -58,7 +58,7 @@ S_CASES = [("T", {"gamma": 3.0}, "gamma", 1.0, "gamma"),
 
 
 def _cfg(fam, n, kw, trainable=False):
-    from minimal_spline_basis import BasisConfig
+    from minimal_kan.core.minimal_spline_basis import BasisConfig
     k = dict(kw)
     if fam == "H":
         k["shift"] = True

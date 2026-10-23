@@ -35,8 +35,8 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from lsq_fit import lsq_fit_edge
-from minimal_spline_basis import MinimalSplineBasis
+from minimal_kan.core.lsq_fit import lsq_fit_edge
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
 
 # Канонические задачи на [0,1]
 CANON = [("f = 1", lambda t: torch.ones_like(t), 1.0),
@@ -170,7 +170,7 @@ def test_smoke_convergence_order_matched_family():
 
 def test_smoke_forward_pass_all_families_all_dims():
     """Прямой проход не падает и даёт конечные числа для всех family и d."""
-    from kan_model import MinimalSplineKAN
+    from minimal_kan.core.kan_model import MinimalSplineKAN
     for name, cfg in C.all_families(10):
         for widths in ([1, 1], [2, 3, 1], [4, 5, 5, 1]):
             m = MinimalSplineKAN(widths, cfg)
@@ -201,7 +201,7 @@ def test_smoke_targets_matched_pairs_reach_machine_precision():
     сопряжения областей, тихо превращающую диагональ матрицы в
     рассогласованную.
     """
-    from targets import TARGETS
+    from minimal_kan.core.targets import TARGETS
     n = 10
     checked = 0
     for tgt in TARGETS.values():
@@ -231,7 +231,7 @@ def test_smoke_targets_matched_pairs_reach_machine_precision():
 
 def test_smoke_mismatched_pairs_are_not_exact():
     """Контроль остроты: рассогласованные пары НЕ дают машинной точности."""
-    from targets import get_target
+    from minimal_kan.core.targets import get_target
     n = 10
     tgt = get_target("harm1d")
     res = lsq_fit_edge(C.cfg_B(n), lambda u: tgt(((u + 1) / 2).unsqueeze(-1)),

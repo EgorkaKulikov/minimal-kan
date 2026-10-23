@@ -129,7 +129,7 @@ def worker(job):
     data = H.make_data(tgt)
     widths = [tgt.d, 1]
     if kind == "RQ4" and job["variant"] == "TET":
-        from kan_model import MinimalSplineKAN
+        from minimal_kan.core.kan_model import MinimalSplineKAN
         cfgs = [[H.basis_config("T", job["n"], {"gamma": 3.0}),
                  H.basis_config("ET", job["n"], S_STAR["ET"])]]
         model = MinimalSplineKAN(widths, cfgs, use_base=False)

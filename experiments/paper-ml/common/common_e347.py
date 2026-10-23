@@ -22,19 +22,17 @@ import time
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src")
-sys.path.insert(0, os.path.abspath(_SRC))
 
 import torch  # noqa: E402
 from torch import Tensor  # noqa: E402
 
-from gate import run_gate  # noqa: E402
-from init_schemes import InitConfig  # noqa: E402
-from kan_model import MinimalSplineKAN  # noqa: E402
-from lsq_fit import lsq_fit_edge  # noqa: E402
-from minimal_spline_basis import BasisConfig, runtime_checks  # noqa: E402
-from targets import TARGETS, TargetFunction, get_target  # noqa: E402
-from training import (TrainConfig, environment_info, make_dataset,  # noqa: E402
+from minimal_kan.core.gate import run_gate  # noqa: E402
+from minimal_kan.core.init_schemes import InitConfig  # noqa: E402
+from minimal_kan.core.kan_model import MinimalSplineKAN  # noqa: E402
+from minimal_kan.core.lsq_fit import lsq_fit_edge  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, runtime_checks  # noqa: E402
+from minimal_kan.core.targets import TARGETS, TargetFunction, get_target  # noqa: E402
+from minimal_kan.core.training import (TrainConfig, environment_info, make_dataset,  # noqa: E402
                       train_model)
 
 __all__ = ["EPS_FLOOR", "normalize_target", "amplitude", "safe_ratio",

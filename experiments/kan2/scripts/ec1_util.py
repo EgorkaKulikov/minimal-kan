@@ -2,7 +2,7 @@
 (ml-16 + A-28 (a)), cell flag ill_cond, censoring, rate, forecast, repro stamp, p4 §6 helpers."""
 import json, math, subprocess, sys
 import numpy as np
-from kan2 import lsq
+from minimal_kan.kan2 import lsq
 
 
 def resid(B, tf, y):

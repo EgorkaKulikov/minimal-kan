@@ -6,8 +6,8 @@ grid only (min E_val; within TIE rel. -> smaller c); fit lsq.fit_edge (SVD, rcon
 import math, time
 import numpy as np
 import ec1_util as U
-from kan2 import lsq
-from kan2.competitors import GaussianRBFBasis as RBF
+from minimal_kan.kan2 import lsq
+from minimal_kan.kan2.competitors import GaussianRBFBasis as RBF
 VOFF = 100     # A-45 (M3): validation noise seed = VOFF + data seed
 CG, TIE, INF = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0), 1e-3, math.inf
 

@@ -29,7 +29,6 @@ import argparse, json, math, os, sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "src"))
 sys.path.insert(0, HERE)
 
 GLOBAL = ("cheb", "fourier", "fourier_per", "rbf")

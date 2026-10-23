@@ -22,12 +22,12 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from competing_bases import (ChebyshevEdgeBasis, FourierEdgeBasis,
+from minimal_kan.core.competing_bases import (ChebyshevEdgeBasis, FourierEdgeBasis,
                              SineEdgeBasis, StructuredKAN, StructuredKANLayer,
                              equalize_budget)
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
-from shape_estimation import (BoundedShape, ShapeRange, TrainableShapeKAN,
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.shape_estimation import (BoundedShape, ShapeRange, TrainableShapeKAN,
                               make_reparam_generating, two_stage_estimate,
                               verify_gradient_path)
 
@@ -206,7 +206,7 @@ def test_a2_no_branching_on_shape_value():
 
 def test_a2_gate_range_T_clean_H_marginal_band():
     """Ни одно достижимое значение не отвергается gate'ом."""
-    from gate import run_gate
+    from minimal_kan.core.gate import run_gate
     bad = []
     for n in (10, 20, 40):
         h = 2.0 / n
@@ -258,7 +258,7 @@ def test_a2_sigmoid_gradient_vanishes_at_edges_measured():
 
 def test_a2_edge_fraction_is_logged():
     """Доля шагов у границы логируется (`ShapeTrajectory.edge_fraction`)."""
-    from shape_estimation import ShapeTrajectory
+    from minimal_kan.core.shape_estimation import ShapeTrajectory
     tr = ShapeTrajectory()
     for i in range(10):
         tr.record(i, 2.0, 20.0, 0.99 if i < 7 else 0.1, 1e-3)
@@ -498,7 +498,7 @@ def test_two_stage_recovers_true_shape_parameter():
     сетке (тестовая не создаётся вовсе). Цель sin(4u) при n=10
     отвечает γh = 4*0.2 = 0.8.
     """
-    from lsq_fit import lsq_fit_edge
+    from minimal_kan.core.lsq_fit import lsq_fit_edge
     n = 10
     for true_gh, f in ((0.8, lambda u: torch.sin(4.0 * u)),
                        (1.2, lambda u: torch.sin(6.0 * u))):
@@ -514,7 +514,7 @@ def test_two_stage_recovers_true_shape_parameter():
 
 def test_two_stage_result_depends_on_data_not_on_answer():
     """Оценка следует ЗА ДАННЫМИ: разные цели -> разные γh*."""
-    from lsq_fit import lsq_fit_edge
+    from minimal_kan.core.lsq_fit import lsq_fit_edge
     vals = []
     for f in (lambda u: torch.sin(2.0 * u), lambda u: torch.sin(10.0 * u)):
         def fit_fn(cfg, _f=f):

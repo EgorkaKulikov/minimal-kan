@@ -30,16 +30,15 @@ from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "src"))
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 
-from grant_bench import modeL12 as ML          # noqa: E402
-from grant_bench import modeL12_cfg as C       # noqa: E402
-from grant_bench import targets12 as T         # noqa: E402
-from grant_bench import edges12_stable as ES    # noqa: E402  (p13: stable T/H frames)
-from grant_bench import region12 as RG          # noqa: E402  (T-ML-12L-p1: error away from the singularity)
+from minimal_kan.bench.grant_bench import modeL12 as ML          # noqa: E402
+from minimal_kan.bench.grant_bench import modeL12_cfg as C       # noqa: E402
+from minimal_kan.bench.grant_bench import targets12 as T         # noqa: E402
+from minimal_kan.bench.grant_bench import edges12_stable as ES    # noqa: E402  (p13: stable T/H frames)
+from minimal_kan.bench.grant_bench import region12 as RG          # noqa: E402  (T-ML-12L-p1: error away from the singularity)
 
 PILOT = ("c_hk_mid", "c_dp_mid", "g_mid", "p3", "a2")   # r12 (m5): a2 measures [2,1] at P >= 1536
 L1_CLASSES = ("polynomial", "harmonic", "exponential", "mixed", "additive")

@@ -2,9 +2,8 @@
 import math, sys, os
 import numpy as np
 import pytest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from grant_bench import edges12 as E, lattice12 as L, modeL12 as ML, modeL12_cfg as C, targets12 as T
-from grant_bench import methods
+from minimal_kan.bench.grant_bench import edges12 as E, lattice12 as L, modeL12 as ML, modeL12_cfg as C, targets12 as T
+from minimal_kan.bench.grant_bench import methods
 
 
 @pytest.mark.parametrize("delta", [0.0, 0.02, 0.3])

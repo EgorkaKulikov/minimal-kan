@@ -11,7 +11,6 @@ B (kan2 + independent numpy): w_k from library vs w_k=beta_k/(alpha_k+beta_k) (Q
 import sys, math
 from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
-sys.path.insert(0, str(R / 'src'))
 import numpy as np
 import sympy as sp
 OUT = open(R / 'experiments/raw/kan2/proofs/q1a_n_new.txt', 'w')
@@ -61,8 +60,8 @@ for nm, (D0, W0) in D0s.items():
 
 # ---------------- B: numeric ----------------
 import torch
-from kan2.basis import MinimalSplineBasis
-from kan2.families import ExpPair, TExp, ExpTrig
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.families import ExpPair, TExp, ExpTrig
 DT = torch.float64
 
 

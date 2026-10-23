@@ -25,10 +25,9 @@ from typing import Dict, List
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
-from kan_model import MinimalSplineKAN                            # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.kan_model import MinimalSplineKAN                            # noqa: E402
 
 DT = torch.float64
 RAW = ROOT / "experiments" / "raw"

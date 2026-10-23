@@ -25,8 +25,8 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from gate import run_gate
-from minimal_spline_basis import (BasisConfig, HyperbolicGenerating,
+from minimal_kan.core.gate import run_gate
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, HyperbolicGenerating,
                                   MinimalSplineBasis, TrigonometricGenerating,
                                   make_generating)
 

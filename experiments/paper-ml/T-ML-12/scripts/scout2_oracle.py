@@ -5,7 +5,7 @@ import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scout2_run as S
-from grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import edges12 as E
 
 names = sys.argv[1:]
 out = {}

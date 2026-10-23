@@ -73,8 +73,8 @@ from typing import Callable, Dict, List, Optional
 import torch
 from torch import Tensor
 
-from gate import GateReport, run_gate
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.gate import GateReport, run_gate
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 __all__ = ["LsqResult", "lsq_fit_edge", "lsq_sweep"]
 

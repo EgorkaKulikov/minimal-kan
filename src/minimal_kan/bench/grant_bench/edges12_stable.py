@@ -11,8 +11,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from generating_local import make_generating_stable
-from minimal_spline_basis import MinimalSplineBasis
+from minimal_kan.core.generating_local import make_generating_stable
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
 
 from . import edges12 as _E
 from .edges12 import EdgeSpec, feasible_K, min_K, ms_config, spec, with_K  # noqa: F401  (re-export)

@@ -8,9 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import es24_common as E                                  # noqa: E402  ES2 targets, A-21
 import es_common as C                                    # noqa: E402
 from es_exact import es1_exact, problem                  # noqa: E402
-from kan2 import competitors as K, grids, lsq            # noqa: E402,F401
-from kan2.basis import MinimalSplineBasis as MSB         # noqa: E402
-from kan2.families import TExp                           # noqa: E402
+from minimal_kan.kan2 import competitors as K, grids, lsq            # noqa: E402,F401
+from minimal_kan.kan2.basis import MinimalSplineBasis as MSB         # noqa: E402
+from minimal_kan.kan2.families import TExp                           # noqa: E402
 
 FOU = next(getattr(K, n) for n in dir(K) if n.startswith("Fourier"))
 NMAX, AUX = 256, (64, 128)        # AUX: C, p for forced_unreached (p4 §5); not in N_tol

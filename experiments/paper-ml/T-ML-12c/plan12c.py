@@ -19,7 +19,7 @@ CELL_MAP = {"phi_hat": [], "bspl3": ["bspl3_s"], "cheb": ["cheb_loop", "cheb_vec
 
 
 def cells(stub):
-    from grant_bench import targets12 as T
+    from minimal_kan.bench.grant_bench import targets12 as T
     res = json.load(open(os.path.join(L_DIR, "pilot-analysis.json" if stub else "full-analysis.json")))
     out = []
     prefixes = (PREFIX, "cond2|") if stub else (PREFIX,)   # pre-r11 pilot used 'cond2|' (stub only)
@@ -30,7 +30,7 @@ def cells(stub):
         dim = T.get(t).dim
         node = c.get("node")
         if node is None and stub and c.get("median") is not None and math.isfinite(c["median"]):
-            from grant_bench.modeL12 import node_at_or_above   # pre-r11 pilot has no 'node' (stub only)
+            from minimal_kan.bench.grant_bench.modeL12 import node_at_or_above   # pre-r11 pilot has no 'node' (stub only)
             node = node_at_or_above(c["median"], dim)
         if node is None:
             continue
@@ -53,13 +53,13 @@ def families(stub):
 
 def k_per_edge(method, P, dim):
     """Columns per edge at the parameter budget P, exactly as T-ML-12 (modeL12_cfg.K_for_budget)."""
-    from grant_bench import modeL12_cfg as C
+    from minimal_kan.bench.grant_bench import modeL12_cfg as C
     return C.K_for_budget(method, P, dim)
 
 
 def plan(stub, curve_Ks=None):
     import compute12c as CC
-    from grant_bench import modeL12 as ML
+    from minimal_kan.bench.grant_bench import modeL12 as ML
     fams = families(stub)
     need = defaultdict(set)                      # (K per edge, d_in) -> {(method, family, shape)}
     for c in cells(stub):
@@ -105,7 +105,7 @@ def plan_p3(stub, curve_Ks=None):
     Layers are tuples (method, family, shape, K).
     """
     import compute12c as CC
-    from grant_bench import modeL12 as ML
+    from minimal_kan.bench.grant_bench import modeL12 as ML
     fams = families(stub)
     by = {(c["target"], c["method"], c["eps"]): c for c in cells(stub)}
     keys = sorted({(t, e) for (t, m, e) in by})
@@ -146,7 +146,6 @@ def plan_p3(stub, curve_Ks=None):
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "src"))
     bl = plan_p3("--stub" in sys.argv)
     nc = sum(1 for b in bl if b["kind"] == "cell")
     print(len(bl), "blocks per mode (p3:", nc, "cell,", len(bl) - nc, "curve);",

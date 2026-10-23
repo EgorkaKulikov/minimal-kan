@@ -49,14 +49,15 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import torch
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e347 import (GAMMA_BASIS, KAPPA_BASIS, Tee, machine_info,
                          median_iqr, normalize_target)
-from competing_bases import StructuredKAN, equalize_budget
-from lsq_fit import lsq_fit_edge
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis, runtime_checks
-from targets import get_target
-from training import TrainConfig, make_dataset
+from minimal_kan.core.competing_bases import StructuredKAN, equalize_budget
+from minimal_kan.core.lsq_fit import lsq_fit_edge
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis, runtime_checks
+from minimal_kan.core.targets import get_target
+from minimal_kan.core.training import TrainConfig, make_dataset
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.abspath(os.path.join(HERE, "..", "raw"))

@@ -10,12 +10,11 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent            # experiments/scripts/kan2
 REPO = SCRIPTS.parents[2]                             # repository root
-SRC = REPO / "src"                                    # src/kan2 + flat first-paper modules
 RAW = REPO / "experiments" / "raw" / "kan2"           # raw results of the kan2 experiments
 TABLES = REPO / "experiments" / "tables" / "kan2"
 PLANS = REPO / "docs" / "kan2" / "plans"              # frozen experiment plans
 STAMP = REPO / "tools" / "repro_stamp.py"             # reproducibility stamp
 
-for _p in (str(SRC), str(SCRIPTS)):
+for _p in (str(SCRIPTS),):
     if _p not in sys.path:
         sys.path.insert(0, _p)

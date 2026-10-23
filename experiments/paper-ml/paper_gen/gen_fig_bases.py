@@ -22,14 +22,13 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "src")))
 sys.path.insert(0, HERE)
 
 import torch  # noqa: E402
 
 import gen_common as G  # noqa: E402
-from generating_local import make_generating_stable  # noqa: E402
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.generating_local import make_generating_stable  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
 
 A, B_, N, J = 0.0, 8.0, 8, 3          # grid [0, 8], h = 1; profile of omega_3 (support [3, 6] in [a, b])
 NTAU = 240

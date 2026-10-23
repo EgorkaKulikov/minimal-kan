@@ -32,13 +32,10 @@ import torch
 from torch import Tensor
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_SRC = os.path.abspath(os.path.join(_HERE, "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from gate import run_gate                       # noqa: E402
-from kan_layer import MinimalSplineKANLayer     # noqa: E402
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.gate import run_gate                       # noqa: E402
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer     # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
 
 DT = torch.float64
 A_LEFT, B_RIGHT = -1.0, 1.0

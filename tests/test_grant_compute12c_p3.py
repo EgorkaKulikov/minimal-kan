@@ -6,7 +6,6 @@ import sys
 import torch
 
 HERE = os.path.dirname(__file__)
-sys.path.insert(0, os.path.join(HERE, "..", "src"))
 EXP = os.path.join(HERE, "..", "experiments", "grant_kan", "T-ML-12c")
 sys.path.insert(0, EXP)
 

@@ -25,8 +25,7 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "src")))
-from grant_bench import stats as ST            # noqa: E402
+from minimal_kan.bench.grant_bench import stats as ST            # noqa: E402
 
 GLOBAL = ("cheb", "fourier", "fourier_per", "rbf")
 LOCAL = ("B", "bspl3")

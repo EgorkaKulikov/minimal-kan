@@ -6,11 +6,10 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.generating import Poly, Trig  # noqa: E402
-from kan2.layers import KAN2, EdgeSpec, KANLayer2  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig  # noqa: E402
+from minimal_kan.kan2.layers import KAN2, EdgeSpec, KANLayer2  # noqa: E402
 
 DT = torch.float64
 GB, GT = Poly(), Trig(2.0)

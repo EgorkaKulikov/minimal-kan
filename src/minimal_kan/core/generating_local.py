@@ -32,7 +32,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from minimal_spline_basis import BasisConfig, GeneratingFunction, make_generating
+from minimal_kan.core.minimal_spline_basis import BasisConfig, GeneratingFunction, make_generating
 
 __all__ = ["LocalTrigGenerating", "LocalHypGenerating", "make_generating_stable"]
 

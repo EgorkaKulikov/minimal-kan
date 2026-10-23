@@ -19,7 +19,7 @@ import numpy as np
 import torch
 
 import conftest  # noqa: F401  (гарантирует sys.path)
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 __all__ = ["BasisConfig", "MinimalSplineBasis"]
 

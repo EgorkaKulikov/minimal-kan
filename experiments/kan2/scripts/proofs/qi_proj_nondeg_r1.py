@@ -5,7 +5,6 @@ d, D_i, G_k for B; zero of W for H_{p,q}, |p|>|q|; T_gamma = P*ET(0,gamma) gives
 Out: experiments/raw/kan2/proofs/qi_proj_nondeg_r1.txt"""
 import sys, os, math, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4))  # repository root
-sys.path.insert(0, os.path.join(ROOT, "src"))
 import numpy as np, sympy as sp, mpmath as mp
 OUT = []; T0 = time.time()
 def P(*a):
@@ -30,9 +29,9 @@ P("[B] d(s)=phi x phi' :", list(phi(t).cross(dphi(t))), "| D_i=(d_i x d_i+1)_0 =
   "| G =", sp.factor(sp.Matrix.hstack(dB(x0), dB(x1), dB(x2)).T.det()))
 import torch
 torch.set_default_dtype(torch.float64)
-from kan2.basis import MinimalSplineBasis
-from kan2.generating import Poly, Trig
-from kan2.families import ExpPair, TExp, ExpTrig
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.generating import Poly, Trig
+from minimal_kan.kan2.families import ExpPair, TExp, ExpTrig
 def tau_of(x):
     xb = 0.5*(x[:-1]+x[1:]); return torch.cat([torch.stack([x[:-1], xb], 1).reshape(-1), x[-1:]])
 def grid(sd):

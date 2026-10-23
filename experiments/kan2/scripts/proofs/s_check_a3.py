@@ -1,11 +1,11 @@
 """S-a, часть 3: (i) порядок 1 у TE в S3-a -- от коллокации или от пространства; (ii) S2-a скан. Draft."""
 import sys, math, numpy as np
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[4] / 'src')); sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 import torch
-from kan2.basis import MinimalSplineBasis as MSB
-from kan2.families import TExp, ExpTrig, ExpPair
-from kan2.grids import uniform
-from kan2.lsq import Reflected, solve_linear_ode, evaluate, fit_edge
+from minimal_kan.kan2.basis import MinimalSplineBasis as MSB
+from minimal_kan.kan2.families import TExp, ExpTrig, ExpPair
+from minimal_kan.kan2.grids import uniform
+from minimal_kan.kan2.lsq import Reflected, solve_linear_ode, evaluate, fit_edge
 pi = math.pi
 
 

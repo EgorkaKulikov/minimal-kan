@@ -5,10 +5,10 @@ import math
 import numpy as np
 import pytest
 
-from grant_bench import lattice12 as L
-from grant_bench import modeL12 as ML
-from grant_bench import modeL12_cfg as C
-from grant_bench import peps12 as PE
+from minimal_kan.bench.grant_bench import lattice12 as L
+from minimal_kan.bench.grant_bench import modeL12 as ML
+from minimal_kan.bench.grant_bench import modeL12_cfg as C
+from minimal_kan.bench.grant_bench import peps12 as PE
 
 ALL = list(C.METHODS) + list(C.OPTIONAL)
 

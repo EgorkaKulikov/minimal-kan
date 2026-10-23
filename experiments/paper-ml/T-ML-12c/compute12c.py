@@ -83,10 +83,10 @@ class ChebVecLayer(nn.Module):
 
 def make(method: str, K: int, d_in: int, dtype, family: Optional[str] = None,
          shape: Optional[Dict[str, float]] = None) -> nn.Module:
-    from minimal_spline_basis import BasisConfig
-    from grant_bench import edges_own as eo
-    from grant_bench.ms_fused import MSFusedLayer
-    from grant_bench.sparse_bspline import SparseBSplineLayer
+    from minimal_kan.core.minimal_spline_basis import BasisConfig
+    from minimal_kan.bench.grant_bench import edges_own as eo
+    from minimal_kan.bench.grant_bench.ms_fused import MSFusedLayer
+    from minimal_kan.bench.grant_bench.sparse_bspline import SparseBSplineLayer
     if method in ("phi_hat", "phi_hat_lib"):
         fam = family or "T"
         kw = dict(DEFAULT_SHAPE[fam] if shape is None else shape)
@@ -96,7 +96,7 @@ def make(method: str, K: int, d_in: int, dtype, family: Optional[str] = None,
         if method == "phi_hat":
             # basis evaluated in float64 (library precondition); coefficients in the mode's precision
             return MSFusedLayer(d_in, 1, BasisConfig(fam, n=n, **kw)).to(dtype)
-        from kan_layer import MinimalSplineKANLayer
+        from minimal_kan.core.kan_layer import MinimalSplineKANLayer
         lay = MinimalSplineKANLayer(d_in, 1, BasisConfig(fam, n=n, eval_mode="sparse", **kw),
                                     use_base=False)
         return lay

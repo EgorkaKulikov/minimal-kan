@@ -8,7 +8,7 @@ import mpmath as mp
 import pytest
 import torch
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 F64 = torch.float64
 CASES = [("EP", dict(l1=-2.0, l2=1.5)), ("EP", dict(l1=0.7, l2=3.0)),

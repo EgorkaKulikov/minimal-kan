@@ -16,13 +16,13 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from gate import GateRejected, GateThresholds, run_gate
-from kan_layer import MinimalSplineKANLayer
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
+from minimal_kan.core.gate import GateRejected, GateThresholds, run_gate
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
                                   make_generating)
-from targets import get_target
-from training import TrainConfig, make_dataset, train_model
+from minimal_kan.core.targets import get_target
+from minimal_kan.core.training import TrainConfig, make_dataset, train_model
 
 
 # ======================================================================

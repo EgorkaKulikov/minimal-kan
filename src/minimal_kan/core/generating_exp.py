@@ -34,7 +34,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from minimal_spline_basis import GeneratingFunction
+from minimal_kan.core.minimal_spline_basis import GeneratingFunction
 
 __all__ = ["ExponentialGenerating", "DampedTrigGenerating"]
 

@@ -23,14 +23,12 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e810 import (A, B, EPS_FLOOR, design_of, fmt, log, log_open,   # noqa: E402
                          lsq_ceiling, make_target, safe_ratio)
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
-from minimal_spline_basis import BasisConfig                              # noqa: E402
-from shape_estimation import ShapeRange, BoundedShape                     # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig                              # noqa: E402
+from minimal_kan.core.shape_estimation import ShapeRange, BoundedShape                     # noqa: E402
 
 RAW = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "raw"))
 OUT_TXT = os.path.join(RAW, "E810-fixups.txt")
@@ -77,9 +75,9 @@ spec = importlib.util.spec_from_file_location(
     "e10", os.path.join(os.path.dirname(__file__), "run_e10_anomaly.py"))
 # переиспользовать модуль нельзя (он исполняет прогон), поэтому дублируем
 # минимально необходимое ниже.
-from kan_model import MinimalSplineKAN                                    # noqa: E402
-from training import TrainConfig, make_dataset                            # noqa: E402
-from minimal_spline_basis import MinimalSplineBasis                       # noqa: E402
+from minimal_kan.core.kan_model import MinimalSplineKAN                                    # noqa: E402
+from minimal_kan.core.training import TrainConfig, make_dataset                            # noqa: E402
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis                       # noqa: E402
 
 GAMMA_X, N = 8.0, 10
 CFG_T = BasisConfig("T", N, a=A, b=B, gamma=GAMMA_X / 2)

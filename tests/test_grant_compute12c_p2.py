@@ -8,15 +8,14 @@ import pytest
 import torch
 
 HERE = os.path.dirname(__file__)
-sys.path.insert(0, os.path.join(HERE, "..", "src"))
 EXP = os.path.join(HERE, "..", "experiments", "grant_kan", "T-ML-12c")
 sys.path.insert(0, EXP)
 
 import compute12c as CC  # noqa: E402
 import analyse12c as AN  # noqa: E402
 import plan12c as PL  # noqa: E402
-from grant_bench.local_fused import local_fused  # noqa: E402
-from grant_bench.sparse_bspline import SparseBSplineLayer  # noqa: E402
+from minimal_kan.bench.grant_bench.local_fused import local_fused  # noqa: E402
+from minimal_kan.bench.grant_bench.sparse_bspline import SparseBSplineLayer  # noqa: E402
 
 DT = torch.float64
 
@@ -44,7 +43,7 @@ def test_inference_path_skips_derivatives():
 
 
 def test_cheb_vec_equals_loop():
-    from grant_bench import edges_own as eo
+    from minimal_kan.bench.grant_bench import edges_own as eo
     torch.manual_seed(0)
     for deg in (1, 7, 63):
         a = eo.ChebLayer(2, 1, deg, 1.0, True, 1.0)

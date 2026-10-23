@@ -96,10 +96,10 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from gate import run_gate
-from init_schemes import InitConfig
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import (BasisConfig, GeneratingFunction,
+from minimal_kan.core.gate import run_gate
+from minimal_kan.core.init_schemes import InitConfig
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, GeneratingFunction,
                                   MinimalSplineBasis)
 
 __all__ = ["ShapeRange", "BoundedShape", "ReparamTrigGenerating",

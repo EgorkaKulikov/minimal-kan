@@ -26,13 +26,10 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import torch
 from torch import Tensor
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
-from targets import TARGETS, GAMMA_BASIS, KAPPA_BASIS             # noqa: E402
-from baseline_kan import BSplineBasis                             # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.targets import TARGETS, GAMMA_BASIS, KAPPA_BASIS             # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineBasis                             # noqa: E402
 
 __all__ = ["NormalizedTarget", "edge_fn", "normalized", "BASIS_GRID",
            "basis_configs", "lsq_generic", "safe_ratio", "EPS_FLOOR",

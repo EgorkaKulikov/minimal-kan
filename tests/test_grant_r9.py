@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 import torch
 
-from grant_bench import edges12 as E
-from grant_bench import lattice12 as L
-from grant_bench import targets12 as T
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import lattice12 as L
+from minimal_kan.bench.grant_bench import targets12 as T
 
 torch.set_default_dtype(torch.float64)
 
@@ -66,7 +66,7 @@ def test_bspl3_equals_pykan(num):
 
 @pytest.mark.parametrize("deg", [4, 11])
 def test_cheb_equals_mode_a_layer(deg):
-    from grant_bench.edges_own import ChebLayer
+    from minimal_kan.bench.grant_bench.edges_own import ChebLayer
     lay = ChebLayer(1, 1, deg, a=1.0, use_tanh=False)
     t = np.linspace(-1, 1, 401)
     lib = lay.feats(torch.as_tensor(t)[:, None])[:, 0, :].detach().numpy()
@@ -79,7 +79,7 @@ def test_fourier_span_equals_mode_a_layer(J, w0):
     """Mode-L Fourier columns (with constant) span the Fourier-KAN layer columns (+ bias) to 1e-12.
 
     Mode L uses cos/sin(j w0 (t + 1)); mode A cos/sin(j w0 t): the same span (phase shift)."""
-    from grant_bench.edges_own import FourierLayer
+    from minimal_kan.bench.grant_bench.edges_own import FourierLayer
     lay = FourierLayer(1, 1, J, w0=w0)
     t = np.linspace(-1, 1, 501)
     lib = lay.feats(torch.as_tensor(t)[:, None])[:, 0, :].detach().numpy()
@@ -90,7 +90,7 @@ def test_fourier_span_equals_mode_a_layer(J, w0):
 
 @pytest.mark.parametrize("m,wr", [(6, 1.0), (10, 0.5)])
 def test_rbf_equals_mode_a_layer(m, wr):
-    from grant_bench.edges_own import RBFLayer
+    from minimal_kan.bench.grant_bench.edges_own import RBFLayer
     lay = RBFLayer(1, 1, m, width_ratio=wr, centers=(-1.0, 1.0), base=False)
     t = np.linspace(-1, 1, 401)
     lib = lay.feats(torch.as_tensor(t)[:, None])[:, 0, :].detach().numpy()

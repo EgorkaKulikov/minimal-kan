@@ -39,9 +39,9 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from init_schemes import InitConfig
-from kan_layer import BasisSpec, MinimalSplineKANLayer
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.init_schemes import InitConfig
+from minimal_kan.core.kan_layer import BasisSpec, MinimalSplineKANLayer
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 __all__ = ["MinimalSplineKAN"]
 

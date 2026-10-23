@@ -18,9 +18,9 @@ from typing import Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
 
-from grant_bench import additive12 as A
-from grant_bench import edges12 as E
-from grant_bench import targets12 as T
+from minimal_kan.bench.grant_bench import additive12 as A
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import targets12 as T
 
 LAM_H_MAX = 2.0   # region |lambda| h <= 2 of the protocols
 

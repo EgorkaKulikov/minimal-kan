@@ -14,10 +14,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from grant_bench import edges12 as E
-from grant_bench import modeL12_cfg as C
-from minimal_spline_basis import MinimalSplineBasis
-from generating_local import make_generating_stable  # p3 amendment (b2): stable T/H frames, c777ff5
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import modeL12_cfg as C
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
+from minimal_kan.core.generating_local import make_generating_stable  # p3 amendment (b2): stable T/H frames, c777ff5
 
 DT = torch.float64
 TASKS: Tuple[Tuple[float, float], ...] = ((-1.0, -0.5), (-0.5, 0.0), (0.0, 0.5), (0.5, 1.0))
@@ -35,7 +35,7 @@ NOMINAL = (6.0, 12.0, 18.0)
 
 # ----------------------------------------------------------------------------- targets
 def lattice_gammas() -> List[float]:
-    from grant_bench import lattice12 as L
+    from minimal_kan.bench.grant_bench import lattice12 as L
     out = []
     for c in L.phi_lattice():
         if c["family"] == "T":

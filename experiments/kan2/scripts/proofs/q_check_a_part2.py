@@ -1,6 +1,6 @@
 """Q-a quick checks, part 2 (called from q_check_a.py; status draft)."""
 import torch
-from kan2.qi import make_qi
+from minimal_kan.kan2.qi import make_qi
 DT = torch.float64
 
 

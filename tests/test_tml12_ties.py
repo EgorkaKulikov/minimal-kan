@@ -10,7 +10,6 @@ import os
 import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-sys.path.insert(0, os.path.join(ROOT, "src"))
 SCRIPT = os.path.join(ROOT, "experiments", "grant_kan", "T-ML-12", "scripts", "analyse_tml12_L.py")
 
 

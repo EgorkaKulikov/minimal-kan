@@ -5,7 +5,6 @@ import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_p
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(_P.SRC))
 import ex_sum_lib as SL                                    # noqa: E402
 import ex1_cells as XC                                    # noqa: E402  A-47 n1
 

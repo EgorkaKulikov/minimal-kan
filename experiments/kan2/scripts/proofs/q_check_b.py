@@ -5,13 +5,12 @@ Run from project root: python3 experiments/scripts/kan2/proofs/q_check_b.py
 import sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
-sys.path.insert(0, str(R / 'src'))
 import torch
-from kan2 import grids
-from kan2.basis import MinimalSplineBasis
-from kan2.families import Hyp
-from kan2.generating import Poly, Trig
-from kan2.qi import make_qi
+from minimal_kan.kan2 import grids
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.families import Hyp
+from minimal_kan.kan2.generating import Poly, Trig
+from minimal_kan.kan2.qi import make_qi
 torch.set_default_dtype(torch.float64)
 OUT = open(R / 'experiments/raw/kan2/proofs/q_check_b.txt', 'w')
 FAM = {'B': Poly, 'T2': lambda: Trig(2.0), 'H22': lambda: Hyp(2.0, 2.0)}

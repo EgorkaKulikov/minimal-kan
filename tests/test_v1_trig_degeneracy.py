@@ -29,8 +29,8 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from gate import run_gate
-from minimal_spline_basis import make_generating
+from minimal_kan.core.gate import run_gate
+from minimal_kan.core.minimal_spline_basis import make_generating
 
 N = 20
 CASES = [("pi/2", 0.5), ("pi", 1.0), ("3pi/2", 1.5), ("2pi", 2.0),

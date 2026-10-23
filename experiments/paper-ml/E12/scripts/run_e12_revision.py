@@ -29,12 +29,12 @@ from typing import Dict, List, Tuple
 import torch
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_SRC = os.path.abspath(os.path.join(_HERE, "..", "..", "src"))
-for p in (_SRC, _HERE):
+for p in (_HERE,):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from minimal_spline_basis import MinimalSplineBasis            # noqa: E402
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis            # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 import run_e12_hetero as E                                     # noqa: E402
 
 
@@ -86,7 +86,7 @@ def main() -> None:
     emit("cond УБЫВАЕТ с n (2.1e15 -> 2.4e12), а ошибка РАСТЁТ -- знаки противоположны.")
     emit("Проверяем другую: точность воспроизведения САМОГО базиса (метрика gate")
     emit("repro_err: max_i max_t |sum_j [a_j^N]_i omega_j(t) - [phi(t)]_i|).")
-    from gate import run_gate
+    from minimal_kan.core.gate import run_gate
     emit(f"{'n':>5} {'hetero':>12} {'repro T_2':>12} {'repro H_2':>12} "
          f"{'hetero/max(repro)':>18}")
     cause: Dict[str, object] = {}

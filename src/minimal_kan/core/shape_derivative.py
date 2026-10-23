@@ -30,7 +30,7 @@ from typing import Optional
 import torch
 from torch import Tensor
 
-from minimal_spline_basis import MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
 
 __all__ = ["dphi_ds", "dbasis_dshape", "dbasis_dshape_sparse", "edge_dshape"]
 

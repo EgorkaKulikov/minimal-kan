@@ -18,11 +18,13 @@ from __future__ import annotations
 import json
 import os
 
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e347 import GAMMA_BASIS, edge_target, normalize_target
-from gate import run_gate
-from lsq_fit import lsq_fit_edge
-from minimal_spline_basis import BasisConfig
-from targets import get_target
+from minimal_kan.core.gate import run_gate
+from minimal_kan.core.lsq_fit import lsq_fit_edge
+from minimal_kan.core.minimal_spline_basis import BasisConfig
+from minimal_kan.core.targets import get_target
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "..", "raw")

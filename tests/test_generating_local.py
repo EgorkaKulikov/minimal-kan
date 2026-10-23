@@ -12,9 +12,9 @@ import numpy as np
 import pytest
 import torch
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
-from generating_local import LocalHypGenerating, LocalTrigGenerating, make_generating_stable
-from shape_derivative import dbasis_dshape
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.generating_local import LocalHypGenerating, LocalTrigGenerating, make_generating_stable
+from minimal_kan.core.shape_derivative import dbasis_dshape
 
 F64 = torch.float64
 mp.mp.dps = 50
@@ -130,8 +130,8 @@ def test_trainable_autograd_matches_formula():
 
 
 def test_edges12_stable_switch():
-    from grant_bench import edges12 as E
-    from grant_bench import edges12_stable as ES
+    from minimal_kan.bench.grant_bench import edges12 as E
+    from minimal_kan.bench.grant_bench import edges12_stable as ES
     s = E.spec("ms", 386, family="T", gamma=1.6)
     t = np.linspace(-1, 1, 501)
     ES.use_stable_ms(True)

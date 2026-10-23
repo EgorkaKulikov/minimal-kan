@@ -133,7 +133,7 @@ def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
 # The scout targets above are kept for the scout files only (r9 = False); claims use r9 targets.
 # Peak width 0.1 (decision on finding m2, coordination/year2-boundary.md, 2026-10-21).
 # =====================================================================================
-from grant_bench import lattice12 as _L
+from minimal_kan.bench.grant_bench import lattice12 as _L
 
 PEAK_W = 0.1
 _R9: List[str] = []

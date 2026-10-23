@@ -6,15 +6,14 @@ import sys
 import pytest
 import torch
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.competitors import (CubicBSplineBasis, ChebyshevBasis, FourierBasis,  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.competitors import (CubicBSplineBasis, ChebyshevBasis, FourierBasis,  # noqa: E402
                               GaussianRBFBasis, BasisKANLayer, MLP,
                               mlp_width_for_budget)
-from kan2.families import Hyp, TExp  # noqa: E402
-from kan2.generating import Poly, Trig  # noqa: E402
-from kan2.grids import uniform  # noqa: E402
-from kan2.lsq import (Reflected, evaluate, fit_edge, rel_linf,  # noqa: E402
+from minimal_kan.kan2.families import Hyp, TExp  # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig  # noqa: E402
+from minimal_kan.kan2.grids import uniform  # noqa: E402
+from minimal_kan.kan2.lsq import (Reflected, evaluate, fit_edge, rel_linf,  # noqa: E402
                       solve_linear_ode)
 
 DT = torch.float64

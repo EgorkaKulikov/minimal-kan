@@ -16,7 +16,7 @@ from typing import List, Optional, Sequence
 
 import numpy as np
 
-from grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import edges12 as E
 
 
 def has_const(s: E.EdgeSpec) -> bool:

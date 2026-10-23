@@ -7,14 +7,13 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
-from kan2 import grids  # noqa: E402
-from kan2 import reference_mp as R  # noqa: E402
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.families import Hyp, TExp  # noqa: E402
-from kan2.generating import Poly, Trig  # noqa: E402
-from kan2.qi import make_qi  # noqa: E402
+from minimal_kan.kan2 import grids  # noqa: E402
+from minimal_kan.kan2 import reference_mp as R  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.families import Hyp, TExp  # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig  # noqa: E402
+from minimal_kan.kan2.qi import make_qi  # noqa: E402
 
 DT = torch.float64
 PQ = (0.7, 1.3)

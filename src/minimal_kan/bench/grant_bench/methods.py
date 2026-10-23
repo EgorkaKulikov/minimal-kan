@@ -99,7 +99,7 @@ def _kw(cfg: Dict) -> Tuple:
 def basis_scale(family: str, kw: Tuple, n: int, a: float = -1.0, b: float = 1.0) -> float:
     """s_phi = sqrt(mean_x sum_j omega_j(x)^2) on N_SCALE_PTS uniform points of [a, b]."""
     import torch
-    from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+    from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
     bc = BasisConfig(family, n=n, a=a, b=b, **dict(kw))
     t = torch.linspace(a, b, N_SCALE_PTS, dtype=torch.float64)
     W = MinimalSplineBasis(bc).basis(t)
@@ -126,9 +126,9 @@ def build(method: str, cfg: Dict, widths: List[int], size: int, rbf_layernorm: b
     """
     import torch
     if method in ("phi_hat", "B"):
-        from minimal_spline_basis import BasisConfig
-        from kan_model import MinimalSplineKAN
-        from init_schemes import InitConfig
+        from minimal_kan.core.minimal_spline_basis import BasisConfig
+        from minimal_kan.core.kan_model import MinimalSplineKAN
+        from minimal_kan.core.init_schemes import InitConfig
         sigma, s_phi, s_B = own_sigma(method, cfg, size)
         if method == "phi_hat":
             f, kw = _kw(cfg)

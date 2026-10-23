@@ -30,15 +30,12 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import torch
 from torch import Tensor
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis   # noqa: E402
-from baseline_kan import BSplineBasis                              # noqa: E402
-from competing_bases import (BASIS_KINDS, ChebyshevEdgeBasis,       # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis   # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineBasis                              # noqa: E402
+from minimal_kan.core.competing_bases import (BASIS_KINDS, ChebyshevEdgeBasis,       # noqa: E402
                             FourierEdgeBasis, SineEdgeBasis)
-from gate import run_gate                                          # noqa: E402
+from minimal_kan.core.gate import run_gate                                          # noqa: E402
 
 __all__ = ["EPS_FLOOR", "A", "B", "TargetSpec", "make_target", "design_of",
            "lsq_ceiling", "split_fit_val", "fit_val_error", "safe_ratio",

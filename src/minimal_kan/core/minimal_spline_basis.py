@@ -467,7 +467,7 @@ def make_generating(cfg: BasisConfig) -> GeneratingFunction:
         return HyperbolicGenerating(cfg.p, cfg.q, dtype=cfg.dtype,
                                     trainable=cfg.trainable_shape)
     if cfg.family in ("EP", "ET"):
-        from generating_exp import DampedTrigGenerating, ExponentialGenerating
+        from minimal_kan.core.generating_exp import DampedTrigGenerating, ExponentialGenerating
         if cfg.family == "EP":
             return ExponentialGenerating(cfg.l1, cfg.l2, dtype=cfg.dtype,
                                          trainable=cfg.trainable_shape)

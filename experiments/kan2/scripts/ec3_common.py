@@ -8,9 +8,9 @@ import numpy as np
 import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from es5_problems import DT                          # noqa: E402  (also puts src/ on sys.path)
-from kan2 import grids, lsq                          # noqa: E402
-from kan2.basis import MinimalSplineBasis as MSB     # noqa: E402
-from kan2.generating import Poly                     # noqa: E402
+from minimal_kan.kan2 import grids, lsq                          # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis as MSB     # noqa: E402
+from minimal_kan.kan2.generating import Poly                     # noqa: E402
 
 DOM, GAM, LAM = ((0.0, math.pi), (0.0, 1.0)), 2.0, 4.0
 NPT, DEAD, N_INT, OK_E = 2001, 1e-8, 8, 1e-3        # p3: n=8 per edge; dead edge: RMS < 1e-8

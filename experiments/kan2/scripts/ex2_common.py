@@ -12,10 +12,10 @@ import torch
 import torch.nn as nn
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ec2_common as C, ec2_nets as N, ec1_dense as D, ex1_rbfw as X, es2_stlsq as ST   # noqa: E401,E402
-from kan2 import lsq                                                      # noqa: E402
-from kan2.layers import KANLayer2                                         # noqa: E402
-from kan2.generating import Poly                                          # noqa: E402
-from kan2.competitor_nets import BasisKANLayer, MLP, mlp_width_for_budget  # noqa: E402
+from minimal_kan.kan2 import lsq                                                      # noqa: E402
+from minimal_kan.kan2.layers import KANLayer2                                         # noqa: E402
+from minimal_kan.kan2.generating import Poly                                          # noqa: E402
+from minimal_kan.kan2.competitor_nets import BasisKANLayer, MLP, mlp_width_for_budget  # noqa: E402
 G, M = C.G, C.M
 TS, NB = "ET:1,5", 12
 VARS = ["B", "CB3", "CHEB", "RBF", "RBFw", "spec+0.05", "spec-0.05", "spec_hat_n", "FOURIER", "mlp", "spec"]

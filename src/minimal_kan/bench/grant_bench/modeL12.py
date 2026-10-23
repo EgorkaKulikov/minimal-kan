@@ -28,10 +28,10 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from grant_bench import additive12 as A
-from grant_bench import edges12 as E
-from grant_bench import modeL12_cfg as C
-from grant_bench import targets12 as T
+from minimal_kan.bench.grant_bench import additive12 as A
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import modeL12_cfg as C
+from minimal_kan.bench.grant_bench import targets12 as T
 
 SEL_SEEDS = (101, 102, 103)
 FINAL_SEEDS = tuple(range(1, 11))

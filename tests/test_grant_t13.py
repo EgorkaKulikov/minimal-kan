@@ -11,8 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "experiments", "grant_kan", "T-ML-13"))
 import t13core as T        # noqa: E402
 import t13select as S      # noqa: E402
-from grant_bench import edges12 as E          # noqa: E402
-from grant_bench import modeL12_cfg as C      # noqa: E402
+from minimal_kan.bench.grant_bench import edges12 as E          # noqa: E402
+from minimal_kan.bench.grant_bench import modeL12_cfg as C      # noqa: E402
 
 torch.set_num_threads(1)
 
@@ -188,9 +188,9 @@ def test_p3_amendment_grids_and_stable_frames():
     import numpy as np
     import torch
     import t13core as T
-    from grant_bench import edges12 as E
-    from grant_bench import modeL12_cfg as C
-    from minimal_spline_basis import MinimalSplineBasis
+    from minimal_kan.bench.grant_bench import edges12 as E
+    from minimal_kan.bench.grant_bench import modeL12_cfg as C
+    from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis
     assert T.LAMBDA_GRID[0] == 1e-3 and T.LAMBDA_GRID[-1] == 1e7 and len(T.LAMBDA_GRID) == 11
     assert T.BUFFER_GRID == (50, 200, 500)
     t = torch.linspace(-1, 1, 101, dtype=torch.float64)

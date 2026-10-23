@@ -4,7 +4,7 @@ import math
 import pytest
 import torch
 
-from grant_bench import budget, methods, stats, targets10, train
+from minimal_kan.bench.grant_bench import budget, methods, stats, targets10, train
 
 torch.set_default_dtype(torch.float64)
 ARCHS = [[1, 1], [2, 1], [2, 5, 1]]
@@ -89,7 +89,7 @@ def test_run_job_smoke():
 # ---- r6/r7 amendments: RBF LayerNorm, own-edge init (variant (b)), report point ----
 
 def test_rbf_layernorm_only_above_two_inputs():
-    from grant_bench import edges_own as eo
+    from minimal_kan.bench.grant_bench import edges_own as eo
     cfg = methods.grids()["rbf"][0]
     m = methods.build("rbf", cfg, [2, 5, 1], 6)
     assert m.layers[0].layernorm is None and m.layers[1].layernorm is not None

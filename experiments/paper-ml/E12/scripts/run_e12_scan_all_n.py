@@ -27,11 +27,11 @@ import sys
 from typing import Dict, List, Tuple
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_SRC = os.path.abspath(os.path.join(_HERE, "..", "..", "src"))
-for p in (_SRC, _HERE):
+for p in (_HERE,):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 import run_e12_hetero as E                                     # noqa: E402
 
 RAW = os.path.abspath(os.path.join(_HERE, "..", "raw"))

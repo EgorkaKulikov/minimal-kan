@@ -8,12 +8,11 @@ H13 = Hyp(1,3): invariant only under t -> -t (control; x_0 = 0)."""
 import sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
-sys.path.insert(0, str(R / 'src'))
 import torch
-from kan2 import grids
-from kan2.basis import MinimalSplineBasis
-from kan2.families import Hyp
-from kan2.generating import Poly, Trig
+from minimal_kan.kan2 import grids
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.families import Hyp
+from minimal_kan.kan2.generating import Poly, Trig
 DT = torch.float64
 OUT = open(R / 'experiments/raw/kan2/proofs/q_check_n123.txt', 'w')
 

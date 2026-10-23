@@ -6,12 +6,11 @@ import numpy as np
 import pytest
 import torch
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from minimal_spline_basis import BasisConfig  # noqa: E402
-from kan_layer import MinimalSplineKANLayer  # noqa: E402
-from grant_bench.ms_fused import MSFusedLayer  # noqa: E402
-from grant_bench.sparse_bspline import SparseBSplineLayer, bspline_sparse  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig  # noqa: E402
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer  # noqa: E402
+from minimal_kan.bench.grant_bench.ms_fused import MSFusedLayer  # noqa: E402
+from minimal_kan.bench.grant_bench.sparse_bspline import SparseBSplineLayer, bspline_sparse  # noqa: E402
 
 DT = torch.float64
 FAMS = [("B", {}), ("T", dict(gamma=3.0)), ("H", dict(p=2.0, q=2.0)),
@@ -48,7 +47,7 @@ def test_ms_fused_gradcheck(fam, kw):
     torch.manual_seed(2)
     lay = MSFusedLayer(2, 2, BasisConfig(fam, n=8, **kw))
     x = _x(5, 2, seed=3).requires_grad_(True)
-    assert torch.autograd.gradcheck(lambda xx, cc: __import__("grant_bench.local_fused", fromlist=["x"])
+    assert torch.autograd.gradcheck(lambda xx, cc: __import__("minimal_kan.bench.grant_bench.local_fused", fromlist=["x"])
                                     .local_fused(xx, cc, lay._eval), (x, lay.coef), eps=1e-7, atol=1e-6)
 
 
@@ -88,6 +87,6 @@ def test_sparse_bspline_layer_dense_and_grad(k):
     yd = torch.einsum("bpj,qpj->bq", W, lay.coef)
     assert torch.max(torch.abs(y - yd)).item() <= 1e-13
     xs = _x(4, 2, seed=6).requires_grad_(True)
-    from grant_bench.local_fused import local_fused
+    from minimal_kan.bench.grant_bench.local_fused import local_fused
     assert torch.autograd.gradcheck(lambda xx, cc: local_fused(xx, cc, lay._eval), (xs, lay.coef),
                                     eps=1e-7, atol=1e-6)

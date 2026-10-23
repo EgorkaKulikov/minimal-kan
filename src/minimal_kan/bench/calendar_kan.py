@@ -27,8 +27,8 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from kan_layer import MinimalSplineKANLayer
-from minimal_spline_basis import BasisConfig
+from minimal_kan.core.kan_layer import MinimalSplineKANLayer
+from minimal_kan.core.minimal_spline_basis import BasisConfig
 
 __all__ = ["CalendarKAN", "calendar_names", "first_step_marks",
            "GAMMA_HOUR", "GAMMA_DOW", "PERIODIC", "ARMS"]

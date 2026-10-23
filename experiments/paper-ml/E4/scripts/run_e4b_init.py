@@ -30,14 +30,16 @@ import os
 import torch
 from torch import Tensor
 
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e347 import (EPS_FLOOR, Tee, default_train_cfg, e0_ceiling,
                          machine_info, normalize_target, safe_ratio)
-from gate import run_gate
-from init_schemes import InitConfig, project_to_basis
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import BasisConfig
-from targets import get_target
-from training import make_dataset, train_model
+from minimal_kan.core.gate import run_gate
+from minimal_kan.core.init_schemes import InitConfig, project_to_basis
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import BasisConfig
+from minimal_kan.core.targets import get_target
+from minimal_kan.core.training import make_dataset, train_model
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "..", "raw")

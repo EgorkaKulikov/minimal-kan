@@ -13,13 +13,12 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "experiments" / "scripts" / "kan2"))
 
-from kan2 import grids  # noqa: E402
-from kan2 import reference_mp as R  # noqa: E402
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.families import ExpPair  # noqa: E402
+from minimal_kan.kan2 import grids  # noqa: E402
+from minimal_kan.kan2 import reference_mp as R  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.families import ExpPair  # noqa: E402
 
 DT = torch.float64
 QH = (10.0, 50.0, 200.0, 1000.0, 5000.0)

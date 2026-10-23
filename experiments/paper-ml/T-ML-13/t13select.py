@@ -12,7 +12,7 @@ from typing import Callable, Dict, List, Sequence, Tuple
 import numpy as np
 
 import t13core as T
-from grant_bench import modeL12_cfg as C
+from minimal_kan.bench.grant_bench import modeL12_cfg as C
 
 KAN_METHODS = ("phi_hat", "B", "bspl3", "cheb", "fourier_per", "rbf")
 GLOBAL = ("cheb", "fourier_per", "rbf", "mlp")      # H1 / H2 competitors

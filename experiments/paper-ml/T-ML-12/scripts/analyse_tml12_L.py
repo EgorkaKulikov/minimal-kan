@@ -26,10 +26,9 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "src")))
-from grant_bench import modeL12 as ML    # noqa: E402
-from grant_bench import peps12 as PE     # noqa: E402
-from grant_bench import stats as ST      # noqa: E402
+from minimal_kan.bench.grant_bench import modeL12 as ML    # noqa: E402
+from minimal_kan.bench.grant_bench import peps12 as PE     # noqa: E402
+from minimal_kan.bench.grant_bench import stats as ST      # noqa: E402
 
 BASES = ("B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")   # r10: fourier_per declared
 N_CHEB_MIN = 7      # r11 (NB1): H(cheb, eps) testable only with >= 7 class-C cells

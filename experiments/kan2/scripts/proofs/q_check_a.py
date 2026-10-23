@@ -6,13 +6,12 @@ Part 2 (q_check_a_part2.py): nodes rank, GD/Adam, min-norm, penalty."""
 import sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
-sys.path.insert(0, str(R / 'src'))
 import torch
-from kan2 import grids
-from kan2.basis import MinimalSplineBasis
-from kan2.families import Hyp
-from kan2.generating import Poly, Trig
-from kan2.qi import make_qi, KINDS
+from minimal_kan.kan2 import grids
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.families import Hyp
+from minimal_kan.kan2.generating import Poly, Trig
+from minimal_kan.kan2.qi import make_qi, KINDS
 DT = torch.float64
 OUT = open(R / 'experiments/raw/kan2/proofs/q_check_a.txt', 'w')
 

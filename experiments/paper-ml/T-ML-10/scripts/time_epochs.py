@@ -9,11 +9,10 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "src")))
 
 import torch  # noqa: E402
 
-from grant_bench import methods, targets10, train  # noqa: E402
+from minimal_kan.bench.grant_bench import methods, targets10, train  # noqa: E402
 
 torch.set_default_dtype(torch.float64)
 torch.set_num_threads(1)

@@ -20,8 +20,8 @@ from __future__ import annotations
 import math
 from typing import Dict, List, Optional
 
-from grant_bench import edges12 as E
-from grant_bench import lattice12 as L
+from minimal_kan.bench.grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import lattice12 as L
 
 # r10 (minor m-a): the periodic Fourier arm is a declared full baseline (best base of scout-2)
 METHODS = ("phi_hat", "B", "bspl3", "cheb", "fourier", "fourier_per", "rbf")

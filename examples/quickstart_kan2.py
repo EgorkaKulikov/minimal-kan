@@ -1,6 +1,5 @@
-import sys; sys.path.insert(0, "src")
 import torch
-from kan2 import (MinimalSplineBasis, TExp, ExpTrig, Trig, Poly, make_qi, EdgeSpec, KAN2,
+from minimal_kan.kan2 import (MinimalSplineBasis, TExp, ExpTrig, Trig, Poly, make_qi, EdgeSpec, KAN2,
                   CubicBSplineBasis, fit_edge, grids)
 
 x = grids.shishkin_left(16, 1e-3)                      # Shishkin grid on [0,1], refined at x=0

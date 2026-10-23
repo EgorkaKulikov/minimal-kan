@@ -291,9 +291,9 @@ def main() -> None:
         table_e5_gain(d5)
 
     # --- E5b: пересчёт таблицы тождества из общего кода ---
-    sys.path.insert(0, HERE)
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "common"))  # paper-ml/common
     from common_e56 import MinimalSplineBasis, identity_cost
-    from minimal_spline_basis import BasisConfig
+    from minimal_kan.core.minimal_spline_basis import BasisConfig
     ns = [5, 10, 20, 40, 80, 160]
     gammas = [2.0, 4.0, 8.0]
     kappas = [1.5, 3.0]

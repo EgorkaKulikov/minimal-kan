@@ -23,7 +23,7 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
                                   make_generating)
 
 TOL_POU = 1e-11

@@ -17,9 +17,8 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TSLIB = os.path.join(ROOT, "third_party", "Time-Series-Library")
-sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from calendar_kan import (CalendarKAN, GAMMA_DOW, GAMMA_HOUR,  # noqa: E402
+from minimal_kan.bench.calendar_kan import (CalendarKAN, GAMMA_DOW, GAMMA_HOUR,  # noqa: E402
                           calendar_names, first_step_marks)
 
 

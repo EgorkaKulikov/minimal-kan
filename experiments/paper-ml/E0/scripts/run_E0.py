@@ -24,11 +24,12 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common import (TARGETS_1D, GAMMA0, KAPPA0, basis_configs, cubic_basis_for,
                     edge_fn, fmt, lsq_generic, normalized, safe_ratio)  # noqa: E402
-from gate import run_gate                                # noqa: E402
-from lsq_fit import lsq_fit_edge                         # noqa: E402
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.gate import run_gate                                # noqa: E402
+from minimal_kan.core.lsq_fit import lsq_fit_edge                         # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "raw"))
 os.makedirs(OUT, exist_ok=True)

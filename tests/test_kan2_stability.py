@@ -18,12 +18,11 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
-from kan2 import grids  # noqa: E402
-from kan2.basis import MinimalSplineBasis  # noqa: E402
-from kan2.families import ExpPair, ExpTrig, TExp  # noqa: E402
-from kan2.reference_mp import basis_values, chain_columns_mp  # noqa: E402
+from minimal_kan.kan2 import grids  # noqa: E402
+from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.kan2.families import ExpPair, ExpTrig, TExp  # noqa: E402
+from minimal_kan.kan2.reference_mp import basis_values, chain_columns_mp  # noqa: E402
 
 DT = torch.float64
 N = 10

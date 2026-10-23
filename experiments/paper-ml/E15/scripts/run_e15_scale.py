@@ -32,12 +32,10 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
-_SRC = os.path.abspath(os.path.join(_HERE, "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from gate import GateThresholds, run_gate                     # noqa: E402
-from minimal_spline_basis import runtime_checks               # noqa: E402
+from minimal_kan.core.gate import GateThresholds, run_gate                     # noqa: E402
+from minimal_kan.core.minimal_spline_basis import runtime_checks               # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 import run_e15_stability as E                                 # noqa: E402
 
 torch.set_default_dtype(torch.float64)
@@ -209,7 +207,7 @@ def block_pi_window() -> dict:
 
 def block_dim() -> dict:
     """Число базисных функций у сравниваемых параметризаций при равном n."""
-    from baseline_kan import BSplineBasis
+    from minimal_kan.bench.baseline_kan import BSplineBasis
     rows = []
     for n in (10, 40, 80):
         q = BSplineBasis(grid_size=n, order=2).n_basis

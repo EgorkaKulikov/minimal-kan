@@ -12,7 +12,6 @@ import sys
 import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-sys.path.insert(0, os.path.join(ROOT, "src"))
 EXP = os.path.join(ROOT, "experiments", "grant_kan")
 
 

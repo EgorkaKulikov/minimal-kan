@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.join(_HERE, "..", "common"))
 sys.path.insert(0, _HERE)
 import gk_harness as H  # noqa: E402
 from run_tml6_deriv import S_CASES, _cfg, _points  # noqa: E402
-from minimal_spline_basis import MinimalSplineBasis  # noqa: E402
-from shape_derivative import dbasis_dshape  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.shape_derivative import dbasis_dshape  # noqa: E402
 
 mp.mp.dps = 50
 F64 = torch.float64

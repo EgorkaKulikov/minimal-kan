@@ -5,11 +5,11 @@ import torch
 import torch.nn as nn
 
 from es5_problems import DT
-from kan2.layers import KANLayer2, EdgeSpec
-from kan2.generating import Poly
-from kan2.competitors import CubicBSplineBasis
-from kan2.competitor_nets import BasisKANLayer, MLP, mlp_width_for_budget
-from kan2 import lsq
+from minimal_kan.kan2.layers import KANLayer2, EdgeSpec
+from minimal_kan.kan2.generating import Poly
+from minimal_kan.kan2.competitors import CubicBSplineBasis
+from minimal_kan.kan2.competitor_nets import BasisKANLayer, MLP, mlp_width_for_budget
+from minimal_kan.kan2 import lsq
 
 N1 = N2 = 6        # intervals of quadratic edges (8 coefficients)
 N_CUB = 5          # intervals of cubic edges (8 coefficients)

@@ -53,10 +53,10 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import torch
 from torch import Tensor
 
-from gate import GateReport, run_gate
-from kan_model import MinimalSplineKAN
-from minimal_spline_basis import BasisConfig, runtime_checks
-from targets import TargetFunction
+from minimal_kan.core.gate import GateReport, run_gate
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.minimal_spline_basis import BasisConfig, runtime_checks
+from minimal_kan.core.targets import TargetFunction
 
 __all__ = ["TrainConfig", "TrainResult", "count_parameters", "make_dataset",
            "train_model", "compare_families", "environment_info", "set_determinism"]

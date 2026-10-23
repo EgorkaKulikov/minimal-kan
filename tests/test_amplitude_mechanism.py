@@ -32,11 +32,11 @@ import torch
 
 import conftest  # noqa: F401
 import tp_common as C
-from kan_model import MinimalSplineKAN
-from lsq_fit import lsq_fit_edge
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
-from targets import get_target
-from training import TrainConfig, make_dataset, train_model
+from minimal_kan.core.kan_model import MinimalSplineKAN
+from minimal_kan.core.lsq_fit import lsq_fit_edge
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.targets import get_target
+from minimal_kan.core.training import TrainConfig, make_dataset, train_model
 
 SEEDS = (1, 2, 3)
 

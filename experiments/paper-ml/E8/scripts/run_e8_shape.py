@@ -28,18 +28,16 @@ import time
 import torch
 
 sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e810 import (A, B, EPS_FLOOR, design_of, fit_val_error, fmt,  # noqa: E402
                          log, log_open, lsq_ceiling, make_target,
                          predicted_gain, safe_ratio, split_fit_val,
                          tolerance_window)
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
-from minimal_spline_basis import BasisConfig                              # noqa: E402
-from shape_estimation import (ShapeRange, TrainableShapeKAN,              # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig                              # noqa: E402
+from minimal_kan.core.shape_estimation import (ShapeRange, TrainableShapeKAN,              # noqa: E402
                              verify_gradient_path)
-from training import TrainConfig, make_dataset                            # noqa: E402
+from minimal_kan.core.training import TrainConfig, make_dataset                            # noqa: E402
 
 RAW = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "raw"))
 os.makedirs(RAW, exist_ok=True)

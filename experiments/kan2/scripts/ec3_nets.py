@@ -11,11 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import es5_models as M                                   # noqa: E402
 import es5_train as T                                    # noqa: E402
 import ec3_common as C                                   # noqa: E402
-from kan2.layers import KANLayer2, EdgeSpec              # noqa: E402
-from kan2.generating import Poly, Trig                   # noqa: E402
-from kan2.families import TExp                           # noqa: E402
-from kan2 import competitors as K, lsq                   # noqa: E402
-from kan2.competitor_nets import BasisKANLayer           # noqa: E402
+from minimal_kan.kan2.layers import KANLayer2, EdgeSpec              # noqa: E402
+from minimal_kan.kan2.generating import Poly, Trig                   # noqa: E402
+from minimal_kan.kan2.families import TExp                           # noqa: E402
+from minimal_kan.kan2 import competitors as K, lsq                   # noqa: E402
+from minimal_kan.kan2.competitor_nets import BasisKANLayer           # noqa: E402
 
 VARS = {"spec": ("spec", 0.0), "spec+0.05": ("spec", 0.05), "spec-0.05": ("spec", -0.05),
         "B": ("B", 0.0), "CB3": ("CB3", 0.0), "CHEB": ("CHEB", 0.0), "RBF": ("RBF", 0.0),

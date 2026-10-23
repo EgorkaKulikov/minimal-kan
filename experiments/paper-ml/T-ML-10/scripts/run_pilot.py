@@ -21,9 +21,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from grant_bench import methods, targets10, train  # noqa: E402
+from minimal_kan.bench.grant_bench import methods, targets10, train  # noqa: E402
 
 RAW = os.path.join(HERE, "..", "raw")
 CELLS = [("a1", 100), ("comp2d_harm", 100)]

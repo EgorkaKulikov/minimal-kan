@@ -17,7 +17,7 @@ import time
 import numpy as np
 import scipy.linalg as sl
 
-from grant_bench import edges12 as E
+from minimal_kan.bench.grant_bench import edges12 as E
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "raw", "scout2")

@@ -6,10 +6,10 @@ import math, statistics
 import torch
 import torch.nn as nn
 import ec2_common as C
-from kan2.layers import KANLayer2, EdgeSpec
-from kan2.generating import Poly
-from kan2 import competitors as K
-from kan2.competitor_nets import BasisKANLayer
+from minimal_kan.kan2.layers import KANLayer2, EdgeSpec
+from minimal_kan.kan2.generating import Poly
+from minimal_kan.kan2 import competitors as K
+from minimal_kan.kan2.competitor_nets import BasisKANLayer
 M, T5, G = C.M, C.T5, C.G
 FAIL, FLOOR = 0.5, 1e-13       # A-17 failure threshold; ml-8 resolution of the max/min spread
 COMP = {1: dict(CB3=lambda a, b: K.CubicBSplineBasis(9, a, b), CHEB=lambda a, b: K.ChebyshevBasis(11, a, b),

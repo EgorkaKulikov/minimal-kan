@@ -6,7 +6,6 @@ part uni: library B vs explicit B-splines; T/ET sweep of beta*h/pi across 1; tE 
 Each part <= 55 s (signal.alarm). Usage: python qi_proj_nondeg.py {sym|num|uni}; out experiments/raw/kan2/proofs/qi_proj_nondeg.<part>.part"""
 import sys, os, math, time, warnings, signal
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4))  # repository root
-sys.path.insert(0, os.path.join(ROOT, "src"))
 import numpy as np
 warnings.simplefilter("ignore")
 T0 = time.time(); OUT = []; BUDGET = 46.0
@@ -55,11 +54,11 @@ def part_sym():
 def lib():
     import torch
     torch.set_default_dtype(torch.float64)
-    from kan2.basis import MinimalSplineBasis
-    from kan2.generating import Poly, Trig
-    from kan2.families import Hyp, ExpPair, TExp, ExpTrig
-    from kan2 import grids
-    from kan2.qi import make_qi
+    from minimal_kan.kan2.basis import MinimalSplineBasis
+    from minimal_kan.kan2.generating import Poly, Trig
+    from minimal_kan.kan2.families import Hyp, ExpPair, TExp, ExpTrig
+    from minimal_kan.kan2 import grids
+    from minimal_kan.kan2.qi import make_qi
     return torch, MinimalSplineBasis, Poly, Trig, Hyp, ExpPair, TExp, ExpTrig, grids, make_qi
 
 def systems(torch, basis):

@@ -29,14 +29,11 @@ from torch import Tensor
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
-_SRC = os.path.join(_ROOT, "src")
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
-from kan_model import MinimalSplineKAN                               # noqa: E402
-from competing_bases import StructuredKAN                            # noqa: E402
-from baseline_kan import BSplineKAN                                  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
+from minimal_kan.core.kan_model import MinimalSplineKAN                               # noqa: E402
+from minimal_kan.core.competing_bases import StructuredKAN                            # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineKAN                                  # noqa: E402
 
 F64 = torch.float64
 SPLINE_FAMILIES = ("B", "T", "H", "EP", "ET")

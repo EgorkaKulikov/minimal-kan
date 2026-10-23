@@ -5,11 +5,10 @@ from pathlib import Path
 import numpy as np
 import torch
 ROOT = _P.REPO
-sys.path.insert(0, str(ROOT / "src"))
-from kan2.basis import MinimalSplineBasis
-from kan2.generating import Poly, Trig   
-from kan2.qi import make_qi              
-from kan2 import grids                   
+from minimal_kan.kan2.basis import MinimalSplineBasis
+from minimal_kan.kan2.generating import Poly, Trig   
+from minimal_kan.kan2.qi import make_qi              
+from minimal_kan.kan2 import grids                   
 
 DT, A0, B0, NT = torch.float64, -1.0, 1.0, 2000
 VARS = ["coef", "theta", "interp", "schoenberg", "nodes"]

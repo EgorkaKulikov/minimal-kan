@@ -1,11 +1,10 @@
 """S-a, часть 2 (kan2, float64): S3-a/b/c, S4-a, S6-a. Статус draft. Запуск из корня репозитория."""
 import sys, math, numpy as np, torch
-sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[4] / 'src'))
-from kan2.basis import MinimalSplineBasis as MSB
-from kan2.families import TExp, Hyp, ExpTrig
-from kan2.generating import Poly, Trig
-from kan2.grids import uniform, shishkin_right
-from kan2.lsq import Reflected, solve_linear_ode, evaluate, fit_edge, design
+from minimal_kan.kan2.basis import MinimalSplineBasis as MSB
+from minimal_kan.kan2.families import TExp, Hyp, ExpTrig
+from minimal_kan.kan2.generating import Poly, Trig
+from minimal_kan.kan2.grids import uniform, shishkin_right
+from minimal_kan.kan2.lsq import Reflected, solve_linear_ode, evaluate, fit_edge, design
 pi, NS, EPS = math.pi, [8, 16, 32, 64], [1e-1, 1e-2, 1e-3, 1e-4]
 T = lambda a: torch.tensor(np.asarray(a, float), dtype=torch.float64)
 

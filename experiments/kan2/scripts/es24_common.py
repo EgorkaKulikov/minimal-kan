@@ -8,9 +8,9 @@ if _os.environ.get("TORCH_NUM_THREADS"):       # rerun_es24.sh: fixed thread cou
     torch.set_num_threads(int(_os.environ["TORCH_NUM_THREADS"]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import es_common as C                                  # noqa: E402
-from kan2.basis import MinimalSplineBasis              # noqa: E402
-from kan2.families import TExp, ExpPair, ExpTrig       # noqa: E402
-from kan2 import grids, lsq                            # noqa: E402,F401
+from minimal_kan.kan2.basis import MinimalSplineBasis              # noqa: E402
+from minimal_kan.kan2.families import TExp, ExpPair, ExpTrig       # noqa: E402
+from minimal_kan.kan2 import grids, lsq                            # noqa: E402,F401
 
 DT, CF, SEEDS = torch.float64, np.array([0.3, 1.0, 0.5]), [1, 2, 3, 4, 5]
 GRID = {"ET": (np.geomspace(.1, 3, 12), np.geomspace(1, 12, 16)),   # 192 candidates

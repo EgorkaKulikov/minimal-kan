@@ -26,9 +26,10 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e56 import MinimalSplineBasis, cubic_basis_for, identity_cost
-from minimal_spline_basis import BasisConfig
-from gate import run_gate
+from minimal_kan.core.minimal_spline_basis import BasisConfig
+from minimal_kan.core.gate import run_gate
 
 NS = [5, 10, 20, 40, 80, 160]
 GAMMAS = [2.0, 4.0, 6.0, 8.0, 12.0]

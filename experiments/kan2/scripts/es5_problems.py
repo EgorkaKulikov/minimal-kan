@@ -8,9 +8,8 @@ from pathlib import Path
 import torch
 
 ROOT = _P.REPO                                       # repository root
-sys.path.insert(0, str(ROOT / "src"))
-from kan2.generating import Trig                       # noqa: E402
-from kan2.families import TExp, ExpTrig                # noqa: E402
+from minimal_kan.kan2.generating import Trig                       # noqa: E402
+from minimal_kan.kan2.families import TExp, ExpTrig                # noqa: E402
 
 DT = torch.float64
 CONFIGS = [("P1", 1), ("P1", 2), ("P1", 3), ("P2", 1), ("P2", 2), ("P2", 4),

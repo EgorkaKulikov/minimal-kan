@@ -35,14 +35,11 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import torch
 
-_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
-from minimal_spline_basis import (BasisConfig, MinimalSplineBasis,  # noqa: E402
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, MinimalSplineBasis,  # noqa: E402
                                   runtime_checks)
-from gate import run_gate, GateThresholds                          # noqa: E402
-from baseline_kan import BSplineBasis                              # noqa: E402
+from minimal_kan.core.gate import run_gate, GateThresholds                          # noqa: E402
+from minimal_kan.bench.baseline_kan import BSplineBasis                              # noqa: E402
 
 torch.set_default_dtype(torch.float64)
 

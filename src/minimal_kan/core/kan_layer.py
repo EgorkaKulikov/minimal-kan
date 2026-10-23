@@ -47,8 +47,8 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from init_schemes import InitConfig, project_to_basis, reference_functions
-from minimal_spline_basis import (BasisConfig, GeneratingFunction,
+from minimal_kan.core.init_schemes import InitConfig, project_to_basis, reference_functions
+from minimal_kan.core.minimal_spline_basis import (BasisConfig, GeneratingFunction,
                                   MinimalSplineBasis, checks_enabled)
 
 __all__ = ["MinimalSplineKANLayer"]

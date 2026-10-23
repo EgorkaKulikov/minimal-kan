@@ -25,11 +25,12 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e56 import (BASIS_GRID_MD, MinimalSplineBasis, NormalizedTarget,
                         TrainConfig, basis_configs_md, cubic_basis_for,
                         joint_lsq_L1, make_model, normalized, run_training,
                         safe_ratio)
-from targets import (GAMMA_BASIS, GAMMA_X, KAPPA_BASIS, KAPPA_X, TARGETS,
+from minimal_kan.core.targets import (GAMMA_BASIS, GAMMA_X, KAPPA_BASIS, KAPPA_X, TARGETS,
                      TargetFunction)
 
 N = 10

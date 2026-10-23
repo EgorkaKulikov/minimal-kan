@@ -29,6 +29,7 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))  # experiments/paper-ml/common
 from common_e56 import (DEFAULT_TRAIN, TrainConfig, basis_configs_md,
                         make_model, normalized, run_training, safe_ratio)
 

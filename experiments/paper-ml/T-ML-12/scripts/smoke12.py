@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-from grant_bench import sweep12 as S
+from minimal_kan.bench.grant_bench import sweep12 as S
 
 target = sys.argv[1] if len(sys.argv) > 1 else "mixed_damped_peak"
 Ps = [int(p) for p in (sys.argv[2] if len(sys.argv) > 2 else "12,24,48").split(",")]

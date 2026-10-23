@@ -173,7 +173,7 @@ def run_target(t, out, manuscript=None):
     ok = True
     for st in t["steps"]:
         cmd = [_sub(c, out) for c in st["cmd"]]
-        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"), OMP_NUM_THREADS="1", MPLBACKEND="Agg")
+        env = dict(os.environ, OMP_NUM_THREADS="1", MPLBACKEND="Agg")
         env.update({k: _sub(v, out) for k, v in st.get("env", {}).items()})
         backups = []
         for p in st.get("protect", []):

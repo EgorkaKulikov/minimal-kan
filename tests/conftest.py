@@ -14,11 +14,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAPER = os.path.dirname(HERE)
-SRC = os.path.join(PAPER, "src")
 REF = os.path.join(PAPER, "reference")
 RAW = os.path.join(HERE, "raw")
 
-for _p in (SRC, REF):
+for _p in (REF,):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 

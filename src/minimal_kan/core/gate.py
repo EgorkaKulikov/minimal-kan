@@ -51,7 +51,7 @@ from typing import Dict, List, Optional
 import torch
 from torch import Tensor
 
-from minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
 __all__ = ["GateThresholds", "GateReport", "run_gate", "GateRejected", "gate_summary"]
 
