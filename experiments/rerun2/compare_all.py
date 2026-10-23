@@ -75,7 +75,8 @@ def main():
                   f" | timing {t['ndiff']}/{t['n']} | only new/old {c['only_new']}/{c['only_old']}")
             if v["worst"]:
                 print("    worst value:", v["worst"])
-    json.dump(out, open(os.path.join(HERE, "compare-rerun2.json"), "w"), indent=1)
+    os.makedirs(os.path.join(HERE, "logs"), exist_ok=True)
+    json.dump(out, open(os.path.join(HERE, "logs", "compare-rerun2.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
