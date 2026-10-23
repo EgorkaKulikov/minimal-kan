@@ -268,4 +268,4 @@ ML-статья (grant-kan): `<authors>`, *`<title of the ML paper>`*, Pattern A
 
 ## Лицензия
 
-Будет определена позже (приватный репозиторий).
+MIT, см. [LICENSE](LICENSE). Сторонний код, который загружает `tools/setup_tslib.sh` (Time-Series-Library, TimeKAN), и патчи к нему остаются под лицензиями этих проектов.
