@@ -76,7 +76,7 @@ package (arbitrary generating functions, non-uniform grids, quasi-interpolation)
 ## Papers
 
 * E. Kulikov, A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the edge
-  space to the target.* Submitted to Pattern Analysis and Applications. How to reproduce every table
+  space to the target.* Manuscript in preparation. How to reproduce every table
   and figure: [docs/reproduce-paper-ml.md](docs/reproduce-paper-ml.md).
 * The properties of the basis used here (existence on the grids in use, closed-form derivatives,
   identification of the shape parameter) are proved in a companion paper by the same authors.

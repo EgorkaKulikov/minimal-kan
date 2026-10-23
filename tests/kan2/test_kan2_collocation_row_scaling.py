@@ -68,7 +68,7 @@ def _uniform_cp(x, theta):
 
 
 def _reg(name):
-    """Задачи tests/test_competitors_lsq.py: T(3), H(2,2), погранслой TE(100) отражённый."""
+    """Задачи tests/kan2/test_kan2_competitors_lsq.py: T(3), H(2,2), погранслой TE(100) отражённый."""
     if name == "TE":
         eps, x = 1e-2, grids.uniform(16, 0.0, 1.0)
         B = Reflected(MinimalSplineBasis(x, TExp(1.0 / eps)), 0.0, 1.0)

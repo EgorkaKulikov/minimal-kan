@@ -326,8 +326,8 @@ $\mathcal V_{\boldsymbol\varphi}$ — линейное пространство)
 
 | Тест | Сообщение в ассерте |
 |---|---|
-| `test_layer.py::test_tp13_gate_rejects_shift_substituted_basis` (3 параметризации) | «неожиданно: Q4 gate сработал (дефект D-12-2 исправлен?)» |
-| `test_v4_deviations.py::test_o5_clip_statistics_lost_in_eval_mode_with_checks_off` | «дефект D-12-4 исправлен? тогда обновить отчёт» |
+| `tests/core/test_layer.py::test_tp13_gate_rejects_shift_substituted_basis` (3 параметризации) | «неожиданно: Q4 gate сработал (дефект D-12-2 исправлен?)» |
+| `tests/core/test_implementation_deviations.py::test_o5_clip_statistics_lost_in_eval_mode_with_checks_off` | «дефект D-12-4 исправлен? тогда обновить отчёт» |
 
 Тесты **не правлены** (задача независимых валидационных тестов). Оба важных ассерта теста
 `test_tp13_...` — `not rep.ok` и `c1_jump > 1e-3` — по-прежнему выполняются;
@@ -542,6 +542,6 @@ E0 и E1 почти совпадают у всех базисов, т.е. раз
 здесь — в наборе конфигураций больше, и запрещённый перенос начала координат при
 $p\neq q$ иначе прошёл бы незамеченным (разбиение единицы его не обнаруживает).
 
-Тесты: `tests/test_heterogeneous_edges.py` (TP-H1…TP-H7, 11 проверок), включая
+Тесты: `tests/core/test_heterogeneous_edges.py` (TP-H1…TP-H7, 11 проверок), включая
 регрессию однородного режима и воспроизведение E12 через библиотечный слой.
 Прогон после изменений: **202 passed** (`tests/raw/pytest-round14-hetero.txt`).

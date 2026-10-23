@@ -1,6 +1,6 @@
 """Parameter matching for T-ML-10: the size parameter with |P_act - P| <= 5 % P.
 
-Analytic counts (verified against built models in tests/test_grant_bench.py).
+Analytic counts (verified against built models in tests/bench/test_bench_grids_counts_stats.py).
 E = number of edges, O = number of outputs (sum over layers).
 """
 from __future__ import annotations

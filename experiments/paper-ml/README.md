@@ -33,7 +33,7 @@ because they change what the scripts report.
   minimal *training* RMSE over the run (`report_point = "min_train_rmse_checkpoint"`, `best_epoch`); the
   model is left in that state. Slices: `best_upto[k]` = best-training-RMSE state among checkpoints ≤ k.
   Final-epoch values are kept as `rmse_*_final`. No test information is used; same rule for every variant.
-  Tests: `tests/test_grant_synth_harness.py`.
+  Tests: `tests/experiments/test_synth_harness_reported_point.py`.
 - **T-ML-6 part S.** Reference = mpmath (`T-ML-6/tml6_mpref.py`, dps 50, 3 points per interval);
   formula vs mpmath ≤ 1e-10 and autograd vs mpmath ≤ 1e-10 relative to max|∂_s ω|; central differences
   ≤ 1e-8 kept. The r3 bound autograd ≤ 1e-12 is not attainable in double at n = 20.

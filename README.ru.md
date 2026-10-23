@@ -49,7 +49,7 @@ python3.12 -m venv .venv
 ## Статьи
 
 * Е. К. Куликов, А. А. Макаров. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
-  edge space to the target* — направлена в Pattern Analysis and Applications. Как воспроизвести
+  edge space to the target* — рукопись готовится к подаче. Как воспроизвести
   каждую таблицу и рисунок: [docs/reproduce-paper-ml.md](docs/reproduce-paper-ml.md).
 * Свойства базиса, на которые опирается код, доказаны в сопутствующей работе тех же авторов.
 

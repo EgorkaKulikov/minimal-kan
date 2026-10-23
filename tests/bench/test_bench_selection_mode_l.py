@@ -23,7 +23,7 @@ def test_equal_scheme_10_plus_6(method):
 
 
 @pytest.mark.parametrize("method", [m for m in ALL if m not in ("phi_hat", "cheb")])
-def test_stage2_multiplies_axis_by_mult(method):          # cheb: margin rule r11, test_grant_r11
+def test_stage2_multiplies_axis_by_mult(method):          # cheb: margin rule r11, test_bench_censoring_and_lattice_check
     for w in C.stage1(method):
         s2 = C.stage2(method, w)
         if w["axis"] == 0.0:                       # zero margin: stage 2 = DELTA2 (as phi_hat B)

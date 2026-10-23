@@ -17,7 +17,7 @@ DELTAS = (0.05, 0.1, 0.2)
 PRIMARY_DELTA = 0.1
 
 # kind -> centre of the singular component, as in targets12 (_kink: 0.5|x - 0.3|; _peak: centre 0.2,
-# width PEAK_W); checked against Target.sig in tests/test_grant_region12.py.
+# width PEAK_W); checked against Target.sig in tests/bench/test_bench_error_away_from_feature.py.
 _SING_KIND = {"kink": 0.3, "peak": 0.2}
 
 

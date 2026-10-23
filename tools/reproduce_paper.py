@@ -125,10 +125,10 @@ TARGETS = [
                               "(re-run pending)",
          run="python -u experiments/paper-ml/E0/scripts/run_E0.py; experiments/paper-ml/E4/scripts/run_e4_tolerance.py, "
              "run_e4_tolerance_lower.py; experiments/paper-ml/E12/scripts/run_e12_hetero.py, run_e12_scan_all_n.py   "
-             "(see REPRODUCE.md sec. 3; they overwrite experiments/paper-ml/<E>/raw/)",
+             "(see docs/reproduce-paper-ml.md sec. 3; they overwrite experiments/paper-ml/<E>/raw/)",
          raw="experiments/paper-ml/E0/raw/E0-run.txt, E4/raw/e4-tolerance*.json, E12/raw/E12-hetero.json, "
              "E12/raw/E12-scan-all-n.json",
-         prov="REPRODUCE.md sec. 5 (comparison with the stored results)", steps=[]),
+         prov="docs/reproduce-paper-ml.md sec. 4 (comparison with the stored results)", steps=[]),
 ]
 
 
