@@ -233,3 +233,45 @@ def test_gates_branches():
            for s in (1, 2) for ep in (10, 20)]
     assert A.gates(good + cos)["supp_block"]
 
+
+
+# ---- T-ML-11-p9: exhaustive outcome wording (validation M1) ----
+
+def test_equivalence_and_loss_C_uses_p9_row():
+    res = run_full({"A": 1.0, "B": [1.0001, 0.9999] * 4, "C": 0.986})
+    assert res["A_vs_B"]["outcome"] == "equivalence" and res["A_vs_C"]["outcome"] == "loss"
+    assert res["wording_key"] == ["eqne", "loss"]
+    assert res["wording_primary"] == A.WORDING[("eqne", "loss")]
+    assert res["wording_primary"] != A.WORDING[("eqne", "eqne")]
+    assert res["X_p9_percent"] > 0 and "by X" not in res["wording_primary_filled"]
+    assert res["wording_primary_filled"].count("%") == 1
+
+
+def test_wording_covers_every_outcome_pair_or_raises():
+    for b in A.OUTCOMES:
+        for c in A.OUTCOMES:
+            assert A.WORDING_KEY[(b, c)] in A.WORDING
+            assert A.wording(b, c) == A.WORDING[A.WORDING_KEY[(b, c)]]
+    assert A.wording("equivalence", "loss") == A.WORDING[("eqne", "loss")]
+    assert A.wording("not established", "loss") == A.WORDING[("eqne", "loss")]
+    with pytest.raises(A.UndeclaredOutcome):
+        A.wording("equivalence", "parity")
+
+
+def test_secondary_caveats_p9_and_supp_ratio():
+    res = run_full({"A": 1.0, "B": 1.2, "C": 1.3, "D": 1.1}, supp=1.00003)
+    assert "nn.Linear" in res["secondary"]["D"]["caveat_p9"]
+    assert "undertraining" in res["secondary"]["DLinear"]["caveat_p9"]
+    sb = res["supplementary"]["supp_block"]
+    assert abs(sb["median_ratio_B_over_A"] - 1.00003) < 1e-9
+    assert sb["schedule_text_p9"] == A.SUPP_SCHEDULE_P9
+
+
+def test_p9_texts_verbatim_against_protocol():
+    proto = os.path.join(os.path.expanduser("~"), "Documents", "CourseWorks", "Scientific Agents", "papers",
+                         "grant-kan", "paper-ml", "protocols", "T-ML-11-p9.md")
+    if not os.path.exists(proto):
+        pytest.skip("protocol repository not available")
+    txt = " ".join(open(proto, encoding="utf-8").read().split())
+    for s in (A.WORDING[("eqne", "loss")], A.SUPP_SCHEDULE_P9):
+        assert " ".join(s.split()) in txt
