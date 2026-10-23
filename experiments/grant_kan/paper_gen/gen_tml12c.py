@@ -59,7 +59,7 @@ def cost_table(an):
                     G.fmt_num(a.get("HC_B", {}).get("r")) if a.get("HC_B") else "--",
                     "excluded$^{b}$" if a.get("note") else ""])
     note = (r"$r$ = cost of the cheapest global edge that reaches $\varepsilon$ divided by the cost of the "
-            r"minimal-spline edge at its own $P_\varepsilon$ (medians of 30 repetitions); $r>1$ favours the "
+            r"minimal-spline edge at its own $P_\varepsilon$ (minimum of 30 interleaved repetitions, each at least 0.1\,s, on a non-dedicated machine); $r>1$ favours the "
             r"minimal-spline edge. Holm correction over the two hypotheses. The last numeric column compares "
             r"with a sparse cubic B-spline edge (secondary, outside the correction). $^{b}$Excluded by the "
             r"declared rule (the minimal-spline edge or no global edge reached $\varepsilon$). " + G.SHORT_LEGEND + ".")
