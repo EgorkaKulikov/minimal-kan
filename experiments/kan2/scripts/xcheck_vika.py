@@ -5,7 +5,7 @@ mid (1/cell), x04 (x_k+0.4h), q2 (quarter, as ES4), q4 (4/cell, (2j+1)h/8); 2 BC
 J(lam)=min_c||Rc-y||^2 (lstsq rcond 1e-13), no data (mu=0).
 norm 'unit' = es4_lib.vp rows (colloc unit l2/sqrt(M), BC unit*W_BC); 'raw' = unscaled rows.
 Grid geomspace(10,1e4,40) + search_theta.search (A-21). Verdict thresholds in VERD."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import math, sys, time
 from pathlib import Path
 import numpy as np

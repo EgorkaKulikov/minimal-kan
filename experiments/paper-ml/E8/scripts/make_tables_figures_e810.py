@@ -8,7 +8,7 @@
 Отношения не печатаются, если знаменатель ниже машинного пола (A10): в
 таблицу идёт «---».
 
-Запуск: python experiments/scripts/make_tables_figures_e810.py
+Запуск: python experiments/paper-ml/E8/scripts/make_tables_figures_e810.py
 """
 from __future__ import annotations
 

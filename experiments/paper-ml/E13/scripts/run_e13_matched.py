@@ -24,13 +24,13 @@ from typing import Dict, List
 
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 
 from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
 from minimal_kan.core.kan_model import MinimalSplineKAN                            # noqa: E402
 
 DT = torch.float64
-RAW = ROOT / "experiments" / "raw"
+RAW = Path(__file__).resolve().parents[1] / "raw"
 LINES: List[str] = []
 
 

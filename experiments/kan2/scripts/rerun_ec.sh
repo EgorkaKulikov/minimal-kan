@@ -6,9 +6,9 @@
 #      bash .../rerun_ec.sh ec2t   # 5 parts EC2t_<cfg> (timing, forced P=1, NT=1; run_ec2.py refuses if other run_ec|run_es|run_eq run)
 # EC3x: bash .../rerun_ec.sh ec3x   # 4 parts EC3x_sep_221_<variant> (A-32, post hoc): run_ec3.py --save-edges, seeds 1-10,
 #      P=4, NT=2 (defaults) -> raw/EC3x-<part>.json + .npz (EC3-*.json untouched); then ec3_sep_extended.py
-# usage: bash experiments/scripts/kan2/rerun_ec.sh          # EC1: main parts, merge (dense n inside each run, A-29 (d))
-#        bash experiments/scripts/kan2/rerun_ec.sh PART ... # selected parts
-#        bash experiments/scripts/kan2/rerun_ec.sh --list   # dry run: part -> command, no fits
+# usage: bash experiments/kan2/scripts/rerun_ec.sh          # EC1: main parts, merge (dense n inside each run, A-29 (d))
+#        bash experiments/kan2/scripts/rerun_ec.sh PART ... # selected parts
+#        bash experiments/kan2/scripts/rerun_ec.sh --list   # dry run: part -> command, no fits
 # PART: EC1_<tag> (all parametrizations except spec_hat) | EC1_<tag>_hat (spec_hat, A-21; not for es3a,
 #       es3c, es3d, A-28 (b)) | EC1_<tag>_hatn (spec_hat_n: theta-hat on noisy data, sigma=0.01, data seeds 1-5,
 #       coefficients on exact data; A-29 (a); ET15 EP27 TE20); dense n (A-29 (d)) inside every run
@@ -17,7 +17,7 @@
 # logs: raw/logs/ec-<PART>.log; per-part lines and "RERUN DONE rc=" in raw/logs/ec-all.log
 set -u
 S="$(cd "$(dirname "$0")" && pwd)"
-RAW="$(cd "$S/../../raw/kan2" && pwd)"
+RAW="$(cd "$S/../raw" && pwd)"
 LOG="$RAW/logs"
 PY="${PY:-python3}"
 case "${1:-}" in ec2t) P=1; NT=1 ;; esac   # EC2-t: strictly sequential, 1 thread (plan p2)

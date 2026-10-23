@@ -2,7 +2,7 @@
 
 python run_es1.py [--eps 1e-1,1e-2] [--part a] | --smoke
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, itertools, math, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

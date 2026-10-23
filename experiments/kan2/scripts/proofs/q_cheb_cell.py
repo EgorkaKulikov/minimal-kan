@@ -2,7 +2,7 @@
 """Q-cheb-cell: чебышёвость V_phi=span{1,rho,sigma} на ячейке [a,a+h].
 Тесты: (R) случайные c, знакоперемены + касания на сетке; (A) u=det[phi(t1),phi(t2),phi(t)]
 и u=det[phi(t0),phi'(t0),phi(t)]: частное u/((t-t1)(t-t2)), u/(t-t0)^2 постоянного знака
-<=> нет третьего нуля (с кратностью). Вывод: experiments/raw/kan2/proofs/q_cheb_cell.txt"""
+<=> нет третьего нуля (с кратностью). Вывод: experiments/kan2/raw/proofs/q_cheb_cell.txt"""
 import os
 import numpy as np
 
@@ -110,5 +110,5 @@ for par, a, h in [((2., 1.), .3, .7), ((2., 1.), 1., 2.)]:
     out.append('H%s cell[%.1f,%.1f] (t*=0.65848): sign_changes=%d tau=%s zeros=%s min_ratio=%.3e'
                % (par, a, a + h, s, tt, zz, w))
 txt = '\n'.join(out); print(txt)
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'raw', 'kan2', 'proofs', 'q_cheb_cell.txt')
+p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'raw', 'proofs', 'q_cheb_cell.txt')
 open(p, 'w', encoding='utf-8').write(txt + '\n')

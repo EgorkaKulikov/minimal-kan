@@ -7,9 +7,9 @@ Selection rule as in the protocol: min over configurations of the median RMSE_va
 r11 (finding NM3 of plan-critique-protocols-10): ``--r11`` re-checks RBF-KAN on [2,5,1] with the
 architecture-dependent grid of T-ML-10-p7 (width x centres x LN {on, off}, base on), seeds 1-10,
 written to n5_rbf_r11.jsonl; the r7 arms (old grid with base {on, off}) are kept unchanged.
-Usage: PYTHONPATH=src python experiments/grant_kan/T-ML-10/scripts/check_n5_rbf.py --procs 3
-       PYTHONPATH=src python experiments/grant_kan/T-ML-10/scripts/check_n5_rbf.py --analyse
-       PYTHONPATH=src python experiments/grant_kan/T-ML-10/scripts/check_n5_rbf.py --r11 --procs 3
+Usage: python experiments/paper-ml/T-ML-10/scripts/check_n5_rbf.py --procs 3
+       python experiments/paper-ml/T-ML-10/scripts/check_n5_rbf.py --analyse
+       python experiments/paper-ml/T-ML-10/scripts/check_n5_rbf.py --r11 --procs 3
 """
 from __future__ import annotations
 

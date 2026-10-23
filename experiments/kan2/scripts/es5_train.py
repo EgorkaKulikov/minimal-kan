@@ -1,6 +1,6 @@
 """ES5 training core (plan experiment-plan-ES5*.md §2, §5, §7): variant builders, random
 init N(0,0.1^2), Adam + LBFGS protocol (B2), one record per run, repro stamp."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 import math
 import os
@@ -21,7 +21,7 @@ KAN2, REPO = _P.REPO, _P.REPO
 RAW = _P.RAW
 FILES = ([str(HERE / f) for f in ("es5_problems.py", "es5_models.py", "es5_train.py",
                                   "run_es5.py")]
-         + sorted(str(p) for p in (KAN2 / "src" / "kan2").glob("*.py")))
+         + sorted(str(p) for p in (KAN2 / "src" / "minimal_kan" / "kan2").glob("*.py")))
 VARIANTS = {"spec": ("A3-spec", "rand"), "spec-i": ("A3-spec", "i"), "B": ("A3-B", "rand"),
             "B-i": ("A3-B", "i"), "cub": ("KAN-cub", "rand"), "mlp": ("MLP", "rand"),
             "A1": ("A1", "lsq")}

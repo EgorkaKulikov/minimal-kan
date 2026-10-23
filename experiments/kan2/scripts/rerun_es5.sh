@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ES5 mode (a) batch (plan experiment-plan-ES5*.md §5, §8; A-24: P4 only omega=8).
-# usage: bash experiments/scripts/kan2/rerun_es5.sh          # main: x1 parts
-#        bash experiments/scripts/kan2/rerun_es5.sh double   # x2 budget (ml-rule 16)
-#        bash experiments/scripts/kan2/rerun_es5.sh PART ... # selected parts
+# usage: bash experiments/kan2/scripts/rerun_es5.sh          # main: x1 parts
+#        bash experiments/kan2/scripts/rerun_es5.sh double   # x2 budget (ml-rule 16)
+#        bash experiments/kan2/scripts/rerun_es5.sh PART ... # selected parts
 # PART: <prob>_<cfg>_<variant>[_s<a>-<b>][_x2]; variant spec|B|cub|mlp (10 seeds) | det
 #       (spec-i, B-i trained from S6-a + A1 LSQ). Mode (b) (residual loss) is NOT included.
 # env: P (parallel, 4), NT (threads per part, 2), TMAX (s per part, 480), PY (interpreter)
 # logs: raw/logs/es5-<PART>.log; per-part lines and "RERUN DONE rc=" in raw/logs/es5-all.log
 set -u
 S="$(cd "$(dirname "$0")" && pwd)"
-RAW="$(cd "$S/../../raw/kan2" && pwd)"
+RAW="$(cd "$S/../raw" && pwd)"
 LOG="$RAW/logs"
 PY="${PY:-python3}"
 P="${P:-4}"; NT="${NT:-2}"; TMAX="${TMAX:-480}"

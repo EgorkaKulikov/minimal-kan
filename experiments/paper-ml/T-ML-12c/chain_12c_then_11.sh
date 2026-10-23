@@ -5,11 +5,11 @@
 set -u
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 P8=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8
-D12C=$P8/experiments/grant_kan/T-ML-12c
+D12C=$P8/experiments/paper-ml/T-ML-12c
 TSLIB=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/tslib
-D11=$TSLIB/experiments/grant_kan/T-ML-11
+D11=$TSLIB/experiments/paper-ml/T-ML-11
 PROV=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/tools/write_provenance.py
-T13LOG=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/t13/experiments/grant_kan/T-ML-13/raw/full_master.log
+T13LOG=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/t13/experiments/paper-ml/T-ML-13/raw/full_master.log
 WATCH_PIDS="65946 78181"          # watch_t13.sh, run_validation.sh (T-ML-13)
 TRAIN_RE='t13run\.py|run_tml12\.py|run\.py --task_name|run_tml11\.py|full_tml11\.py'
 LOAD_MAX=2.5                      # p2 B2: load1 - threads <= 1.5, main mode 1 thread -> load1 <= 2.5
@@ -85,11 +85,11 @@ say "DONE T-ML-12c analyse"
 cd "$TSLIB" || { say "FATAL: cd $TSLIB"; exit 1; }
 ARGS11=(--tag full --workers 4 --threads 2 --exclude ETTm1:TimeKAN --supp)
 "$PY" "$PROV" --run-dir "$D11/raw" --repo "$TSLIB" --name PROVENANCE-full \
-  --cmd "$PY experiments/grant_kan/T-ML-11/full_tml11.py ${ARGS11[*]}" \
+  --cmd "$PY experiments/paper-ml/T-ML-11/full_tml11.py ${ARGS11[*]}" \
   --note "T-ML-11 full (p7); supp: pilot-gates.json supp_block=true; chain_12c_then_11.sh" >> "$LOG" 2>&1
 say "provenance T-ML-11 rc=$?"
 say "T-ML-11 FULL START load=$(load) args=${ARGS11[*]}"
-"$PY" experiments/grant_kan/T-ML-11/full_tml11.py "${ARGS11[@]}" > "$D11/raw/logs/full-driver.log" 2>&1 &
+"$PY" experiments/paper-ml/T-ML-11/full_tml11.py "${ARGS11[@]}" > "$D11/raw/logs/full-driver.log" 2>&1 &
 P11=$!
 echo "$P11" > "$D11/raw/logs/full-driver.pid"
 say "T-ML-11 driver pid=$P11 (log raw/logs/full-driver.log)"

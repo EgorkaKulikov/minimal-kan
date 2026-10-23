@@ -12,7 +12,7 @@ import sys
 import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-EXP = os.path.join(ROOT, "experiments", "grant_kan")
+EXP = os.path.join(ROOT, "experiments", "paper-ml")
 
 
 def _load(path, name):

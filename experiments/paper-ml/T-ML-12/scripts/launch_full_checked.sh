@@ -10,11 +10,11 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"; cd "$ROOT"
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 PILOT_PID=${1:-55812}
-S=experiments/grant_kan/T-ML-12/scripts
-D=experiments/grant_kan/T-ML-12/raw/L
+S=experiments/paper-ml/T-ML-12/scripts
+D=experiments/paper-ml/T-ML-12/raw/L
 G=$D/pilot-r13-gates.txt
 L=$D/launch-decision.txt
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=src
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 while kill -0 "$PILOT_PID" 2>/dev/null; do sleep 300; done
 while ! { [ -f "$G" ] && grep -q "GATES PRINTED" "$G"; }; do sleep 60; done
 {
@@ -31,7 +31,7 @@ nohup $CMD > $D/full.log 2>&1 &
 FPID=$!
 echo "full run launched: PID $FPID at $(date)"
 echo "cwd: $ROOT"
-echo "env: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=src"
+echo "env: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1"
 echo "command: nohup $CMD > $D/full.log 2>&1 &"
 } >> "$L" 2>&1
 [ -n "${FPID:-}" ] || exit 0

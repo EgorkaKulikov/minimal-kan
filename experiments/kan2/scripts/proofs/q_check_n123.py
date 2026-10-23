@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """(N1)-(N3) for Q1-a(ii), audit r1 (role 03). Run from project root:
-python3 experiments/scripts/kan2/proofs/q_check_n123.py
--> experiments/raw/kan2/proofs/q_check_n123.txt.
+python3 experiments/kan2/scripts/proofs/q_check_n123.py
+-> experiments/kan2/raw/proofs/q_check_n123.txt.
 u_k = omega_{k-2}(x_k), w_k = omega_{k-1}(x_k), k = 0..n; q_{k-2} = u_k / w_k.
 Lemma N(d): equal steps around x_k + reflection invariance => u_k = w_k = 1/2.
 H13 = Hyp(1,3): invariant only under t -> -t (control; x_0 = 0)."""
@@ -14,7 +14,7 @@ from minimal_kan.kan2.basis import MinimalSplineBasis
 from minimal_kan.kan2.families import Hyp
 from minimal_kan.kan2.generating import Poly, Trig
 DT = torch.float64
-OUT = open(R / 'experiments/raw/kan2/proofs/q_check_n123.txt', 'w')
+OUT = open(R / 'experiments/kan2/raw/proofs/q_check_n123.txt', 'w')
 
 
 def log(*a):

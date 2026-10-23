@@ -15,7 +15,7 @@ E12, ревизия по замечаниям валидации ([внутр. �
 H-C остаются в силе, здесь добавляются недостающие проверки.
 
 Запуск:
-    python experiments/scripts/run_e12_revision.py
+    python experiments/paper-ml/E12/scripts/run_e12_revision.py
 """
 
 from __future__ import annotations
@@ -173,7 +173,7 @@ def main() -> None:
     with io.open(os.path.join(raw, "E12-revision.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(log) + "\n")
     emit("")
-    emit("сохранено: experiments/raw/E12-revision.{json,txt}")
+    emit("сохранено: experiments/paper-ml/E12/raw/E12-revision.{json,txt}")
 
 
 if __name__ == "__main__":

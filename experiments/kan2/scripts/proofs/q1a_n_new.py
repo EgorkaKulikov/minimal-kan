@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """(N) = (N1): w_k = omega_{k-1}(x_k) != 0 for E_{p,q}, tE_lam, ET_{a,b} (role 03, draft).
-Run from project root: python3 experiments/scripts/kan2/proofs/q1a_n_new.py
--> experiments/raw/kan2/proofs/q1a_n_new.txt
+Run from project root: python3 experiments/kan2/scripts/proofs/q1a_n_new.py
+-> experiments/kan2/raw/proofs/q1a_n_new.txt
 A (sympy): D(a,u)=det(phi(a),phi'(a),phi(a+u)); D(a,0)=0, dD/du=g(a+u),
    g(s)=rho'(a)sigma'(s)-sigma'(a)rho'(s); g(s)|_{a=0}=W(0)*K(s), K(0)=0, K'(0)=1;
    closed forms D0(u)=D(0,u); ET: I(m pi/b); limits p->q, lam->0, alpha->0, u->0.
@@ -13,7 +13,7 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
 import numpy as np
 import sympy as sp
-OUT = open(R / 'experiments/raw/kan2/proofs/q1a_n_new.txt', 'w')
+OUT = open(R / 'experiments/kan2/raw/proofs/q1a_n_new.txt', 'w')
 
 
 def log(*a):

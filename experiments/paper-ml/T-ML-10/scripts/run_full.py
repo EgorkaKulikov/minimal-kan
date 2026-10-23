@@ -16,8 +16,8 @@ Own edges (phi-hat, B) are initialised by variant (b) of rule 13; RBF-KAN uses t
 LayerNorm only on inputs of dimension > 2. Every process uses torch.set_num_threads(1).
 
 Usage (repository root):
-  PYTHONPATH=src python experiments/grant_kan/T-ML-10/scripts/run_full.py plan
-  PYTHONPATH=src nohup python experiments/grant_kan/T-ML-10/scripts/run_full.py select --procs 6 &
+  python experiments/paper-ml/T-ML-10/scripts/run_full.py plan
+  nohup python experiments/paper-ml/T-ML-10/scripts/run_full.py select --procs 6 &
   ... then refit, double, lr in this order (each needs the previous stage finished).
 """
 from __future__ import annotations

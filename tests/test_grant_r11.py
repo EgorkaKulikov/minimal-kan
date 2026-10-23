@@ -18,7 +18,7 @@ def test_chebyshev_whole_grid():                                    # NB1
     for dim in (1, 2):
         for P in ML.p_grid(dim):
             assert C.K_for_budget("cheb", P, dim) is not None       # every node is computed
-    src = open(os.path.join(ROOT, "src", "grant_bench", "modeL12.py")).read()
+    src = open(os.path.join(ROOT, "src", "minimal_kan", "bench", "grant_bench", "modeL12.py")).read()
     assert "isqrt" not in src and "COND_MAX" not in src
 
 
@@ -65,7 +65,7 @@ def test_damped_checked_against_T_lattice():                        # NM1
 
 
 def test_lattice_check_file_r11():                                  # NM1: regenerated
-    path = os.path.join(ROOT, "experiments", "grant_kan", "T-ML-12", "raw", "r11_lattice_check.json")
+    path = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "raw", "r11_lattice_check.json")
     d = json.load(open(path))
     now = {n: dist for n, dist, _, _ in T.check_lattice()}
     assert set(d["targets"]) == set(now)

@@ -1,5 +1,5 @@
 """EQ1: f=Bc (coef), f=B Lam v (nodal); grad=Hv-g, H=Lam^T G Lam (=KANLayer2, 1 edge)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import hashlib, math, platform, sys, time
 from pathlib import Path
 import numpy as np
@@ -120,7 +120,7 @@ def metrics(cell, var, Lam, A, v, Lp=None):
 
 def stamp():
     here = Path(__file__).parent
-    fs = sorted((ROOT / "src" / "kan2").glob("*.py")) + [here / f for f in
+    fs = sorted((ROOT / "src" / "minimal_kan" / "kan2").glob("*.py")) + [here / f for f in
                                                        ("eq_common.py", "run_eq1.py", "eq1_reg.py")]
     return dict(sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in fs if p.exists()},

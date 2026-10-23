@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EC2 summary by frozen plan experiment-plan-EC-p2.md §2 (A-4, A-11, A-17, A-26, A-29, A-31).
 Reads raw/EC2-*.json (training) and raw/EC2t-*.json (timing); writes raw/EC2-summary.txt. No training."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import glob, json, math, os, statistics as st
 
 R = str(_P.RAW)

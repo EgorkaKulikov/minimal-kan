@@ -7,8 +7,8 @@ torch.set_num_threads(1); raw JSONL is appended per finished job (resumable).
 Timings (--timings): sequential, outside the pool, 300 epochs per method x cell.
 
 Usage (from the repository root):
-  PYTHONPATH=src python experiments/grant_kan/T-ML-10/scripts/run_pilot.py --timings
-  PYTHONPATH=src nohup python experiments/grant_kan/T-ML-10/scripts/run_pilot.py --procs 4 &
+  python experiments/paper-ml/T-ML-10/scripts/run_pilot.py --timings
+  nohup python experiments/paper-ml/T-ML-10/scripts/run_pilot.py --procs 4 &
 """
 from __future__ import annotations
 

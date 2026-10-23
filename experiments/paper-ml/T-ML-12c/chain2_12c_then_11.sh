@@ -7,16 +7,16 @@
 set -u
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 P8=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8
-D12C=$P8/experiments/grant_kan/T-ML-12c
+D12C=$P8/experiments/paper-ml/T-ML-12c
 TSLIB=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/tslib
-D11=$TSLIB/experiments/grant_kan/T-ML-11
+D11=$TSLIB/experiments/paper-ml/T-ML-11
 PROV=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/tools/write_provenance.py
 TRAIN_RE='t13run\.py|run_tml12\.py|run\.py --task_name|run_tml11\.py|full_tml11\.py'
 STOP_S=36000                      # p2/p3 budget: stop at 10 h
 SMOKE_S=3600                      # smoke wall cap, 1 h
 LOG=$D12C/chain2_12c_then_11.log
 CMD12=("$PY" time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30)
-CMD11=("$PY" experiments/grant_kan/T-ML-11/full_tml11.py --tag full --workers 4 --threads 2
+CMD11=("$PY" experiments/paper-ml/T-ML-11/full_tml11.py --tag full --workers 4 --threads 2
        --exclude ETTm1:TimeKAN --supp)
 
 ts() { date '+%Y-%m-%d %H:%M:%S'; }

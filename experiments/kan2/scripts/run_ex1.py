@@ -2,7 +2,7 @@
 """EX1 runner (plan -EX.md §1, -EX-p2; A-41, A-45): RBF-w scan on EC1 targets/levels; spec sides from frozen
 raw/EC1-all.json; theta-hat_n cells: RBF-w with c chosen on noisy validation of the same data seed (RBFw_n, M3);
 cells, dense n, sign test: ex1_cells. Control RBF c=1 = EC1-all.json (assert). Out raw/EX1-<part>.json + stamp."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, json, math, sys, time
 from collections import Counter
 from pathlib import Path
@@ -18,7 +18,7 @@ from minimal_kan.kan2.competitors import GaussianRBFBasis as RBF     # noqa: E40
 RAW, REPO = _P.RAW, _P.REPO
 TG = ["f2:0.01", "f2:0.001", "ET:0.5,3", "ET:1,5", "EP:2,7", "TE:20", "es3b", "es3a:0.01", "es3c", "es3d"]
 SIDES = ("spec+0.05", "spec-0.05", "spec_hat", "spec_hat_n")
-FILES = ["experiments/scripts/kan2/%s.py" % m for m in
+FILES = ["experiments/kan2/scripts/%s.py" % m for m in
          "run_ex1 ex1_rbfw run_ec1 ec1_common ec1_util ec1_rules ec1_dense".split()] + \
         ["src/kan2/%s.py" % m for m in "basis families lsq grids competitors".split()]
 

@@ -1,6 +1,6 @@
 """EC1 summary (plan -EC.md §1, p4 §6): integrity; H-EC1 by ec1_dense.classify/report on the cache
 (dense n from cached records only); forecast vs fact; derivatives; controls; e_theta of theta-hat."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, re, sys
 from collections import Counter as C
 from pathlib import Path

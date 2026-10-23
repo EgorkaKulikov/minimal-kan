@@ -1,7 +1,7 @@
 """EC1 (plan experiment-plan-EC.md §1; A-28, A-29): N_tol(tau) of E, E_d1, E_d2 on the ES1 test grid per
 target x parametrization; noisy theta-hat branch spec_hat_n (ec1_dense, --hatn); H-EC1 labels, dense n (ec1_dense);
 resumable cache per config hash (dense records in the pair file); out raw/EC1-<part>.json."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, hashlib, json, sys, time
 from pathlib import Path
 import numpy as np
@@ -12,7 +12,7 @@ import ec1_dense as D  # noqa: E402  A-29
 import ec1_util as U                                     # noqa: E402
 S = Path(__file__).resolve().parent
 RAW, REPO, VER, INF = _P.RAW, _P.REPO, "ec1-v1", float("inf")
-FILES = ["experiments/scripts/kan2/%s.py" % m for m in
+FILES = ["experiments/kan2/scripts/%s.py" % m for m in
          "run_ec1 ec1_common ec1_util ec1_rules ec1_dense es24_common es_common es_exact search_theta".split()] + \
         ["src/kan2/%s.py" % m for m in "basis families generating lsq grids competitors".split()]
 KIND, DLT = {p[0]: p[1] for p in G.PARS}, {p[0]: p[2] for p in G.PARS}

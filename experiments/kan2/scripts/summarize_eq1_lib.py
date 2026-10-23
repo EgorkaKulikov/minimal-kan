@@ -1,5 +1,5 @@
 """EQ1 summary: data loading and helpers (plan 5, 10/A-18, 11/A-19)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, statistics as st
 from pathlib import Path
 R = _P.RAW

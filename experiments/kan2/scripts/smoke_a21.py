@@ -1,6 +1,6 @@
 """A-21 smoke: pre-A-21 search ("grid") vs A-21 search ("a21") on the validation cells.
 
-python smoke_a21.py a|b|c   (output appended to experiments/raw/kan2/ES24-A21-smoke.txt via tee -a)
+python smoke_a21.py a|b|c   (output appended to experiments/kan2/raw/ES24-A21-smoke.txt via tee -a)
 a: ES4 negative control f2 eps=1e-2 uniform and ET, ES4 seed block timing (f2, sigma=.01)
 b: ES2 sigma=0 cells of val_es24_r1.txt [8], seed 1
 c: STLSQ (A-21 cap) on ET(1,5), sigma=0, seed 1

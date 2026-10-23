@@ -2,7 +2,7 @@
 
 python run_es2.py --fam ET|EP|TE [--th 0,1,2] [--n 4,8,16] [--part x] | --smoke
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, math, sys, time
 from pathlib import Path
 import numpy as np

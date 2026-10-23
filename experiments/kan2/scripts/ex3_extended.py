@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """EX3 (=EC3y; plan EX-p5/-p6, A-41, A-43): D^ext on stored first-layer edges (raw/EC3x-EX3_*.{json,npz}); per cell
 median [Q1,Q3] over seeds with E<=1e-3 (main, A-46) / E<=1e-2 (descriptive); rule H-EC3y (p6). --probe: raw/probe/EC3x-EXprobe_* -> EX3-extended-check."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, sys
 from functools import lru_cache
 from pathlib import Path

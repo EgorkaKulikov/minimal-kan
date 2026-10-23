@@ -1,5 +1,5 @@
 """ES2/ES4 summary; reads raw JSON only."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 from collections import Counter as Cn, defaultdict
 from pathlib import Path

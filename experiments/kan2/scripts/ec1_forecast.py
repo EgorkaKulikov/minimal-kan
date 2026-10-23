@@ -2,7 +2,7 @@
 E ~ kappa h^3 ||Lf||/||f|| (test grid), L = D^3+c2 D^2+c1 D annihilates V_phi (B: D^3);
 N = n+2, n = ceil(((b-a)^3 kappa R/tau)^{1/3}), up to scan level; kappa = probe median (L=128).
 Rerun (A-28): the p4 §6 table is replaced in place; FORECAST CHANGED/UNCHANGED."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, sys
 from pathlib import Path
 import numpy as np

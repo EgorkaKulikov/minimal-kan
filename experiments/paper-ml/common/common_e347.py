@@ -200,7 +200,7 @@ def e0_ceiling(cfg: BasisConfig, t: TargetFunction) -> float:
 
 
 class Tee:
-    """Дублирование stdout в файл (сырые выводы в `experiments/raw/`)."""
+    """Дублирование stdout в файл (сырые выводы в `experiments/paper-ml/<E>/raw/`)."""
 
     def __init__(self, path: str):
         self.path = path

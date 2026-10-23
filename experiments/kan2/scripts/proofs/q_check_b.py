@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Q-b checks (role 03, draft): counterexample Q2-a(iii), block configurations.
-Run from project root: python3 experiments/scripts/kan2/proofs/q_check_b.py
--> experiments/raw/kan2/proofs/q_check_b.txt"""
+Run from project root: python3 experiments/kan2/scripts/proofs/q_check_b.py
+-> experiments/kan2/raw/proofs/q_check_b.txt"""
 import sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[4]   # repository root
@@ -12,7 +12,7 @@ from minimal_kan.kan2.families import Hyp
 from minimal_kan.kan2.generating import Poly, Trig
 from minimal_kan.kan2.qi import make_qi
 torch.set_default_dtype(torch.float64)
-OUT = open(R / 'experiments/raw/kan2/proofs/q_check_b.txt', 'w')
+OUT = open(R / 'experiments/kan2/raw/proofs/q_check_b.txt', 'w')
 FAM = {'B': Poly, 'T2': lambda: Trig(2.0), 'H22': lambda: Hyp(2.0, 2.0)}
 
 

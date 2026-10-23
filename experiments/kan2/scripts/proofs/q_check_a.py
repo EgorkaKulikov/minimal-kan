@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Q-a quick checks (roles 01/02, status draft). Run from project root:
-python3 experiments/scripts/kan2/proofs/q_check_a.py -> experiments/raw/kan2/proofs/q_check_a.txt.
+python3 experiments/kan2/scripts/proofs/q_check_a.py -> experiments/kan2/raw/proofs/q_check_a.txt.
 Part 1 (here): stencil widths, decay, ||Lambda||_inf, Schoenberg defect.
 Part 2 (q_check_a_part2.py): nodes rank, GD/Adam, min-norm, penalty."""
 import sys
@@ -13,7 +13,7 @@ from minimal_kan.kan2.families import Hyp
 from minimal_kan.kan2.generating import Poly, Trig
 from minimal_kan.kan2.qi import make_qi, KINDS
 DT = torch.float64
-OUT = open(R / 'experiments/raw/kan2/proofs/q_check_a.txt', 'w')
+OUT = open(R / 'experiments/kan2/raw/proofs/q_check_a.txt', 'w')
 
 
 def log(*a):

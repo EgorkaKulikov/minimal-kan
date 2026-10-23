@@ -5,7 +5,6 @@
 # (phase A: state file has "spaces"; phase B: state has "t_main"; phase D: state has "t_double").
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-export PYTHONPATH=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/t13/src
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 TAG=full
 has() { $PY -c "import json,sys;s=json.load(open('raw/${TAG}_$1_state.json'));sys.exit(0 if '$2' in s else 1)" 2>/dev/null; }

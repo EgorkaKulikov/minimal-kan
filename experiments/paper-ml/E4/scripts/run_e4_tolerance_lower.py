@@ -11,7 +11,7 @@ E0 of the detuned T basis and of the baseline B (same n, same code).
 
 Before this script the file existed without a generating script.
 
-Run:  python experiments/scripts/run_e4_tolerance_lower.py
+Run:  python experiments/paper-ml/E4/scripts/run_e4_tolerance_lower.py
 """
 from __future__ import annotations
 

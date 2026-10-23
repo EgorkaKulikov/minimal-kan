@@ -4,7 +4,7 @@ Mechanism check fixed before counting (papers/grant-kan/paper-ml/results/scout2-
 minimal-spline edges can beat global bases only when the global basis loses spectral convergence
 (kinks) AND a non-polynomial component dominates (many periods / strong damping).
 
-Usage: OMP_NUM_THREADS=1 PYTHONPATH=src python .../scout2_run.py <target_name>
+Usage: OMP_NUM_THREADS=1 python .../scout2_run.py <target_name>
        ... scout2_run.py --list          (print target names and chosen omegas)
 """
 from __future__ import annotations

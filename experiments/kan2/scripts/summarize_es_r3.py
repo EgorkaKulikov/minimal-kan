@@ -3,7 +3,7 @@ two-factor decomposition of log10 E_layer for {B,TE,EP} and the {B,TE} control.
 
 python summarize_es_r3.py >> raw/ES-summary.txt
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, sys
 from collections import Counter
 from pathlib import Path

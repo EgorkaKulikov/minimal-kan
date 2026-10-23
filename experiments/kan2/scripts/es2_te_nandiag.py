@@ -1,8 +1,8 @@
-"""ES2-TE: diagnosis of NaN in s2b (one-off). Writes experiments/raw/kan2/ES2-TE-nan-diag.txt.
+"""ES2-TE: diagnosis of NaN in s2b (one-off). Writes experiments/kan2/raw/ES2-TE-nan-diag.txt.
 
 python es2_te_nandiag.py [suffix]   # suffix '' -> ES2-TE-t{0,1}.json
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, sys
 from pathlib import Path
 import numpy as np

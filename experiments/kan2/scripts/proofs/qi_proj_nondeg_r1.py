@@ -2,7 +2,7 @@
 """QI-proj nondegeneracy, revision r1 (audit R1-R3). Checks: Wronskians of families (sympy),
 d, D_i, G_k for B; zero of W for H_{p,q}, |p|>|q|; T_gamma = P*ET(0,gamma) gives identical omega
 (library); sign of det M_j along the convex admissible set (random grids, B/E/tE/ET/T).
-Out: experiments/raw/kan2/proofs/qi_proj_nondeg_r1.txt"""
+Out: experiments/kan2/raw/proofs/qi_proj_nondeg_r1.txt"""
 import sys, os, math, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4))  # repository root
 import numpy as np, sympy as sp, mpmath as mp
@@ -61,4 +61,4 @@ for name, mk in (("B", lambda hm: Poly()), ("E(1,3)", lambda hm: ExpPair(1., 3.)
         tot += 1; pos5 += int(min(di) > 0); pos3 += int(min(de) > 0); m5 = min(m5, min(di)); m3 = min(m3, min(de))
     P(f"[sign] {name:15s}: all det M_j>0 on {pos5}/{tot} grids (min {m5:.2e}); all det hatM_k>0 (k=0..n-1) on {pos3}/{tot} (min {m3:.2e})")
 P(f"[time] {time.time()-T0:.1f}s")
-open(os.path.join(ROOT, "experiments", "raw", "kan2", "proofs", "qi_proj_nondeg_r1.txt"), "w", encoding="utf-8").write("\n".join(OUT)+"\n")
+open(os.path.join(ROOT, "experiments", "kan2", "raw", "proofs", "qi_proj_nondeg_r1.txt"), "w", encoding="utf-8").write("\n".join(OUT)+"\n")

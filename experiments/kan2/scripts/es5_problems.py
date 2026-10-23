@@ -1,6 +1,6 @@
 """ES5 problems P1-P4 (plan experiment-plan-ES5.md §1, §4, §5): exact solutions, R-term
 splits u = sum_r f_r(x) g_r(y) normalised sup|f_r| = sup|g_r| (M1), grids."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import math
 import sys
 from pathlib import Path

@@ -8,7 +8,7 @@ import pytest
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "experiments", "grant_kan", "T-ML-13"))
+sys.path.insert(0, os.path.join(HERE, "..", "experiments", "paper-ml", "T-ML-13"))
 import t13core as T        # noqa: E402
 import t13select as S      # noqa: E402
 from minimal_kan.bench.grant_bench import edges12 as E          # noqa: E402

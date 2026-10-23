@@ -11,7 +11,7 @@ Stand-alone: imports nothing from the repository, so it can be called
 before, during or after a run without touching the run's code.
 
 Usage (call at the start of every full run, from the repository root):
-    python tools/write_provenance.py --run-dir experiments/grant_kan/T-ML-X/raw \
+    python tools/write_provenance.py --run-dir experiments/paper-ml/T-ML-X/raw \
         --cmd "python .../run_x.py --mode full" [--repo .] [--name PROVENANCE]
 """
 import argparse

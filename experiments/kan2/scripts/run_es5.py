@@ -1,5 +1,5 @@
 """ES5 mode (a) training part (plan experiment-plan-ES5*.md §5, §7, §8): configuration x
-variant(s) x seeds -> experiments/raw/kan2/ES5-<prob>-<cfg>-<variant>[-s<a>-<b>][-x2].json
+variant(s) x seeds -> experiments/kan2/raw/ES5-<prob>-<cfg>-<variant>[-s<a>-<b>][-x2].json
 (+ .stamp.json). Variants: spec, B, cub, mlp (random init, seeds); spec-i, B-i (S6-a start,
 trained once), A1 (direct LSQ); group det = spec-i,B-i,A1.
 usage: run_es5.py --prob P1 --cfg 1 --variant spec --seeds 0-9 --budget-mult 1"""
@@ -47,7 +47,7 @@ def main():
     name += (f"-x{a.budget_mult}" if a.budget_mult != 1 else "") + a.tag
     out = Path(a.out_dir) / f"{name}.json"
     cmd = ("perl -e 'alarm shift; exec @ARGV' 480 python3 "
-           "experiments/scripts/kan2/run_es5.py " + " ".join(sys.argv[1:]))
+           "experiments/kan2/scripts/run_es5.py " + " ".join(sys.argv[1:]))
     st = T.stamp(cmd, f"{seeds[0]}..{seeds[-1]}" if stoch else "none (deterministic)")
     st.update(T.protocol(a.budget_mult), stochastic=stoch)
     t0, recs = time.time(), []

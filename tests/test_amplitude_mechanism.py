@@ -187,7 +187,7 @@ def test_normalization_restores_ceiling_on_all_matched_pairs():
     """После нормировки на ||f||_inf = 1 все согласованные пары достигают потолка.
 
     Это и есть основание решения. Проверяется НЕЗАВИСИМОЙ реализацией
-    нормировки (класс `_Rescaled` валидатора), а не `experiments/scripts/common.py`.
+    нормировки (класс `_Rescaled` валидатора), а не `experiments/paper-ml/common/common.py`.
     """
     worst = 0.0
     for nm, fam in (("poly1d", "B"), ("harm1d", "T"), ("harm1d_full", "T"),

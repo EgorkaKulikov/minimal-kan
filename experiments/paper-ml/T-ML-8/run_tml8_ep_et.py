@@ -8,7 +8,7 @@ Usage:
   python run_tml8_ep_et.py --mode full    # full run (started by the supervisor only)
   python run_tml8_ep_et.py --mode smoke   # one job of every RQ2-RQ4 kind (timing for the budget)
 
-Raw output: experiments/grant_kan/T-ML-8/raw/<mode>.jsonl (one JSON line per job)
+Raw output: experiments/paper-ml/T-ML-8/raw/<mode>.jsonl (one JSON line per job)
 and <mode>-lsq.json (deterministic least-squares part, replicate_kind none).
 EP: s = (p, q) -> BasisConfig('EP', l1=-q, l2=-p); ET: s = (mu, gamma).
 Two-parameter detuning: s = (1 + delta) s*.

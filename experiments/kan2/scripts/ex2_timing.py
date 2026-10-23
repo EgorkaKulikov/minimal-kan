@@ -2,7 +2,7 @@
 """EX2-t (plan -EX-p3 item 3; as EC2-t): one process, 1 thread, warm-up 3, REP repeats (20), variants round-robin;
 repeat = 50 Adam steps + 1 LBFGS step call (init seed 1). Refused if other experiment processes run (pgrep PAT);
 ps snapshot (CPU>5 %) before/after recorded. t_tol = s_adam t_A + k_L t_L (medians) from raw/EX2-EX2_train_*.json."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import os
 import sys
 os.environ.update({k: "1" for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",

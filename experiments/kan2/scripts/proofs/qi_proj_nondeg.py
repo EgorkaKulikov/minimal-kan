@@ -3,7 +3,7 @@
 part sym: det M_j for quadratic B-splines (5x5 interior, 3x3 one-cell edge) via row-scaled polynomial matrix.
 part num: library min|det|, max cond on special (Shishkin, geometric) and 30 random grids (nb ratio <= 1e4).
 part uni: library B vs explicit B-splines; T/ET sweep of beta*h/pi across 1; tE with lambda*h up to 50.
-Each part <= 55 s (signal.alarm). Usage: python qi_proj_nondeg.py {sym|num|uni}; out experiments/raw/kan2/proofs/qi_proj_nondeg.<part>.part"""
+Each part <= 55 s (signal.alarm). Usage: python qi_proj_nondeg.py {sym|num|uni}; out experiments/kan2/raw/proofs/qi_proj_nondeg.<part>.part"""
 import sys, os, math, time, warnings, signal
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4))  # repository root
 import numpy as np
@@ -153,4 +153,4 @@ if __name__ == "__main__":
     try: {"sym": part_sym, "num": part_num, "uni": part_uni}[part]()
     except Stop: P(f"[{part}] STOPPED by 55 s alarm")
     P(f"[time] part {part}: {time.time()-T0:.1f}s")
-    open(os.path.join(ROOT, "experiments", "raw", "kan2", "proofs", f"qi_proj_nondeg.{part}.part"), "w", encoding="utf-8").write(f"## part {part}\n" + "\n".join(OUT) + "\n")
+    open(os.path.join(ROOT, "experiments", "kan2", "raw", "proofs", f"qi_proj_nondeg.{part}.part"), "w", encoding="utf-8").write(f"## part {part}\n" + "\n".join(OUT) + "\n")

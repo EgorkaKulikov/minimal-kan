@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """EX3 (plan experiment-plan-EX-p5.md, draft): sympy check of exact representations of sepE = e^{-(f+g)}
 and comp = sin(f+g) for arbitrary f, g, and of the 2x2 matrix steps of the completeness argument (II).
-Run from repo root: python3 experiments/scripts/kan2/ex3_families.py"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+Run from repo root: python3 experiments/kan2/scripts/ex3_families.py"""
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 from pathlib import Path
 import sympy as sp
 OUT = _P.RAW / "probe/EX3-identities.txt"

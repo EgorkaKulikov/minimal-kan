@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "experiments", "grant_kan", "T-ML-13"))
+sys.path.insert(0, os.path.join(HERE, "..", "experiments", "paper-ml", "T-ML-13"))
 import analyse_t13 as A    # noqa: E402
 import t13stats as ST      # noqa: E402
 import t13core as T        # noqa: E402

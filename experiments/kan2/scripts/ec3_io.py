@@ -1,6 +1,6 @@
 """EC3 I/O and second-layer metric (size split of ec3_common / run_ec3; plan EC-p3, -p5 v4):
 ES5 data, atomic JSON write, provenance files, D_2, calibration (i)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 import sys
 from pathlib import Path

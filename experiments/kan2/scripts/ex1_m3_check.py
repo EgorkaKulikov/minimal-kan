@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A-45 checks outside hypothesis cells: (M3) RBF-w c* on noisy validation (data seeds 1, 2) vs exact, ET(0.7,4);
 (M1) sign test with ties -> untestable. Appends to raw/probe/EX12-smoke-A45.txt."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys
 from pathlib import Path
 S = Path(__file__).resolve().parent

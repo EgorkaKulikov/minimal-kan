@@ -2,7 +2,7 @@
 """EX2 item 4 feasibility (plan -EX-p4.md): STLSQ-oracle (es2_stlsq, A-22/23) on ET(1,5), [0,4] applied to the true
 function (no noise) and to sigma=0.01 noisy values (ec1_dense.noisy; fit seed 1, validation seed 101); strict cls_ok
 and relaxed cls_ok_rel (ex2_interp). -> raw/probe/EX2-stlsq-check.txt"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys, time
 from pathlib import Path
 import numpy as np

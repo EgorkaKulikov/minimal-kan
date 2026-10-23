@@ -2,7 +2,7 @@
 # Set up the third-party forecasting code for T-ML-11 (calendar edges on ETTh1/ETTm1):
 #   third_party/Time-Series-Library @ 4e938a1767106324dd753b2a44832bf870a0252e
 #   third_party/TimeKAN             @ 3a7c366a9e8547fd8840c5d27f25ee3e30615e33
-# and apply experiments/grant_kan/T-ML-11/patches/ (see patches/README.md). tslib-calendar-kan.patch
+# and apply experiments/paper-ml/T-ML-11/patches/ (see patches/README.md). tslib-calendar-kan.patch
 # creates models/CalendarKAN.py in the TSLib checkout. Idempotent: an existing checkout at the pinned
 # commit with the patches already applied is left as is; a checkout with other local changes stops it.
 #
@@ -15,7 +15,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TP="$ROOT/third_party"
-PATCHES="$ROOT/experiments/grant_kan/T-ML-11/patches"
+PATCHES="$ROOT/experiments/paper-ml/T-ML-11/patches"
 TSLIB_URL="${TSLIB_URL:-https://github.com/thuml/Time-Series-Library}"
 TIMEKAN_URL="${TIMEKAN_URL:-https://github.com/huangst21/TimeKAN}"
 TSLIB_COMMIT=4e938a1767106324dd753b2a44832bf870a0252e

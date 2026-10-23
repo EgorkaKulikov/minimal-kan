@@ -1,7 +1,7 @@
 """Smoke run of the T-ML-12 infrastructure: one target, three budgets P, all default methods.
 
 Usage (from the worktree root):
-  OMP_NUM_THREADS=1 PYTHONPATH=src python experiments/grant_kan/T-ML-12/scripts/smoke12.py \
+  OMP_NUM_THREADS=1 python experiments/paper-ml/T-ML-12/scripts/smoke12.py \
       [target] [P1,P2,P3] [suffix]
 Writes raw/smoke12<suffix>.json; prints a table and P_eps for eps in {1e-3, 1e-5}.
 """

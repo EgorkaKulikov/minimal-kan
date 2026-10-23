@@ -27,7 +27,7 @@ import sys
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-GK = "experiments/grant_kan"
+GK = "experiments/paper-ml"
 PY = "{py}"          # replaced by sys.executable
 OUT = "{out}"        # replaced by the output directory of the target
 
@@ -107,7 +107,7 @@ TARGETS = [
          steps=[dict(cmd=[PY, f"{GK}/paper_gen/gen_fig_bases.py", "--out", OUT],
                      compare=[(f"{OUT}/{n}", None) for n in ("fig_bases_fig.tex", "fig_bases.json", "fig_bases.pdf")])]),
     dict(id="T-ML-13", items="sec. continual: tab:t13-hyp, tab:t13-cells, tab:t13-bwt, fig_t13",
-         run=f"bash {GK}/T-ML-13/run_full.sh   (two queues, ~22 h; edit PY/PYTHONPATH at the top first)",
+         run=f"bash {GK}/T-ML-13/run_full.sh   (two queues, ~22 h; edit PY at the top first)",
          raw=f"{GK}/T-ML-13/raw/full_*.jsonl, full_*_state.json", prov=f"{GK}/T-ML-13/PROVENANCE-full.md",
          steps=[dict(cmd=[PY, f"{GK}/T-ML-13/analyse_t13.py", "--out", f"{OUT}/analysis_t13.json"],
                      compare=[(f"{OUT}/analysis_t13.json", f"{GK}/T-ML-13/raw/analysis_t13.json")]),
@@ -123,9 +123,11 @@ TARGETS = [
                           "--out", OUT, "--tables", OUT])]),
     dict(id="legacy-E", items="supp. E0 ceiling, E4 tolerance window; sec. hetero (E12); E8, E5, E5b, E13-E16 "
                               "(re-run pending)",
-         run="cd experiments/scripts && python -u run_E0.py; run_e4_tolerance.py; run_e4_tolerance_lower.py; "
-             "run_e12_hetero.py; run_e12_scan_all_n.py   (see REPRODUCE.md sec. 3; they overwrite experiments/raw/)",
-         raw="experiments/raw/E0-run.txt, e4-tolerance*.json, E12-hetero.json, E12-scan-all-n.json",
+         run="python -u experiments/paper-ml/E0/scripts/run_E0.py; experiments/paper-ml/E4/scripts/run_e4_tolerance.py, "
+             "run_e4_tolerance_lower.py; experiments/paper-ml/E12/scripts/run_e12_hetero.py, run_e12_scan_all_n.py   "
+             "(see REPRODUCE.md sec. 3; they overwrite experiments/paper-ml/<E>/raw/)",
+         raw="experiments/paper-ml/E0/raw/E0-run.txt, E4/raw/e4-tolerance*.json, E12/raw/E12-hetero.json, "
+             "E12/raw/E12-scan-all-n.json",
          prov="REPRODUCE.md sec. 5 (comparison with the stored results)", steps=[]),
 ]
 

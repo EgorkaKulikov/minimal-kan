@@ -15,7 +15,7 @@ E15, дополнительный блок: зависимость обусло�
 
 Запуск:
     cd <repo>
-    python -u experiments/scripts/run_e15_scale.py
+    python -u experiments/paper-ml/E15/scripts/run_e15_scale.py
 """
 from __future__ import annotations
 

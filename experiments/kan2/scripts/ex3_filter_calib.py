@@ -2,7 +2,7 @@
 """EX3 filter-level calibration (A-45 M5): synthetic exact networks (sepE: A, Q_K^t; comp: A, P2) with smooth relative
 edge noise scaled (bisection) to network E ~ 1e-2 and ~1e-3 on the 201x201 grid, 5 noise seeds; and x-detuning
 f -> sin(2(1+delta)x), delta=+-0.05. D^ext = min over the families of ex3_ext_lib. -> raw/probe/EX3-filter-calib.txt"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import math, sys
 from pathlib import Path
 import numpy as np

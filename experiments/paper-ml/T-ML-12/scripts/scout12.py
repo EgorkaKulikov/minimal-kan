@@ -1,6 +1,6 @@
 """Scout run (not a protocol run): all registered targets, dense P grid, one data seed.
 Purpose: locate where the edges differ before the protocol P-grid is frozen. Not used for claims.
-Usage: OMP_NUM_THREADS=1 PYTHONPATH=src python experiments/grant_kan/T-ML-12/scripts/scout12.py <target>
+Usage: OMP_NUM_THREADS=1 python experiments/paper-ml/T-ML-12/scripts/scout12.py <target>
 """
 import json, os, sys, time
 from minimal_kan.bench.grant_bench import sweep12 as S, targets12 as T

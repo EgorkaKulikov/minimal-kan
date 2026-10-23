@@ -21,7 +21,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TSLIB = os.path.join(ROOT, "third_party", "Time-Series-Library")
-SRC = os.path.join(ROOT, "src")
+SRC = os.path.join(ROOT, "src", "minimal_kan", "bench")  # dir of calendar_kan.py for the TSLib wrapper (MINIMAL_KAN_SRC)
 TSLIB_COMMIT = "4e938a1767106324dd753b2a44832bf870a0252e"
 
 DATA = {"ETTh1": ("ETTh1.csv", "h"), "ETTm1": ("ETTm1.csv", "t")}

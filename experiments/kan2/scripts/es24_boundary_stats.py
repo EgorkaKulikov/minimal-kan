@@ -2,9 +2,9 @@
 
 Edge = some component within 1e-6 (relative) of an end of GRID[fam] (es24_common.py);
 EP additionally: feasibility edge q = 1.15 p (same tolerance), reported separately.
-python3 experiments/scripts/kan2/es24_boundary_stats.py > raw/ES24-boundary-A22.txt
+python3 experiments/kan2/scripts/es24_boundary_stats.py > raw/ES24-boundary-A22.txt
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 from collections import defaultdict
 from pathlib import Path

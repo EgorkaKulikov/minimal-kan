@@ -8,8 +8,8 @@
 #        bash rerun_ex.sh --list [GROUP|PART ...]   # dry run: part -> command
 # env: P (4), NT (threads per part, 2), TMAX (420), PY; logs raw/logs/ex-<PART>.log, summary + "RERUN DONE rc=" in raw/logs/ex-all.log
 set -u
-S="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$S/../../.." && pwd)"; LOG="$S/../../raw/kan2/logs"
-R=experiments/raw/kan2                            # relative to ROOT (no spaces in arguments)
+S="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$S/../../.." && pwd)"; LOG="$S/../raw/logs"
+R=experiments/kan2/raw                            # relative to ROOT (no spaces in arguments)
 PY="${PY:-python3}"; TMAX="${TMAX:-420}"
 ex1_parts() { echo EX1_all; }
 ex2_parts() { echo EX2_lsq EX2_train_s1-4 EX2_train_s5-7 EX2_train_s8-10; }  # A-45 m2: <=7 min each

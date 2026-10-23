@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """T-ML-3, protocol r6 (T-ML-3-p5.md + T-ML-3-p6.md + T-ML-3-p6b.md): the trained setup.
 
-Separate module on purpose: experiments/grant_kan/common/* and T-ML-3/run_tml3_edges.py
+Separate module on purpose: experiments/paper-ml/common/* and T-ML-3/run_tml3_edges.py
 (r3) are left untouched (common/* is imported by the running full T-ML-8).
 
 Setup (identical for every variant and control):

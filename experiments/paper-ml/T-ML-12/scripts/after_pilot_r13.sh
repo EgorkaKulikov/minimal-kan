@@ -7,9 +7,9 @@ ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 PILOT_PID=${1:-55812}
 cd "$ROOT"
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=src
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 while kill -0 "$PILOT_PID" 2>/dev/null; do sleep 300; done
 echo "pilot $PILOT_PID finished at $(date)"
-$PY experiments/grant_kan/T-ML-12/scripts/analyse_tml12_L.py --mode pilot-r13 \
-    > experiments/grant_kan/T-ML-12/raw/L/pilot-r13-gates.txt 2>&1
-echo "GATES PRINTED $(date)" >> experiments/grant_kan/T-ML-12/raw/L/pilot-r13-gates.txt
+$PY experiments/paper-ml/T-ML-12/scripts/analyse_tml12_L.py --mode pilot-r13 \
+    > experiments/paper-ml/T-ML-12/raw/L/pilot-r13-gates.txt 2>&1
+echo "GATES PRINTED $(date)" >> experiments/paper-ml/T-ML-12/raw/L/pilot-r13-gates.txt

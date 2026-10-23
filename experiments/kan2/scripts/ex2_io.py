@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """EX2 I/O (split from run_ex2.py, files <=5 KB): repro stamp; N_tol (A-28, strict) of EC1-all/EX1-all for the target."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, subprocess, sys
 from pathlib import Path
 S0 = Path(__file__).resolve().parent
 RAW, REPO = _P.RAW, _P.REPO
-FILES = ["experiments/scripts/kan2/%s.py" % m for m in
+FILES = ["experiments/kan2/scripts/%s.py" % m for m in
          "run_ex2 ex2_common ex2_interp ex2_io ex1_rbfw run_ec2 ec2_nets es2_stlsq stlsq_select".split()]
 
 

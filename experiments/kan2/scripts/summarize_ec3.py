@@ -1,5 +1,5 @@
 """EC3 summary (plan EC-p3/-p5 v4; A-27, A-31): raw/EC3-*.json -> EC3-summary.txt."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 import math
 import re

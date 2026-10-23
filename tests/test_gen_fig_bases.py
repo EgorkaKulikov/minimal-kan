@@ -1,4 +1,4 @@
-"""Tests of the fig:bases generator (experiments/grant_kan/paper_gen/gen_fig_bases.py).
+"""Tests of the fig:bases generator (experiments/paper-ml/paper_gen/gen_fig_bases.py).
 
 Checks the plotted values against independent properties of the basis (partition of unity, support,
 the quadratic B-spline profile for family B, agreement with the paper-M kernel profiles for T, EP, ET),
@@ -13,7 +13,7 @@ import sys
 import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-PG = os.path.join(ROOT, "experiments", "grant_kan", "paper_gen")
+PG = os.path.join(ROOT, "experiments", "paper-ml", "paper_gen")
 
 
 def _load():

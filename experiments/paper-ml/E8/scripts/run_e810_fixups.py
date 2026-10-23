@@ -10,7 +10,7 @@
   D. Скан крутизны погранслоя e^{-k(u+1)}, k = 2..64 (уточняет вывод E9(C)).
   E. Цена репараметризации: затухание градиента у границы диапазона.
 
-Запуск: python experiments/scripts/run_e810_fixups.py
+Запуск: python experiments/paper-ml/E8/scripts/run_e810_fixups.py
 """
 from __future__ import annotations
 

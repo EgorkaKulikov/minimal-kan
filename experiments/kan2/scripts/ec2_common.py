@@ -1,6 +1,6 @@
 """EC2 common (plan experiment-plan-EC-p2.md v4; A-26, A-29, A-31): configurations, tau, data, E_test,
 repro stamp. Networks and init (ml-13): ec2_nets (size split, files <=5 KB)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np

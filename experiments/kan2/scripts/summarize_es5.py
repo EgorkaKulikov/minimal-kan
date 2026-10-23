@@ -1,5 +1,5 @@
 """ES5 summary per plan ES5-p2 s.3, p3 s.5-6 -> raw/ES5-summary.txt"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json,glob,math,os
 import numpy as np
 R=str(_P.RAW)+'/'

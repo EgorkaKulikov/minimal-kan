@@ -10,7 +10,7 @@ import os
 import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-SCRIPT = os.path.join(ROOT, "experiments", "grant_kan", "T-ML-12", "scripts", "analyse_tml12_L.py")
+SCRIPT = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "scripts", "analyse_tml12_L.py")
 
 
 def _load():
@@ -44,7 +44,7 @@ def test_rule_applies_before_win_and_loss():
 
 
 def test_frozen_full_analysis_has_no_equivalence_with_majority_ties():
-    path = os.path.join(ROOT, "experiments", "grant_kan", "T-ML-12", "raw", "L", "full-analysis.json")
+    path = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "raw", "L", "full-analysis.json")
     if not os.path.exists(path):
         return
     an = json.load(open(path))

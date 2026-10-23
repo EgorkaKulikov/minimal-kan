@@ -4,7 +4,6 @@
 # "implementer, not validated". It does not launch or modify any run.
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-export PYTHONPATH=/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/t13/src
 PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
 RES="/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/papers/grant-kan/paper-ml/results"
 echo "WATCH START $(date)"

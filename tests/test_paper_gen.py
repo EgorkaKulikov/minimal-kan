@@ -1,4 +1,4 @@
-"""Tests of the ML-paper result generators (experiments/grant_kan/paper_gen) on synthetic JSON.
+"""Tests of the ML-paper result generators (experiments/paper-ml/paper_gen) on synthetic JSON.
 
 The synthetic analysis files are produced by the REAL analysis functions where possible
 (analyse_tml12_L.hypotheses_p14 / cheb_testable on fake ratios; analyse_region12.hl_cells / outcome /
@@ -17,7 +17,7 @@ import sys
 import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-EXP = os.path.join(ROOT, "experiments", "grant_kan")
+EXP = os.path.join(ROOT, "experiments", "paper-ml")
 
 
 def _load(path, name):

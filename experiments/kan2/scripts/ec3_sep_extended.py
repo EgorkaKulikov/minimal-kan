@@ -7,8 +7,8 @@ structures (t-edges in span{1, g, 1/g}). No training is run (A-32 step limits).
 4) D_floor and oor_frac facts over all EC3 JSON records (minor findings m-1..m-3).
 5) if EC3x-*.npz exist (group ec3x of rerun_ec.sh, run_ec3.py --save-edges): D_x, D_t, D_t^ext per
    seed (min over live edges) for theta*, delta=+-0.05, B; medians and quartiles over seeds.
-Run from the repo root: python3 experiments/scripts/kan2/ec3_sep_extended.py"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+Run from the repo root: python3 experiments/kan2/scripts/ec3_sep_extended.py"""
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, re
 from pathlib import Path
 import numpy as np
@@ -112,7 +112,7 @@ def q3(z):
 xs = {v: R / f"EC3x-sep_221_{v}.json" for v in SEPV}
 if not sorted(R.glob("EC3x-*.npz")) or not any(q.exists() for q in xs.values()):
     P("EC3x-* (all-seed rerun with stored edges) not found: medians over seeds not computed; "
-      "run: bash experiments/scripts/kan2/rerun_ec.sh ec3x")
+      "run: bash experiments/kan2/scripts/rerun_ec.sh ec3x")
 else:
     P("EC3x post hoc rerun (A-32, all seeds), sep [2,2,1], 201 uniform points per input; per seed: "
       "min over live edges (as plan D); median [Q1, Q3] over seeds")

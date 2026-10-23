@@ -16,7 +16,7 @@ For every n the file stores:
   gap_orders  -- log10(best_value / hetero);
   below_1e12  -- uniform generators with error below 1e-12 (expected: none).
 
-Run:  python experiments/scripts/run_e12_scan_all_n.py
+Run:  python experiments/paper-ml/E12/scripts/run_e12_scan_all_n.py
 """
 from __future__ import annotations
 

@@ -4,7 +4,7 @@ usage: run_ec3.py --part P [--targets ..] [--archs 221 241 | 21] [--vars ..] [--
        run_ec3.py ... --save-edges   # A-32 post hoc: first-layer edge values on 201 uniform points of
                                      # each input interval -> raw/EC3x-<part>.npz, records -> raw/EC3x-<part>.json
        run_ec3.py --calib   # (i) D on exact components (code check) and D_floor(B), no training"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse
 import json
 import os

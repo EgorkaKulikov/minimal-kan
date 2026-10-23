@@ -1,5 +1,5 @@
 """EQ1-c diagnostics (plan 11, A-19): old c_R formula vs pinv limit; GD dist vs step."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys
 from pathlib import Path
 import torch

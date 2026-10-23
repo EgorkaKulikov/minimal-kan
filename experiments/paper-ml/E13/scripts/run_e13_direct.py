@@ -24,7 +24,7 @@ from typing import Callable, Dict, List, Tuple
 
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 
 from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis  # noqa: E402
 from minimal_kan.core.kan_model import MinimalSplineKAN                            # noqa: E402
@@ -32,8 +32,8 @@ from minimal_kan.core.kan_model import MinimalSplineKAN                         
 torch.manual_seed(20240101)
 DT = torch.float64
 
-RAW = ROOT / "experiments" / "raw"
-TAB = ROOT / "experiments" / "tables"
+RAW = Path(__file__).resolve().parents[1] / "raw"
+TAB = Path(__file__).resolve().parents[1] / "tables"
 LINES: List[str] = []
 
 

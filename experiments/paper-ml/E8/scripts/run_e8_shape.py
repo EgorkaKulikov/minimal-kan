@@ -15,7 +15,7 @@ oracle experiment».
   4. цена оценки против выигрыша;
   5. режимы отказа: цели без истинного параметра.
 
-Запуск: python experiments/scripts/run_e8_shape.py
+Запуск: python experiments/paper-ml/E8/scripts/run_e8_shape.py
 """
 from __future__ import annotations
 

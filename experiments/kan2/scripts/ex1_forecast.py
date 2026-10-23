@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """EX1 forecast (-EX-p2): RBF-w N_tol on probe targets (EC1-all.json sides) -> raw/probe/EX1-forecast.txt; --noisy: M3"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys, json, time, statistics as st
 from pathlib import Path
 import numpy as np

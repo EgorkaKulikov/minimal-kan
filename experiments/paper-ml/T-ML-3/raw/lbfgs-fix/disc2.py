@@ -1,5 +1,5 @@
 import sys, os, torch
-sys.path.insert(0, os.path.abspath('experiments/grant_kan/T-ML-3'))
+sys.path.insert(0, os.path.abspath('experiments/paper-ml/T-ML-3'))
 import tml3_p6 as P, gk_harness as H, gk_targets as T
 data = H.make_data(T.get_target("sep2d_harm3"), n_train=200, n_test=300)
 x,y=data[0],data[1]*1e-8

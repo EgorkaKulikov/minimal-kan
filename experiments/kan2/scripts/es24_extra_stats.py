@@ -1,8 +1,8 @@
 """ES2/ES4 extra counts for results-ES2-ES4.md v2 (A-21..A-23); reads raw JSON only.
 
-python3 experiments/scripts/kan2/es24_extra_stats.py > raw/ES24-extra-A22.txt
+python3 experiments/kan2/scripts/es24_extra_stats.py > raw/ES24-extra-A22.txt
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 from collections import Counter, defaultdict
 from pathlib import Path

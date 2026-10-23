@@ -13,7 +13,7 @@ import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "experiments" / "scripts" / "kan2"))
+sys.path.insert(0, str(ROOT / "experiments" / "kan2" / "scripts"))
 
 from minimal_kan.kan2 import grids  # noqa: E402
 from minimal_kan.kan2 import reference_mp as R  # noqa: E402

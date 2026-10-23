@@ -2,8 +2,8 @@
 """EX draft probe (role 13; plan experiment-plan-EX*.md, NOT frozen; outside hypothesis cells).
 (a) EC1-RBF: Gaussian RBF, w=c*h, c chosen on a validation grid; probe targets f2:0.03, ET:0.7,4, EP:1.5,5.
 (c) EC3y: calibration of extended exact families for sepE, comp on EC3 components f=sin2x, g=exp(-4t).
-Run from repo root: python3 experiments/scripts/kan2/ex_probe.py"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+Run from repo root: python3 experiments/kan2/scripts/ex_probe.py"""
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys, math, time
 from pathlib import Path
 import numpy as np

@@ -1,4 +1,4 @@
-"""Red-team S3-c(i), S4-a, S6-a (роль 03, draft). Вывод дописывается в experiments/raw/kan2/proofs/s_check_b.txt"""
+"""Red-team S3-c(i), S4-a, S6-a (роль 03, draft). Вывод дописывается в experiments/kan2/raw/proofs/s_check_b.txt"""
 import sys, random, numpy as np, mpmath as mp
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from s_core import MPSpline, mpfam, mpnodes, dot

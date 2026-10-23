@@ -1,8 +1,8 @@
 """EQ1 runner (plans/experiment-plan-EQ1.md, sec. 7).
 
 python run_eq1.py --part a|b|c|smoke [--n n] [--limit k]
--> experiments/raw/kan2/EQ1-<part>[-n<n>][-probe].json (smoke: EQ1-smoke.txt)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+-> experiments/kan2/raw/EQ1-<part>[-n<n>][-probe].json (smoke: EQ1-smoke.txt)."""
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, json, math, sys
 from pathlib import Path
 import numpy as np

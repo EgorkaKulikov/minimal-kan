@@ -1,5 +1,5 @@
 """S-a, часть 1 (mpmath, s_core): S1-a знаки знаменателей, S1-b сдвиг, S2-b обусловленность.
-Статус draft. Запуск из корня: python3 experiments/scripts/kan2/proofs/s_check_a.py"""
+Статус draft. Запуск из корня: python3 experiments/kan2/scripts/proofs/s_check_a.py"""
 import sys, random, numpy as np, mpmath as mp
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 from s_core import MPSpline, mpfam, dot

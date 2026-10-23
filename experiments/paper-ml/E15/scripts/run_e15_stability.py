@@ -23,7 +23,7 @@
 
 ЗАПУСК:
     cd <repo>
-    python -u experiments/scripts/run_e15_stability.py
+    python -u experiments/paper-ml/E15/scripts/run_e15_stability.py
 """
 from __future__ import annotations
 

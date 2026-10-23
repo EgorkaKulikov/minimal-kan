@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests of the T-ML-3 r6 setup (experiments/grant_kan/T-ML-3/tml3_p6.py), stream S-3.
+"""Tests of the T-ML-3 r6 setup (experiments/paper-ml/T-ML-3/tml3_p6.py), stream S-3.
 
 Protocol r6 (papers/grant-kan/paper-ml/protocols/T-ML-3-p6.md): random init N(0, 0.3^2)
 for every coefficient of both layers, no projection through the basis (rule 13); second
@@ -14,7 +14,7 @@ import pytest
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TML3 = os.path.join(os.path.dirname(HERE), "experiments", "grant_kan", "T-ML-3")
+TML3 = os.path.join(os.path.dirname(HERE), "experiments", "paper-ml", "T-ML-3")
 if TML3 not in sys.path:
     sys.path.insert(0, TML3)
 

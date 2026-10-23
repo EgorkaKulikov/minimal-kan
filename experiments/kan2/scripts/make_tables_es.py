@@ -1,5 +1,5 @@
 """Markdown tables from raw/ES1-bl-{a,b}.json, raw/ES3-odes*.json -> tables/ (A-4 outcomes)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import glob, json, math
 from collections import defaultdict
 from pathlib import Path

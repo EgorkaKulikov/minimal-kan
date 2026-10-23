@@ -1,6 +1,6 @@
 import sys, os, json, torch
-sys.path.insert(0, os.path.abspath('experiments/grant_kan/T-ML-3'))
-os.chdir('experiments/grant_kan/T-ML-3')
+sys.path.insert(0, os.path.abspath('experiments/paper-ml/T-ML-3'))
+os.chdir('experiments/paper-ml/T-ML-3')
 torch.set_num_threads(1)
 import tml3_p6 as P
 from torch.func import functional_call

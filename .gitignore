@@ -4,10 +4,10 @@ __pycache__/
 tests/raw/
 .DS_Store
 .pytest_cache/
-experiments/raw/kan2/probe/
-experiments/raw/kan2/logs/
-experiments/raw/kan2/backups/
-experiments/raw/kan2/EX1-cache-probe/
-experiments/grant_kan/T-ML-10/raw/full/
+experiments/kan2/raw/probe/
+experiments/kan2/raw/logs/
+experiments/kan2/raw/backups/
+experiments/kan2/raw/EX1-cache-probe/
+experiments/paper-ml/T-ML-10/raw/full/
 third_party/
-experiments/grant_kan/T-ML-11/raw/logs/
+experiments/paper-ml/T-ML-11/raw/logs/

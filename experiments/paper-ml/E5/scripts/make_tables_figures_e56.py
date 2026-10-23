@@ -307,7 +307,7 @@ def main() -> None:
     fig_identity(tab_T, tab_H, ns, gammas, kappas)
 
     # --- E5b depth ---
-    pd_ = os.path.join(RAW, "E5b-depth.json")
+    pd_ = os.path.join(HERE, "..", "..", "E5b", "raw", "E5b-depth.json")
     if os.path.exists(pd_):
         with open(pd_) as fh:
             fig_depth(json.load(fh))

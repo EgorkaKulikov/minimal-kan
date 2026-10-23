@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Synthetic check of the EX2 E column (ex_sum_lib.e_col): A-4 on lower medians + one-sided sign test over paired seeds.
 Cases outside hypothesis cells; output raw/probe/EX2-synth-sign.txt; exit 1 on any mismatch."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

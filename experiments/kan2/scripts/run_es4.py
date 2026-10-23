@@ -2,7 +2,7 @@
 
 python run_es4.py --prob f2|f1|ET [--eps 1e-2,1e-3] [--grid uniform,shishkin_right] | --smoke
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import argparse, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

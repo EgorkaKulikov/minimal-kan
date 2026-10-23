@@ -16,7 +16,7 @@
 Градиентное обучение исключено (кроме явно помеченного пилота H-B).
 
 Запуск:
-    python3 experiments/scripts/run_e12_hetero.py
+    python3 experiments/paper-ml/E12/scripts/run_e12_hetero.py
 """
 
 from __future__ import annotations
@@ -559,7 +559,7 @@ def main() -> None:
     with io.open(os.path.join(raw, "E12-hetero.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(log) + "\n")
     emit("")
-    emit("сохранено: experiments/raw/E12-hetero.{json,txt}")
+    emit("сохранено: experiments/paper-ml/E12/raw/E12-hetero.{json,txt}")
 
 
 if __name__ == "__main__":

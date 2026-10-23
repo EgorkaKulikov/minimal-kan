@@ -2,7 +2,7 @@
 Failed cell (A-17): E>=0.5 or E_layer>=0.5; its E is not interpreted.
 python summarize_es_r4.py > raw/ES-summary-r4.txt
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, sys
 from collections import Counter
 from pathlib import Path

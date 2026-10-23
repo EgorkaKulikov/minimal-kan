@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A-47 N1: seeds with E_test<=1e-3 (main filter A-46) and <=1e-2 per EC3 cell (raw/EC3-*.json = EX3 rerun, bitwise assert).
 -> raw/probe/EX3-seed-count.txt (outside hypothesis cells: counts only, no D^ext)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 from pathlib import Path
 R = _P.RAW; L = ["# EX3 testability before the run (A-47 N1): seeds with E<=1e-3 / E<=1e-2 of n, from raw/EC3-*.json"]

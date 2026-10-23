@@ -7,7 +7,7 @@ import sys
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-T11 = os.path.join(os.path.dirname(HERE), "experiments", "grant_kan", "T-ML-11")
+T11 = os.path.join(os.path.dirname(HERE), "experiments", "paper-ml", "T-ML-11")
 sys.path.insert(0, T11)
 import analyse_tml11 as A  # noqa: E402
 import full_tml11 as F  # noqa: E402

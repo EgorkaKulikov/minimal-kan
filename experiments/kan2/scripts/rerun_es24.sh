@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ES2/ES4 rerun after A-21 (theta search) and A-22 (STLSQ threshold): 15 parts, P in parallel.
-# usage: bash experiments/scripts/kan2/rerun_es24.sh [PART ...]   (default: ALL)
+# usage: bash experiments/kan2/scripts/rerun_es24.sh [PART ...]   (default: ALL)
 # PART: es2-<FAM>-t<i>a (K=50,200) | es2-<FAM>-t<i>b (K=1000) | es2-TE-t<i> (all K) | es4-<prob>
 # env: P (parallel, 4), NT (threads per part, 2), TMAX (s per part, 1800), PY (interpreter)
 # logs: raw/logs/rerun-<PART>.log; per-part lines and "RERUN DONE rc=" in raw/logs/rerun-all.log
 set -u
 shopt -s nullglob
 S="$(cd "$(dirname "$0")" && pwd)"
-RAW="$(cd "$S/../../raw/kan2" && pwd)"
+RAW="$(cd "$S/../raw" && pwd)"
 LOG="$RAW/logs"
 PY="${PY:-python3}"
 P="${P:-4}"; NT="${NT:-2}"; TMAX="${TMAX:-1800}"

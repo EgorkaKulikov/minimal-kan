@@ -10,7 +10,7 @@ import numpy as np
 from minimal_kan.bench.grant_bench import methods, modeL12 as ML, peps12 as PE  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-SCR = os.path.join(ROOT, "experiments", "grant_kan", "T-ML-12", "scripts")
+SCR = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "scripts")
 
 
 def _load(name):
@@ -79,7 +79,7 @@ def test_driver_resumes_partial(tmp_path):                         # M-A
 
 def test_rcond_declared_and_used():                                # M-B
     assert ML.RCOND == 1e-12
-    src = open(os.path.join(ROOT, "src", "grant_bench", "modeL12.py")).read()
+    src = open(os.path.join(ROOT, "src", "minimal_kan", "bench", "grant_bench", "modeL12.py")).read()
     assert src.count("rcond=RCOND") == 2                           # selection and final refits
     X = np.linspace(-1, 1, 400)[:, None]
     y = np.sin(3 * X[:, 0])

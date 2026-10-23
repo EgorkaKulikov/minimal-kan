@@ -3,7 +3,7 @@
 data seed q (fit values ec1_dense.noisy(f(tf), q), validation ec1_dense.noisy(f(tv), VOFF+q), sigma=0.01 ||f||_inf);
 coefficients and E on exact data (as ex1_rbfw.record). Probe targets outside hypothesis cells (transfer as -EX-p2);
 theta-hat_n per seed: raw/EC1-all.json; sign paired by q. Run: ex1_forecast.py --noisy"""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import sys, json, math, time
 from pathlib import Path
 import numpy as np

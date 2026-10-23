@@ -3,7 +3,7 @@
 hypothesis seeds 1-10), spec theta*, [2,2,1], [2,4,1]; edges from run_ec3.py --save-edges
 (raw/probe/EC3x-EXprobe_<tg>.npz, 201 points per input). (i) exact members + synthetic exact representations,
 (ii) informativeness vs alien functions, D^ext, S*, D^ext_all, D_plan(201 pts) vs JSON D (2001 pts)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math
 from pathlib import Path
 import numpy as np

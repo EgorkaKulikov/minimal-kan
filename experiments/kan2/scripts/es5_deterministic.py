@@ -1,6 +1,6 @@
 """ES5 step 1: deterministic variants A3-spec(i), A3-B(i), A1-lsq, 12 configurations
-(plan experiment-plan-ES5*.md) -> experiments/raw/kan2/ES5-deterministic.json (+ .stamp.json)."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+(plan experiment-plan-ES5*.md) -> experiments/kan2/raw/ES5-deterministic.json (+ .stamp.json)."""
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json
 import subprocess
 import sys
@@ -19,9 +19,9 @@ KAN2, REPO = _P.REPO, _P.REPO
 RAW = _P.RAW
 OUT = RAW / "ES5-deterministic.json"
 CMD = ("perl -e 'alarm shift; exec @ARGV' 240 python3 "
-       "experiments/scripts/kan2/es5_deterministic.py")
+       "experiments/kan2/scripts/es5_deterministic.py")
 FILES = ([str(HERE / f) for f in ("es5_problems.py", "es5_models.py", "es5_deterministic.py")]
-         + sorted(str(p) for p in (KAN2 / "src" / "kan2").glob("*.py")))
+         + sorted(str(p) for p in (KAN2 / "src" / "minimal_kan" / "kan2").glob("*.py")))
 
 
 def stamp(files, out=None):

@@ -1,5 +1,5 @@
 """ES1/ES3 common: bases, collocation sets, exact solutions, metrics, stamp."""
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import hashlib, json, math, platform, sys, time
 from pathlib import Path
 import numpy as np

@@ -1,4 +1,4 @@
-"""Red-team S1-S6 (роль 03, draft). Эталон s_core (mpmath). Вывод: experiments/raw/kan2/proofs/s_check_b.txt"""
+"""Red-team S1-S6 (роль 03, draft). Эталон s_core (mpmath). Вывод: experiments/kan2/raw/proofs/s_check_b.txt"""
 import sys, random, numpy as np, mpmath as mp
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from s_core import MPSpline, mpfam, mpnodes, dot, cross, det3

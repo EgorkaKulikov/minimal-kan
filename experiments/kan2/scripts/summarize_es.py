@@ -2,7 +2,7 @@
 
 python summarize_es.py > raw/ES-summary.txt
 """
-import _paths as _P  # noqa: E402  repository paths (experiments/scripts/kan2/_paths.py)
+import _paths as _P  # noqa: E402  repository paths (experiments/kan2/scripts/_paths.py)
 import json, math, sys
 from collections import Counter
 from pathlib import Path
