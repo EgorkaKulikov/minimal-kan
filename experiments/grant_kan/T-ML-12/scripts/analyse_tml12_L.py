@@ -257,12 +257,14 @@ def hypotheses(ratios, cheb, bases=BASES, target_prefix="c_"):
         for e, row, rj in zip(EPS, rows, rej):
             row["reject"] = bool(rj and row["pos"] > row["neg"])
             # p14 closure minor 1: README r4 outcome per base (win / loss / equivalence / not established)
-            rhos = [r["rho"] for r in _cells(ratios, b, e, target_prefix).values()
+            kept = [r for r in _cells(ratios, b, e, target_prefix).values()
                     if r.get("note", "") not in EXCLUDED and r.get("rho") is not None
                     and not _isnan(r["rho"])]
+            rhos = [r["rho"] for r in kept]
+            row["n_ties"] = sum(1 for r in kept if r["sign"] == 0)
             rjb = bool(rj) and not row["untestable"]
             row["outcome"] = ("not testable" if row["untestable"]
-                              else _outcome(row["pos"], row["neg"], rhos, rjb))
+                              else _outcome(row["pos"], row["neg"], rhos, rjb, row["n_ties"]))
             res[f"{e:g}"]["bases"][b] = row
     for e in EPS:
         h = res[f"{e:g}"]["bases"]
@@ -337,10 +339,17 @@ EXCLUDED = ("both censored: excluded", "censored base with a failed / not-comput
             "Chebyshev did not reach eps: excluded (NB1)")
 
 
-def _outcome(pos, neg, rhos, holm_reject):
+TIE_SHARE_MAX = 0.5        # -e-p10 (m-b): ties in more than 50 % of the cells of a base -> 'difference not
+#                            established' (rule-conflicts 2026-10-22, T-ML-12 r14: closed in favour of -e-p10)
+
+
+def _outcome(pos, neg, rhos, holm_reject, n_ties=0):
     """README rule: win / loss by the sign test after the declared correction; equivalence if the median
     rho and its >= 95 % sign-method CI lie in EQ_BAND (only with >= EQ_MIN_CELLS cells); otherwise
-    'difference not established'."""
+    'difference not established'. -e-p10 (m-b): if ties exceed TIE_SHARE_MAX of the non-excluded cells of
+    the base (rhos = those cells, ties included), the outcome is 'difference not established'."""
+    if rhos and n_ties > TIE_SHARE_MAX * len(rhos):
+        return "difference not established"
     if holm_reject and pos > neg:
         return "win"
     if holm_reject and neg > pos:
@@ -374,6 +383,7 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
         ks = [c["k_cons"] for c in cells.values() if c["sign"] == 1 and not _isnan(c["k_cons"])]
         rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
                      "cells": cells, "rhos": rhos,
+                     "n_ties": sum(1 for c in cells.values() if c["sign"] == 0),
                      "n_single_candidate": sum(1 for c in cells.values() if c["n_cand"] == 1),
                      "k_cons_median": PE.median(ks) if ks else None,
                      "best_counts": {b: sum(1 for c in cells.values() if c["best"] == b) for b in LOCAL_BASES}})
@@ -383,7 +393,8 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
     for e, row, rj in zip(EPS, rows, rej):
         ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
         rj = bool(rj) and not row["untestable"]
-        row.update({"holm_reject": rj, "outcome": _outcome(row["pos"], row["neg"], row["rhos"], rj),
+        row.update({"holm_reject": rj,
+                    "outcome": _outcome(row["pos"], row["neg"], row["rhos"], rj, row["n_ties"]),
                     "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})
         res["H12-B"][f"{e:g}"] = row
     for b in GLOBAL_BASES:
@@ -398,7 +409,8 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
             untestable = (pos + neg == 0) or (b == "cheb" and not cheb[f"{e:g}"]["testable"])
             p = 1.0 if untestable else ST.sign_test([2.0] * pos + [0.5] * neg)[2]
             rows.append({"n": pos + neg, "pos": pos, "neg": neg, "p": p, "untestable": untestable,
-                         "rhos": [r["rho"] for r in cells.values()]})
+                         "rhos": [r["rho"] for r in cells.values()],
+                         "n_ties": sum(1 for r in cells.values() if r["sign"] == 0)})
             if b == "cheb":                                                   # p14 fix m3 (mandatory line)
                 # p14 closure minor 2: 'reached' counts only non-excluded cells; other exclusions separately
                 rows[-1]["cheb_line"] = (f"Chebyshev reached eps={e:g} in {len(cells)} cells; "
@@ -414,7 +426,8 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
         for e, row, rj in zip(EPS, rows, rej):
             rj = bool(rj) and not row["untestable"]
             ci = ST.median_ci_sign([r for r in row["rhos"] if not _isnan(r)]) if row["rhos"] else None
-            oc = "not testable" if row["untestable"] else _outcome(row["pos"], row["neg"], row["rhos"], rj)
+            oc = ("not testable" if row["untestable"]
+                  else _outcome(row["pos"], row["neg"], row["rhos"], rj, row["n_ties"]))
             row.update({"holm_reject": rj, "outcome": oc,
                         "label": SECONDARY_LABEL if oc == "win" else None,          # p14 fix m4
                         "median_rho": ci[0] if ci else None, "ci": [ci[1], ci[2]] if ci else None})

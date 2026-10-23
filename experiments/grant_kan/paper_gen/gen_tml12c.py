@@ -58,11 +58,16 @@ def cost_table(an):
                     G.fmt_num(a.get("r")), G.fmt_num(b.get("r")),
                     G.fmt_num(a.get("HC_B", {}).get("r")) if a.get("HC_B") else "--",
                     "excluded$^{b}$" if a.get("note") else ""])
+    any_excl = any(row[-1] for row in per)
+    used = {row[2] for row in per if row[2] != "--"} | {"B3"}
     note = (r"$r$ = cost of the cheapest global edge that reaches $\varepsilon$ divided by the cost of the "
-            r"minimal-spline edge at its own $P_\varepsilon$ (medians of 30 repetitions); $r>1$ favours the "
+            r"minimal-spline edge at its own $P_\varepsilon$ (minimum of 30 interleaved repetitions, each at least 0.1\,s, on a non-dedicated machine); $r>1$ favours the "
             r"minimal-spline edge. Holm correction over the two hypotheses. The last numeric column compares "
-            r"with a sparse cubic B-spline edge (secondary, outside the correction). $^{b}$Excluded by the "
-            r"declared rule (the minimal-spline edge or no global edge reached $\varepsilon$). " + G.SHORT_LEGEND + ".")
+            r"with a sparse cubic B-spline edge (secondary, outside the correction). "
+            + (r"$^{b}$Excluded by the declared rule (the minimal-spline edge or no global edge reached "
+               r"$\varepsilon$). " if any_excl else "") + G.legend(used) + ".")
+    if not any_excl:                                  # no excluded target: drop the empty marker column
+        per = [row[:-1] for row in per]
     note1 = (r"Class C: mixed targets. $r$: cost of the cheapest global edge that reaches $\varepsilon$ "
              r"over the cost of the minimal-spline edge, both at their own $P_\varepsilon$; $r>1$ favours the "
              r"minimal-spline edge. W/L: targets with $r>1$ / $r<1$; two-sided sign test, unadjusted $p$, Holm "
@@ -72,9 +77,11 @@ def cost_table(an):
     t1 = G.table("Evaluation cost at equal accuracy: " + COND_TEX + ".", "tab:cost", "lllrrrll",
                  ["Class", "Cost", r"$\varepsilon$", "W/L", "$p$", r"median $r$", r"95\,\% CI", "Outcome"],
                  rows, note=note1, src_note="analyse12c.json hypotheses.*.verdict, descriptive_other_eps")
-    t2 = G.table(r"Cost ratios by class-C target at $\varepsilon=$ " + eps_tex + ".", "tab:cost-cells", "lrlrrrl",
+    t2 = G.table(r"Cost ratios by class-C target at $\varepsilon=$ " + eps_tex + ".", "tab:cost-cells",
+                 "lrlrrrl" if any_excl else "lrlrrr",
                  ["Target", r"$P_\varepsilon$ (ours)", "Rival", r"$r$ (train)", r"$r$ (infer.)",
-                  r"$r$ vs B3", ""], per, note=note, src_note="analyse12c.json hypotheses.*.rows")
+                  r"$r$ vs B3"] + ([""] if any_excl else []), per, note=note,
+                 src_note="analyse12c.json hypotheses.*.rows")
     return t1 + "\n" + t2
 
 

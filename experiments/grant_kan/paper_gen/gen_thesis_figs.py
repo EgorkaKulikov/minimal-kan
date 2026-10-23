@@ -313,10 +313,10 @@ def local_figure(cv, region, path, synthetic=False):
 def local_tex():
     return (r"\begin{figure}[t]\centering" "\n"
             r"\includegraphics[width=\linewidth]{generated/thesis_local.pdf}" "\n"
-            r"\caption{Error away from a kink or a narrow peak ($|x-c|>0.1$). (a), (b) Against the number of "
+            r"\caption{Error away from a kink or a narrow peak ($|t-c|>\Delta$, $\Delta=0.1$). (a), (b) Against the number of "
             r"parameters for two class-C targets: ours, the best global basis at each parameter count, and the "
             r"cubic B-spline edge (thin line); medians over ten seeds. (c) Ratio $\rho$ of the best global "
-            r"error over ours at the common node of every class-C target; $\rho>1$ favours the "
+            r"error over ours at a common parameter count of every class-C target; $\rho>1$ favours the "
             r"minimal-spline edge.}\label{fig:thesis-local}" "\n" r"\end{figure}" "\n")
 
 
