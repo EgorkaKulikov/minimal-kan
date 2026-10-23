@@ -29,3 +29,9 @@
 [2026-10-23 16:23:16] T-ML-11 p8 PASS START: A-D + DLinear + supp; transformers excluded (author decision, protocol p8 pending critique)
 [2026-10-23 16:23:17] wrapper pid=44940, driver pid=44943
 [2026-10-23 16:23:17] push watcher restarted pid=45048 (T11_PID=44943, CHAIN_PID=44940)
+[2026-10-23 16:50:03] p8b chain armed: waiting for first-pass driver 44943 and wrapper 44940
+[2026-10-23 17:09:17] p8b tail CANCELLED by author (2026-10-23 ~17:10: 'давай все-таки без хвоста, хочу побыстрее закончить'); chain 47796 and watcher 47800 stopped
+[2026-10-23 17:09:17] push watcher restarted pid=49118 (T11_PID=44943, CHAIN_PID=44940 = first p8 pass)
+[2026-10-23 19:19:06] T-ML-11 driver rc=0 (p8 pass: A-D + DLinear + supp; transformers excluded)
+[2026-10-23 19:19:06] DONE T-ML-11 FULL
+[2026-10-23 19:19:06] CHAIN DONE
