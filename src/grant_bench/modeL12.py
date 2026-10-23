@@ -16,12 +16,15 @@ s_1 / s_r of the centred design after dropping columns identically zero on the t
 r = number of kept columns minus the number of edges whose span contains the constants. It is
 printed only and never censors a method or a cell. Every method, Chebyshev included, is computed
 on the whole declared P grid (r11, finding NB1: no K <= sqrt(N) restriction).
+r12 (plan-critique-protocols-11, M-B): every least-squares solve of mode L uses one declared
+relative cutoff RCOND for the singular values (numpy.linalg.lstsq rcond), identical for all methods
+and all nodes; the rank and the number of columns are written for every final fit (rank / K printed).
 """
 from __future__ import annotations
 
 import math
 import time
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -36,6 +39,11 @@ GRID_1D = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 15
 # r11 (finding NM4): one P_max per architecture, aligned with protocol T-ML-12-p11 and the budget:
 # [1,1] -> 1536; [2,1] -> 3072 (= 1536 per coordinate, the same per-edge grid as [1,1]).
 P_MAX = {1: 1536, 2: 3072}
+# r12 (M-B): one declared relative singular-value cutoff for all methods and all nodes. 1e-12 equals
+# numpy's default eps*max(M, N) at the top [1,1] node (M = 4608 = n_tr(1536)), but unlike the default
+# it does not drift with the design size along the P grid (the default would go from 1.8e-13 at P = 8 to
+# 2.0e-12 at the top [2,1] node), so a change of the Chebyshev truncation along P is not an artefact of rcond.
+RCOND = 1e-12
 
 
 def p_grid(dim: int) -> List[int]:
@@ -68,15 +76,19 @@ def test_points(dim: int, n: int) -> np.ndarray:
     return np.stack([a.ravel(), b.ravel()], axis=1)
 
 
-def fit(cfgs: Sequence[Dict], K: int, X: np.ndarray, y: np.ndarray, cond: bool = True):
+def fit(cfgs: Sequence[Dict], K: int, X: np.ndarray, y: np.ndarray, cond: bool = True,
+        rcond: Optional[float] = None):
     """Least squares as additive12.fit; also returns cond2 of the centred design (kept in the raw
-    rows for audit only) and cond2_nz (structurally zero columns removed), the one reported metric."""
+    rows for audit only) and cond2_nz (structurally zero columns removed), the one reported metric.
+    ``rcond=None`` keeps numpy's default (used by the exploratory scouts, behaviour unchanged); mode L
+    of T-ML-12 always passes the declared ``RCOND`` (r12, M-B)."""
     specs = [C.to_spec(c, K) for c in cfgs]
     t0 = time.perf_counter()
     Ad, cs = A.design(specs, X)
     ym = float(np.mean(y))
-    coef, _, rank, sv = np.linalg.lstsq(Ad, y - ym, rcond=None)
+    coef, _, rank, sv = np.linalg.lstsq(Ad, y - ym, rcond=rcond)
     f = A.Fit(list(specs), coef, ym, cs, int(rank), A.n_params(specs), time.perf_counter() - t0)
+    f.n_cols = int(Ad.shape[1])
     if not cond:
         return f, None, None
     r = Ad.shape[1] - sum(1 for s in specs if A.has_const(s))
@@ -104,7 +116,7 @@ def _val(cfgs, K, data) -> float:
     errs = []
     for (Xtr, ytr, Xva, yva) in data:
         try:
-            f = fit(cfgs, K, Xtr, ytr, cond=False)[0]
+            f = fit(cfgs, K, Xtr, ytr, cond=False, rcond=RCOND)[0]
             e = A.errors(f, Xva, yva)["rmse"]
         except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError):
             e = math.nan
@@ -178,7 +190,10 @@ def select(method: str, name: str, P: int) -> Optional[Dict]:
             "t_select": time.perf_counter() - t0, "log": log}
 
 
-def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> List[Dict]:
+def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS,
+          extra: Optional[Callable] = None) -> List[Dict]:
+    """Final refits. ``extra`` (T-ML-12L-p1, region12.extra_for) adds fields computed from the same fit
+    and test grid; with ``extra=None`` (default) the rows are exactly as in r13."""
     tgt = T.get(name)
     Xte = test_points(tgt.dim, max(2000, 4 * P))
     yte = tgt(Xte)
@@ -186,13 +201,23 @@ def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS) -> L
     for s in seeds:
         X, y = T.sample(name, n_tr(P) + n_va(P), 1000 * s + 1)
         try:
-            f, cond, cond_nz = fit(sel["chosen"], sel["K"], X, y)
+            f, cond, cond_nz = fit(sel["chosen"], sel["K"], X, y, rcond=RCOND)
             e = A.errors(f, Xte, yte)
-            out.append({"seed": s, "P": f.P, "rmse": e["rmse"], "max": e["max"], "cond2": cond,
-                        "cond2_nz": cond_nz,
-                        "rank": f.rank, "t_fit": f.t_lsq, "status": "ok"})
         except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError) as ex:
             out.append({"seed": s, "status": f"fail: {type(ex).__name__}"})
+            continue
+        row = {"seed": s, "P": f.P, "rmse": e["rmse"], "max": e["max"], "cond2": cond,
+               "cond2_nz": cond_nz, "rank": f.rank, "n_cols": f.n_cols,
+               "rank_frac": f.rank / f.n_cols, "rcond": RCOND,          # r12 (M-B)
+               "t_fit": f.t_lsq, "status": "ok"}
+        if extra is not None:
+            # T-ML-12L-p2 (m4): outside the fit's try, so one seed gives exactly one row; an error of the
+            # addendum is recorded in the row and never turns an ok fit into a second (fail) row.
+            try:
+                row.update(extra(f, Xte, yte))
+            except Exception as ex:                      # noqa: BLE001 (addendum must not alter H12 rows)
+                row["region_error"] = type(ex).__name__
+        out.append(row)
     return out
 
 
@@ -200,6 +225,20 @@ def counts(r: Dict, eps: float) -> bool:
     """r10 (finding N1): a final row counts for P_eps iff the fit is ok, finite and rmse <= eps.
     cond2_nz is printed (stability, section 4.11 item 5) but never censors a method."""
     return r.get("status") == "ok" and math.isfinite(r["rmse"]) and r["rmse"] <= eps
+
+
+def sweep_state(computed: Sequence[int], history: List[List[Dict]], dim: int,
+                eps: float = 1e-5) -> str:
+    """r12 (M-A): state of a (target, method) sweep from its computed nodes (increasing P, the
+    grid prefix) and their final rows. 'complete': the last grid node was computed; 'stopped': the
+    declared stop rule held at the last three computed nodes; otherwise 'partial' (crashed or killed),
+    which is resumed by the driver and, if analysed, gets None for every missing grid node."""
+    grid = p_grid(dim)
+    if computed and computed[-1] == grid[-1]:
+        return "complete"
+    if holds_all(history, eps):
+        return "stopped"
+    return "partial"
 
 
 def holds_all(history: List[List[Dict]], eps: float = 1e-5) -> bool:

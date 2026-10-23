@@ -21,6 +21,11 @@ mp.mp.dps = 50
 
 
 def _ref(fam, lam, n, ts, a=-1.0, b=1.0):
+    with mp.workdps(50):                       # independent of mp.dps set by other test modules
+        return _ref50(fam, lam, n, ts, a, b)
+
+
+def _ref50(fam, lam, n, ts, a=-1.0, b=1.0):
     g = mp.mpf(lam)
     h = (mp.mpf(b) - mp.mpf(a)) / n
     x = {j: mp.mpf(a) + j * h for j in range(-2, n + 3)}

@@ -1,0 +1,3 @@
+block 1/80 cell c_dk_high eps=1e-05 K=384 d=1 1:f64 try=1 round=1 noisy=False load=4.66->4.44 range=0.52 rho=0.977
+block 2/80 cell c_dk_low eps=1e-05 K=512 d=1 1:f64 try=1 round=1 noisy=False load=4.44->3.69 range=0.80 rho=1.000
+MODE 1:f64 blocks=2 attempts=2 noisy_attempts=0 noisy_blocks=0 noisy_classC_cell_blocks=0/2

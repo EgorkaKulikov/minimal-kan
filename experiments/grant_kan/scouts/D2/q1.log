@@ -1,0 +1,76 @@
+1d c1 1
+1d c2 1
+1d c3 1
+time 1443.4
+DONE 1d 1
+1d c1 2
+1d c2 2
+1d c3 2
+time 723.9
+DONE 1d 2
+1d c1 3
+1d c2 3
+1d c3 3
+time 611.5
+DONE 1d 3
+1d c1 4
+1d c2 4
+1d c3 4
+time 790.9
+DONE 1d 4
+1d c1 5
+1d c2 5
+1d c3 5
+time 712.2
+DONE 1d 5
+Traceback (most recent call last):
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2blocks.py", line 95, in <module>
+    r = block_1d(seed) if blk == "1d" else block_2d(seed, blk[2:])
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2blocks.py", line 80, in block_2d
+    res[f"{tn}|{m}|{remedy}"] = metrics(run_sequence(make, data, remedy, lam)) | {"shape": shp, "npar": npar}
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 102, in run_sequence
+    train_task(model, Xtr, ytr, buf, remedy, ewc_state, lam)
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 75, in train_task
+    loss = ((model(Xt).reshape(-1) - yt) ** 2).mean()
+             ^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 53, in forward
+    h = torch.einsum("nk,jk->nj", self.f1[0](x[:, 0]), self.c1[0]) + \
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/functional.py", line 372, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: einsum(): subscript k has size 12 for operand 1 which does not broadcast with previously seen size 11
+Traceback (most recent call last):
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2blocks.py", line 95, in <module>
+    r = block_1d(seed) if blk == "1d" else block_2d(seed, blk[2:])
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2blocks.py", line 80, in block_2d
+    res[f"{tn}|{m}|{remedy}"] = metrics(run_sequence(make, data, remedy, lam)) | {"shape": shp, "npar": npar}
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 102, in run_sequence
+    train_task(model, Xtr, ytr, buf, remedy, ewc_state, lam)
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 75, in train_task
+    loss = ((model(Xt).reshape(-1) - yt) ** 2).mean()
+             ^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/D2/d2run.py", line 53, in forward
+    h = torch.einsum("nk,jk->nj", self.f1[0](x[:, 0]), self.c1[0]) + \
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/lib/python3.12/site-packages/torch/functional.py", line 372, in einsum
+    return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: einsum(): subscript k has size 12 for operand 1 which does not broadcast with previously seen size 11
+DONE Q1

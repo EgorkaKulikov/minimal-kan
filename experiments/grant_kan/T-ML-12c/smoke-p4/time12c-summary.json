@@ -1,0 +1,10 @@
+{
+ "1:f64": {
+  "attempts": 2,
+  "noisy_attempts": 0,
+  "noisy_blocks": 0,
+  "noisy_final_blocks": [],
+  "classC_cell_blocks": 2,
+  "noisy_classC_cell_blocks": 0
+ }
+}

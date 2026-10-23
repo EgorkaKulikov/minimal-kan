@@ -1,0 +1,31 @@
+[2026-10-22 19:11:42] CHAIN2 START pid=79996 load=4.24 4.10 4.50 (protocol T-ML-12c-p4)
+[2026-10-22 19:11:42] isolation: no training process (t13run\.py|run_tml12\.py|run\.py --task_name|run_tml11\.py|full_tml11\.py); no load-level gate (p3)
+[2026-10-22 19:11:42] SMOKE START dir=/tmp/t12c_smoke_p4.283WHH load=4.24 4.10 4.50 cmd=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python time12c.py --modes 1:f64 --reps 30 --max-blocks 2 --out /tmp/t12c_smoke_p4.283WHH
+[2026-10-22 19:15:04] SMOKE END rc=0 noisy_attempts/attempts=0 2 load=3.69 4.31 4.54 (log copied to smoke-p4/)
+[2026-10-22 19:15:04] smoke gate passed: noisy attempts 0/2 < 20 %
+[2026-10-22 19:15:05] plan12c: 80 blocks per mode (p3: 48 cell, 32 curve); 619 layer timings per mode
+/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/T-ML-12c/raw/PROVENANCE.md
+[2026-10-22 19:15:05] provenance T-ML-12c rc=0
+[2026-10-22 19:15:05] T-ML-12c TIMING START load=3.47 4.25 4.52 cmd=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30
+[2026-10-23 09:54:17] T-ML-12c TIMING END rc=142 load=2.61 2.58 2.53
+[2026-10-23 09:54:17] STOP: 10 h budget reached (SIGALRM)
+[2026-10-23 09:54:17] time12c.jsonl records=    3712; MODE 1:f64 blocks=80 attempts=201 noisy_attempts=127 noisy_blocks=6 noisy_classC_cell_blocks=0/24;MODE 4:f64 blocks=80 attempts=219 noisy_attempts=143 noisy_blocks=4 noisy_classC_cell_blocks=1/24;
+[2026-10-23 09:54:17] DONE T-ML-12c timing
+[2026-10-23 09:54:18] analyse12c rc=0
+/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/T-ML-12c/raw/PROVENANCE-analyse.md
+[2026-10-23 09:54:18] provenance T-ML-12c analyse rc=0
+[2026-10-23 09:54:18] DONE T-ML-12c analyse
+/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/tslib/experiments/grant_kan/T-ML-11/raw/PROVENANCE-full.md
+[2026-10-23 09:54:18] provenance T-ML-11 rc=0
+[2026-10-23 09:54:18] T-ML-11 FULL START load=2.61 2.58 2.53 cmd=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python experiments/grant_kan/T-ML-11/full_tml11.py --tag full --workers 4 --threads 2 --exclude ETTm1:TimeKAN --supp
+[2026-10-23 09:54:18] T-ML-11 driver pid=32344 (log raw/logs/full-driver.log)
+[2026-10-23 15:46:33] T-ML-11 FULL RESUME (after IDE restart; stopped 2026-10-23 12:17 at 110/572)
+[2026-10-23 15:46:34] wrapper pid=43343, T-ML-11 driver pid=43346
+[2026-10-23 15:46:34] push watcher restarted pid=43439 (T11_PID=43346, CHAIN_PID=43343)
+[2026-10-23 16:22:36] STOP for p8 reorder (author 2026-10-23): watcher 43439, wrapper 43343, driver 43346, runners 43474
+43475
+43476
+43477 
+[2026-10-23 16:23:16] T-ML-11 p8 PASS START: A-D + DLinear + supp; transformers excluded (author decision, protocol p8 pending critique)
+[2026-10-23 16:23:17] wrapper pid=44940, driver pid=44943
+[2026-10-23 16:23:17] push watcher restarted pid=45048 (T11_PID=44943, CHAIN_PID=44940)

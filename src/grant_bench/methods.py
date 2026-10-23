@@ -60,6 +60,14 @@ def grids(widths: Optional[List[int]] = None) -> Dict[str, List[Dict]]:
     return g
 
 
+def rbf_fallback_grid() -> List[Dict]:
+    """r12 (plan-critique-protocols-11, m4): the declared RBF-KAN fallback grid on [2, 5, 1] if the r11
+    LN grid loses more than 10 % to the best r7 arm (T-ML-10-p7). It stays at 16 configurations: width x
+    centres x base {on, off} at LayerNorm off - the LN-on half of the r11 grid is replaced, not added,
+    so every method keeps the equal K = 16 of the selection."""
+    return _grid(width=(0.5, 0.75, 1.0, 1.5), centers=(1.0, 2.0), ln=(False,), base=(True, False))
+
+
 def lam_abs(cfg: Dict) -> float:
     """max |root| of the phi-hat family (for the rule |lambda| h <= 2, P-2)."""
     f = cfg["family"]
