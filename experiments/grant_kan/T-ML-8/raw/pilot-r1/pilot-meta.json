@@ -1,0 +1,28 @@
+{
+ "protocol": "T-ML-8 r3",
+ "mode": "pilot",
+ "provenance": {
+  "commit": "8db52ac909e697a8137cba14c243db665fded3ee",
+  "branch": "grant-kan-synth",
+  "dirty": true,
+  "python": "3.12.4",
+  "torch": "2.13.0",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "torch_threads": 6,
+  "utc": "2026-10-21T05:57:01Z"
+ },
+ "n_jobs": 54,
+ "cap": 20000,
+ "extend_to_seeds_1_2": 40000,
+ "s_star": {
+  "EP": {
+   "p": 1.0,
+   "q": 3.0
+  },
+  "ET": {
+   "mu": 1.0,
+   "gamma": 1.4
+  }
+ }
+}

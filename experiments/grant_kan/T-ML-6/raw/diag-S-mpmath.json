@@ -1,0 +1,123 @@
+{
+ "provenance": {
+  "commit": "8db52ac909e697a8137cba14c243db665fded3ee",
+  "branch": "grant-kan-synth",
+  "dirty": true,
+  "python": "3.12.4",
+  "torch": "2.13.0",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "torch_threads": 6,
+  "utc": "2026-10-21T05:59:14Z"
+ },
+ "rows": [
+  {
+   "family": "T",
+   "param": "gamma",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 2.3600578963600922e-12,
+   "autograd_vs_mp": 4.4697735782383324e-12,
+   "formula_vs_autograd": 3.301624693881703e-12
+  },
+  {
+   "family": "T",
+   "param": "gamma",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 5.040174712784716e-13,
+   "autograd_vs_mp": 8.954480535235903e-13,
+   "formula_vs_autograd": 6.735724266669163e-13
+  },
+  {
+   "family": "H",
+   "param": "kappa",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 4.194296804497035e-12,
+   "autograd_vs_mp": 5.50480336711001e-12,
+   "formula_vs_autograd": 3.801514780218359e-12
+  },
+  {
+   "family": "H",
+   "param": "kappa",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 8.348828973165223e-13,
+   "autograd_vs_mp": 1.6632727643229324e-12,
+   "formula_vs_autograd": 8.283898670064101e-13
+  },
+  {
+   "family": "EP",
+   "param": "p",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 2.1088177416714663e-13,
+   "autograd_vs_mp": 4.725909311881555e-13,
+   "formula_vs_autograd": 4.601434088565973e-13
+  },
+  {
+   "family": "EP",
+   "param": "p",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 8.819873788023407e-14,
+   "autograd_vs_mp": 1.128008529303949e-13,
+   "formula_vs_autograd": 1.1693516876853088e-13
+  },
+  {
+   "family": "EP",
+   "param": "q",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 2.666869680590405e-13,
+   "autograd_vs_mp": 4.2648998264500675e-13,
+   "formula_vs_autograd": 1.5980301458596624e-13
+  },
+  {
+   "family": "EP",
+   "param": "q",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 1.0421775102604327e-13,
+   "autograd_vs_mp": 1.5327243559581317e-13,
+   "formula_vs_autograd": 6.801916030158774e-14
+  },
+  {
+   "family": "ET",
+   "param": "mu",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 2.4386223023679307e-13,
+   "autograd_vs_mp": 1.8560162915633056e-13,
+   "formula_vs_autograd": 1.6042472654655927e-13
+  },
+  {
+   "family": "ET",
+   "param": "mu",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 1.297533402837278e-13,
+   "autograd_vs_mp": 1.0054912248773258e-13,
+   "formula_vs_autograd": 1.0926597076524446e-13
+  },
+  {
+   "family": "ET",
+   "param": "gamma",
+   "n": 20,
+   "deriv": 0,
+   "formula_vs_mp": 9.740705712591048e-12,
+   "autograd_vs_mp": 8.766178312321301e-12,
+   "formula_vs_autograd": 8.469609857304459e-12
+  },
+  {
+   "family": "ET",
+   "param": "gamma",
+   "n": 20,
+   "deriv": 1,
+   "formula_vs_mp": 3.678855844588017e-12,
+   "autograd_vs_mp": 3.117152966486677e-12,
+   "formula_vs_autograd": 2.9316838952868114e-12
+  }
+ ]
+}
