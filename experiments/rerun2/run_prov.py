@@ -19,13 +19,15 @@ NOT_CODE = ("experiments/raw/", "experiments/tables/", "experiments/figures/",
             "experiments/rerun2/logs/")
 
 
-def git(*a):
-    return subprocess.run(["git", "-C", ROOT, *a], capture_output=True,
-                          text=True).stdout.strip()
+def git(*a, strip=True):
+    out = subprocess.run(["git", "-C", ROOT, *a], capture_output=True,
+                         text=True).stdout
+    return out.strip() if strip else out
 
 
 def status():
-    lines = [l for l in git("status", "--porcelain").splitlines() if l]
+    # porcelain lines are "XY path": no strip, the leading blank is part of XY
+    lines = [l for l in git("status", "--porcelain", strip=False).splitlines() if l]
     code = [l for l in lines if not l[3:].startswith(NOT_CODE)]
     return lines, code
 
