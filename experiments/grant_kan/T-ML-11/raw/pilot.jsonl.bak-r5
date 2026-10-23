@@ -1,0 +1,1 @@
+{"tag": "pilot", "dataset": "ETTm1", "horizon": 720, "method": "DLinear", "seed": 1, "lradj": "type1", "epochs": 10, "returncode": 0, "wall_s": 150.0, "tslib_commit": "4e938a1767106324dd753b2a44832bf870a0252e", "n_test": 10801, "mse": 0.472864031791687, "mae": 0.4504457116127014, "params": 139680, "vali_last": "0.8806070", "vali_min": 0.8778566, "epochs_run": 5, "nan": false}
