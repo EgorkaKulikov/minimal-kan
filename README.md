@@ -268,4 +268,4 @@ Citation information will be added when the paper is published.
 
 ## License
 
-To be decided (private repository).
+MIT License, see [LICENSE](LICENSE). Third-party code fetched by `tools/setup_tslib.sh` (Time-Series-Library, TimeKAN) and the patches applied to it remain under the licenses of those projects.
