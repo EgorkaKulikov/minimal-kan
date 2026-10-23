@@ -1,7 +1,7 @@
 # Reproducing the ML paper
 
 E. Kulikov, A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the edge space
-to the target* (submitted to Pattern Analysis and Applications). Every experiment of the paper lives in
+to the target* (manuscript in preparation). Every experiment of the paper lives in
 `experiments/paper-ml/<id>/` with its scripts, raw results (`raw/`), generated tables and a provenance
 record. Shared drivers are in `experiments/paper-ml/common/` and `src/minimal_kan/bench/grant_bench/`;
 the LaTeX generators in `experiments/paper-ml/paper_gen/`. Protocols were frozen before the full runs.

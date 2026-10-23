@@ -123,7 +123,7 @@ def run_cell(bas, coeffs, f, bc, cp, u, du, d2u, T, masks):
 
 def stamp(script, params):
     lib = ["basis", "families", "generating", "lsq", "grids", "competitors"]
-    files = [Path(script), Path(__file__)] + [ROOT / "src/kan2" / f"{m}.py" for m in lib]
+    files = [Path(script), Path(__file__)] + [ROOT / "src/minimal_kan/kan2" / f"{m}.py" for m in lib]
     return {"sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
             "git": "unavailable", "python": sys.version.split()[0],
             "numpy": np.__version__, "torch": torch.__version__,

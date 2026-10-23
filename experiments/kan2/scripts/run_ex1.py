@@ -20,7 +20,7 @@ TG = ["f2:0.01", "f2:0.001", "ET:0.5,3", "ET:1,5", "EP:2,7", "TE:20", "es3b", "e
 SIDES = ("spec+0.05", "spec-0.05", "spec_hat", "spec_hat_n")
 FILES = ["experiments/kan2/scripts/%s.py" % m for m in
          "run_ex1 ex1_rbfw run_ec1 ec1_common ec1_util ec1_rules ec1_dense".split()] + \
-        ["src/kan2/%s.py" % m for m in "basis families lsq grids competitors".split()]
+        ["src/minimal_kan/kan2/%s.py" % m for m in "basis families lsq grids competitors".split()]
 
 
 def scan(ts, T, tf, tv, tt, cache, seed=None):

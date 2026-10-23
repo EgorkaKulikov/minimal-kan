@@ -169,3 +169,9 @@ raw files and LaTeX compile scratch in `archive/experiments/`. The file-level li
 | `src/grant_bench/` | `src/minimal_kan/bench/grant_bench/` | 21 |
 | `src/kan2/` | `src/minimal_kan/kan2/` | 16 |
 | `tests/` | `archive/tests/` | 5 |
+
+## Acceptance fix (2026-10-24)
+T-ML-12 exploratory scouts moved to the archive (author's decision: scouts go to `archive/`):
+- `experiments/paper-ml/T-ML-12/scripts/scout12.py`, `scout2_*` -> `archive/experiments/grant_kan/T-ML-12/scripts/`
+- `experiments/paper-ml/T-ML-12/raw/scout/`, `raw/scout2/` -> `archive/experiments/grant_kan/T-ML-12/raw/`
+(old path before the restructure: `experiments/grant_kan/T-ML-12/...`)

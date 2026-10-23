@@ -14,7 +14,7 @@ S = Path(__file__).resolve().parent
 RAW, REPO, VER, INF = _P.RAW, _P.REPO, "ec1-v1", float("inf")
 FILES = ["experiments/kan2/scripts/%s.py" % m for m in
          "run_ec1 ec1_common ec1_util ec1_rules ec1_dense es24_common es_common es_exact search_theta".split()] + \
-        ["src/kan2/%s.py" % m for m in "basis families generating lsq grids competitors".split()]
+        ["src/minimal_kan/kan2/%s.py" % m for m in "basis families generating lsq grids competitors".split()]
 KIND, DLT = {p[0]: p[1] for p in G.PARS}, {p[0]: p[2] for p in G.PARS}
 
 
