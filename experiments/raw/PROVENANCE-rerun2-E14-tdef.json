@@ -1,0 +1,266 @@
+{
+ "name": "E14-tdef",
+ "commit": "b1e14d36b125a16082138059a91db71ac7cc23f4",
+ "branch": "grant-kan-rerun2",
+ "dirty": false,
+ "dirty_code_files": [],
+ "porcelain_at_start": [
+  " M experiments/raw/E13-direct.json",
+  " M experiments/raw/E13-direct.txt",
+  " M experiments/raw/E13-matched.json",
+  " M experiments/raw/E13-matched.txt",
+  " M experiments/raw/E14-timing.json",
+  " M experiments/raw/E14-timing.txt",
+  " M experiments/raw/E15-stability.json",
+  " M experiments/raw/E16-structure.json",
+  " M experiments/raw/E5-multidim.json",
+  " M experiments/raw/E8-shape.json",
+  " M experiments/raw/E8-shape.txt",
+  " M experiments/raw/E810-fixups.json",
+  " M experiments/raw/E810-fixups.txt",
+  "?? experiments/raw/PROVENANCE-rerun2-E13-direct.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E13-matched.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E14-t1.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E15-scale.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E15-stability.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E16-l2.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E16-structure.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E5.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E5b.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E8.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E810.json",
+  "?? experiments/raw/rerun2-E14-t1/",
+  "?? experiments/rerun2/logs/"
+ ],
+ "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e14_timing.py",
+ "env": {
+  "OMP_NUM_THREADS": null,
+  "MKL_NUM_THREADS": null,
+  "VECLIB_MAXIMUM_THREADS": null,
+  "GRANT_Y1_ONLY": "1"
+ },
+ "versions": {
+  "python": "3.12.4",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "torch": "2.13.0",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1",
+  "mpmath": "1.3.0",
+  "torch_num_threads": 6
+ },
+ "cpu_count": 8,
+ "loadavg_start": [
+  5.34375,
+  5.13427734375,
+  4.30029296875
+ ],
+ "start": "2026-10-23T20:23:01+0300",
+ "rc": 0,
+ "wall_s": 121.3,
+ "loadavg_end": [
+  2.99462890625,
+  4.4609375,
+  4.15087890625
+ ],
+ "end": "2026-10-23T20:25:03+0300",
+ "load_samples": [
+  [
+   1792776186.8,
+   [
+    5.31591796875,
+    5.1318359375,
+    4.30419921875
+   ]
+  ],
+  [
+   1792776191.8,
+   [
+    5.29052734375,
+    5.12939453125,
+    4.30810546875
+   ]
+  ],
+  [
+   1792776196.8,
+   [
+    5.10693359375,
+    5.09375,
+    4.30029296875
+   ]
+  ],
+  [
+   1792776201.8,
+   [
+    5.09814453125,
+    5.091796875,
+    4.30419921875
+   ]
+  ],
+  [
+   1792776206.8,
+   [
+    5.330078125,
+    5.1396484375,
+    4.32568359375
+   ]
+  ],
+  [
+   1792776211.8,
+   [
+    5.38330078125,
+    5.15380859375,
+    4.33544921875
+   ]
+  ],
+  [
+   1792776216.8,
+   [
+    5.1123046875,
+    5.10107421875,
+    4.3212890625
+   ]
+  ],
+  [
+   1792776221.8,
+   [
+    5.02294921875,
+    5.08251953125,
+    4.3193359375
+   ]
+  ],
+  [
+   1792776226.8,
+   [
+    4.86083984375,
+    5.0478515625,
+    4.3115234375
+   ]
+  ],
+  [
+   1792776231.8,
+   [
+    5.03173828125,
+    5.080078125,
+    4.3271484375
+   ]
+  ],
+  [
+   1792776236.8,
+   [
+    4.70849609375,
+    5.01220703125,
+    4.3076171875
+   ]
+  ],
+  [
+   1792776241.8,
+   [
+    4.5712890625,
+    4.978515625,
+    4.2998046875
+   ]
+  ],
+  [
+   1792776246.8,
+   [
+    4.28515625,
+    4.912109375,
+    4.2802734375
+   ]
+  ],
+  [
+   1792776251.8,
+   [
+    4.18212890625,
+    4.8798828125,
+    4.2724609375
+   ]
+  ],
+  [
+   1792776256.8,
+   [
+    4.08740234375,
+    4.8486328125,
+    4.2646484375
+   ]
+  ],
+  [
+   1792776261.8,
+   [
+    4.240234375,
+    4.86767578125,
+    4.2744140625
+   ]
+  ],
+  [
+   1792776266.8,
+   [
+    4.060546875,
+    4.81982421875,
+    4.2607421875
+   ]
+  ],
+  [
+   1792776271.8,
+   [
+    3.8154296875,
+    4.75634765625,
+    4.2412109375
+   ]
+  ],
+  [
+   1792776276.8,
+   [
+    3.58984375,
+    4.69384765625,
+    4.22216796875
+   ]
+  ],
+  [
+   1792776281.8,
+   [
+    3.38232421875,
+    4.63232421875,
+    4.203125
+   ]
+  ],
+  [
+   1792776286.8,
+   [
+    3.19140625,
+    4.57177734375,
+    4.18408203125
+   ]
+  ],
+  [
+   1792776291.8,
+   [
+    3.17578125,
+    4.54541015625,
+    4.1767578125
+   ]
+  ],
+  [
+   1792776296.8,
+   [
+    3.08154296875,
+    4.5029296875,
+    4.16357421875
+   ]
+  ],
+  [
+   1792776301.8,
+   [
+    2.99462890625,
+    4.4609375,
+    4.15087890625
+   ]
+  ]
+ ],
+ "dirty_code_at_end": [],
+ "outputs": {
+  "experiments/raw/E14-timing.json": "304400e15cff4de721966f9d38ffa8c531c25053afd515c92606172bf31f4326",
+  "experiments/raw/E14-timing.txt": "0e91a86521aae60a39c09552b8890186b105030478a846e47d7c5fc21d6fb91c"
+ }
+}

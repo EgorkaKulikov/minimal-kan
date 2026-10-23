@@ -7,155 +7,155 @@ torch 2.13.0, dtype float64, CPU
 ------------------------------------------------------------------------------
 ЧАСТЬ 1. Ошибка и время: прямое решение против Adam и LBFGS
 ------------------------------------------------------------------------------
-[matched      n= 10] прямое: rmse=1.498e-02  t=1.30 мс (разброс 1.82x)  coef=24  cond=5.90e+15
-                 adam   1000: rmse=1.498e-02  t=4.13 с  coef=24
-                 adam   3000: rmse=1.498e-02  t=3.93 с  coef=24
-                 adam  10000: rmse=1.498e-02  t=16.28 с  coef=24
-                 adam  30000: rmse=1.498e-02  t=45.53 с  coef=24
-                 adam  60000: rmse=1.497e-02  t=60.25 с  coef=24
-                 lbfgs   100: rmse=1.498e-02  t=0.16 с  coef=24
-                 lbfgs   300: rmse=1.498e-02  t=0.34 с  coef=24
-                 lbfgs  1000: rmse=1.498e-02  t=1.18 с  coef=24
+[matched      n= 10] прямое: rmse=1.498e-02  t=0.75 мс (разброс 2.33x)  coef=24  cond=5.90e+15
+                 adam   1000: rmse=1.498e-02  t=0.45 с  coef=24
+                 adam   3000: rmse=1.498e-02  t=1.26 с  coef=24
+                 adam  10000: rmse=1.498e-02  t=4.24 с  coef=24
+                 adam  30000: rmse=1.498e-02  t=12.53 с  coef=24
+                 adam  60000: rmse=1.497e-02  t=25.29 с  coef=24
+                 lbfgs   100: rmse=1.498e-02  t=0.08 с  coef=24
+                 lbfgs   300: rmse=1.498e-02  t=0.20 с  coef=24
+                 lbfgs  1000: rmse=1.498e-02  t=0.65 с  coef=24
 
-[matched      n= 20] прямое: rmse=1.310e-03  t=1.82 мс (разброс 10.04x)  coef=44  cond=3.18e+15
-                 adam   1000: rmse=1.310e-03  t=0.96 с  coef=44
-                 adam   3000: rmse=1.310e-03  t=3.47 с  coef=44
-                 adam  10000: rmse=1.309e-03  t=9.44 с  coef=44
-                 adam  30000: rmse=1.310e-03  t=47.35 с  coef=44
-                 adam  60000: rmse=1.311e-03  t=77.59 с  coef=44
-                 lbfgs   100: rmse=1.312e-03  t=0.17 с  coef=44
-                 lbfgs   300: rmse=1.312e-03  t=0.36 с  coef=44
-                 lbfgs  1000: rmse=1.312e-03  t=1.28 с  coef=44
+[matched      n= 20] прямое: rmse=1.310e-03  t=1.06 мс (разброс 1.13x)  coef=44  cond=3.18e+15
+                 adam   1000: rmse=1.310e-03  t=0.38 с  coef=44
+                 adam   3000: rmse=1.310e-03  t=1.15 с  coef=44
+                 adam  10000: rmse=1.309e-03  t=3.81 с  coef=44
+                 adam  30000: rmse=1.310e-03  t=11.48 с  coef=44
+                 adam  60000: rmse=1.311e-03  t=22.78 с  coef=44
+                 lbfgs   100: rmse=1.312e-03  t=0.08 с  coef=44
+                 lbfgs   300: rmse=1.312e-03  t=0.21 с  coef=44
+                 lbfgs  1000: rmse=1.312e-03  t=0.66 с  coef=44
 
-[matched      n= 40] прямое: rmse=1.482e-04  t=5.38 мс (разброс 4.35x)  coef=84  cond=9.12e+14
-                 adam   1000: rmse=1.482e-04  t=0.86 с  coef=84
-                 adam   3000: rmse=1.482e-04  t=2.42 с  coef=84
-                 adam  10000: rmse=1.482e-04  t=7.90 с  coef=84
-                 adam  30000: rmse=1.482e-04  t=26.59 с  coef=84
-                 adam  60000: rmse=1.482e-04  t=68.96 с  coef=84
-                 lbfgs   100: rmse=1.572e-04  t=0.16 с  coef=84
-                 lbfgs   300: rmse=1.572e-04  t=0.41 с  coef=84
-                 lbfgs  1000: rmse=1.572e-04  t=1.30 с  coef=84
+[matched      n= 40] прямое: rmse=1.482e-04  t=2.12 мс (разброс 1.12x)  coef=84  cond=9.12e+14
+                 adam   1000: rmse=1.482e-04  t=0.40 с  coef=84
+                 adam   3000: rmse=1.482e-04  t=1.23 с  coef=84
+                 adam  10000: rmse=1.482e-04  t=4.08 с  coef=84
+                 adam  30000: rmse=1.482e-04  t=12.13 с  coef=84
+                 adam  60000: rmse=1.482e-04  t=24.45 с  coef=84
+                 lbfgs   100: rmse=1.572e-04  t=0.08 с  coef=84
+                 lbfgs   300: rmse=1.572e-04  t=0.21 с  coef=84
+                 lbfgs  1000: rmse=1.572e-04  t=0.66 с  coef=84
 
-[mismatched   n= 10] прямое: rmse=2.177e-02  t=1.53 мс (разброс 9.03x)  coef=24  cond=3.02e+15
-                 adam   1000: rmse=2.177e-02  t=1.11 с  coef=24
-                 adam   3000: rmse=2.177e-02  t=2.47 с  coef=24
-                 adam  10000: rmse=2.177e-02  t=13.54 с  coef=24
-                 adam  30000: rmse=2.177e-02  t=22.35 с  coef=24
-                 adam  60000: rmse=2.177e-02  t=105.80 с  coef=24
-                 lbfgs   100: rmse=2.177e-02  t=0.33 с  coef=24
-                 lbfgs   300: rmse=2.177e-02  t=1.59 с  coef=24
-                 lbfgs  1000: rmse=2.177e-02  t=3.70 с  coef=24
+[mismatched   n= 10] прямое: rmse=2.177e-02  t=0.78 мс (разброс 1.14x)  coef=24  cond=3.02e+15
+                 adam   1000: rmse=2.177e-02  t=0.42 с  coef=24
+                 adam   3000: rmse=2.177e-02  t=1.26 с  coef=24
+                 adam  10000: rmse=2.177e-02  t=4.20 с  coef=24
+                 adam  30000: rmse=2.177e-02  t=12.53 с  coef=24
+                 adam  60000: rmse=2.177e-02  t=25.36 с  coef=24
+                 lbfgs   100: rmse=2.177e-02  t=0.08 с  coef=24
+                 lbfgs   300: rmse=2.177e-02  t=0.21 с  coef=24
+                 lbfgs  1000: rmse=2.177e-02  t=0.68 с  coef=24
 
-[mismatched   n= 20] прямое: rmse=1.977e-03  t=3.99 мс (разброс 6.36x)  coef=44  cond=9.53e+14
-                 adam   1000: rmse=1.977e-03  t=2.07 с  coef=44
-                 adam   3000: rmse=1.977e-03  t=6.71 с  coef=44
-                 adam  10000: rmse=1.976e-03  t=26.92 с  coef=44
-                 adam  30000: rmse=1.977e-03  t=70.60 с  coef=44
-                 adam  60000: rmse=1.977e-03  t=174.80 с  coef=44
-                 lbfgs   100: rmse=1.978e-03  t=0.31 с  coef=44
-                 lbfgs   300: rmse=1.978e-03  t=0.60 с  coef=44
-                 lbfgs  1000: rmse=1.978e-03  t=1.84 с  coef=44
+[mismatched   n= 20] прямое: rmse=1.977e-03  t=1.06 мс (разброс 1.14x)  coef=44  cond=9.53e+14
+                 adam   1000: rmse=1.977e-03  t=0.41 с  coef=44
+                 adam   3000: rmse=1.977e-03  t=1.22 с  coef=44
+                 adam  10000: rmse=1.976e-03  t=4.34 с  coef=44
+                 adam  30000: rmse=1.977e-03  t=14.04 с  coef=44
+                 adam  60000: rmse=1.977e-03  t=27.63 с  coef=44
+                 lbfgs   100: rmse=1.978e-03  t=0.09 с  coef=44
+                 lbfgs   300: rmse=1.978e-03  t=0.22 с  coef=44
+                 lbfgs  1000: rmse=1.978e-03  t=0.70 с  coef=44
 
-[mismatched   n= 40] прямое: rmse=2.250e-04  t=4.77 мс (разброс 4.68x)  coef=84  cond=2.37e+14
-                 adam   1000: rmse=2.250e-04  t=1.66 с  coef=84
-                 adam   3000: rmse=2.250e-04  t=4.95 с  coef=84
-                 adam  10000: rmse=2.251e-04  t=12.93 с  coef=84
-                 adam  30000: rmse=2.250e-04  t=40.55 с  coef=84
-                 adam  60000: rmse=2.249e-04  t=114.38 с  coef=84
-                 lbfgs   100: rmse=2.310e-04  t=0.24 с  coef=84
-                 lbfgs   300: rmse=2.310e-04  t=0.94 с  coef=84
-                 lbfgs  1000: rmse=2.310e-04  t=2.73 с  coef=84
+[mismatched   n= 40] прямое: rmse=2.250e-04  t=2.17 мс (разброс 1.11x)  coef=84  cond=2.37e+14
+                 adam   1000: rmse=2.250e-04  t=0.44 с  coef=84
+                 adam   3000: rmse=2.250e-04  t=1.31 с  coef=84
+                 adam  10000: rmse=2.251e-04  t=4.33 с  coef=84
+                 adam  30000: rmse=2.250e-04  t=13.05 с  coef=84
+                 adam  60000: rmse=2.249e-04  t=26.23 с  coef=84
+                 lbfgs   100: rmse=2.310e-04  t=0.09 с  coef=84
+                 lbfgs   300: rmse=2.310e-04  t=0.23 с  coef=84
+                 lbfgs  1000: rmse=2.310e-04  t=0.71 с  coef=84
 
-[baseline     n= 10] прямое: rmse=1.939e-02  t=0.90 мс (разброс 2.23x)  coef=24  cond=5.67e+15
-                 adam   1000: rmse=1.939e-02  t=2.14 с  coef=24
-                 adam   3000: rmse=1.939e-02  t=7.78 с  coef=24
-                 adam  10000: rmse=1.939e-02  t=25.37 с  coef=24
-                 adam  30000: rmse=1.939e-02  t=52.34 с  coef=24
-                 adam  60000: rmse=1.939e-02  t=125.22 с  coef=24
-                 lbfgs   100: rmse=1.939e-02  t=0.48 с  coef=24
-                 lbfgs   300: rmse=1.939e-02  t=0.94 с  coef=24
-                 lbfgs  1000: rmse=1.939e-02  t=3.16 с  coef=24
+[baseline     n= 10] прямое: rmse=1.939e-02  t=0.78 мс (разброс 1.12x)  coef=24  cond=5.67e+15
+                 adam   1000: rmse=1.939e-02  t=0.42 с  coef=24
+                 adam   3000: rmse=1.939e-02  t=1.23 с  coef=24
+                 adam  10000: rmse=1.939e-02  t=3.97 с  coef=24
+                 adam  30000: rmse=1.939e-02  t=12.68 с  coef=24
+                 adam  60000: rmse=1.939e-02  t=27.92 с  coef=24
+                 lbfgs   100: rmse=1.939e-02  t=0.09 с  coef=24
+                 lbfgs   300: rmse=1.939e-02  t=0.23 с  coef=24
+                 lbfgs  1000: rmse=1.939e-02  t=0.75 с  coef=24
 
-[baseline     n= 20] прямое: rmse=1.738e-03  t=1.35 мс (разброс 2.03x)  coef=44  cond=5.18e+15
-                 adam   1000: rmse=1.738e-03  t=2.60 с  coef=44
-                 adam   3000: rmse=1.738e-03  t=6.67 с  coef=44
-                 adam  10000: rmse=1.910e-03  t=35.84 с  coef=44
-                 adam  30000: rmse=1.738e-03  t=160.68 с  coef=44
-                 adam  60000: rmse=1.738e-03  t=442.35 с  coef=44
-                 lbfgs   100: rmse=1.739e-03  t=0.45 с  coef=44
-                 lbfgs   300: rmse=1.739e-03  t=6.24 с  coef=44
-                 lbfgs  1000: rmse=1.739e-03  t=19.50 с  coef=44
+[baseline     n= 20] прямое: rmse=1.738e-03  t=1.20 мс (разброс 1.50x)  coef=44  cond=5.18e+15
+                 adam   1000: rmse=1.738e-03  t=0.44 с  coef=44
+                 adam   3000: rmse=1.738e-03  t=1.34 с  coef=44
+                 adam  10000: rmse=1.910e-03  t=4.46 с  coef=44
+                 adam  30000: rmse=1.738e-03  t=13.59 с  coef=44
+                 adam  60000: rmse=1.738e-03  t=25.41 с  coef=44
+                 lbfgs   100: rmse=1.739e-03  t=0.08 с  coef=44
+                 lbfgs   300: rmse=1.739e-03  t=0.22 с  coef=44
+                 lbfgs  1000: rmse=1.739e-03  t=0.67 с  coef=44
 
-[baseline     n= 40] прямое: rmse=1.974e-04  t=85.71 мс (разброс 19.23x)  coef=84  cond=5.05e+15
-                 adam   1000: rmse=1.974e-04  t=13.86 с  coef=84
-                 adam   3000: rmse=1.974e-04  t=39.69 с  coef=84
-                 adam  10000: rmse=1.974e-04  t=179.38 с  coef=84
-                 adam  30000: rmse=1.974e-04  t=475.39 с  coef=84
-                 adam  60000: rmse=8.169e-04  t=534.52 с  coef=84
-                 lbfgs   100: rmse=2.042e-04  t=0.69 с  coef=84
-                 lbfgs   300: rmse=2.042e-04  t=2.37 с  coef=84
-                 lbfgs  1000: rmse=2.042e-04  t=11.62 с  coef=84
+[baseline     n= 40] прямое: rmse=1.974e-04  t=2.05 мс (разброс 1.11x)  coef=84  cond=5.05e+15
+                 adam   1000: rmse=1.974e-04  t=0.41 с  coef=84
+                 adam   3000: rmse=1.974e-04  t=1.23 с  coef=84
+                 adam  10000: rmse=1.974e-04  t=4.12 с  coef=84
+                 adam  30000: rmse=1.974e-04  t=14.18 с  coef=84
+                 adam  60000: rmse=8.169e-04  t=28.34 с  coef=84
+                 lbfgs   100: rmse=2.042e-04  t=0.10 с  coef=84
+                 lbfgs   300: rmse=2.042e-04  t=0.25 с  coef=84
+                 lbfgs  1000: rmse=2.042e-04  t=0.78 с  coef=84
 
-[outside-T    n= 10] прямое: rmse=2.029e-02  t=1.04 мс (разброс 16.63x)  coef=24  cond=5.90e+15
-                 adam   1000: rmse=2.029e-02  t=7.25 с  coef=24
-                 adam   3000: rmse=2.029e-02  t=25.96 с  coef=24
-                 adam  10000: rmse=2.029e-02  t=81.01 с  coef=24
-                 adam  30000: rmse=2.029e-02  t=342.95 с  coef=24
-                 adam  60000: rmse=2.029e-02  t=333.92 с  coef=24
-                 lbfgs   100: rmse=2.029e-02  t=0.53 с  coef=24
-                 lbfgs   300: rmse=2.029e-02  t=1.16 с  coef=24
-                 lbfgs  1000: rmse=2.029e-02  t=4.74 с  coef=24
+[outside-T    n= 10] прямое: rmse=2.029e-02  t=0.80 мс (разброс 1.40x)  coef=24  cond=5.90e+15
+                 adam   1000: rmse=2.029e-02  t=0.50 с  coef=24
+                 adam   3000: rmse=2.029e-02  t=1.46 с  coef=24
+                 adam  10000: rmse=2.029e-02  t=4.65 с  coef=24
+                 adam  30000: rmse=2.029e-02  t=12.67 с  coef=24
+                 adam  60000: rmse=2.029e-02  t=27.34 с  coef=24
+                 lbfgs   100: rmse=2.029e-02  t=0.09 с  coef=24
+                 lbfgs   300: rmse=2.029e-02  t=0.24 с  coef=24
+                 lbfgs  1000: rmse=2.029e-02  t=0.76 с  coef=24
 
-[outside-T    n= 20] прямое: rmse=1.623e-03  t=3.78 мс (разброс 7.57x)  coef=44  cond=3.18e+15
-                 adam   1000: rmse=1.623e-03  t=4.63 с  coef=44
-                 adam   3000: rmse=1.623e-03  t=11.93 с  coef=44
-                 adam  10000: rmse=1.623e-03  t=48.30 с  coef=44
-                 adam  30000: rmse=1.623e-03  t=165.07 с  coef=44
-                 adam  60000: rmse=1.623e-03  t=352.65 с  coef=44
-                 lbfgs   100: rmse=1.626e-03  t=0.99 с  coef=44
-                 lbfgs   300: rmse=1.626e-03  t=3.56 с  coef=44
-                 lbfgs  1000: rmse=1.626e-03  t=6.59 с  coef=44
+[outside-T    n= 20] прямое: rmse=1.623e-03  t=1.14 мс (разброс 1.18x)  coef=44  cond=3.18e+15
+                 adam   1000: rmse=1.623e-03  t=0.46 с  coef=44
+                 adam   3000: rmse=1.623e-03  t=1.40 с  coef=44
+                 adam  10000: rmse=1.623e-03  t=4.70 с  coef=44
+                 adam  30000: rmse=1.623e-03  t=14.00 с  coef=44
+                 adam  60000: rmse=1.623e-03  t=24.64 с  coef=44
+                 lbfgs   100: rmse=1.626e-03  t=0.08 с  coef=44
+                 lbfgs   300: rmse=1.626e-03  t=0.20 с  coef=44
+                 lbfgs  1000: rmse=1.626e-03  t=0.62 с  coef=44
 
-[outside-T    n= 40] прямое: rmse=9.797e-05  t=7.15 мс (разброс 5.10x)  coef=84  cond=9.12e+14
-                 adam   1000: rmse=9.797e-05  t=6.41 с  coef=84
-                 adam   3000: rmse=9.797e-05  t=26.63 с  coef=84
-                 adam  10000: rmse=9.797e-05  t=110.38 с  coef=84
-                 adam  30000: rmse=9.797e-05  t=318.30 с  coef=84
-                 adam  60000: rmse=9.797e-05  t=663.66 с  coef=84
-                 lbfgs   100: rmse=1.033e-04  t=1.29 с  coef=84
-                 lbfgs   300: rmse=1.033e-04  t=3.84 с  coef=84
-                 lbfgs  1000: rmse=1.033e-04  t=12.34 с  coef=84
+[outside-T    n= 40] прямое: rmse=9.797e-05  t=2.11 мс (разброс 1.12x)  coef=84  cond=9.12e+14
+                 adam   1000: rmse=9.797e-05  t=0.45 с  coef=84
+                 adam   3000: rmse=9.797e-05  t=1.35 с  coef=84
+                 adam  10000: rmse=9.797e-05  t=5.20 с  coef=84
+                 adam  30000: rmse=9.797e-05  t=15.37 с  coef=84
+                 adam  60000: rmse=9.797e-05  t=31.24 с  coef=84
+                 lbfgs   100: rmse=1.033e-04  t=0.10 с  coef=84
+                 lbfgs   300: rmse=1.033e-04  t=0.27 с  coef=84
+                 lbfgs  1000: rmse=1.033e-04  t=0.83 с  coef=84
 
-[outside-B    n= 10] прямое: rmse=2.081e-02  t=3.81 мс (разброс 3.62x)  coef=24  cond=5.67e+15
-                 adam   1000: rmse=2.081e-02  t=14.18 с  coef=24
-                 adam   3000: rmse=2.081e-02  t=27.62 с  coef=24
-                 adam  10000: rmse=2.081e-02  t=122.14 с  coef=24
-                 adam  30000: rmse=2.081e-02  t=198.61 с  coef=24
-                 adam  60000: rmse=2.081e-02  t=194.16 с  coef=24
-                 lbfgs   100: rmse=2.082e-02  t=0.62 с  coef=24
-                 lbfgs   300: rmse=2.082e-02  t=1.40 с  coef=24
-                 lbfgs  1000: rmse=2.082e-02  t=4.44 с  coef=24
+[outside-B    n= 10] прямое: rmse=2.081e-02  t=0.78 мс (разброс 1.18x)  coef=24  cond=5.67e+15
+                 adam   1000: rmse=2.081e-02  t=0.49 с  coef=24
+                 adam   3000: rmse=2.081e-02  t=1.45 с  coef=24
+                 adam  10000: rmse=2.081e-02  t=4.90 с  coef=24
+                 adam  30000: rmse=2.081e-02  t=14.63 с  coef=24
+                 adam  60000: rmse=2.081e-02  t=30.57 с  coef=24
+                 lbfgs   100: rmse=2.082e-02  t=0.09 с  coef=24
+                 lbfgs   300: rmse=2.082e-02  t=0.25 с  coef=24
+                 lbfgs  1000: rmse=2.082e-02  t=0.80 с  coef=24
 
-[outside-B    n= 20] прямое: rmse=1.667e-03  t=4.02 мс (разброс 3.57x)  coef=44  cond=5.18e+15
-                 adam   1000: rmse=1.667e-03  t=4.16 с  coef=44
-                 adam   3000: rmse=1.667e-03  t=10.70 с  coef=44
-                 adam  10000: rmse=1.667e-03  t=41.35 с  coef=44
-                 adam  30000: rmse=1.667e-03  t=108.88 с  coef=44
-                 adam  60000: rmse=1.667e-03  t=235.62 с  coef=44
-                 lbfgs   100: rmse=1.670e-03  t=0.45 с  coef=44
-                 lbfgs   300: rmse=1.670e-03  t=0.81 с  coef=44
-                 lbfgs  1000: rmse=1.670e-03  t=3.50 с  coef=44
+[outside-B    n= 20] прямое: rmse=1.667e-03  t=1.22 мс (разброс 1.28x)  coef=44  cond=5.18e+15
+                 adam   1000: rmse=1.667e-03  t=0.49 с  coef=44
+                 adam   3000: rmse=1.667e-03  t=1.45 с  coef=44
+                 adam  10000: rmse=1.667e-03  t=4.83 с  coef=44
+                 adam  30000: rmse=1.667e-03  t=14.55 с  coef=44
+                 adam  60000: rmse=1.667e-03  t=28.83 с  coef=44
+                 lbfgs   100: rmse=1.670e-03  t=0.09 с  coef=44
+                 lbfgs   300: rmse=1.670e-03  t=0.24 с  coef=44
+                 lbfgs  1000: rmse=1.670e-03  t=0.75 с  coef=44
 
-[outside-B    n= 40] прямое: rmse=1.047e-04  t=6.82 мс (разброс 1.83x)  coef=84  cond=5.05e+15
-                 adam   1000: rmse=1.047e-04  t=3.13 с  coef=84
-                 adam   3000: rmse=1.047e-04  t=8.37 с  coef=84
-                 adam  10000: rmse=1.047e-04  t=26.30 с  coef=84
-                 adam  30000: rmse=1.047e-04  t=115.94 с  coef=84
-                 adam  60000: rmse=1.047e-04  t=258.43 с  coef=84
-                 lbfgs   100: rmse=1.094e-04  t=0.79 с  coef=84
-                 lbfgs   300: rmse=1.094e-04  t=2.23 с  coef=84
-                 lbfgs  1000: rmse=1.094e-04  t=6.58 с  coef=84
+[outside-B    n= 40] прямое: rmse=1.047e-04  t=2.58 мс (разброс 1.16x)  coef=84  cond=5.05e+15
+                 adam   1000: rmse=1.047e-04  t=0.52 с  coef=84
+                 adam   3000: rmse=1.047e-04  t=1.58 с  coef=84
+                 adam  10000: rmse=1.047e-04  t=5.21 с  coef=84
+                 adam  30000: rmse=1.047e-04  t=15.80 с  coef=84
+                 adam  60000: rmse=1.047e-04  t=30.75 с  coef=84
+                 lbfgs   100: rmse=1.094e-04  t=0.10 с  coef=84
+                 lbfgs   300: rmse=1.094e-04  t=0.26 с  coef=84
+                 lbfgs  1000: rmse=1.094e-04  t=0.82 с  coef=84
 
 ------------------------------------------------------------------------------
 ЧАСТЬ 2. H-C: линейность по коэффициентам при L=1 и L=2
@@ -166,6 +166,6 @@ torch 2.13.0, dtype float64, CPU
 ------------------------------------------------------------------------------
 ЧАСТЬ 3. H-D: применимость прямого решения при обучаемом w_b
 ------------------------------------------------------------------------------
-  n= 10: с остаточным членом rmse=1.492e-02 (t=1.05 мс) против 1.498e-02 при w_b=0
-  n= 20: с остаточным членом rmse=1.306e-03 (t=1.21 мс) против 1.310e-03 при w_b=0
-  n= 40: с остаточным членом rmse=1.477e-04 (t=13.53 мс) против 1.482e-04 при w_b=0
+  n= 10: с остаточным членом rmse=1.492e-02 (t=0.49 мс) против 1.498e-02 при w_b=0
+  n= 20: с остаточным членом rmse=1.306e-03 (t=0.97 мс) против 1.310e-03 при w_b=0
+  n= 40: с остаточным членом rmse=1.477e-04 (t=1.91 мс) против 1.482e-04 при w_b=0
