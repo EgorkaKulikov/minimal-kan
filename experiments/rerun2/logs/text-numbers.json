@@ -1,0 +1,8 @@
+{
+ "B3": "dev median 1.91% max 2.84%; gain 17.27..741.8 median 27.6",
+ "B4": "59/144 (T 55/96, H 4/48), median dev 16.35%",
+ "A3": "ceiling max/min 1.0001..1.0004 (sep/comp, n=10)",
+ "B5": "within/between (4 table variants, all 6): [('sep2d_harm', 28.11, 28.11), ('sep2d_exp', 17.42, 22.45), ('comp2d_harm', 31.99, 31.99), ('comp2d_exp', 17.88, 8.16), ('comp2d_poly', 86.11, 86.11)]; range4 17.4..86.1",
+ "B6": "G(add2d,T, L=1..4) ['6.64e+04', '1.17', '1.52', '1.53']; comp nobase/base L=2 53.4..110.2; sep base/nobase L=2 3.33..3.83",
+ "B8": "cond Gamma B/T/H n=10,80: 47.30..48.35; cubic/quadr gram n=10: 29.7, all n: {5: 30.7, 10: 29.7, 20: 29.7, 40: 29.8, 80: 29.8}"
+}

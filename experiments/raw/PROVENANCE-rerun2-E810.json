@@ -1,0 +1,57 @@
+{
+ "name": "E810",
+ "commit": "b1e14d36b125a16082138059a91db71ac7cc23f4",
+ "branch": "grant-kan-rerun2",
+ "dirty": false,
+ "dirty_code_files": [],
+ "porcelain_at_start": [
+  " M experiments/raw/E15-stability.json",
+  " M experiments/raw/E16-l2-seeds.txt",
+  " M experiments/raw/E16-structure.json",
+  " M experiments/raw/E8-shape.json",
+  " M experiments/raw/E8-shape.txt",
+  "?? experiments/raw/PROVENANCE-rerun2-E15-scale.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E15-stability.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E16-l2.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E16-structure.json",
+  "?? experiments/raw/PROVENANCE-rerun2-E8.json",
+  "?? experiments/rerun2/logs/"
+ ],
+ "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e810_fixups.py",
+ "env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "VECLIB_MAXIMUM_THREADS": "1",
+  "GRANT_Y1_ONLY": "1"
+ },
+ "versions": {
+  "python": "3.12.4",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "torch": "2.13.0",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1",
+  "mpmath": "1.3.0",
+  "torch_num_threads": 1
+ },
+ "cpu_count": 8,
+ "loadavg_start": [
+  2.7197265625,
+  2.99267578125,
+  4.36767578125
+ ],
+ "start": "2026-10-23T19:58:45+0300",
+ "rc": 0,
+ "wall_s": 41.9,
+ "loadavg_end": [
+  2.77880859375,
+  2.9619140625,
+  4.28369140625
+ ],
+ "end": "2026-10-23T19:59:27+0300",
+ "dirty_code_at_end": [],
+ "outputs": {
+  "experiments/raw/E810-fixups.json": "f024ee3024e1b82c90129557888ffee100f72c165368af9a2fbed899db7cc5d2",
+  "experiments/raw/E810-fixups.txt": "93aa3dce141d762aa28c0e05d277a8a8512fad9cdb477eb461659ad17f4f3dcb"
+ }
+}
