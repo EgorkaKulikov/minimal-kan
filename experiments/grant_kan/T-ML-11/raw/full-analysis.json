@@ -1,5 +1,5 @@
 {
- "protocol": "T-ML-11-p8 (p8d)",
+ "protocol": "T-ML-11-p8 (p8d) + p9",
  "seeds": [
   1,
   2,
@@ -38,7 +38,11 @@
   ],
   "ci_cov": 0.9921875
  },
- "wording_primary": "согласованные календарные рёбра дают X при равном бюджете; механизм, при котором согласование окупается, показан на синтетических целях (§7)",
+ "wording_primary": "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, since for the chosen grid (n = 5 intervals on [−0.5, 0.5], γh ≤ 1.2) their bases nearly coincide (max |T − B| = 0.024).",
+ "wording_key": [
+  "eqne",
+  "loss"
+ ],
  "X_vs_B": {
   "median": 0.00010498572747569215,
   "q1": -1.7121266063065283e-06,
@@ -49,6 +53,8 @@
   "q1": -0.016091646277922922,
   "q3": -0.013446566673982837
  },
+ "X_p9_percent": 1.4,
+ "wording_primary_filled": "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more accurate by 1.4% in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, since for the chosen grid (n = 5 intervals on [−0.5, 0.5], γh ≤ 1.2) their bases nearly coincide (max |T − B| = 0.024).",
  "holm_note": "8 cells, Holm over 2: the first threshold 0.025 needs 8/8 signs (p = 0.0078); at 7/8 the outcome is 'not established' (T-ML-11-p3, risk 7)",
  "secondary": {
   "D": {
@@ -63,7 +69,8 @@
     1.1805829633047762
    ],
    "ci_cov": 0.9921875,
-   "label": "secondary observation"
+   "label": "secondary observation",
+   "caveat_p9": "secondary observation; not used in conclusions: the calendar of arm D enters through nn.Linear with PyTorch default initialization, about 5x the initial scale of the edges of A (validation M4, rule 13)"
   },
   "DLinear": {
    "outcome": "loss",
@@ -77,7 +84,8 @@
     0.9171812222518293
    ],
    "ci_cov": 0.9921875,
-   "label": "secondary observation"
+   "label": "secondary observation",
+   "caveat_p9": "secondary observation; the absolute level of the KAN arms reflects undertraining under type1, 10 epochs (validation M3); our DLinear converges"
   }
  },
  "descriptive_vs_reported": {
@@ -462,7 +470,9 @@
      1.0000308731309364
     ]
    },
+   "median_ratio_B_over_A": 1.0000319864906642,
    "limitation": "длина задана расписанием type1",
+   "schedule_text_p9": "The models were trained with the standard TSLib schedule (type1, 10 epochs), under which the KAN arms do not reach early stopping on ETTh1; with a cosine schedule and 20 epochs the directions of the comparisons are the same (Table S…).",
    "note": "descriptive (p2): sign only, no test, no outcome"
   }
  }

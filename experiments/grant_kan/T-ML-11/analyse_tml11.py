@@ -72,6 +72,21 @@ WORDING = {  # T-ML-11-p2, verbatim (Russian, section 6 of the paper)
     ("eqne", "win"): "календарный вход снижает MSE на X; преимущество согласованного ребра над B-ребром не установлено",
     ("eqne", "eqne"): "согласованные календарные рёбра дают X при равном бюджете; механизм, при котором согласование окупается, показан на синтетических целях (§7)",
     ("loss", "any"): "T-ребро уступает B-ребру на X; C4 сужается до отрицательного результата в одинаковых условиях",
+    ("eqne", "loss"): (  # T-ML-11-p9 (added after outcomes were known; disclosed there), English, frozen
+        "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more "
+        "accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, "
+        "since for the chosen grid (n = 5 intervals on [−0.5, 0.5], γh ≤ 1.2) their bases nearly coincide "
+        "(max |T − B| = 0.024)."),
+}
+SUPP_SCHEDULE_P9 = (  # T-ML-11-p9, supplementary, English, frozen
+    "The models were trained with the standard TSLib schedule (type1, 10 epochs), under which the KAN arms do "
+    "not reach early stopping on ETTh1; with a cosine schedule and 20 epochs the directions of the comparisons "
+    "are the same (Table S…).")
+CAVEAT_P9 = {  # T-ML-11-p9, secondary comparisons: do not rely on them in the text
+    "D": "secondary observation; not used in conclusions: the calendar of arm D enters through nn.Linear with "
+         "PyTorch default initialization, about 5x the initial scale of the edges of A (validation M4, rule 13)",
+    "DLinear": "secondary observation; the absolute level of the KAN arms reflects undertraining under type1, "
+               "10 epochs (validation M3); our DLinear converges",
 }
 WORDING_AD = ("T-ребро с периодом цикла содержит фурье-признаки календаря как частный случай; выигрыш от "
               "календаря — свойство согласования пространства ребра с периодичностью данных, что и "
@@ -111,13 +126,33 @@ def word_key(o):
     return {"win": "win", "loss": "loss"}.get(o, "eqne")
 
 
+OUTCOMES = ("win", "loss", "equivalence", "not established")
+# Exhaustive map (p2 table + p9 row): every (A vs B, A vs C) outcome pair -> a declared wording key.
+# A pair without a declared row raises (no silent substitution; T-ML-11-p9, validation M1).
+WORDING_KEY = {}
+for _b in OUTCOMES:
+    for _c in OUTCOMES:
+        if _b == "loss":
+            WORDING_KEY[(_b, _c)] = ("loss", "any")
+        elif _b == "win":
+            WORDING_KEY[(_b, _c)] = ("win", "win" if _c == "win" else "other")
+        elif _c == "win":
+            WORDING_KEY[(_b, _c)] = ("eqne", "win")
+        elif _c == "loss":
+            WORDING_KEY[(_b, _c)] = ("eqne", "loss")  # p9
+        else:
+            WORDING_KEY[(_b, _c)] = ("eqne", "eqne")
+
+
+class UndeclaredOutcome(ValueError):
+    pass
+
+
 def wording(oAB, oAC):
-    if oAB == "loss":
-        return WORDING[("loss", "any")]
-    kb, kc = word_key(oAB), word_key(oAC)
-    if kb == "win":
-        return WORDING[("win", "win" if kc == "win" else "other")]
-    return WORDING[("eqne", "win" if kc == "win" else "eqne")]
+    key = WORDING_KEY.get((oAB, oAC))
+    if key is None or key not in WORDING:
+        raise UndeclaredOutcome(f"no declared wording for A vs B = {oAB!r}, A vs C = {oAC!r} (T-ML-11-p2/p9)")
+    return WORDING[key]
 
 
 def gates(rows, cpu_h_measured=None, n_full_runs=None):
@@ -247,7 +282,7 @@ def full(rows):
     medae = {k: st.median(v.values()) for k, v in mae.items()}
     iqr = {k: quartiles(list(v.values())) for k, v in mse.items()}
     iqrae = {k: quartiles(list(v.values())) for k, v in mae.items()}
-    res = {"protocol": "T-ML-11-p8 (p8d)", "seeds": list(FULL_SEEDS)}
+    res = {"protocol": "T-ML-11-p8 (p8d) + p9", "seeds": list(FULL_SEEDS)}
 
     def r_of(rival):
         return [med[(d, h, rival)] / med[(d, h, "A")] for (d, h) in CELLS]
@@ -255,18 +290,25 @@ def full(rows):
     oAB, oAC = S.compare_primary(rAB, rAC)
     res["A_vs_B"], res["A_vs_C"] = oAB, oAC
     res["wording_primary"] = wording(oAB["outcome"], oAC["outcome"])
+    res["wording_key"] = list(WORDING_KEY[(oAB["outcome"], oAC["outcome"])])
     res["X_vs_B"] = S.rel_change([med[(d, h, "B")] for d, h in CELLS], [med[(d, h, "A")] for d, h in CELLS])
     res["X_vs_C"] = S.rel_change([med[(d, h, "C")] for d, h in CELLS], [med[(d, h, "A")] for d, h in CELLS])
+    if tuple(res["wording_key"]) == ("eqne", "loss"):  # p9: X = -X_vs_C, percent, one decimal
+        x = -res["X_vs_C"]["median"] * 100
+        res["X_p9_percent"] = round(x, 1)
+        res["wording_primary_filled"] = res["wording_primary"].replace("by X", f"by {x:.1f}%")
     res["holm_note"] = ("8 cells, Holm over 2: the first threshold 0.025 needs 8/8 signs (p = 0.0078); "
                         "at 7/8 the outcome is 'not established' (T-ML-11-p3, risk 7)")
     sec = {}
     for rival in ("D",) + OUR_BASES:
         o = S.compare_secondary(r_of(rival))
         o["label"] = "secondary observation"
+        if rival in CAVEAT_P9:
+            o["caveat_p9"] = CAVEAT_P9[rival]
         sec[rival] = o
     res["secondary"] = sec
     if sec["D"]["outcome"] in ("equivalence", "not established"):
-        res["wording_AD"] = WORDING_AD
+        res["wording_AD"] = WORDING_AD  # p9: the C-2 wording is not used for a win of A over D
     elif sec["D"]["outcome"] == "loss":
         res["wording_AD"] = "A хуже D — печатается как есть"
     # p8d: A vs reported transformers / DLinear — descriptive only, no test, no p
@@ -307,7 +349,9 @@ def supp_block(rows):
     return {"cells": [f"{d}|{h}" for d, h in cells], "table_mse": tab,
             "sign_A_vs_B": {"A_better": sum(x > 1 for x in r), "B_better": sum(x < 1 for x in r),
                             "ties": sum(x == 1 for x in r), "ratios_B_over_A": r},
+            "median_ratio_B_over_A": st.median(r),
             "limitation": "длина задана расписанием type1",
+            "schedule_text_p9": SUPP_SCHEDULE_P9,
             "note": "descriptive (p2): sign only, no test, no outcome"}
 
 
@@ -380,8 +424,10 @@ def latex_supp(res):
             f"{v['median']:.3f}\\,{{\\scriptsize[{v['q1']:.3f}, {v['q3']:.3f}]}}" for v in vals) + r" \\")
     s = sb["sign_A_vs_B"]
     lines += [r"\bottomrule", r"\end{tabular}",
-              f"% supp (cosine, 20 epochs): A better than B in {s['A_better']} of {len(sb['cells'])} cells; "
-              f"limitation: {sb['limitation']}"]
+              f"% supp (cosine, 20 epochs): median ratio B/A over {len(sb['cells'])} cells = "
+              f"{sb['median_ratio_B_over_A']:.5f} (range {min(s['ratios_B_over_A']):.5f}--{max(s['ratios_B_over_A']):.5f}); "
+              f"limitation: {sb['limitation']}",
+              "% " + SUPP_SCHEDULE_P9]
     return "\n".join(lines) + "\n"
 
 
@@ -409,7 +455,11 @@ def main():
         for p in probs[:50]:
             print("  " + p)
         return 2
-    res, tabs = full(rows)
+    try:
+        res, tabs = full(rows)
+    except UndeclaredOutcome as e:
+        print(f"UNDECLARED OUTCOME: {e}")
+        return 3
     json.dump(res, open(os.path.join(outdir, f"{tag}-analysis.json"), "w"), indent=1, ensure_ascii=False, default=str)
     tdir = a.tables or os.path.join(HERE, "tables")
     os.makedirs(tdir, exist_ok=True)
