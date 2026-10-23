@@ -77,6 +77,6 @@ cubic      g_01                     0.4494  7.420e-01
 cubic      g_10                     1.0000  1.534e-04
 cubic      g_11                     1.0000  1.594e-04
 
-[сохранено] raw/E6-interpret.json
-[сохранено] raw/E6-curves.json
+[сохранено] ../raw/E6-interpret.json
+[сохранено] ../raw/E6-curves.json
 Статус -- численные наблюдения. Валидация за агентом 12.

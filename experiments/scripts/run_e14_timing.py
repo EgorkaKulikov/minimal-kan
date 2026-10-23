@@ -52,6 +52,7 @@ import torch
 from common_e347 import (GAMMA_BASIS, KAPPA_BASIS, Tee, machine_info,
                          median_iqr, normalize_target)
 from competing_bases import StructuredKAN, equalize_budget
+from lsq_fit import lsq_fit_edge
 from kan_model import MinimalSplineKAN
 from minimal_spline_basis import BasisConfig, MinimalSplineBasis, runtime_checks
 from targets import get_target
@@ -301,13 +302,24 @@ def m2_run(family: str, n: int, data, seed: int = 1) -> dict:
                 seconds_run=elapsed, hit=hit, n_coef=n_coef(m))
 
 
+def ceiling_e0(family: str, n: int, t) -> float:
+    """Approximation ceiling: direct LSQ error of the edge basis at this n."""
+    f_edge = lambda u, _t=t: _t(((u + 1.0) * 0.5).unsqueeze(-1))   # noqa: E731
+    if family == "cheb":
+        from common_e810 import design_of, lsq_ceiling
+        des, nb, ok = design_of("chebyshev", n)
+        return float(lsq_ceiling(des, f_edge, "chebyshev", n, nb, ok=ok).rmse)
+    return float(lsq_fit_edge(basis_cfg(family, n), f_edge).rmse)
+
+
 def m2(targets: Dict[str, str]) -> List[dict]:
     print("=" * 78)
     print("M2 — время и число эпох до достижения допуска")
     print("=" * 78)
     print(f"n = {N_TOL}, бюджет {MAX_EPOCHS} эпох, проверка каждые "
           f"{CHECK_EVERY} эпох, уровни допуска — те же, что в tab:e2-nodes.")
-    print("«—» в строке значит «допуск не достигнут за бюджет».\n")
+    print("«—» в строке: допуск не достигнут; если допуск ниже потолка E0 "
+          "при данном n, он НЕДОСТИЖИМ при данном n (D-14-2).\n")
 
     out: List[dict] = []
     for tname, tlabel in targets.items():
@@ -322,6 +334,14 @@ def m2(targets: Dict[str, str]) -> List[dict]:
         for f in FAMILIES:
             r = m2_run(f, N_TOL, data)
             r["target"] = tname
+            # D-14-2: approximation ceiling E0 at the same n (direct LSQ, no
+            # optimisation).  A tolerance below E0 is unreachable at this n,
+            # whatever the training budget.
+            r["ceiling_e0"] = ceiling_e0(f, N_TOL, t)
+            r["best_over_ceiling"] = r["best_rmse"] / r["ceiling_e0"]
+            r["unreachable_at_n"] = {f"{e:g}": (r["hit"][f"{e:g}"] is None
+                                                and e < r["ceiling_e0"])
+                                     for e in EPS_LEVELS}
             out.append(r)
             cols = []
             for e in EPS_LEVELS:
@@ -329,7 +349,8 @@ def m2(targets: Dict[str, str]) -> List[dict]:
                 cols.append(f"{v['seconds']:7.2f} с/{v['epochs']:>6d}"
                             if v else f"{'—':>15}")
             print(f"{f:>16} | " + " | ".join(f"{c:>18}" for c in cols)
-                  + f" | {r['best_rmse']:.3e}")
+                  + f" | {r['best_rmse']:.3e}  (E0 {r['ceiling_e0']:.3e}, "
+                  f"best/E0 {r['best_over_ceiling']:.3f})")
         print()
     return out
 
