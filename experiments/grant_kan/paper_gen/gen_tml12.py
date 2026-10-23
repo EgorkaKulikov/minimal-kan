@@ -94,9 +94,10 @@ def hb_table(an):
             r"$\rho>1$ favours the minimal-spline edge. $n$: targets with a sign; W/L/T: targets won, lost "
             r"and tied. Sign test, Holm correction over the two tolerances. $k_{\mathrm{cons}}$: median "
             r"conservative ratio over the won targets (smallest over the local rivals). $^{u}$Fewer than six "
-            r"signed targets: not testable by the declared rule ($p=1$).")
+            r"targets with a sign: no test is possible ($p=1$); a test needs at least six.")
     return G.table(
-        r"Parameters to a given accuracy against B-spline edges (hypothesis H12-B).",
+        r"Parameters to a given accuracy against the B-spline edge (quadratic or cubic) that needs "
+        r"fewer parameters on each target.",
         "tab:params-b", "llrlrrlrl", HDR, rows, note=note,
         src_note="analysis JSON hypotheses_p14.H12-B (analyse_tml12_L.py --hypotheses)")
 
@@ -117,7 +118,8 @@ def cheb_lines(an):
         if not c:
             continue
         s = (rf"at $\varepsilon={EPS_TEX[e][1:-1]}$ Chebyshev reached $\varepsilon$ in {c['reached']} cells; "
-             rf"$\hat\varphi$ won {c['won']} / lost {c['lost']}; not reached {c['not_reached']}")
+             rf"the minimal-spline edge won {c['won']} / lost {c['lost']}; "
+             rf"not reached {c['not_reached']}")
         extra = [f"{c[k]} {w}" for k, w in (("both_censored", "with both edges censored"),
                                             ("n1c", "with a failed node of a censored base")) if c.get(k)]
         if extra:
@@ -144,14 +146,17 @@ def hg_table(an):
                          G.fmt_p(adj[e]), G.fmt_num(r.get("median_rho")), G.fmt_ci(r.get("ci")),
                          G.fmt_num(_kcons_won(an, b, e)), oc])
     cl = cheb_lines(an)
+    any_s = any(r[-1].endswith(r"$^{s}$") for r in rows)
     note = (r"Class C: mixed targets. Each global base is a separate comparison with its own Holm "
             r"correction over the two tolerances; $\rho$, $n$, W/L/T, $k_{\mathrm{cons}}$ as in "
             r"Table~\ref{tab:params-b}. Targets where a base did not reach $\varepsilon$ are excluded. "
-            r"$^{s}$Secondary result, no correction across bases. "
+            + (r"$^{s}$Secondary result, no correction across bases. " if any_s else "")
+            + r"A test needs at least seven targets with a sign for Chebyshev edges and at least one for "
+              r"the other bases. "
             + (("Chebyshev: " + "; ".join(cl) + ". ") if cl else "") + G.SHORT_LEGEND + ".")
     hdr = ["Base"] + HDR[1:]
     return G.table(
-        r"Parameters to a given accuracy against global bases (hypothesis H12-G).",
+        r"Parameters to a given accuracy against global bases, each base a separate comparison.",
         "tab:params-g", "llrlrrlrl", hdr, rows, note=note,
         src_note="analysis JSON hypotheses_p14.H12-G (analyse_tml12_L.py --hypotheses)")
 
@@ -180,7 +185,8 @@ def superseded_table(an):
             r"jointly), reported with its formal outcome. Per base: W/L = targets won/lost, unadjusted sign-test "
             r"$p$, Holm over the two tolerances within each base. $^{a}$Joint outcome over the listed bases "
             r"(intersection--union). " + G.SHORT_LEGEND + ".")
-    return G.table(r"Superseded joint parameter hypothesis H12 (supplementary).", "tab:params-superseded",
+    return G.table(r"Earlier joint formulation of the parameter comparison (against all bases at once), "
+                   r"with its formal outcome.", "tab:params-superseded",
                    "lllrl", [r"$\varepsilon$", "Base", "W/L", "$p$", "Outcome"], rows, note=note,
                    src_note="analysis JSON hypotheses (r9 H12, superseded by p14)")
 

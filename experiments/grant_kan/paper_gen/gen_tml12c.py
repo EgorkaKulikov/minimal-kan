@@ -72,8 +72,8 @@ def cost_table(an):
              r"over the cost of the minimal-spline edge, both at their own $P_\varepsilon$; $r>1$ favours the "
              r"minimal-spline edge. W/L: targets with $r>1$ / $r<1$; two-sided sign test, unadjusted $p$, Holm "
              r"correction over "
-             r"the two hypotheses; fewer than seven signed targets: not testable. "
-             r"$^{d}$Other tolerance, descriptive only.")
+             r"the two hypotheses; a test needs at least seven targets with a sign. "
+             r"$^{d}$Tolerance outside the test: signs and ratios without a test.")
     t1 = G.table("Evaluation cost at equal accuracy: " + COND_TEX + ".", "tab:cost", "lllrrrll",
                  ["Class", "Cost", r"$\varepsilon$", "W/L", "$p$", r"median $r$", r"95\,\% CI", "Outcome"],
                  rows, note=note1, src_note="analyse12c.json hypotheses.*.verdict, descriptive_other_eps")
@@ -144,11 +144,14 @@ def curves_figure(cv, kstar, path_pdf):
     plt.close(fig)
 
 
-def curves_tex(kstar, upper=()):
+def curves_tex(kstar, upper=(), dropped=None):
     ks = ", ".join(f"{G.METHOD_TEX.get(b, b)}: $K^*" + (r"\le " if b in upper else "=") + f"{k}$"
                    for b, k in (kstar or {}).items() if k)
     if any(k and b in upper for b, k in (kstar or {}).items()):
-        ks += r"; $\le$: a smaller $K$ of the grid was not timed"
+        per = "; ".join(G.METHOD_TEX.get(b, b) + r": $K=" + ", ".join(str(K) for K in (dropped or {}).get(b, [])) + "$"
+                        for b, k in (kstar or {}).items() if k and b in upper and (dropped or {}).get(b))
+        ks += (r"; $\le$: upper bound, because curve nodes below it were discarded as noisy"
+               + (" (" + per + ")" if per else "") + ", so the crossover may lie at one of them")
     none = [G.METHOD_TEX.get(b, b) for b, k in (kstar or {}).items() if not k]
     if ks and none:
         ks += "; no crossover on the measured grid for " + ", ".join(none)
@@ -156,9 +159,10 @@ def curves_tex(kstar, upper=()):
     return (r"\begin{figure}[t]\centering" "\n"
             r"\includegraphics[width=\linewidth]{generated/tml12c_curves.pdf}" "\n"
             r"\caption{Time per batch against the number of basis functions per edge "
-            r"(layer with one input, batch 4096, single-thread CPU, float64, PyTorch eager; medians of 30 "
-            r"repetitions). Dotted lines: the smallest $K$ at which the minimal-spline edge is cheaper "
-            r"than a global edge (" + ks + r").}\label{fig:cost}" "\n" r"\end{figure}" "\n")
+            r"(layer with one input, batch 4096, single-thread CPU, float64, PyTorch eager); the curves "
+            r"show medians of 30 repetitions. Dotted lines: the crossover $K^*$, the smallest $K$ at which "
+            r"the minimal-spline edge is cheaper than a global edge, determined from the minima of the "
+            r"repetitions as in Table~\ref{tab:cost} (" + ks + r").}\label{fig:cost}" "\n" r"\end{figure}" "\n")
 
 
 def main(argv=None):
@@ -178,7 +182,10 @@ def main(argv=None):
             os.makedirs(a.out, exist_ok=True)
             kstar, upper = kstar_map(an.get("crossover"))
             curves_figure(cv, kstar, os.path.join(a.out, "tml12c_curves.pdf"))
-            written.append(G.write(a.out, "tml12c_curves.tex", curves_tex(kstar, upper), __file__))
+            xb = (an.get("crossover") or {}).get("bases") or {}
+            dropped = {b: v.get("dropped_K_below", []) for b, v in xb.items() if isinstance(v, dict)}
+            written.append(G.write(a.out, "tml12c_curves.tex", curves_tex(kstar, upper, dropped),
+                                   __file__))
     for w in written:
         print("wrote", w)
     return written

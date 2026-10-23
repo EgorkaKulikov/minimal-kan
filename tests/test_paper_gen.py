@@ -136,7 +136,7 @@ def test_gen_tml12(tmp_path):
     for b in ("Ch", "F", "Fp", "RBF"):
         assert f"\n{b} & " in hg
     c = hp["H12-G"]["cheb"]["1e-05"]["cheb_counts"]
-    line = (f"Chebyshev reached $\\varepsilon$ in {c['reached']} cells; $\\hat\\varphi$ won {c['won']} / "
+    line = (f"Chebyshev reached $\\varepsilon$ in {c['reached']} cells; the minimal-spline edge won {c['won']} / "
             f"lost {c['lost']}; not reached {c['not_reached']}")
     assert c["not_reached"] == 4 and line in hg and line in (out / "tml12_cheb_line.tex").read_text()
     sup = (out / "tml12_superseded.tex").read_text()
