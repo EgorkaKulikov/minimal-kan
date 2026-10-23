@@ -290,7 +290,7 @@ def local_figure(cv, region, path, synthetic=False):
         ax.set_xlabel("parameters $P$")
         ax.set_title(f"({tl}) " + t)
         _xticks(ax)
-    axes[0].set_ylabel(r"RMSE away from the singularity")
+    axes[0].set_ylabel(r"RMSE away from the local feature")
     axes[0].legend(frameon=False, loc="lower left")
     bx = axes[-1]
     cells = (region or {}).get("cells") or {}
@@ -301,7 +301,7 @@ def local_figure(cv, region, path, synthetic=False):
         bx.semilogy([i for i, _ in rho], [r for _, r in rho], ls="none", marker="o", color="k")
     bx.axhline(1, color="0.5", lw=0.6)
     bx.set_xlabel("class-C target")
-    bx.set_ylabel(r"$\rho$")
+    bx.set_ylabel("ratio, best global / ours")
     bx.set_xticks([])
     bx.set_title(f"({'abc'[len(tg)]})")
     fig.tight_layout(pad=0.3, w_pad=0.8)
@@ -314,9 +314,9 @@ def local_tex():
             r"\includegraphics[width=\linewidth]{generated/thesis_local.pdf}" "\n"
             r"\caption{Error away from a kink or a narrow peak ($|t-c|>\Delta$, $\Delta=0.1$). (a), (b) Against the number of "
             r"parameters for two class-C targets: ours, the best global basis at each parameter count, and the "
-            r"cubic B-spline edge (thin line); medians over ten seeds. (c) Ratio $\rho$ of the best global "
-            r"error over ours at a common parameter count of every class-C target; $\rho>1$ favours the "
-            r"minimal-spline edge.}\label{fig:thesis-local}" "\n" r"\end{figure}" "\n")
+            r"cubic B-spline edge (thin line); medians over ten seeds. (c) Ratio of the best global "
+            r"error over ours at a common parameter count of every class-C target; a ratio above one favours "
+            r"the minimal-spline edge. Panels (a), (b): targets c\_hk\_mid (kink) and c\_dp\_mid (narrow peak), target codes as in Table~\ref{tab:local}.}\label{fig:thesis-local}" "\n" r"\end{figure}" "\n")
 
 
 def _guard(out):

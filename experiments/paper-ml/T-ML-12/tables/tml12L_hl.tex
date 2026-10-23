@@ -21,6 +21,6 @@ c\_hp\_low & peak & 96 & $6.7\cdot10^{-6}$ & F & $5.9\cdot10^{-15}$ & $8.8\cdot1
 c\_hp\_mid & peak & 96 & $6.5\cdot10^{-6}$ & F & $4.4\cdot10^{-14}$ & $6.7\cdot10^{-9}$ & $-$ \\
 \botrule
 \end{tabular}
-\par\smallskip\parbox{0.95\linewidth}{\footnotesize Errors are RMSE over test points with $|t-c|>\Delta$, $c$ the location of the kink or peak; medians over the seeds that completed; all methods of a target are read at a common parameter count $P$ (the largest count computed for ours and for every global edge). Ratio = error of the best global edge / ours. Subgroups (descriptive): kink: 6 of 6 in favour; peak: 0 of 6 in favour. F: Fourier edges; RBF: Gaussian radial basis function edges.}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Errors are RMSE over test points with $|t-c|>\Delta$, $c$ the location of the kink or peak; medians over the seeds that completed; all methods of a target are read at a common parameter count $P$ (the largest count computed for ours and for every global edge). Ratio = error of the best global edge / ours. Subgroups (descriptive): kink: 6 of 6 in favour; peak: 0 of 6 in favour. F: Fourier edges; RBF: Gaussian radial basis function edges. Target codes: c\_$xy$\_$\ell$ is a mixed target $g(t)+s(t)$ on $[-1,1]$; $x=$ h: $g=\sin(\omega t+0.4)$, $x=$ d: $g=e^{-t}\sin(\omega t+0.4)$; $y=$ k: kink $s=0.5|t-0.3|$, $y=$ p: narrow peak $s=0.3\exp(-((t-0.2)/0.1)^2)$; $\ell\in\{$low, mid, high$\}$: $\omega\approx3.8,\ 8.5,\ 15.4$.}
 % src: analyse_region12.py --json: HL, cells
 \end{table}

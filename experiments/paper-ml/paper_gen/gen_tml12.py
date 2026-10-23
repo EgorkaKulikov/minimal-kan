@@ -93,8 +93,10 @@ def hb_table(an):
             r"$\rho$: ratio of the parameter counts $P_\varepsilon$, rival over ours, medians over ten seeds; "
             r"$\rho>1$ favours the minimal-spline edge. $n$: targets with a sign; W/L/T: targets won, lost "
             r"and tied. Sign test, Holm correction over the two tolerances. $k_{\mathrm{cons}}$: median "
-            r"conservative ratio over the won targets (smallest over the local rivals). $^{u}$Fewer than six "
-            r"targets with a sign: no test is possible ($p=1$); a test needs at least six.")
+            r"conservative ratio over the won targets (smallest over the local rivals). Rules in this order: ties "
+            r"in more than half of the targets decide the outcome (difference not established); otherwise a test "
+            r"needs at least six targets with a sign. $^{u}$Fewer than six targets with a sign, so no test is "
+            r"possible ($p=1$); the outcome follows from the tie rule.")
     return G.table(
         r"Parameters to a given accuracy against the B-spline edge (quadratic or cubic) that needs "
         r"fewer parameters on each target.",
@@ -151,8 +153,9 @@ def hg_table(an):
             r"correction over the two tolerances; $\rho$, $n$, W/L/T, $k_{\mathrm{cons}}$ as in "
             r"Table~\ref{tab:params-b}. Targets where a base did not reach $\varepsilon$ are excluded. "
             + (r"$^{s}$Secondary result, no correction across bases. " if any_s else "")
-            + r"A test needs at least seven targets with a sign for Chebyshev edges and at least one for "
-              r"the other bases. "
+            + r"Ties in more than half of the targets decide the outcome (difference not established); otherwise "
+              r"the sign test is applied with at least seven targets with a sign for Chebyshev edges and with "
+              r"at least one for the other bases. "
             + (("Chebyshev: " + "; ".join(cl) + ". ") if cl else "") + G.SHORT_LEGEND + ".")
     hdr = ["Base"] + HDR[1:]
     return G.table(

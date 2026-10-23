@@ -198,7 +198,7 @@ def test_gen_tml12L(tmp_path):
     assert "kink:" in hl and "peak:" in hl                          # subgroups in the note
     loc = (out / "tml12L_local.tex").read_text()
     assert r"\label{tab:local-bases}" in loc and "B3" in loc and "B2" in loc
-    assert an["local_wording"] in G12L.WORDING and an["local_wording"] in loc
+    assert an["local_wording"] in G12L.WORDING and an["local_wording"].replace("singularity", "local feature") in loc
     for k in ("all", "kink", "peak"):
         assert f"\n{k} & " in loc
     sens = (out / "tml12L_sens.tex").read_text()
@@ -230,7 +230,7 @@ def test_gen_tml12L_more_accurate_wording(tmp_path):
     ap = tmp_path / "r.json"
     json.dump(an, open(ap, "w"), default=float)
     G12L.main([str(ap), "--out", str(tmp_path / "gen")])
-    assert an["local_wording"] in (tmp_path / "gen" / "tml12L_local.tex").read_text()
+    assert an["local_wording"].replace("singularity", "local feature") in (tmp_path / "gen" / "tml12L_local.tex").read_text()
 
 
 def fake_12c():

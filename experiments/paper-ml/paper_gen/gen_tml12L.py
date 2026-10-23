@@ -69,7 +69,7 @@ def hl_table(an):
     note = (r"Errors are RMSE over test points with $|t-c|>\Delta$, $c$ the location of the kink or peak; medians "
             r"over the seeds that completed; all methods of a target are read at a common parameter count $P$ (the "
             r"largest count computed for ours and for every global edge). Ratio = error of the best global edge "
-            rf"/ ours. Subgroups (descriptive): {subs}. " + G.legend(used) + ".")
+            rf"/ ours. Subgroups (descriptive): {subs}. " + G.legend(used) + ". " + G.TARGET_CODES + ".")
     return G.table(r"Error away from a kink or a narrow peak (class C), ours against the best global edge, "
                    r"$\Delta=0.1$. " + head, "tab:local", "llrrlrrc",
                    ["Target", "kind", "$P$", "ours", "best global", "its error", "ratio", "sign"], rows,
@@ -100,7 +100,8 @@ def local_table(an):
         return None
     b3 = _desc(an, "0.1", "all", "local").get("bspl3")
     med, ci = _mci(b3)
-    sentence = wording if wording == "no data" else f"{wording} (median ratio B3/ours = {med} [CI {ci}])"
+    printed = wording.replace("singularity", "local feature")   # supervisor 2026-10-23: same meaning
+    sentence = printed if wording == "no data" else f"{printed} (median ratio B3/ours = {med} [CI {ci}])"
     note = (r"Descriptive, no test: ratio = error of the B-spline edge / ours away from the local feature "
             r"($|t-c|>\Delta$, $\Delta=0.1$), each target read at a common parameter count of ours, B2 and B3; verification targets "
             r"(both errors below $10^{-13}$) counted separately. Locality of the error is shared by all local "

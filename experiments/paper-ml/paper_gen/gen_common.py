@@ -86,6 +86,12 @@ _LEGEND_ITEMS = (("B2", "quadratic B-spline edges"), ("B3", "cubic B-spline edge
                  ("RBF", "Gaussian radial basis function edges"), ("MLP", "multilayer perceptron"))
 
 
+TARGET_CODES = (r"Target codes: c\_$xy$\_$\ell$ is a mixed target $g(t)+s(t)$ on $[-1,1]$; $x=$ h: "
+                r"$g=\sin(\omega t+0.4)$, $x=$ d: $g=e^{-t}\sin(\omega t+0.4)$; $y=$ k: kink $s=0.5|t-0.3|$, "
+                r"$y=$ p: narrow peak $s=0.3\exp(-((t-0.2)/0.1)^2)$; $\ell\in\{$low, mid, high$\}$: "
+                r"$\omega\approx3.8,\ 8.5,\ 15.4$")
+
+
 def legend(used):
     """Legend restricted to the abbreviations that actually occur in a table (cold read r1, item 20)."""
     used = set(used)

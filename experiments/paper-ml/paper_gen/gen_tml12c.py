@@ -65,7 +65,7 @@ def cost_table(an):
             r"minimal-spline edge. Holm correction over the two hypotheses. The last numeric column compares "
             r"with a sparse cubic B-spline edge (secondary, outside the correction). "
             + (r"$^{b}$Excluded by the declared rule (the minimal-spline edge or no global edge reached "
-               r"$\varepsilon$). " if any_excl else "") + G.legend(used) + ".")
+               r"$\varepsilon$). " if any_excl else "") + G.legend(used) + ". " + G.TARGET_CODES + ".")
     if not any_excl:                                  # no excluded target: drop the empty marker column
         per = [row[:-1] for row in per]
     note1 = (r"Class C: mixed targets. $r$: cost of the cheapest global edge that reaches $\varepsilon$ "
