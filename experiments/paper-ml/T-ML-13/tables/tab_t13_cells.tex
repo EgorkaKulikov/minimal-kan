@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{T-ML-13: $\mathrm{ACC}_{\log}$ (mean $\log_{10}$ test RMSE after the last task; lower is better), median over seeds 1--10, naive training; last column: the per-cell best of eight replay/EWC variants.}
+\caption{Tasks with drifting inputs, all cells at the main budget (1500 Adam steps per task, median over seeds 1--10; descriptive, the sign tests of the main text use the doubled budget): $\mathrm{ACC}_{\log}$, the mean $\log_{10}$ test RMSE after the last task (lower is better), naive training. ms: minimal-spline edges; B$_2$, B$_3$: quadratic and cubic B-spline edges; Cheb.: Chebyshev edges; MLP: multilayer perceptron. Last column: the per-cell best of the eight replay and EWC variants. Cells: $s(\omega)=\sin(\omega x+0.3)$ and $d(\omega)=e^{-x}\sin(\omega x+0.3)$ on one edge, $\omega_\mathrm{low},\omega_\mathrm{mid},\omega_\mathrm{high}=5.994,\ 11.904,\ 18$; additive targets on networks $[2,1]$ and $[2,5,1]$: $a_1=s(\omega_\mathrm{mid})(x_1)+d(\omega_\mathrm{low})(x_2)$, $a_2=s(\omega_\mathrm{low})(x_1)+s(\omega_\mathrm{mid})(x_2)$, $a_3=d(\omega_\mathrm{mid})(x_1)+d(\omega_\mathrm{low})(x_2)$.}
 \label{tab:t13-cells}
 \begin{tabular}{lrrrrrrrr}
 \toprule

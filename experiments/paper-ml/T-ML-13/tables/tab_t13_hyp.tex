@@ -1,21 +1,28 @@
 \begin{table}[t]
 \centering
-\caption{T-ML-13: sign tests over the hypothesis cells (cell value: median over seeds). $r=10^{\Delta}$, $\Delta=\mathrm{ACC}_{\log}(\text{competitor})-\mathrm{ACC}_{\log}(\text{ms})$; $r>1$ favours minimal splines. Low-dimensional additive input-drift tasks.}
+\caption{Tasks with drifting inputs: sign tests over the 12 hypothesis cells. Cell value: median over
+seeds of the final average log-error $\mathrm{ACC}_{\log}$; the ratio of a cell is
+$10^{\mathrm{ACC}_{\log}(\text{competitor})-\mathrm{ACC}_{\log}(\text{minimal splines})}$, and a ratio above
+1 favours minimal splines; $k^+$ and $k^-$ count the cells in favour of and against minimal splines. All variants without a buffer or a penalty (naive) except the competitor of
+H2. The tests use the doubled training budget (3000 Adam steps per task, seeds 1--3), to which the
+protocol moves when doubling changes the sign of a hypothesis cell; the descriptive tables of all cells
+at the main budget (1500 steps, seeds 1--10) are in the Supplementary.}
 \label{tab:t13-hyp}
 \begin{tabular}{lrrrrll}
 \toprule
-Comparison & $k^+$ & $k^-$ & $n$ & $p$ & median $r$ [95\% CI] & outcome \\
+Comparison & $k^+$ & $k^-$ & cells & $p$ & median ratio [95\% CI] & outcome \\
 \midrule
 H1: vs Cheb. (naive) & 1 & 11 & 12 & 0.019 & 0.77 [0.46, 0.90] & loss \\
 H1: vs Fourier (naive) & 1 & 11 & 12 & 0.019 & 0.68 [0.56, 0.83] & loss \\
 H1: vs RBF (naive) & 11 & 1 & 12 & 0.019 & 2.26 [1.79, 3.82] & win \\
 H1: vs MLP (naive) & 12 & 0 & 12 & 0.002 & 8.80 [4.19, 18.15] & win \\
 \midrule
-H1-lok: vs B$_2$ (naive) & 9 & 3 & 12 & 0.29 & 1.16 [0.94, 1.44] & not established \\
-H1-lok: vs B$_3$ (naive) & 8 & 4 & 12 & 0.39 & 1.38 [0.96, 1.90] & not established \\
+H1-loc: vs B$_2$ (naive) & 9 & 3 & 12 & 0.29 & 1.16 [0.94, 1.44] & not established \\
+H1-loc: vs B$_3$ (naive) & 8 & 4 & 12 & 0.39 & 1.38 [0.96, 1.90] & not established \\
 \midrule
 H2: vs per-cell best of eight & 0 & 12 & 12 & 0.00049 & 0.01 [0.01, 0.02] & loss \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize $p$ for H1 and H1-lok is Holm-adjusted (families of 4 and 2); H2 is one intersection--union hypothesis without adjustment.}
+\par\smallskip{\footnotesize $p$ for H1 and H1-loc is Holm-adjusted (families of 4 and 2); H2 is one
+intersection--union hypothesis without adjustment.}
 \end{table}

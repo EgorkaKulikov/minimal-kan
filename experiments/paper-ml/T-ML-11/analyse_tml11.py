@@ -355,7 +355,9 @@ def supp_block(rows):
             "note": "descriptive (p2): sign only, no test, no outcome"}
 
 
-# Frozen captions: T-ML-11-p8, section p8d, item 4 (verbatim).
+# Frozen captions: T-ML-11-p8, section p8d, item 4 (verbatim), without its last sentence "No state-of-the-art
+# claim is made." (removed in the manuscript after cold read r2, round-log 2026-10-23 ~21:45: no SOTA claim is made,
+# so the disclaimer is not printed).
 CAPTION_P8D = (
     "Arms A--D and DLinear: our runs with the TSLib data pipeline (commit 4e938a1), the same split, test "
     "windows, metrics and seeds 1--10; median (IQR) over seeds. PatchTST, iTransformer and TimeKAN were not "
@@ -364,7 +366,7 @@ CAPTION_P8D = (
     "Table 9, L = 96; Liu et al. 2024, Table 10 (also PatchTST); Huang et al. 2025, Table 1]. DLinear at "
     "window 96 is also given as reported in [Liu et al. 2024, Table 10; Huang et al. 2025, Table 1]. Reported "
     "numbers come from other training protocols, hyperparameters and seeds; the comparison of arm A with them "
-    "is descriptive and enters no hypothesis. No state-of-the-art claim is made.")
+    "is descriptive and enters no hypothesis.")
 SUPP_RERUN_TEXT = (
     "iTransformer (official scripts, official hyperparameters) and TimeKAN (authors' code, commit 3a7c366, "
     "with the same seed and test-window patches) were rerun on ETTh1 at horizon 96 with seeds 1--10; "

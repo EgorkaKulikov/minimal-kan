@@ -32,11 +32,15 @@ def f(x, fmt="{:.2f}"):
 
 def tab_hyp(res):
     L = [r"\begin{table}[t]", r"\centering",
-         r"\caption{T-ML-13: sign tests over the hypothesis cells (cell value: median over seeds). "
-         r"$r=10^{\Delta}$, $\Delta=\mathrm{ACC}_{\log}(\text{competitor})-\mathrm{ACC}_{\log}(\text{ms})$; "
-         r"$r>1$ favours minimal splines. Low-dimensional additive input-drift tasks.}",
+         r"""\caption{Tasks with drifting inputs: sign tests over the 12 hypothesis cells. Cell value: median over
+seeds of the final average log-error $\mathrm{ACC}_{\log}$; the ratio of a cell is
+$10^{\mathrm{ACC}_{\log}(\text{competitor})-\mathrm{ACC}_{\log}(\text{minimal splines})}$, and a ratio above
+1 favours minimal splines; $k^+$ and $k^-$ count the cells in favour of and against minimal splines. All variants without a buffer or a penalty (naive) except the competitor of
+H2. The tests use the doubled training budget (3000 Adam steps per task, seeds 1--3), to which the
+protocol moves when doubling changes the sign of a hypothesis cell; the descriptive tables of all cells
+at the main budget (1500 steps, seeds 1--10) are in the Supplementary.}""",
          r"\label{tab:t13-hyp}", r"\begin{tabular}{lrrrrll}", r"\toprule",
-         r"Comparison & $k^+$ & $k^-$ & $n$ & $p$ & median $r$ [95\% CI] & outcome \\", r"\midrule"]
+         r"Comparison & $k^+$ & $k^-$ & cells & $p$ & median ratio [95\% CI] & outcome \\", r"\midrule"]
 
     def row(name, r):
         p = r.get("p_holm", r["p"])
@@ -50,12 +54,12 @@ def tab_hyp(res):
         row(f"H1: vs {NAMES[m]} (naive)", res["H1"][m])
     L.append(r"\midrule")
     for m in LOCAL:
-        row(f"H1-lok: vs {NAMES[m]} (naive)", res["H1_lok"][m])
+        row(f"H1-loc: vs {NAMES[m]} (naive)", res["H1_lok"][m])
     L.append(r"\midrule")
     row("H2: vs per-cell best of eight", res["H2"])
     L += [r"\bottomrule", r"\end{tabular}",
-          r"\par\smallskip{\footnotesize $p$ for H1 and H1-lok is Holm-adjusted (families of 4 and 2); "
-          r"H2 is one intersection--union hypothesis without adjustment.}", r"\end{table}"]
+          r"""\par\smallskip{\footnotesize $p$ for H1 and H1-loc is Holm-adjusted (families of 4 and 2); H2 is one
+intersection--union hypothesis without adjustment.}""", r"\end{table}"]
     return "\n".join(L)
 
 
@@ -64,9 +68,7 @@ def tab_cells(res):
     per = res["per_cell"]
     cols = ["phi_hat"] + list(LOCAL) + list(GLOBAL)
     L = [r"\begin{table}[t]", r"\centering",
-         r"\caption{T-ML-13: $\mathrm{ACC}_{\log}$ (mean $\log_{10}$ test RMSE after the last task; lower is "
-         r"better), median over seeds 1--10, naive training; last column: the per-cell best of eight "
-         r"replay/EWC variants.}", r"\label{tab:t13-cells}",
+         r"""\caption{Tasks with drifting inputs, all cells at the main budget (1500 Adam steps per task, median over seeds 1--10; descriptive, the sign tests of the main text use the doubled budget): $\mathrm{ACC}_{\log}$, the mean $\log_{10}$ test RMSE after the last task (lower is better), naive training. ms: minimal-spline edges; B$_2$, B$_3$: quadratic and cubic B-spline edges; Cheb.: Chebyshev edges; MLP: multilayer perceptron. Last column: the per-cell best of the eight replay and EWC variants. Cells: $s(\omega)=\sin(\omega x+0.3)$ and $d(\omega)=e^{-x}\sin(\omega x+0.3)$ on one edge, $\omega_\mathrm{low},\omega_\mathrm{mid},\omega_\mathrm{high}=5.994,\ 11.904,\ 18$; additive targets on networks $[2,1]$ and $[2,5,1]$: $a_1=s(\omega_\mathrm{mid})(x_1)+d(\omega_\mathrm{low})(x_2)$, $a_2=s(\omega_\mathrm{low})(x_1)+s(\omega_\mathrm{mid})(x_2)$, $a_3=d(\omega_\mathrm{mid})(x_1)+d(\omega_\mathrm{low})(x_2)$.}""", r"\label{tab:t13-cells}",
          r"\begin{tabular}{l" + "r" * (len(cols) + 1) + "}", r"\toprule",
          "Cell & " + " & ".join(NAMES[c] for c in cols) + r" & best remedy \\", r"\midrule"]
     for c in res["hyp_cells_used"]:
@@ -83,9 +85,7 @@ def tab_bwt(res):
     D = res["descriptive"]["cells"]
     cols = ["phi_hat"] + list(LOCAL) + list(GLOBAL)
     L = [r"\begin{table}[t]", r"\centering",
-         r"\caption{T-ML-13 (descriptive): backward transfer $\mathrm{BWT}_{\log}$ "
-         r"($>0$ means forgetting; by analogy with Lopez-Paz and Ranzato, sign reversed) and the median "
-         r"forgetting ratio $F$, naive training, median over seeds.}", r"\label{tab:t13-bwt}",
+         r"""\caption{Tasks with drifting inputs, main budget (1500 Adam steps per task, median over seeds 1--10; descriptive), naive training: backward transfer $\mathrm{BWT}_{\log}$ ($>0$ means forgetting; by analogy with Lopez-Paz and Ranzato, sign reversed) / forgetting ratio $F$, the median over the first three tasks of the test error after the last task divided by the test error right after training on that task. Column and cell names as in Table~\ref{tab:t13-cells}.}""", r"\label{tab:t13-bwt}",
          r"\begin{tabular}{l" + "r" * len(cols) + "}", r"\toprule",
          "Cell & " + " & ".join(NAMES[c] for c in cols) + r" \\", r"\midrule"]
     for c in res["hyp_cells_used"]:
