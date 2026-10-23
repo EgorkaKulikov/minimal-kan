@@ -1,21 +1,31 @@
-# grant_kan: synthetic protocols of the ML paper (stream S)
+# Experiments of the ML paper
 
-Protocols (paper repository): `papers/grant-kan/paper-ml/protocols/T-ML-{3,4,6,8}.md` (r3/r4).
-Pilot reports: `papers/grant-kan/paper-ml/pilots/pilot-T-ML-{3,4,6,8}.md`.
+One directory per experiment of *Kolmogorov–Arnold networks with minimal-spline edges: matching the edge
+space to the target*: `T-ML-*` (protocols frozen before the full runs) and `E*` (experiments of the first
+study of the layer used by the paper). What each experiment measures, how to run it and how to rebuild the
+tables: [docs/reproduce-paper-ml.md](../../docs/reproduce-paper-ml.md); tables and figures from the stored
+raw data: `python tools/reproduce_paper.py --list`.
 
-| Dir | Script | Modes |
-|---|---|---|
-| `common/` | `gk_targets.py` (targets on [-1,1]^d, ||f||_inf = 1, analytic f'), `gk_harness.py` (variants, training with tolerance stop + doubling, LSQ ceiling, timing, sign test / median CI / outcome rule, provenance), `gk_runner.py` (4-process pool, JSONL append, restart-safe) | — |
-| `T-ML-8/` | `run_tml8_ep_et.py` | `pilot`, `plan`, `full`, `smoke`, `lsq-only` |
-| `T-ML-6/` | `run_tml6_deriv.py` (+ `diag_partS_mpmath.py`, diagnostic) | `pilot`, `plan`, `full` (`--force-d` = diagnostic only) |
-| `T-ML-4/` | `run_tml4_cost_n.py` | `pilot`, `plan`, `full`, `timing-pilot`, `timing` |
-| `T-ML-3/` | `run_tml3_edges.py` | `pilot`, `plan`, `full` |
+| Dir | Contents |
+|---|---|
+| `common/` | `gk_targets.py` (targets on [-1,1]^d, ‖f‖∞ = 1, analytic f'), `gk_harness.py` (variants, training with tolerance stop and doubling, LSQ ceiling, timing, sign test / median CI / outcome rule, provenance), `gk_runner.py` (process pool, JSONL append, restart-safe); `common*.py` (helpers of the E experiments) |
+| `paper_gen/` | LaTeX generators of the paper tables and figures |
+| `T-ML-3/`, `T-ML-3-rest/` | structure of trained edges (admission ladder) |
+| `T-ML-6/` | derivatives with respect to the input |
+| `T-ML-8/` | space selected from data (EP/ET); one layer of mixed families |
+| `T-ML-10/` | baselines of the bench (pykan, efficient-kan) |
+| `T-ML-11/` | calendar inputs in long-term forecasting (needs `tools/setup_tslib.sh`) |
+| `T-ML-12/` | parameters to a given accuracy; error near kinks and peaks (T-ML-12L) |
+| `T-ML-12c/` | evaluation cost at equal accuracy (timing) |
+| `T-ML-13/` | sequences of tasks without stored data |
+| `E0`, `E4`, `E5`, `E5b`, `E8`, `E12`–`E16` | `scripts/`, `raw/`, `tables/`, `figures/` of the earlier experiments |
 
-Run from the script directory with the minimal-kan venv, e.g.
-`../../../../minimal-kan/.venv/bin/python run_tml8_ep_et.py --mode pilot --nproc 4`.
-Raw data: `<id>/raw/<mode>.jsonl` (one JSON line per job: job, result, error, wall) and
-`<mode>-meta.json` (commit, dirty flag, platform, torch, threads).  Timing modes must be run
-alone on an idle machine (rule 6).  Full runs are started by the supervisor only.
+Run the scripts from the repository root, e.g.
+`.venv/bin/python experiments/paper-ml/T-ML-8/run_tml8_ep_et.py --mode pilot --nproc 4`.
+Raw data: `<id>/raw/<mode>.jsonl` (one JSON line per job) and a provenance record per full run.
+Timing modes must run alone on a machine without other heavy load. The protocols, pilot reports and
+round logs are kept with the manuscript, not in this repository; the amendments below are recorded here
+because they change what the scripts report.
 
 ## Amendments after the pilots (supervisor, round-log ML wave 1, stream S)
 
@@ -27,5 +37,5 @@ alone on an idle machine (rule 6).  Full runs are started by the supervisor only
 - **T-ML-6 part S.** Reference = mpmath (`T-ML-6/tml6_mpref.py`, dps 50, 3 points per interval);
   formula vs mpmath ≤ 1e-10 and autograd vs mpmath ≤ 1e-10 relative to max|∂_s ω|; central differences
   ≤ 1e-8 kept. The r3 bound autograd ≤ 1e-12 is not attainable in double at n = 20.
-- **Budgets.** T-ML-4 and T-ML-6: 4.5 CPU-h each (overrun of 4–9 % measured under load accepted);
+- **Budgets.** T-ML-4 (archived in `archive/experiments/grant_kan/T-ML-4/`) and T-ML-6: 4.5 CPU-h each (overrun of 4–9 % measured under load accepted);
   the 1.5 × budget stop criterion is not applied to these two protocols.

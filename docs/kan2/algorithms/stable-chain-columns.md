@@ -16,7 +16,7 @@ nonzero factor, first component normalized to 1. The TODO with global phi(x_{j+1
   a_j = (1, dq e^{-p s0}(1-e^{-qg}) / (q(1-e^{-dq g})), dq e^{-q s0 - dq g}(1-e^{-pg}) / (p(1-e^{-dq g}))).
   All factors are expm1 of nonpositive arguments; growth only through e^{-p s0} with s0 = -h_{k-1}.
 - H(p=q=k): a_j = (1, sh(k m), ch(k m))/ch(kg/2), m = s0 + g/2.
-- Reference: `src/kan2/reference_mp.py` (definition formulas d_j, alpha_j, Cramer; dps 50 + 3*rate*h_max/ln10).
+- Reference: `src/minimal_kan/kan2/reference_mp.py` (definition formulas d_j, alpha_j, Cramer; dps 50 + 3*rate*h_max/ln10).
 
 ## Kernel fixes found by the reference (families.py, ExpPair)
 - K_L' and K_R': the phi_1 form `u(q phi_1(-qu) - p phi_1(-pu))/dq` cancels 1/u - 1/u and loses the

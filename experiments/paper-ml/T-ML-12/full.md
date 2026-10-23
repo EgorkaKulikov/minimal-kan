@@ -1,5 +1,8 @@
 # Provenance (2026-10-22T04:37:40Z)
 
+> Provenance record written at launch: paths and `PYTHONPATH=src` are those of the repository at run time
+> (before the October 2026 restructure); see `experiments/PATHS-MOVED.md` for the current paths.
+
 - repository: `/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8`
 - commit: `4317720db0c90b4248f24c5ea949a63151af3aac` (branch `grant-kan-p8`)
 - dirty: True (tracked changes: False)
