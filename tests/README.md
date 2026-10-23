@@ -1,75 +1,65 @@
-# План численной валидации и состав тестов
+# Tests
 
-Зона валидационные тесты (tests/) (независимая валидация, изолированный контекст). Автор
-реализации (библиотечный код (src/)) в этот каталог **не писал** — разделение обязанностей.
-
-## Проверяемая реализация
-
-`src/`: `minimal_spline_basis.py`, `gate.py`, `kan_layer.py`,
-`kan_model.py`, `baseline_kan.py`, `training.py`, `targets.py`, `lsq_fit.py`.
-Библиотечный код при валидации **не изменялся**.
-
-## Спецификация алгоритма
-
-[внутр. документ], [внутр. документ],
-[внутр. документ]; эталон требований —
-[внутр. документ] §6 (TP-1…TP-14) и §7 (D-1…D-4).
-
-## Запуск
+Run from the repository root after `pip install -e .` (no `PYTHONPATH` needed):
 
 ```bash
-cd tests
-python -m pytest -q            # 202 теста, ~80 s
-python -u v2_baseline_gap.py   # полный прогон V2, ~12 мин
+python -m pytest -q          # whole suite, ~2 min on CPU
+python -m pytest -q tests/core
 ```
 
-## Состав
+## Layout
 
-| Файл | Покрытие | Тестов |
-|---|---|---|
-| `conftest.py` | пути импорта (`src/`, `reference/`), создание `raw/` | — |
-| `tp_common.py` | **независимые эталоны валидатора**: $\mathbf d_j$, $\mathbf a_j^N$ (numpy, формулы канона), классические квадратичные B-сплайны замкнутыми формулами, конструкторы конфигураций | — |
-| `test_basis_invariants.py` | TP-1 … TP-9 | 19 |
-| `test_cross_reference.py` | перекрёстная проверка с `reference/core_basis.py` (независимая реализация) | 5 |
-| `test_layer.py` | TP-8 (слой), TP-10 … TP-14, однофакторность | 19 |
-| `test_mutation.py` | **мутационная проверка**: 5 внесённых дефектов, TP-1 не ловит ни одного | 8 |
-| `test_smoke.py` | обязательные дымовые тесты интегрирования на $[0,1]$, сходимость, разметка `targets.py` | 8 |
-| `test_v1_trig_degeneracy.py` | V1: разрешение спора о вырождении $\mathcal T_\gamma$ | 4 |
-| `test_v2_baseline_gap.py` | V2: регрессия по разрыву базлайнов и достижимости потолка | 6 |
-| `test_v3_differentiability.py` | V3: дефект D-4, замена D-4′, требования D-1…D-3 | 9 |
-| `test_v4_deviations.py` | V4: отступления O-1 … O-6 | 19 |
-| `v2_baseline_gap.py` | полный прогон V2 (7 целей × 6 бюджетов × 3 seed) — скрипт, не pytest | — |
-| `diag_*.py` | диагностические скрипты (шкала TP-3, отбраковка подмены, градиенты по $j$, потолок E0/E1) | — |
-| `raw/` | сырые выводы всех прогонов без постобработки | — |
+| Folder | What is tested |
+|---|---|
+| `core/` | `minimal_kan.core`: basis invariants, cross-check against the independent reference `reference/core_basis.py`, layer and model, shape derivatives, families, mutation checks. `conftest.py` and `tp_common.py` (independent reference formulas) serve this folder only; `VALIDATION.md` is the original validation plan of these tests. |
+| `bench/` | `minimal_kan.bench`: grids and parameter counts, fused sparse layers, selection scheme, edges/targets/sweep infrastructure, equivalence with library layers, calendar KAN. |
+| `experiments/` | Scripts under `experiments/paper-ml/`: analysis, outcome rules and table/figure generators of the ML paper, on synthetic inputs. |
+| `kan2/` | `minimal_kan.kan2` (year-2 code). |
+| `raw/` | Raw outputs of local runs; not tracked (`.gitignore`). |
 
-## Принципы (важно для независимости)
+## Renamed files (2026-10-23 restructuring)
 
-1. **Не переиспользуются внутренние величины реализации**: кэш (`_cache`),
-   `_eval_core`, `diagnostics()` в проверках не участвуют. Разрешён только
-   публичный интерфейс: `BasisConfig`, `basis`, `basis_sparse`, `gen.phi`.
-2. **Односторонние пределы через `np.nextafter`**, а не через служебный
-   `force_k` реализации — иначе тесты зависели бы от отступления O-4.
-3. **Ложноположительные индикаторы не принимаются за улику.** Разбиение
-   единицы (TP-1) выполняется автоматически при $[\varphi]_0\equiv1$;
-   содержательные проверки — TP-3 (воспроизведение порождающей) и TP-9b
-   (нарушение инвариантности). Мутационная проверка подтверждает, что TP-1
-   не поймал ни одной из 5 внесённых поломок, а TP-3/TP-4 поймали все.
-   Второй индикатор того же класса найден в ходе валидации:
-   $\sum_t\omega_j\equiv4$ независимо от $\gamma$ (см. D-12-6).
-4. **Тесты, фиксирующие дефекты, написаны «на текущее поведение»** и упадут
-   при исправлении — это намеренно (см. D-12-2, D-12-4). При исправлении
-   дефекта соответствующий тест обязан быть обновлён вместе с отчётом.
+Files named after development rounds were renamed by what they check.
 
-## Известные ограничения валидации
+| Old name (`tests/`) | New name |
+|---|---|
+| `test_round2_new_code.py` | `core/test_shape_estimation_competing_bases.py` |
+| `test_v1_trig_degeneracy.py` | `core/test_trig_degeneracy.py` |
+| `test_v2_baseline_gap.py` | `core/test_baseline_gap.py` |
+| `test_v3_differentiability.py` | `core/test_shape_differentiability.py` |
+| `test_v4_deviations.py` | `core/test_implementation_deviations.py` |
+| `test_grant_dbasis_dshape.py` | `core/test_dbasis_dshape.py` |
+| `test_grant_exp_families.py` | `core/test_exp_families.py` |
+| `test_grant_bench.py` | `bench/test_bench_grids_counts_stats.py` |
+| `test_grant_compute12c.py` | `bench/test_bench_fused_sparse_layers.py` |
+| `test_grant_modeL12.py` | `bench/test_bench_selection_mode_l.py` |
+| `test_grant_p12.py` | `bench/test_bench_edges_targets_sweep.py` |
+| `test_grant_r9.py` | `bench/test_bench_lattice_and_library_equivalence.py` |
+| `test_grant_r10.py` | `bench/test_bench_endpoints_and_grids.py` |
+| `test_grant_r11.py` | `bench/test_bench_censoring_and_lattice_check.py` |
+| `test_grant_region12.py` | `bench/test_bench_error_away_from_feature.py` |
+| `test_tml11_calendar.py` | `bench/test_bench_calendar_kan.py` |
+| `test_grant_compute12c_p2.py` | `experiments/test_cost_methods_and_analysis.py` |
+| `test_grant_compute12c_p3.py` | `experiments/test_cost_timing_noise_rule.py` |
+| `test_grant_compute12c_p4.py` | `experiments/test_cost_equal_duration_noise_share.py` |
+| `test_grant_r12.py` | `experiments/test_param_count_sweep_driver.py` |
+| `test_grant_r13.py` | `experiments/test_param_count_stable_frames.py` |
+| `test_grant_r13_gates.py` | `experiments/test_param_count_gates.py` |
+| `test_grant_r14.py` | `experiments/test_param_count_outcomes.py` |
+| `test_tml12_ties.py` | `experiments/test_param_count_tie_rule.py` |
+| `test_grant_t13.py` | `experiments/test_continual_core.py` |
+| `test_grant_t13_analysis.py` | `experiments/test_continual_analysis.py` |
+| `test_grant_synth_harness.py` | `experiments/test_synth_harness_reported_point.py` |
+| `test_grant_tml3_p6.py` | `experiments/test_structure_setup.py` |
+| `test_tml11_analysis.py` | `experiments/test_forecast_analysis.py` |
+| `test_kan2_fixes_r1.py` | `kan2/test_kan2_hyp_pq_and_conditioning.py` |
+| `test_kan2_fixes_r2.py` | `kan2/test_kan2_ep_large_rate.py` |
+| `test_kan2_fixes_r3.py` | `kan2/test_kan2_collocation_row_scaling.py` |
+| `README.md` | `core/VALIDATION.md` |
 
-V-L1 равномерная сетка на $[-1,1]$, `float64`; V-L2 многомерные цели покрыты
-только прямым проходом и бюджетом; V-L3 эффект D07-3/проектное решение при $L\ge2$ не
-измерялся; V-L4 `float32` не проверялся (запрещён P4); V-L5 стоимость (E3)
-не замерялась; V-L6 обучаемые $s$ проверены только на проходимость и
-правильность градиента. Подробно — [внутр. документ] §9.
-
-## Результаты
-
-Вердикты по TP-1…TP-14 и разборы V1–V4 — [внутр. документ].
-Дымовой блок — [внутр. документ].
-Дефекты — [внутр. документ].
+All other files kept their names and moved to the folder of the code they test:
+`core/` — `test_amplitude_mechanism`, `test_basis_invariants`, `test_cross_reference`,
+`test_generating_local`, `test_heterogeneous_edges`, `test_layer`, `test_mutation`, `test_smoke`,
+`conftest`, `tp_common`; `experiments/` — `test_paper_gen`, `test_gen_fig_bases`, `test_gen_thesis_figs`;
+`kan2/` — `test_kan2_basis`, `test_kan2_competitors_lsq`, `test_kan2_layers`, `test_kan2_qi`,
+`test_kan2_stability`.

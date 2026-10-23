@@ -12,7 +12,7 @@ import pytest
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COMMON = os.path.join(os.path.dirname(HERE), "experiments", "paper-ml", "common")
+COMMON = os.path.join(os.path.dirname(os.path.dirname(HERE)), "experiments", "paper-ml", "common")
 if COMMON not in sys.path:
     sys.path.insert(0, COMMON)
 

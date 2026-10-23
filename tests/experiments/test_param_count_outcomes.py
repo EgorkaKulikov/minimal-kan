@@ -6,7 +6,7 @@ import os
 import sys
 
 
-SCR = os.path.join(os.path.dirname(__file__), "..", "experiments", "paper-ml", "T-ML-12", "scripts")
+SCR = os.path.join(os.path.dirname(__file__), "..", "..", "experiments", "paper-ml", "T-ML-12", "scripts")
 
 
 def _load(name):

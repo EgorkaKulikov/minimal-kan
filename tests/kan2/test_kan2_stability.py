@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 from minimal_kan.kan2 import grids  # noqa: E402
 from minimal_kan.kan2.basis import MinimalSplineBasis  # noqa: E402

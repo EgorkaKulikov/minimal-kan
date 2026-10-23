@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 PG = os.path.join(ROOT, "experiments", "paper-ml", "paper_gen")
 
 

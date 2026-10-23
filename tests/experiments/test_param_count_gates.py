@@ -4,7 +4,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "experiments", "paper-ml", "T-ML-12", "scripts"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "experiments", "paper-ml", "T-ML-12", "scripts"))
 import check_gates_r13 as CG  # noqa: E402
 
 GATES_OK = """== cond2_nz

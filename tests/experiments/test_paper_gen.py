@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 EXP = os.path.join(ROOT, "experiments", "paper-ml")
 
 

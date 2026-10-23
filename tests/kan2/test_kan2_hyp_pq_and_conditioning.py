@@ -6,7 +6,7 @@ import mpmath as mp
 import pytest
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 from minimal_kan.kan2 import grids  # noqa: E402
 from minimal_kan.kan2 import reference_mp as R  # noqa: E402

@@ -15,7 +15,7 @@ import pytest
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(HERE))
 TSLIB = os.path.join(ROOT, "third_party", "Time-Series-Library")
 
 from minimal_kan.bench.calendar_kan import (CalendarKAN, GAMMA_DOW, GAMMA_HOUR,  # noqa: E402

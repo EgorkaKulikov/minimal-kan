@@ -8,7 +8,7 @@ import numpy as np
 
 from minimal_kan.bench.grant_bench import edges12 as E, edges12_stable as ES  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCR = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "scripts")
 
 

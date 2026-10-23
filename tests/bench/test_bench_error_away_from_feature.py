@@ -8,7 +8,7 @@ import numpy as np
 
 from minimal_kan.bench.grant_bench import modeL12 as ML, region12 as RG, targets12 as T  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCR = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "scripts")
 
 

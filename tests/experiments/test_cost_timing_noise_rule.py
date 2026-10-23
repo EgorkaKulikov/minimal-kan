@@ -6,7 +6,7 @@ import sys
 import torch
 
 HERE = os.path.dirname(__file__)
-EXP = os.path.join(HERE, "..", "experiments", "paper-ml", "T-ML-12c")
+EXP = os.path.join(HERE, "..", "..", "experiments", "paper-ml", "T-ML-12c")
 sys.path.insert(0, EXP)
 
 import analyse12c as AN  # noqa: E402

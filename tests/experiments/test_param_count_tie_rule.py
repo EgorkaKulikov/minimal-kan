@@ -9,7 +9,7 @@ import json
 import os
 import sys
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SCRIPT = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12", "scripts", "analyse_tml12_L.py")
 
 

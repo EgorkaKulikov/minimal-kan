@@ -13,9 +13,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAPER = os.path.dirname(HERE)
+PAPER = os.path.dirname(os.path.dirname(HERE))  # repository root (tests/core -> root)
 REF = os.path.join(PAPER, "reference")
-RAW = os.path.join(HERE, "raw")
+RAW = os.path.join(os.path.dirname(HERE), "raw")  # tests/raw (gitignored)
 
 for _p in (REF,):
     if _p not in sys.path:

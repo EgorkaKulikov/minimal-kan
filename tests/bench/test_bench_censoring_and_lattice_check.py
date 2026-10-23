@@ -10,7 +10,7 @@ import pytest
 from minimal_kan.bench.grant_bench import lattice12 as L, modeL12 as ML, modeL12_cfg as C, peps12 as PE  # noqa: E402
 from minimal_kan.bench.grant_bench import methods, targets12 as T, budget, targets10  # noqa: E402
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 def test_chebyshev_whole_grid():                                    # NB1

@@ -14,7 +14,7 @@ import pytest
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TML3 = os.path.join(os.path.dirname(HERE), "experiments", "paper-ml", "T-ML-3")
+TML3 = os.path.join(os.path.dirname(os.path.dirname(HERE)), "experiments", "paper-ml", "T-ML-3")
 if TML3 not in sys.path:
     sys.path.insert(0, TML3)
 
