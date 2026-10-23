@@ -65,12 +65,13 @@ def hl_table(an):
             rf"{med} (95\,\% CI {ci}); outcome: {G.outcome(hl.get('outcome'))}. Verification targets (both "
             rf"errors below $10^{{-13}}$), not counted: {hl.get('n_verification', 0)}.")
     subs = "; ".join(f"{k}: {v[0]} of {v[1]} in favour" for k, v in sub.items())
-    note = (r"Errors are RMSE over test points with $|x-c|>0.1$, $c$ the location of the kink or peak; medians "
-            r"over the ok seeds; all methods of a target are read at its common node $P$ (the smallest last "
-            r"computed parameter count among ours and the global edges). Ratio = error of the best global edge "
-            rf"/ ours. Subgroups (descriptive): {subs}. " + G.SHORT_LEGEND + ".")
+    used = {r[4] for r in rows if r[4] != "--"}
+    note = (r"Errors are RMSE over test points with $|t-c|>\Delta$, $c$ the location of the kink or peak; medians "
+            r"over the seeds that completed; all methods of a target are read at a common parameter count $P$ (the "
+            r"largest count computed for ours and for every global edge). Ratio = error of the best global edge "
+            rf"/ ours. Subgroups (descriptive): {subs}. " + G.legend(used) + ".")
     return G.table(r"Error away from a kink or a narrow peak (class C), ours against the best global edge, "
-                   r"$\delta=0.1$. " + head, "tab:local", "llrrlrrc",
+                   r"$\Delta=0.1$. " + head, "tab:local", "llrrlrrc",
                    ["Target", "kind", "$P$", "ours", "best global", "its error", "ratio", "sign"], rows,
                    note=note, src_note="analyse_region12.py --json: HL, cells")
 
@@ -100,11 +101,11 @@ def local_table(an):
     b3 = _desc(an, "0.1", "all", "local").get("bspl3")
     med, ci = _mci(b3)
     sentence = wording if wording == "no data" else f"{wording} (median ratio B3/ours = {med} [CI {ci}])"
-    note = (r"Descriptive, no test: ratio = error of the B-spline edge / ours away from the singularity "
-            r"($|x-c|>0.1$), each target read at the common node of ours, B2 and B3; verification targets "
+    note = (r"Descriptive, no test: ratio = error of the B-spline edge / ours away from the local feature "
+            r"($|t-c|>\Delta$, $\Delta=0.1$), each target read at a common parameter count of ours, B2 and B3; verification targets "
             r"(both errors below $10^{-13}$) counted separately. Locality of the error is shared by all local "
             r"bases: " + sentence + ".")
-    return G.table(r"Error away from the singularity: B-spline edges against ours (descriptive), $\delta=0.1$.",
+    return G.table(r"Error away from the local feature: B-spline edges against ours (descriptive), $\Delta=0.1$.",
                    "tab:local-bases", "llrrlr",
                    ["Targets", "Base", "$n$", "median ratio", r"95\,\% CI", "verif."], rows,
                    note=note, src_note="analyse_region12.py --json: descriptive['0.1|rmse|*']['local'], "
@@ -123,13 +124,14 @@ def sens_table(an):
                     continue
                 med, ci = _mci(d)
                 rows.append([f"${dl}$", G.SHORT[b], str(d.get("n", 0)), med, ci])
+    used = {r[1] for r in rows}
     if not rows:
         return None
-    note = (r"Sensitivity to the radius $\delta$ of the excluded neighbourhood (descriptive; $\delta=0.1$ is "
-            r"the declared value). Ratio = error of the base / ours, each group at its own common node. "
-            + G.SHORT_LEGEND + ".")
-    return G.table(r"Error away from the singularity for $\delta = 0.05, 0.1, 0.2$ (all class-C targets).",
-                   "tab:local-sens", "llrrl", [r"$\delta$", "Base", "$n$", "median ratio", r"95\,\% CI"], rows,
+    note = (r"Sensitivity to the radius $\Delta$ of the excluded neighbourhood (descriptive; $\Delta=0.1$ is "
+            r"the declared value). Ratio = error of the base / ours, each group at its own common parameter count. "
+            + G.legend(used) + ".")
+    return G.table(r"Error away from the local feature for $\Delta = 0.05, 0.1, 0.2$ (all class-C targets).",
+                   "tab:local-sens", "llrrl", [r"$\Delta$", "Base", "$n$", "median ratio", r"95\,\% CI"], rows,
                    note=note, src_note="analyse_region12.py --json: descriptive['*|rmse|all']")
 
 

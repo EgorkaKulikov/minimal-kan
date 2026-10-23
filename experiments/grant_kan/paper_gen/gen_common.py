@@ -81,6 +81,15 @@ SHORT = {"phi_hat": "ours", "B": "B2", "bspl3": "B3", "cheb": "Ch", "fourier": "
          "rbf": "RBF", "mlp": "MLP"}
 SHORT_LEGEND = ("B2, B3: quadratic and cubic B-spline edges; Ch: Chebyshev; F, Fp: Fourier and periodic "
                 "Fourier; RBF: Gaussian radial basis functions")
+_LEGEND_ITEMS = (("B2", "quadratic B-spline edges"), ("B3", "cubic B-spline edges"), ("Ch", "Chebyshev edges"),
+                 ("F", "Fourier edges"), ("Fp", "periodic Fourier edges"),
+                 ("RBF", "Gaussian radial basis function edges"), ("MLP", "multilayer perceptron"))
+
+
+def legend(used):
+    """Legend restricted to the abbreviations that actually occur in a table (cold read r1, item 20)."""
+    used = set(used)
+    return "; ".join(f"{k}: {v}" for k, v in _LEGEND_ITEMS if k in used)
 
 
 def tex_escape(s):
