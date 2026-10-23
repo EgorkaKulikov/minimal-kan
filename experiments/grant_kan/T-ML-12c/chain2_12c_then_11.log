@@ -35,3 +35,5 @@
 [2026-10-23 19:19:06] T-ML-11 driver rc=0 (p8 pass: A-D + DLinear + supp; transformers excluded)
 [2026-10-23 19:19:06] DONE T-ML-11 FULL
 [2026-10-23 19:19:06] CHAIN DONE
+[2026-10-23 19:31:49] T-ML-11: 12 runs ETTm1x720 (C s9-10, D s1-10) failed rc=1 at 19:18-19:19 — disk full (pred.npy/true.npy of TSLib results, 62 GB). pred/true deleted (author decision), metrics.npy kept; 4 stale claims -> claims/stale-2026-10-23-diskfull. Rerun of the 12 runs starts.
+[2026-10-23 19:31:49] rerun-12 driver pid=60021
