@@ -5,3 +5,9 @@ mpmath==1.3.0
 pytest==9.1.1
 scipy==1.18.1
 sympy==1.14.0
+# grant-kan T-ML-10 baselines (installed into .venv; versions fixed for the bench)
+pykan==0.2.8
+efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11
+scikit-learn==1.9.1
+pandas==3.0.6
+PyYAML==6.0.3
