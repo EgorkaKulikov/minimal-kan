@@ -100,7 +100,8 @@ def test_sparse_format_and_clamp_warning():
     assert torch.equal(MB.to_dense(idx, vals, B.n_basis), B.dense(t))
     with pytest.warns(RuntimeWarning, match="outside"):
         B.dense(torch.linspace(-3.0, 3.0, 100, dtype=DT))
-    assert abs(B.clip_fraction() - 66 / 150) < 1e-12   # 66 of the 100 points in [-3, 3] are outside
+    # counters accumulate over all calls: 50 (sparse) + 50 (dense) + 100 points, 66 of the last 100 outside
+    assert abs(B.clip_fraction() - 66 / 200) < 1e-12
 
 
 @pytest.mark.parametrize("family,kw,gen", [
