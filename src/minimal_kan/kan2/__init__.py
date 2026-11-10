@@ -11,16 +11,15 @@ c = Lambda v (``qi``); KAN layers parametrised by coefficients or nodal values
 Modules import each other relatively; after ``pip install -e .`` use, for example,
 ``from minimal_kan.kan2 import MinimalSplineBasis, Trig, KAN2``.
 """
-from .generating import GeneratingFunction, Poly, Trig, Custom
-from .families import Hyp, ExpPair, TExp, ExpTrig
-from .basis import MinimalSplineBasis
+from minimal_kan.basis.generating import GeneratingFunction, Poly, Trig, Custom, Hyp, ExpPair, TExp, ExpTrig
+from minimal_kan.basis.spline import MinimalSplineBasis
 from .qi import QIOperator, make_qi
 from .edge_spec import EdgeSpec
 from .layers import KANLayer2, KAN2
 from .competitors import CubicBSplineBasis, ChebyshevBasis, FourierBasis, GaussianRBFBasis
 from .competitor_nets import BasisKANLayer, MLP
 from .lsq import fit_edge, solve_linear_ode, evaluate
-from . import grids, wronskian, reference_mp
+from . import grids, wronskian, reference_mp  # aliases of minimal_kan.basis.{grid,checks,reference}
 
 __all__ = [
     "GeneratingFunction", "Poly", "Trig", "Custom",
