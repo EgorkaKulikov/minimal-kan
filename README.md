@@ -15,7 +15,8 @@ Python 3.12 (tested with 3.12.4), CPU only.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install -e .                 # the library
+.venv/bin/pip install -e ".[dev,bench]"    # + pytest, ruff and the bench needed by the test suite
 ```
 
 The forecasting experiment of the ML paper also needs the Time-Series-Library and TimeKAN at pinned
@@ -67,10 +68,26 @@ package (arbitrary generating functions, non-uniform grids, quasi-interpolation)
 | `reference/` | independent NumPy implementation of the basis used by cross-reference tests |
 | `archive/` | exploratory and superseded material kept for the record (see [archive/README.md](archive/README.md)) |
 
+## Documentation
+
+* [docs/math.md](docs/math.md) — generating spaces, support, admissible shape parameters, grid refinement.
+* [docs/api.md](docs/api.md) — public API (`minimal_kan.core`, `minimal_kan.kan2`, the efficient-kan-compatible `KANLinear`).
+* [docs/library.md](docs/library.md), [docs/kan2.md](docs/kan2.md) — library guides.
+
+## Results
+
+The results of the ML paper are the tables and figures stored under `experiments/paper-ml/<id>/tables/`
+and `figures/`; [docs/reproduce-paper-ml.md](docs/reproduce-paper-ml.md) lists, for each experiment, the
+command that regenerates them from the stored raw data and the full-run command, and
+`tools/reproduce_paper.py --target all` recomputes the tables and compares them with the stored copies.
+The repository makes no claims beyond those tables.
+
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q
+.venv/bin/pip install -e ".[dev,bench]"
+.venv/bin/python -m pytest -q                 # full suite
+.venv/bin/python -m pytest -q -m "not slow"   # as in CI
 ```
 
 ## Papers

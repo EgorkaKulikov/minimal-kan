@@ -6,7 +6,7 @@ separable and compositional in two variables. Every target is normalised to sup 
 domain [-1, 1]^d (the factor is computed once on a dense grid and stored).
 
 No boundary-layer targets (steep e^{-k(u+1)} profiles, Shishkin meshes): they belong to the
-second year (coordination/year2-boundary.md). The "local features" here are a kink |x - x0| and a
+second year (docs/implementation-notes.md). The "local features" here are a kink |x - x0| and a
 Gaussian peak of width 0.05, both inside the interval.
 
 ``oracle`` gives, per coordinate, the generating space that contains the dominant component
@@ -131,7 +131,7 @@ def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
 #  * the Fourier proximity is printed, not gated (a Fourier edge with J harmonics always has
 #    some j w0 near omega; exact Fourier representability needs omega = j w0 and periodicity).
 # The scout targets above are kept for the scout files only (r9 = False); claims use r9 targets.
-# Peak width 0.1 (decision on finding m2, coordination/year2-boundary.md, 2026-10-21).
+# Peak width 0.1 (decision on finding m2, docs/implementation-notes.md, 2026-10-21).
 # =====================================================================================
 from minimal_kan.bench.grant_bench import lattice12 as _L
 

@@ -67,6 +67,14 @@ class GeneratingFunction(nn.Module):
         sign, low = b
         return sign, (math.log(low) if low > 0 else -math.inf)
 
+    def step_check(self, h_max: float) -> Optional[str]:
+        """Reason why the chain is degenerate at the largest step h_max, None if fine.
+
+        W != 0 alone does not guarantee a nondegenerate basis: the chain
+        denominators can vanish for some steps (Trig at gamma*h = 2*pi*m).
+        """
+        return None
+
     # -- общий путь ядер через определитель --------------------------------
     def kernels(self, l: Tensor, r: Tensor, u: Tensor, v: Tensor,
                 deriv: int) -> Tuple[Tensor, Tensor]:
@@ -131,10 +139,16 @@ class Poly(GeneratingFunction):
 
 
 class Trig(GeneratingFunction):
-    """T_gamma: (1, sin gt, cos gt), W = -g^3. K_L = 2 sin^2(gu/2)/g^2."""
+    """T_gamma: (1, sin gt, cos gt), W = -g^3. K_L = 2 sin^2(gu/2)/g^2.
+
+    The chain denominators P_k Q'_{k+1} + P'_k Q_{k+1} vanish at gamma*h = 2*pi*m
+    (W = -g^3 does not see this), and the basis grows like 1/(2*pi - gamma*h) near
+    2*pi. Admissible steps: gamma*h_max <= 2*pi - GH_MARGIN (`step_check`).
+    """
 
     family = "T"
     shift_invariant = True
+    GH_MARGIN = 0.05
 
     def __init__(self, gamma: float, trainable: bool = False):
         super().__init__()
@@ -167,14 +181,21 @@ class Trig(GeneratingFunction):
         return self.gamma
 
     def wronskian_bound(self, lo, hi):
-        return (-1, float(self.gamma) ** 3)
+        return (-1, float(self.gamma.detach()) ** 3)
+
+    def step_check(self, h_max):
+        gh = float(self.gamma.detach()) * float(h_max)
+        if gh > 2.0 * math.pi - self.GH_MARGIN:
+            return (f"Trig: gamma*h_max = {gh:.6g} > 2*pi - {self.GH_MARGIN:g}; the basis is "
+                    f"degenerate at gamma*h = 2*pi*m (chain denominators vanish)")
+        return None
 
 
 class Custom(GeneratingFunction):
     """Пользовательская порождающая: rho, sigma и их производные -- callables.
 
     Первая компонента тождественно 1 (разбиение единицы). Доказательство
-    W != 0 на [x_{-2}, x_{n+2}] -- обязанность вводящего ([внутр. документ]);
+    W != 0 на [x_{-2}, x_{n+2}] -- обязанность вводящего (docs/implementation-notes.md);
     библиотека делает только численную проверку (`check_wronskian`).
     """
 

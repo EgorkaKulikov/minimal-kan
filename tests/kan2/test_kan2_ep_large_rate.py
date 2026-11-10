@@ -78,13 +78,11 @@ def test_run_cell_rejects_nonfinite_on_test_grid():
             return V
     cp = np.linspace(0.1, 0.9, 5)
     T = np.linspace(0, 1, 101)
-    try:
-        C.run_cell(Bad(), (0.0, 0.0, 1.0), lambda t: 0 * t, [], cp,
+    coeffs = lambda t: (0.0, 0.0, 1.0)          # L u = u'' (contract of lsq.solve_linear_ode)
+    bc = [(0.0, 0, 0.0), (1.0, 0, 0.0)]
+    with pytest.raises(FloatingPointError, match="test grid"):
+        C.run_cell(Bad(), coeffs, lambda t: 0 * t, bc, cp,
                    lambda t: 0 * t, lambda t: 0 * t, None, T, {})
-    except FloatingPointError as ex:
-        assert "test grid" in str(ex)
-    except Exception:
-        pytest.skip("solver interface differs; finiteness check covered by ES1-b rerun")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ On I_k=[x_k,x_{k+1}], k=0..n-1, only omega_{k-2}, omega_{k-1}, omega_k are nonze
   omega_{k-2} = K_R(v) P'_{k-1} / (Q_k P'_{k-1} + Q'_k P_{k-1}),  v = x_{k+1} - t,
   omega_{k-1} = 1 - omega_k - omega_{k-2},
 P_k=K_L(h_k), Q_k=K_R(h_k) -- kernels of I_k (GeneratingFunction.kernels).
-These are the formulas of the first-paper module src/minimal_spline_basis.py (d_j = phi_j x phi'_j, a_j, wj_left/center/right):
+These are the formulas of minimal_kan.core.minimal_spline_basis (d_j = phi_j x phi'_j, a_j, wj_left/center/right):
 d_k.phi ~ K_L(u) and d_{k+1}.phi ~ K_R(v) on I_k, a_j = phi(x_{j+1}) +
 (Q_{j+1}/Q'_{j+1}) phi'(x_{j+1}). Kernels are evaluated only inside their own
 interval; H_{p!=q} and non-invariant CUSTOM use global coordinates.
@@ -29,7 +29,14 @@ _DT = torch.float64
 
 
 class MinimalSplineBasis(nn.Module):
-    """omega_j for nodes x_0<...<x_n (float64); outer steps h_{-1}=h_0, h_n=h_{n-1}."""
+    """omega_j for nodes x_0<...<x_n (float64); outer steps h_{-1}=h_0, h_n=h_{n-1}.
+
+    Relation to ``minimal_kan.core.MinimalSplineBasis`` (same space, see docs/api.md): kan2 takes
+    arbitrary nodes and generating function, ``eval(t)`` -> (..., n+2), ``eval_sparse(t)`` ->
+    (k, vals); core takes a ``BasisConfig`` on a uniform grid, ``basis(t)`` -> (..., n+2),
+    ``basis_sparse(t)`` -> (vals, idx). Values agree on a common uniform grid
+    (tests/test_core_kan2_agreement.py).
+    """
 
     def __init__(self, nodes: Tensor, generating: GeneratingFunction,
                  check: bool = True):

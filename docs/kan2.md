@@ -14,7 +14,19 @@ edge functions. It is independent of `minimal_kan.core` and is not used by the M
 * `make_qi(kind, basis)`: quasi-interpolation operators `theta`, `schoenberg`, `interp`, `nodes`
   (`QIOperator`: matrix Λ, points, stencil).
 * `EdgeSpec(generating, n, param="coef" | "nodal", ...)`, `KANLayer2`, `KAN2`: KAN layers and networks
-  whose edges are stored by coefficients or by nodal values (c = Λv).
+  whose edges are stored by coefficients or by nodal values (c = Λv). With `param="nodal"` and a
+  trainable shape parameter, Λ is rebuilt automatically on the next forward pass after the shape
+  parameter changes (Λ itself carries no gradient).
+
+### Admissible shape parameters
+
+Checked against `reference_mp` in `tests/kan2/test_kan2_shape_sweep.py`.
+
+| Family | Admissible range | Accuracy vs mpmath | Outside the range |
+|---|---|---|---|
+| `Trig(γ)` | γ·h_max ≤ 2π − 0.05 (`Trig.GH_MARGIN`) | ≤ 1e-12 for γh ∈ [1e-6, 2π − 0.1] | `ValueError` at construction when `check=True`: the basis is degenerate at γh = 2πm (chain denominators vanish; the Wronskian −γ³ does not detect it) and grows like 1/(2π − γh) near it |
+| `Hyp(p, q)`, p = q | κh ≤ 100 tested | ≤ 1e-14 | — |
+| `Hyp(p, q)`, p < q | q·h ≤ 50 tested, p/q ∈ [0.1, 0.9] | ≤ 1e-14 | non-shift-invariant: global frame with kernels normalised by e^{−(p+q)|x|} (no overflow for q·|x| > 700) |
 * Competitor bases in the same interface: `CubicBSplineBasis`, `ChebyshevBasis`, `FourierBasis`,
   `GaussianRBFBasis`; `BasisKANLayer` on any edge basis; `MLP`.
 * `fit_edge` (direct least squares for an edge) and `solve_linear_ode` (collocation least squares for

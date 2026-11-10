@@ -11,3 +11,8 @@ experiments/kan2/raw/EX1-cache-probe/
 experiments/paper-ml/T-ML-10/raw/full/
 third_party/
 experiments/paper-ml/T-ML-11/raw/logs/
+# logs, nohup output and backups of future experiment runs (already tracked files stay tracked)
+experiments/**/*.log
+experiments/**/*.nohup
+experiments/**/*.bak
+experiments/**/*.bak-*

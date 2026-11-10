@@ -8,7 +8,7 @@
 # Usage: nohup launch_full_checked.sh 55812 > raw/L/launch_full_checked.log 2>&1 &
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"; cd "$ROOT"
-PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
+PY="${PY:-$ROOT/.venv/bin/python}"   # override: PY=/path/to/python
 PILOT_PID=${1:-55812}
 S=experiments/paper-ml/T-ML-12/scripts
 D=experiments/paper-ml/T-ML-12/raw/L

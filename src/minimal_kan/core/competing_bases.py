@@ -16,7 +16,7 @@
 > "зачем именно эта parametrization среди существующих structured bases".»
 
 Реализованы три конкурента из ландшафта KAN-вариантов
-([внутр. документ] §2): Fourier (KAF/FKAN), синусоидальная
+(docs/implementation-notes.md §2): Fourier (KAF/FKAN), синусоидальная
 (SineKAN), Чебышёва (Chebyshev-KAN).
 
 ------------------------------------------------------------------------------
@@ -58,7 +58,7 @@ Sine и Chebyshev носитель ГЛОБАЛЬНЫЙ: каждая базис
   * остаточный член silu присутствует симметрично, флагом;
   * бюджет параметров уравнивается подбором числа базисных функций:
     n_basis = n + 2 (см. `equalize_budget`);
-  * инициализация в том же масштабе, что у сплайнов (контракт §5), с
+  * инициализация в том же масштабе, что у сплайнов (docs/implementation-notes.md), с
     поправкой на отсутствие разбиения единицы — см. `reset_parameters`.
 
 Отклонение, фиксируемое явно: у глобальных базисов НЕТ разбиения единицы,
@@ -138,7 +138,7 @@ class FourierEdgeBasis(_EdgeBasis):
     """Фурье-базис: {1, sin(kπs), cos(kπs)} в нормированной переменной s ∈ [-1,1].
 
     В духе KAF (arXiv:2502.06018) и FKAN (arXiv:2409.09323): набор гармоник с
-    обучаемыми коэффициентами ([внутр. документ] §2).
+    обучаемыми коэффициентами (docs/implementation-notes.md §2).
 
     Носитель ГЛОБАЛЬНЫЙ. Частоты фиксированы (кратны π) — это соответствует
     цитируемым работам, где обучаются амплитуды, а не частоты. Сравнение с
@@ -166,7 +166,7 @@ class SineEdgeBasis(_EdgeBasis):
     """Синусоидальный базис: {sin(kπ(s+1)/2)}, k = 1..n_basis.
 
     В духе SineKAN (arXiv:2407.04149): только синусы, без косинусов
-    ([внутр. документ] §2). Носитель ГЛОБАЛЬНЫЙ.
+    (docs/implementation-notes.md §2). Носитель ГЛОБАЛЬНЫЙ.
     """
 
     def forward(self, t: Tensor) -> Tensor:
@@ -178,7 +178,7 @@ class SineEdgeBasis(_EdgeBasis):
 class ChebyshevEdgeBasis(_EdgeBasis):
     """Полиномы Чебышёва T_0..T_{n_basis-1} в нормированной переменной.
 
-    В духе Chebyshev-KAN (arXiv:2405.07200), [внутр. документ] §2.
+    В духе Chebyshev-KAN (arXiv:2405.07200), docs/implementation-notes.md §2.
     Вычисление — устойчивой трёхчленной рекуррентностью
     T_{k+1} = 2 s T_k − T_{k−1} (не через cos(k·arccos s), которая теряет
     точность у концов отрезка). Носитель ГЛОБАЛЬНЫЙ.
@@ -303,7 +303,7 @@ class StructuredKAN(nn.Module):
         super().__init__()
         widths = list(widths)
         if len(widths) < 2:
-            raise ValueError(f"widths должен содержать >= 2 элемента, получено {widths}")
+            raise ValueError(f"widths must have >= 2 entries, got {widths}")
         self.widths, self.kind = widths, kind
         self.share_basis = bool(share_basis)
         shared = _make_basis(kind, n_basis, a, b, dtype) if share_basis else None

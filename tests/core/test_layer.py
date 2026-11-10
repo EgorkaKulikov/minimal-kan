@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.gate import GateRejected, GateThresholds, run_gate
 from minimal_kan.core.kan_layer import MinimalSplineKANLayer

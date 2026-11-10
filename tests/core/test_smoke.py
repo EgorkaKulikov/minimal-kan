@@ -33,7 +33,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.lsq_fit import lsq_fit_edge
 from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis

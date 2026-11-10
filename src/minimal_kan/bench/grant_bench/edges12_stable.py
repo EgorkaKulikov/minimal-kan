@@ -1,10 +1,10 @@
 """``edges12`` with the well-conditioned T / H_{p,p} frames (``generating_local``).
 
-Same API as ``grant_bench.edges12``. Only the minimal-spline columns of the families T and H change,
-and only by rounding: the basis is mathematically the same (paper M, property (T)). ``edges12`` itself
-is left untouched because running jobs import it; new runs use this module or ``use_stable_ms(True)``,
-which switches ``edges12`` (and therefore additive12 / modeL12) in the current process only.
-Defect: basis error ~eps/(lambda h)^2 at small lambda h, see ``generating_local``.
+Since 2026-11-10 these frames are the default of ``core.make_generating``, so ``edges12`` itself already
+uses them and no process-wide switch is needed. ``use_stable_ms`` / ``stable_ms_enabled`` keep their
+signatures for the T-ML-12 driver: ``use_stable_ms(True)`` is a no-op, ``use_stable_ms(False)`` warns and
+changes nothing (the classical frames are reachable only explicitly, ``make_generating(cfg, stable=False)``).
+Defect of the classical frames: basis error ~eps/(lambda h)^2 at small lambda h, see ``generating_local``.
 """
 from __future__ import annotations
 
@@ -19,8 +19,6 @@ from .edges12 import EdgeSpec, feasible_K, min_K, ms_config, spec, with_K  # noq
 
 __all__ = ["EdgeSpec", "spec", "with_K", "ms_config", "min_K", "feasible_K", "features", "ms_valid",
            "use_stable_ms", "stable_ms_enabled"]
-
-_ORIG_MS = _E._FEAT["ms"]
 
 
 def _ms_stable(s: EdgeSpec, t: np.ndarray) -> np.ndarray:
@@ -50,9 +48,18 @@ def ms_valid(s: EdgeSpec, n_check: int = 257, tol: float = 1e-8) -> bool:
 
 
 def use_stable_ms(on: bool = True) -> None:
-    """Switch ``edges12`` to the stable frames (or back) in THIS process; records the choice."""
-    _E._FEAT["ms"] = _ms_stable if on else _ORIG_MS
+    """Compatibility shim: the stable frames are the default of ``core.make_generating``.
+
+    ``on=True`` does nothing; ``on=False`` warns and does nothing: switching every minimal-spline edge of
+    the process back to the classical frames is exactly the hidden global state this module used to have.
+    """
+    if not on:
+        import warnings
+        warnings.warn("use_stable_ms(False) has no effect: the stable frames are the default; build the "
+                      "classical frames explicitly with make_generating(cfg, stable=False)",
+                      DeprecationWarning, stacklevel=2)
 
 
 def stable_ms_enabled() -> bool:
-    return _E._FEAT["ms"] is _ms_stable
+    """Always True: ``edges12`` builds its minimal-spline bases with ``make_generating`` (stable)."""
+    return True

@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 import warnings
 
@@ -23,20 +24,19 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.gate import run_gate
 from minimal_kan.core.minimal_spline_basis import (BasisConfig, HyperbolicGenerating,
                                   MinimalSplineBasis, TrigonometricGenerating,
                                   make_generating)
 
-MUT_LOG = []
+THR = 1e-11  # порог срабатывания индикаторов TP-1/TP-3/TP-4 в лог-записи
 
 
-def _record(mut, pou, repro, c1, caught_by):
-    MUT_LOG.append((mut, pou, repro, c1, caught_by))
-    print(f"\n[MUT] {mut}\n      TP-1 pou={pou:.3e}  TP-3 repro={repro:.3e}  "
-          f"TP-4 c1={c1:.3e}  -> ловит: {caught_by}")
+def _caught(**vals):
+    """Список индикаторов, превысивших порог (nan считается срабатыванием)."""
+    return [k.replace("_", "-") for k, v in vals.items() if not (v <= THR)]
 
 
 def _metrics(cfg, basis=None):
@@ -66,16 +66,25 @@ def _metrics(cfg, basis=None):
 #  M-1. Незаконный сдвиг при p != q (W-3)
 # ======================================================================
 
-def test_mut_illegal_shift_p_neq_q_is_caught_by_tp3():
-    """Мутация: shift=True при p != q. TP-1 НЕ ловит, TP-3 ловит."""
+@functools.lru_cache(maxsize=None)
+def _m1():
+    """M-1: shift=True при p != q. Возвращает (запись, было ли RuntimeWarning)."""
     cfg = BasisConfig("H", n=10, a=C.A, b=C.B, p=1.0, q=2.0, shift=True,
                       strict=False)
-    with pytest.warns(RuntimeWarning):
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
         b = MinimalSplineBasis(cfg)
+    warned = any(issubclass(x.category, RuntimeWarning) for x in w)
     pou, repro, c1 = _metrics(cfg, basis=b)
-    caught = [k for k, v, thr in (("TP-1", pou, 1e-11), ("TP-3", repro, 1e-11),
-                                  ("TP-4", c1, 1e-11)) if v > thr]
-    _record("M-1 shift=True при p!=q (W-3)", pou, repro, c1, caught)
+    rec = ("M-1 shift=True при p!=q (W-3)", pou, repro, c1,
+           _caught(TP_1=pou, TP_3=repro, TP_4=c1))
+    return rec, warned
+
+
+def test_mut_illegal_shift_p_neq_q_is_caught_by_tp3():
+    """Мутация: shift=True при p != q. TP-1 НЕ ловит, TP-3 ловит."""
+    (_, pou, repro, c1, _), warned = _m1()
+    assert warned, "конструктор не предупредил о незаконном сдвиге"
     assert pou <= 1e-11, "TP-1 неожиданно поймал мутацию"
     assert repro > 1e-11, "TP-3 НЕ ЛОВИТ незаконный сдвиг — тест бесполезен"
     assert c1 > 1e-11, "TP-4 НЕ ЛОВИТ незаконный сдвиг"
@@ -85,26 +94,38 @@ def test_mut_illegal_shift_p_neq_q_is_caught_by_tp3():
 #  M-2. Вырожденное gamma*h = pi (V1)
 # ======================================================================
 
+@functools.lru_cache(maxsize=None)
+def _m2(mult):
+    """M-2: gamma*h = mult*pi. Возвращает (запись, gate ok)."""
+    cfg = C.cfg_T(20, mult * math.pi)
+    pou, repro, c1 = _metrics(cfg)
+    rec = (f"M-2 gamma*h = {mult}*pi", pou, repro, c1,
+           _caught(TP_1=pou, TP_3=repro, TP_4=c1))
+    return rec, run_gate(cfg).ok
+
+
 @pytest.mark.parametrize("mult", (1, 3))
 def test_mut_gamma_h_multiple_of_pi_is_caught(mult):
     """Мутация: gamma*h = m*pi. TP-1 НЕ ловит (1e-15), TP-3 ловит."""
-    cfg = C.cfg_T(20, mult * math.pi)
-    pou, repro, c1 = _metrics(cfg)
-    caught = [k for k, v in (("TP-1", pou), ("TP-3", repro), ("TP-4", c1))
-              if v > 1e-11]
-    _record(f"M-2 gamma*h = {mult}*pi", pou, repro, c1, caught)
+    (_, pou, repro, c1, _), gate_ok = _m2(mult)
     assert pou <= 1e-11, f"TP-1 поймал (pou={pou:.3e}) — тогда сюжет иной"
     assert repro > 1e-3, "TP-3 НЕ ЛОВИТ вырождение при gamma*h = m*pi"
-    assert not run_gate(cfg).ok
+    assert not gate_ok
+
+
+@functools.lru_cache(maxsize=None)
+def _m2b():
+    """M-2b: gamma*h = 2*pi (режим отказа F1, nan). Ловит только gate."""
+    rep = run_gate(C.cfg_T(20, 2 * math.pi))
+    nan = float("nan")
+    rec = ("M-2b gamma*h = 2*pi", nan, nan, nan, [] if rep.ok else ["gate"])
+    return rec, rep
 
 
 def test_mut_gamma_h_2pi_is_nan():
     """Мутация: gamma*h = 2*pi -> режим отказа F1 (nan), gate обязан REJECT."""
-    cfg = C.cfg_T(20, 2 * math.pi)
-    rep = run_gate(cfg)
-    print(f"\n[MUT] M-2b gamma*h=2pi -> gate ok={rep.ok}, "
-          f"metrics={rep.metrics}, reasons={rep.reasons}")
-    assert not rep.ok
+    _, rep = _m2b()
+    assert not rep.ok, f"gate пропустил: metrics={rep.metrics}"
 
 
 # ======================================================================
@@ -148,12 +169,9 @@ class _BadDerivGenerating(torch.nn.Module):
         return {"gamma": self.gamma}
 
 
-def test_mut_sign_error_in_derivative_caught_by_tp3():
-    """Мутация: ошибка знака в phi' -> неверные d_j и a_j^N.
-
-    TP-1 обязан пройти ([phi]_0 == 1 всё ещё верно). TP-3 и/или TP-4
-    обязаны упасть; TP-5 (производная vs autograd) тоже ловит.
-    """
+@functools.lru_cache(maxsize=None)
+def _m3():
+    """M-3: ошибка знака в phi'. Возвращает (запись, |W_mut - W_ok|)."""
     n = 10
     cfg = C.cfg_T(n, 2.0)
     b_mut = MinimalSplineBasis(cfg, _BadDerivGenerating(cfg.gamma))
@@ -172,8 +190,18 @@ def test_mut_sign_error_in_derivative_caught_by_tp3():
     c1 = float(np.abs(C.W_impl(cfg, inner, basis=b_mut)
                       - C.W_impl(cfg, np.nextafter(inner, -np.inf),
                                  basis=b_mut)).max())
-    print(f"\n[MUT] M-3 ошибка знака в phi': pou={pou:.3e}, "
-          f"repro={repro:.3e}, c1={c1:.3e}, |W_mut - W_ok|={dev:.3e}")
+    rec = ("M-3 ошибка знака в phi'", pou, repro, c1,
+           _caught(TP_1=pou, TP_3=repro, TP_4=c1))
+    return rec, dev
+
+
+def test_mut_sign_error_in_derivative_caught_by_tp3():
+    """Мутация: ошибка знака в phi' -> неверные d_j и a_j^N.
+
+    TP-1 обязан пройти ([phi]_0 == 1 всё ещё верно). TP-3 и/или TP-4
+    обязаны упасть; TP-5 (производная vs autograd) тоже ловит.
+    """
+    (_, pou, repro, c1, _), dev = _m3()
     assert pou <= 1e-11, "TP-1 поймал ошибку знака — индикатор не ложный"
     assert dev > 1e-3, "мутация не изменила базис — неэффективна"
     assert max(repro, c1) > 1e-3, \
@@ -214,7 +242,6 @@ def test_mut_reparametrization_does_not_change_basis():
     W_sw = C.W_impl(cfg, t, basis=MinimalSplineBasis(cfg, _Swapped(cfg.gamma)))
     W_ok = C.W_impl(cfg, t)
     dev = float(np.abs(W_sw - W_ok).max())
-    print(f"\n[MUT] контроль: перестановка rho<->sigma даёт {dev:.3e}")
     assert dev <= 1e-13, f"перепараметризация изменила базис: {dev:.3e}"
 
 
@@ -222,8 +249,9 @@ def test_mut_reparametrization_does_not_change_basis():
 #  M-4. Подмена параметра формы (расстройка gamma)
 # ======================================================================
 
-def test_mut_detuned_gamma_caught_by_tp3():
-    """Мутация: базис на gamma', TP-3 сформулирован для gamma. Ловится."""
+@functools.lru_cache(maxsize=None)
+def _m4():
+    """M-4: базис на расстроенном gamma'."""
     n = 10
     cfg = C.cfg_T(n, 2.0)
     cfg_bad = C.cfg_T(n, 2.3)
@@ -234,7 +262,14 @@ def test_mut_detuned_gamma_caught_by_tp3():
     _, AN, _, _ = C.d_and_aN(gen_ref, C.uniform_nodes(cfg))
     want = C.phi_np(gen_ref, t, 0)
     repro = float(np.abs(W_bad @ AN - want).max())
-    print(f"\n[MUT] M-4 расстроенный gamma: pou={pou:.3e}, repro={repro:.3e}")
+    nan = float("nan")  # TP-4 для этой мутации не измеряется
+    return ("M-4 расстроенный gamma", pou, repro, nan,
+            _caught(TP_1=pou, TP_3=repro))
+
+
+def test_mut_detuned_gamma_caught_by_tp3():
+    """Мутация: базис на gamma', TP-3 сформулирован для gamma. Ловится."""
+    _, pou, repro, _, _ = _m4()
     assert pou <= 1e-11
     assert repro > 1e-3, "TP-3 НЕ ЛОВИТ расстройку параметра формы"
 
@@ -243,13 +278,9 @@ def test_mut_detuned_gamma_caught_by_tp3():
 #  M-5. Сломанный носитель (неверный индекс интервала)
 # ======================================================================
 
-def test_mut_wrong_interval_index_caught_by_tp2_and_tp4():
-    """Мутация: сдвинутый индекс интервала (force_k = k+1).
-
-    Это в точности класс ошибки «off-by-one при вычислении индекса ветви»,
-    зафиксированный автором в §5.5 заметок. Проверяем, что TP-2 (носитель)
-    и TP-4 (C^1) её ловят, а TP-1 — нет.
-    """
+@functools.lru_cache(maxsize=None)
+def _m5():
+    """M-5: сдвинутый индекс интервала (force_k = k+1)."""
     n, cfg = 10, C.cfg_B(10)
     b = MinimalSplineBasis(cfg)
     h = C.h_of(n)
@@ -265,8 +296,19 @@ def test_mut_wrong_interval_index_caught_by_tp2_and_tp4():
     tn = t.numpy()
     outside = (tn[:, None] < lo[None, :] - 1e-15) | (tn[:, None] > hi[None, :] + 1e-15)
     supp_bad = float(np.abs(W_bad * outside).max())
-    print(f"\n[MUT] M-5 off-by-one индекс интервала: pou={pou_bad:.3e}, "
-          f"support_err={supp_bad:.3e}, |W_bad-W_ok|={float(np.abs(W_bad-W_ok).max()):.3e}")
+    nan = float("nan")  # TP-3/TP-4 здесь не измеряются; индикатор — TP-2 (носитель)
+    caught = _caught(TP_1=pou_bad) + (["TP-2"] if supp_bad > 1e-12 else [])
+    return ("M-5 off-by-one индекс интервала", pou_bad, nan, nan, caught), supp_bad
+
+
+def test_mut_wrong_interval_index_caught_by_tp2_and_tp4():
+    """Мутация: сдвинутый индекс интервала (force_k = k+1).
+
+    Это в точности класс ошибки «off-by-one при вычислении индекса ветви»,
+    зафиксированный автором в §5.5 заметок. Проверяем, что TP-2 (носитель)
+    её ловит.
+    """
+    _, supp_bad = _m5()
     assert supp_bad > 1e-12, "TP-2 НЕ ЛОВИТ off-by-one по индексу интервала"
 
 
@@ -274,11 +316,19 @@ def test_mut_wrong_interval_index_caught_by_tp2_and_tp4():
 #  Сводка: TP-1 ни одну мутацию не поймал
 # ======================================================================
 
+def _all_mutations():
+    """Лог-записи всех шести мутаций; не зависит от порядка запуска тестов."""
+    return [_m1()[0], _m2(1)[0], _m2(3)[0], _m2b()[0], _m3()[0], _m4(), _m5()[0]]
+
+
 def test_mut_summary_pou_never_catches_anything():
-    """Итог мутационной проверки: разбиение единицы бесполезно как индикатор."""
-    assert MUT_LOG, "мутационный лог пуст (тесты не выполнялись)"
-    for mut, pou, repro, c1, caught in MUT_LOG:
-        assert "TP-1" not in caught, f"{mut}: TP-1 неожиданно сработал"
+    """Итог мутационной проверки: разбиение единицы бесполезно как индикатор.
+
+    Сводка сама вычисляет все мутации (с кэшированием), поэтому корректна
+    и при одиночном запуске, и в составе файла.
+    """
+    log = _all_mutations()
+    assert len(log) == 7  # шесть мутаций, M-2 в двух вариантах
+    for mut, pou, repro, c1, caught in log:
+        assert "TP-1" not in caught, f"{mut}: TP-1 неожиданно сработал (pou={pou:.3e})"
         assert caught, f"{mut}: НИ ОДИН индикатор не сработал — дефект тестов"
-    print("\n[MUT] Итог: TP-1 не поймал ни одной мутации из "
-          f"{len(MUT_LOG)}; каждую поймал TP-3 и/или TP-4.")

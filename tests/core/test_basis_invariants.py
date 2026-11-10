@@ -21,7 +21,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
                                   make_generating)

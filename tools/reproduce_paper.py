@@ -10,10 +10,13 @@
 --target never starts a full experiment run (those take hours to days); it prints the command instead.
 Analyses that can write elsewhere write into --out (default: a fresh temporary directory). Analyses that
 only write next to their raw data are run in place; the stored file is backed up first, compared with
-the new one and restored, so the committed results never change. Every output is compared with the
-stored copy: byte-identical, 'same JSON' (equal after key sorting), or 'DIFFERS' (with the differing
-top-level keys for JSON). PDFs are reported as written; matplotlib PDFs are not compared byte for byte.
-With --manuscript DIR the generated files are also compared with the files of the same name in DIR.
+the new one and restored, so the committed results never change. Every output that has a stored copy
+in the repository is compared with it: byte-identical, 'same JSON' (equal after key sorting), or
+'DIFFERS' (with the differing top-level keys for JSON); a missing stored copy that is expected is an
+error. Outputs without a stored copy (and matplotlib PDFs, which are not byte-reproducible) are reported
+as 'not compared'. The final line counts compared and not-compared outputs; targets without an analysis
+step are reported as 'no analysis step', not as a success. With --manuscript DIR the generated files are
+also compared with the files of the same name in DIR (this covers most 'not compared' outputs).
 """
 from __future__ import annotations
 
@@ -33,7 +36,8 @@ OUT = "{out}"        # replaced by the output directory of the target
 
 # Each target: paper items, full-run command (printed only), raw data, provenance, steps run by --target.
 # A step: cmd (list, run from the repository root), protect (files written in place: backed up,
-# compared, restored), compare (list of (produced, stored) pairs; stored may be None = no stored copy).
+# compared, restored), compare (list of (produced, stored) pairs; stored may be None = no stored copy
+# in the repository: reported as 'not compared').
 TARGETS = [
     dict(id="T-ML-6", items="sec. mech-deriv: fig:deriv; supp. sup:tab-deriv; H6b/H6c tables",
          run=f"python {GK}/T-ML-6/run_tml6_deriv.py --mode full --nproc 3   (supp.: run_tml6_supp.py --mode supp)",
@@ -73,9 +77,10 @@ TARGETS = [
                      protect=[f"{GK}/T-ML-12/raw/L/full-analysis.json", f"{GK}/T-ML-12/raw/L/full-times.json"]),
                 dict(cmd=[PY, f"{GK}/paper_gen/gen_tml12.py", f"{GK}/T-ML-12/raw/L/full-analysis.json",
                           "--raw", f"{GK}/T-ML-12/raw/L/full.jsonl", "--out", OUT],
-                     compare=[(f"{OUT}/{n}", None) for n in (
-                         "tml12_hb.tex", "tml12_hg.tex", "tml12_cells.tex", "tml12_cheb_line.tex",
-                         "tml12_superseded.tex", "tml12_curves.tex", "tml12_curves.pdf")])]),
+                     compare=[(f"{OUT}/{n}", f"{GK}/T-ML-12/tables/{n}")
+                              for n in ("tml12_hb.tex", "tml12_hg.tex", "tml12_superseded.tex")]
+                             + [(f"{OUT}/{n}", None) for n in (
+                                 "tml12_cells.tex", "tml12_cheb_line.tex", "tml12_curves.tex", "tml12_curves.pdf")])]),
     dict(id="T-ML-12L", items="sec. cost-local: tab:local; supp. tab:local-bases, tab:local-sens, fig:thesis-local",
          run="same run as T-ML-12 (--region-errors)",
          raw=f"{GK}/T-ML-12/raw/L/full.jsonl", prov="as T-ML-12",
@@ -107,7 +112,7 @@ TARGETS = [
          steps=[dict(cmd=[PY, f"{GK}/paper_gen/gen_fig_bases.py", "--out", OUT],
                      compare=[(f"{OUT}/{n}", None) for n in ("fig_bases_fig.tex", "fig_bases.json", "fig_bases.pdf")])]),
     dict(id="T-ML-13", items="sec. continual: tab:t13-hyp, tab:t13-cells, tab:t13-bwt, fig_t13",
-         run=f"bash {GK}/T-ML-13/run_full.sh   (two queues, ~22 h; edit PY at the top first)",
+         run=f"bash {GK}/T-ML-13/run_full.sh   (two queues, ~22 h; python: .venv or PY=...)",
          raw=f"{GK}/T-ML-13/raw/full_*.jsonl, full_*_state.json", prov=f"{GK}/T-ML-13/PROVENANCE-full.md",
          steps=[dict(cmd=[PY, f"{GK}/T-ML-13/analyse_t13.py", "--out", f"{OUT}/analysis_t13.json"],
                      compare=[(f"{OUT}/analysis_t13.json", f"{GK}/T-ML-13/raw/analysis_t13.json")]),
@@ -120,7 +125,10 @@ TARGETS = [
              "--threads 2 --supp   (~110-130 CPU-h)",
          raw=f"{GK}/T-ML-11/raw/full.jsonl", prov=f"{GK}/T-ML-11/raw/PROVENANCE-full.md",
          steps=[dict(cmd=[PY, f"{GK}/T-ML-11/analyse_tml11.py", "--mode", "full", "--tag", "full",
-                          "--out", OUT, "--tables", OUT])]),
+                          "--out", OUT, "--tables", OUT],
+                     compare=[(f"{OUT}/full-analysis.json", f"{GK}/T-ML-11/raw/full-analysis.json")]
+                             + [(f"{OUT}/{n}", f"{GK}/T-ML-11/tables/{n}")
+                                for n in ("tab_tml11_arms.tex", "tab_tml11_bases.tex", "tab_tml11_supp.tex")])]),
     dict(id="legacy-E", items="supp. E0 ceiling, E4 tolerance window; sec. hetero (E12); E8, E5, E5b, E13-E16 "
                               "(re-run pending)",
          run="python -u experiments/paper-ml/E0/scripts/run_E0.py; experiments/paper-ml/E4/scripts/run_e4_tolerance.py, "
@@ -141,18 +149,25 @@ def _canon_json(path):
         return json.dumps(json.load(f), sort_keys=True)          # NaN -> "NaN": comparable as text
 
 
-def compare(new, old):
-    """'identical' | 'same JSON' | 'written' (no stored copy / PDF) | 'DIFFERS ...' | 'MISSING'."""
+NOT_COMPARED = "not compared"
+
+
+def compare(new, old, required=True):
+    """'identical' | 'same JSON' | 'not compared ...' | 'DIFFERS ...' | 'MISSING ...'.
+
+    old=None: no stored copy in the repository -> 'not compared'. A stored copy that is named but absent
+    is an error ('MISSING stored copy') when required, otherwise 'not compared' (used for --manuscript)."""
     if not os.path.exists(new):
-        return "MISSING"
+        return "MISSING output"
     if old is None:
-        return "written"
+        return NOT_COMPARED + " (no stored copy)"
     if not os.path.exists(old):
-        return "written (no file of that name to compare with)"
+        return ("MISSING stored copy " + os.path.relpath(old, ROOT)) if required \
+            else NOT_COMPARED + " (no file of that name)"
     if filecmp.cmp(new, old, shallow=False):
         return "identical"
     if new.endswith(".pdf"):
-        return "written (PDF differs byte-wise)"
+        return NOT_COMPARED + " (PDF differs byte-wise; matplotlib PDFs are not byte-reproducible)"
     if new.endswith(".json"):
         try:
             if _canon_json(new) == _canon_json(old):
@@ -166,12 +181,14 @@ def compare(new, old):
     return "DIFFERS"
 
 
-def run_target(t, out, manuscript=None):
+def run_target(t, out, manuscript=None, tally=None):
+    """Run the steps of one target. Returns True (ok), False (problems) or None (no analysis step)."""
+    tally = tally if tally is not None else {"compared": 0, "not compared": 0}
     print(f"== {t['id']}: {t['items']}")
     print(f"   full run (not started): {t['run']}")
     if not t["steps"]:
-        print("   no analysis step here; see the full-run command")
-        return True
+        print("   no analysis step here: NOT CHECKED (see the full-run command)")
+        return None
     ok = True
     for st in t["steps"]:
         cmd = [_sub(c, out) for c in st["cmd"]]
@@ -192,15 +209,19 @@ def run_target(t, out, manuscript=None):
             tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
             print(f"     rc={r.returncode} (log {log}): " + " | ".join(tail))
         for p, b in backups:                                   # in-place output: compare, then restore
-            print(f"     {p}: {compare(os.path.join(ROOT, p), b)} (stored copy restored)")
+            res = compare(os.path.join(ROOT, p), b)
+            print(f"     {p}: {res} (stored copy restored)")
             shutil.copy2(b, os.path.join(ROOT, p))
+            tally["not compared" if res.startswith(NOT_COMPARED) else "compared"] += 1
+            ok = ok and not res.startswith(("DIFFERS", "MISSING"))
         for new, old in st.get("compare", []):
             new = _sub(new, out)
             res = compare(new, os.path.join(ROOT, old) if old else None)
             line = f"     {os.path.relpath(new, out)}: {res}"
             if manuscript:
-                line += f"; manuscript: {compare(new, os.path.join(manuscript, os.path.basename(new)))}"
+                line += f"; manuscript: {compare(new, os.path.join(manuscript, os.path.basename(new)), required=False)}"
             print(line)
+            tally["not compared" if res.startswith(NOT_COMPARED) else "compared"] += 1
             ok = ok and not res.startswith(("DIFFERS", "MISSING"))
     return ok
 
@@ -227,8 +248,16 @@ def main(argv=None):
     out = os.path.abspath(a.out or tempfile.mkdtemp(prefix="reproduce_paper-"))
     os.makedirs(out, exist_ok=True)
     print(f"output directory: {out}")
-    bad = [t["id"] for t in sel if not run_target(t, out, a.manuscript)]
-    print("result: " + ("all steps ran, no differences" if not bad else "problems in " + ", ".join(bad)))
+    tally = {"compared": 0, "not compared": 0}
+    res = {t["id"]: run_target(t, out, a.manuscript, tally) for t in sel}
+    bad = [k for k, v in res.items() if v is False]
+    unchecked = [k for k, v in res.items() if v is None]
+    summary = (f"{tally['compared']} outputs compared with stored copies, "
+               f"{tally['not compared']} not compared (no stored copy or PDF)")
+    if unchecked:
+        summary += "; no analysis step (not checked): " + ", ".join(unchecked)
+    print("result: " + (summary + "; no differences among compared outputs" if not bad
+                        else "problems in " + ", ".join(bad) + "; " + summary))
     return 1 if bad else 0
 
 

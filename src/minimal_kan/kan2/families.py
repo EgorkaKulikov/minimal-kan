@@ -16,31 +16,30 @@ from .generating import GeneratingFunction, _stack
 __all__ = ["Hyp", "ExpPair", "TExp", "ExpTrig"]
 
 
-def _chm1(z: Tensor) -> Tensor:
-    """ch z - 1 = 2 sh^2(z/2) (no cancellation)."""
-    return 2.0 * torch.sinh(0.5 * z) ** 2
-
-
-def _shmz(z: Tensor) -> Tensor:
-    """sh z - z: series sum_{m=1}^{11} z^{2m+1}/(2m+1)! for |z| < 1, else direct."""
+def _em1z(z: Tensor) -> Tensor:
+    """e^z - 1 - z: series sum_{m=2}^{20} z^m/m! for |z| < 1, else expm1(z) - z."""
     small = z.abs() < 1.0
     zs = torch.where(small, z, torch.zeros_like(z))
-    z2 = zs * zs
-    acc = torch.full_like(z, 1.0 / math.factorial(23))
-    for m in range(10, 0, -1):
-        acc = acc * z2 + 1.0 / math.factorial(2 * m + 1)
-    zd = torch.where(small, torch.ones_like(z), z)
-    return torch.where(small, acc * z2 * zs, torch.sinh(zd) - zd)
+    acc = torch.full_like(z, 1.0 / math.factorial(20))
+    for m in range(19, 1, -1):
+        acc = acc * zs + 1.0 / math.factorial(m)
+    zd = torch.where(small, torch.zeros_like(z), z)
+    return torch.where(small, acc * zs * zs, torch.expm1(zd) - zd)
 
 
 class Hyp(GeneratingFunction):
     """H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
 
     p == q: инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
-    p != q: НЕ инвариантно (thm:L1 первой статьи) -- глобальные координаты, но ядро
-    K = d(x0).(phi(x0+w) - phi(x0) - w phi'(x0)) считается по формулам сложения
-    без сокращения O(1)-величин (находка F1 валидации r1: общий путь терял
-    eps/h^2); переполнение ch(q t) при больших |q t| не устранено.
+    p != q: НЕ инвариантно (thm:L1 первой статьи) -- глобальные координаты, ядро
+    K = d(x0).(phi(x0+w) - phi(x0) - w phi'(x0)) раскрыт в сумму четырёх слагаемых
+    e^{(+-p +-q) x0} G(w), каждое G -- без сокращения (E(z) = e^z - 1 - z, `_em1z`;
+    p E(qw) - q E(pw), `_fdiff`): нет потери O(1)-величин (находка F1 валидации r1)
+    и величин ~e^{q|w|} (ревью 2026-11-10: прежняя форма sh*(ch-1) + ch*(sh-z) давала
+    ошибку 1e-3 при q h = 30 и 1e4 при q h = 50). Ядро в узле x0 нормировано множителем
+    e^{-(p+q)|x0|} (нормировка ядра произвольна): переполнения нет и при q|x| > 700.
+    Значения базиса совпадают с reference_mp до 1e-14 при q h <= 50, p/q in [0.1, 0.9]
+    (tests/kan2/test_kan2_shape_sweep.py).
     """
 
     family = "H"
@@ -69,24 +68,57 @@ class Hyp(GeneratingFunction):
             return -0.5 * torch.exp(k * (w - h)) * torch.expm1(-2 * k * w) / k
         return 0.5 * (torch.exp(k * (w - h)) + torch.exp(-k * (w + h)))
 
-    def _delta(self, x0, w, d):
-        """(rho, sigma) parts of phi(x0+w)-phi(x0)-w phi'(x0) (d=0), phi'(x0+w)-phi'(x0)
-        (d=1), phi''(x0+w) (d=2): addition formulas, _chm1, _shmz."""
+    def _fdiff(self, w):
+        """F(w) = p E(q w) - q E(p w) = p e^{qw} - q e^{pw} + (q - p), E(z) = e^z - 1 - z.
+
+        |q w| < 1: series p q w sum_{m>=2} ((qw)^{m-1} - (pw)^{m-1}) / m! (no cancellation);
+        otherwise the closed form (the p q w terms cancel exactly, no loss ~ q|w|).
+        """
         p, q = self.p, self.q
-        sp, cp = torch.sinh(p * x0), torch.cosh(p * x0)
-        sq, cq = torch.sinh(q * x0), torch.cosh(q * x0)
-        if d == 0:
-            return (sp * _chm1(p * w) + cp * _shmz(p * w),
-                    cq * _chm1(q * w) + sq * _shmz(q * w))
-        if d == 1:
-            return (p * (cp * _chm1(p * w) + sp * torch.sinh(p * w)),
-                    q * (sq * _chm1(q * w) + cq * torch.sinh(q * w)))
-        return p * p * torch.sinh(p * (x0 + w)), q * q * torch.cosh(q * (x0 + w))
+        small = (q * w).abs() < 1.0
+        ws = torch.where(small, w, torch.zeros_like(w))
+        a, b = q * ws, p * ws
+        # sum_{m>=2} (a^{m-1} - b^{m-1})/m! = (a - b) sum_{m>=2} h_{m-1}/m!,
+        # h_k = sum_{i<k} a^i b^{k-1-i} (h_1 = 1, h_k = a h_{k-1} + b^{k-1}).
+        hk, bk, acc = torch.ones_like(w), torch.ones_like(w), torch.zeros_like(w)
+        for m in range(2, 26):
+            acc = acc + hk * (1.0 / math.factorial(m))
+            bk = bk * b
+            hk = a * hk + bk
+        wl = torch.where(small, torch.zeros_like(w), w)
+        big = p * torch.exp(q * wl) - q * torch.exp(p * wl) + (q - p)
+        return torch.where(small, p * q * ws * ((q - p) * ws) * acc, big)
 
     def _kglob(self, x0, w, d):
-        """d(x0).Delta_d, d(x0) = phi(x0) x phi'(x0) = (*, -q sh qx0, p ch px0)."""
-        dr, ds = self._delta(x0, w, d)
-        return -self.q * torch.sinh(self.q * x0) * dr + self.p * torch.cosh(self.p * x0) * ds
+        """d(x0).(phi^{(d)}(x0+w) - Taylor part) times e^{-(p+q)|x0|}, d(x0) = phi(x0) x phi'(x0).
+
+        With e^{+-p x0}, e^{+-q x0} the kernel is a sum of four products
+        e^{(+-p +-q) x0} G(w); each G is evaluated without cancellation and each
+        exponential prefactor is scaled to <= 1/4 (no overflow, no O(1) or e^{s|w|}
+        cancellation -- the old form sh*(ch-1) + ch*(sh-z) lost ~e^{qh}, review 2026-11-10).
+        """
+        p, q = self.p, self.q
+        a = x0.abs()
+        s = p + q
+        cpp = 0.25 * torch.exp(s * (x0 - a))            # e^{(p+q)x0}
+        cmm = 0.25 * torch.exp(-s * (x0 + a))           # e^{-(p+q)x0}
+        cpm = 0.25 * torch.exp((p - q) * x0 - s * a)    # e^{(p-q)x0}
+        cmp = 0.25 * torch.exp((q - p) * x0 - s * a)    # e^{(q-p)x0}
+        if d == 0:
+            return (cpp * self._fdiff(w) + cmm * self._fdiff(-w)
+                    + cpm * (q * _em1z(p * w) + p * _em1z(-q * w))
+                    + cmp * (q * _em1z(-p * w) + p * _em1z(q * w)))
+        pq = p * q
+        if d == 1:
+            dq = (q - p) * w
+            return pq * (cpp * torch.exp(p * w) * torch.expm1(dq)
+                         + cmm * torch.exp(-q * w) * torch.expm1(dq)
+                         + cpm * torch.exp(-q * w) * torch.expm1(s * w)
+                         + cmp * torch.exp(-p * w) * torch.expm1(s * w))
+        return pq * (cpp * (q * torch.exp(q * w) - p * torch.exp(p * w))
+                     + cmm * (q * torch.exp(-q * w) - p * torch.exp(-p * w))
+                     + cpm * (p * torch.exp(p * w) + q * torch.exp(-q * w))
+                     + cmp * (p * torch.exp(-p * w) + q * torch.exp(q * w)))
 
     def kernels(self, l, r, u, v, deriv):
         if not self.shift_invariant:   # p != q: global frame, stable form (F1)

@@ -3,7 +3,7 @@
 """
 Общий тренировочный харнесс: гарантия идентичности условий сравнения.
 
-Библиотечный код. Реализует §3 [внутр. документ]
+Библиотечный код. Реализует §3 docs/implementation-notes.md
 (вычислительная формулировка) и предположение A7.
 
 ------------------------------------------------------------------------------
@@ -14,7 +14,7 @@ A7 -- ЦЕНТРАЛЬНОЕ ТРЕБОВАНИЕ ЭТОГО МОДУЛЯ
 гиперпараметры; число эпох и критерий остановки; обучающая и тестовая выборки;
 число независимых запусков и множество seed'ов.
 
-Последствие нарушения A7 ([внутр. документ]): ПОЛНАЯ УТРАТА ВАЛИДНОСТИ
+Последствие нарушения A7 (docs/implementation-notes.md): ПОЛНАЯ УТРАТА ВАЛИДНОСТИ
 основного вывода работы. Поэтому здесь идентичность обеспечивается не
 дисциплиной вызывающего кода, а СТРУКТУРНО:
 
@@ -67,7 +67,7 @@ __all__ = ["TrainConfig", "TrainResult", "count_parameters", "make_dataset",
 # ==========================================================================
 
 def set_determinism(seed: int) -> None:
-    """Зафиксировать источники недетерминизма (контракт §4, TP-11).
+    """Зафиксировать источники недетерминизма (docs/implementation-notes.md, TP-11).
 
     `use_deterministic_algorithms` включается в режиме warn_only: часть
     операций PyTorch не имеет детерминированной реализации, и жёсткий режим
@@ -83,7 +83,7 @@ def set_determinism(seed: int) -> None:
 
 
 def environment_info() -> Dict[str, str]:
-    """Сведения об окружении для лога запуска (контракт §4)."""
+    """Сведения об окружении для лога запуска (docs/implementation-notes.md)."""
     return {
         "torch": torch.__version__,
         "python": platform.python_version(),
@@ -248,7 +248,7 @@ def train_model(model: MinimalSplineKAN,
                                 max_iter=20, history_size=50,
                                 line_search_fn="strong_wolfe")
     else:
-        raise ValueError(f"неизвестный оптимизатор {cfg.optimizer!r}")
+        raise ValueError(f"unknown optimizer {cfg.optimizer!r}")
 
     history: List[Tuple[int, float]] = []
     n = x_tr.shape[0]

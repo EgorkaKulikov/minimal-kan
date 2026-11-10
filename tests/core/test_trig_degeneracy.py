@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.gate import run_gate
 from minimal_kan.core.minimal_spline_basis import make_generating
@@ -41,7 +41,7 @@ def _measure(mult_of_pi):
     """Полный набор величин при gamma*h = mult_of_pi * pi."""
     gh = mult_of_pi * math.pi
     cfg = C.cfg_T(N, gh)
-    gen = make_generating(cfg)
+    gen = make_generating(cfg, stable=False)  # formulas below are for (1, sin, cos)
     nodes = C.uniform_nodes(cfg)
     gamma, h = cfg.gamma, C.h_of(N)
 
@@ -165,7 +165,7 @@ def test_v1_formula_dTa_verified_symbolically_numerically():
     for gh in (0.3, 0.7, 1.0, 1.6, 2.0, 2.5, 3.0, 0.5 * math.pi,
                1.5 * math.pi, 2.5):
         cfg = C.cfg_T(N, gh)
-        gen = make_generating(cfg)
+        gen = make_generating(cfg, stable=False)  # formulas below are for (1, sin, cos)
         nodes = C.uniform_nodes(cfg)
         _, AN, _, _ = C.d_and_aN(gen, nodes)
         D = np.cross(C.phi_np(gen, nodes, 0), C.phi_np(gen, nodes, 1))
@@ -186,7 +186,7 @@ def test_v1_alpha_denominator_formula():
     worst = 0.0
     for gh in (0.3, 1.0, 1.6, 2.0, 3.0, 0.5 * math.pi, 1.5 * math.pi):
         cfg = C.cfg_T(N, gh)
-        gen = make_generating(cfg)
+        gen = make_generating(cfg, stable=False)  # formulas below are for (1, sin, cos)
         nodes = C.uniform_nodes(cfg)
         _, _, _, den = C.d_and_aN(gen, nodes)
         pred = cfg.gamma ** 2 * math.sin(gh)
@@ -217,7 +217,7 @@ def test_v1_applicability_condition_is_gh_not_in_pi_Z():
                  2.25, 2.5, 2.75, 3.5):
         gh = frac * math.pi
         cfg = C.cfg_T(N, gh)
-        gen = make_generating(cfg)
+        gen = make_generating(cfg, stable=False)  # formulas below are for (1, sin, cos)
         nodes = C.uniform_nodes(cfg)
         _, AN, _, _ = C.d_and_aN(gen, nodes)
         t = C.interior_points(cfg)

@@ -8,26 +8,44 @@ version = "1.0.0"
 description = "Kolmogorov-Arnold networks with quadratic minimal-spline edges"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10"
-# = requirements.txt (versions of the venv of the published runs)
+authors = [{ name = "Egor Kulikov", email = "egor.k.kulikov@gmail.com" }]
+# numpy/scipy of the reference environment need Python >= 3.12; tested with 3.12.4.
+requires-python = ">=3.12"
+# Runtime dependencies of the library itself (minimal_kan.core, minimal_kan.kan2). Lower bounds = the
+# versions of the reference environment. The exact environment of the published runs is
+# requirements-paper.lock.txt (pip freeze of that venv), not this list.
 dependencies = [
-    "torch==2.13.0",
-    "numpy==2.5.2",
-    "matplotlib==3.11.1",
-    "mpmath==1.3.0",
-    "pytest==9.1.1",
-    "scipy==1.18.1",
-    "sympy==1.14.0",
-    "pykan==0.2.8",
-    "efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11",
-    "scikit-learn==1.9.1",
-    "pandas==3.0.6",
-    "PyYAML==6.0.3",
+    "torch>=2.13.0",
+    "numpy>=2.5.2",
+    "scipy>=1.18.1",
+    "mpmath>=1.3.0",
 ]
 
 [project.optional-dependencies]
-# = requirements-tslib.txt (T-ML-11 forecasting runs only). NB: pins pandas/scikit-learn to the
-# versions of the T-ML-11 venv, which differ from the base pins; install it last, as in REPRODUCE.md.
+# minimal_kan.bench is the test bench of the ML paper (baselines, grant_bench), not public API.
+# pykan declares no dependencies of its own, so the packages it imports are listed here.
+# efficient-kan is not on PyPI; PyPI rejects direct git references, so this line has to be dropped
+# from the extra before an upload (install efficient-kan from requirements-paper.lock.txt then).
+bench = [
+    "pykan==0.2.8",
+    "efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11",
+    "matplotlib>=3.11.1",
+    "pandas>=2.3.3",
+    "scikit-learn>=1.7.2",
+    "sympy>=1.14.0",
+    "tqdm>=4.70.1",
+    "PyYAML>=6.0.3",
+]
+# Scripts under experiments/ and tools/ (figures, symbolic checks, analysis).
+paper = [
+    "minimal-kan[bench]",
+]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.17.4",
+]
+# T-ML-11 forecasting runs only (= requirements-tslib.txt): versions of the venv of the full T-ML-11
+# run (pandas 2.3.3 is also recorded in T-ML-11/raw/PROVENANCE-full.json).
 tslib = [
     "pandas==2.3.3",
     "scikit-learn==1.7.2",
@@ -43,7 +61,25 @@ tslib = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+# minimal_kan.bench (the paper's bench) stays in the package because experiments import it; its
+# third-party dependencies are in the extra "bench".
 include = ["minimal_kan*"]
+
+[tool.setuptools.package-data]
+minimal_kan = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: long-running test (training runs); deselect with -m 'not slow'",
+    "experiment: checks a scientific claim of an experiment rather than library behaviour",
+    "reference: compares against a high-precision (mpmath) reference",
+]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["archive", "third_party"]
+
+[tool.ruff.lint]
+# Definite errors only (syntax errors, undefined names, invalid comparisons); style is not enforced.
+select = ["E9", "F63", "F7", "F82"]

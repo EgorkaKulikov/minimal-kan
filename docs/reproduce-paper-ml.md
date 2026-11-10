@@ -34,9 +34,9 @@ established / not testable) are taken from the analysis JSON; generators never r
 | T-ML-12 | `T-ML-12/` | `python experiments/paper-ml/T-ML-12/scripts/run_tml12.py --mode full --nproc 3 --region-errors` (≈ 185 CPU-h) | `scripts/analyse_tml12_L.py --mode full --hypotheses` → `raw/L/full-analysis.json`; `paper_gen/gen_tml12.py` | parameters to a given accuracy |
 | T-ML-12L | `T-ML-12/` (same run) | — | `scripts/analyse_region12.py raw/L/full.jsonl --json OUT`; `paper_gen/gen_tml12L.py` | error near kinks and peaks |
 | T-ML-12c | `T-ML-12c/` | `python experiments/paper-ml/T-ML-12c/time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30` (plan `plan12c.py`; ≈ 5 h) | `analyse12c.py` → `raw/analyse12c.json`; `paper_gen/gen_tml12c.py` | evaluation cost at equal accuracy |
-| T-ML-13 | `T-ML-13/` | `bash experiments/paper-ml/T-ML-13/run_full.sh` (two queues, ≈ 22 h; set `PY` at its top) | `analyse_t13.py` → `analysis_t13.json`; `make_tables_t13.py` | sequences of tasks without stored data |
+| T-ML-13 | `T-ML-13/` | `bash experiments/paper-ml/T-ML-13/run_full.sh` (two queues, ≈ 22 h; uses `.venv/bin/python`, override with `PY=...`) | `analyse_t13.py` → `analysis_t13.json`; `make_tables_t13.py` | sequences of tasks without stored data |
 | T-ML-11 | `T-ML-11/` | `bash tools/setup_tslib.sh`; `python experiments/paper-ml/T-ML-11/full_tml11.py --tag full --workers 3 --threads 2 --supp` | `analyse_tml11.py --mode full --tag full` (checks completeness first), `stats11.py` | calendar inputs in long-term forecasting (ETTh1/ETTm1) |
-| T-ML-3 | `T-ML-3/`, `T-ML-3-rest/` | `python experiments/paper-ml/T-ML-3/tml3_p6.py --mode pilot --ladder 1\|2\|3 --init random-scaled …`; `sh experiments/paper-ml/T-ML-3-rest/run_rest.sh` (set `PY` at its top) | `analyse_ladder.py raw/p6-pilot-L*-scaled.jsonl` | structure of trained edges (admission of targets) |
+| T-ML-3 | `T-ML-3/`, `T-ML-3-rest/` | `python experiments/paper-ml/T-ML-3/tml3_p6.py --mode pilot --ladder 1\|2\|3 --init random-scaled …`; `sh experiments/paper-ml/T-ML-3-rest/run_rest.sh` (uses `.venv/bin/python`, override with `PY=...`) | `analyse_ladder.py raw/p6-pilot-L*-scaled.jsonl` | structure of trained edges (admission of targets) |
 | T-ML-10 | `T-ML-10/` | `scripts/run_full.py` | `scripts/analyse_pilot.py` | baselines of the bench (pykan, efficient-kan) |
 | thesis figures | `paper_gen/` | — (reads T-ML-12, T-ML-12L, T-ML-12c) | `gen_thesis_figs.py` | parameters and local error figures |
 | fig. of the bases | `paper_gen/` | — (deterministic, ≈ 2 s) | `gen_fig_bases.py` | bases of the families |
@@ -81,9 +81,12 @@ Run with `python -u experiments/paper-ml/<E>/scripts/<script>.py`. Order: `run_e
 
 ## 5. Sources of nondeterminism
 
-* **Seeds.** Training scripts call `minimal_kan.core.training.set_determinism(seed)` (torch seeds,
-  deterministic algorithms in warn-only mode); datasets come from a dedicated generator common to all
-  bases. Seeds are listed in each script and protocol.
+* **Seeds.** The scripts of `experiments/paper-ml` set seeds locally: model initialisation through
+  `model.reset_parameters(torch.Generator().manual_seed(seed))` (`common/gk_harness.py`) or an explicit
+  `torch.Generator().manual_seed(...)`, datasets through a dedicated generator common to all bases.
+  They do **not** call `minimal_kan.core.training.set_determinism` (only the archived E1/E2 scripts did),
+  so `torch.use_deterministic_algorithms` is not switched on (the reruns of `tools/reproduce_paper.py`
+  rerun analyses, not training). Seeds are listed in each script.
 * **Threads.** For bitwise-stable numbers across machines run with `OMP_NUM_THREADS=1` (and
   `MKL_NUM_THREADS=1` on MKL builds). The thread settings of every full run are in its provenance
   record.
@@ -96,4 +99,39 @@ Every full run carries a record written at launch by
 `python tools/write_provenance.py --run-dir <dir> --cmd "<command>"`: commit, branch, dirty flag,
 `git status`, sha256 of untracked code, package versions, platform, thread variables, and a diff when
 the tree was dirty. The records keep the paths of the time of the run; translate old paths with
-[`experiments/PATHS-MOVED.md`](../experiments/PATHS-MOVED.md).
+[`experiments/PATHS-MOVED.md`](../experiments/PATHS-MOVED.md). The records are history and are not
+rewritten; `tests/experiments/test_provenance_paths.py` checks that every path they name still resolves
+(directly, through the table, or through its short list of individually moved files).
+
+**Re-checking a record (example: T-ML-12).** The records name the commit of the run (`commit`), whether
+tracked files were modified (`dirty_tracked`), the diff of those modifications (`diff_file`, stored next
+to the record) and sha256 of untracked scripts (`untracked_code_sha256`). To recheck:
+
+1. `git worktree add /tmp/tml12 <commit from the record>` (the commits of the T-ML-12 records,
+   e.g. `5f5b89b` for `PROVENANCE-full-analysis.json`, are in the history of `main`);
+2. if `dirty_tracked` is true, `git -C /tmp/tml12 apply <record dir>/<diff_file>`;
+3. the untracked launch scripts were committed later with the run in `c3274e8`; their sha256 match the
+   record for `git show c3274e8:<old path>`. Commit `e9db820` (restructure) changed in these scripts only
+   the paths (`experiments/grant_kan` -> `experiments/paper-ml`, no `PYTHONPATH=src`), so the current
+   files have other sha256 but the same commands;
+4. run the command of the record with the old paths (`experiments/grant_kan/...`) inside the worktree.
+
+## 7. Composition of the comparisons (limitation)
+
+The main parameter and cost comparison (T-ML-12, T-ML-12L, T-ML-12c) compares minimal-spline edges with
+the bases of the bench implemented in this repository (`bench/grant_bench`: the polynomial-generator
+minimal spline `B`, i.e. quadratic B-splines, cubic B-splines, Chebyshev, Fourier, periodic Fourier,
+Gaussian RBF). It contains no MLP, no library KAN
+(efficient-kan, FastKAN) and no control with the same basis inside MLP activations. An MLP rival appears
+only in T-ML-13, in the "naive" variant without hyperparameter tuning; pykan and efficient-kan are
+compared only on the bench of T-ML-10. New protocols should add a tuned MLP, a library KAN at a fixed
+version and the same-basis-in-MLP control.
+
+## 8. Raw data and checksums
+
+The raw results of the published runs (`experiments/**/raw/`, about 85 MB) are kept in git so that the
+analyses rerun from the repository alone; the history is not rewritten. Their sha256 and those of the
+ETT csv files are listed in [`experiments/DATA-MANIFEST.sha256`](../experiments/DATA-MANIFEST.sha256)
+(`python tools/data_manifest.py --check` verifies them, `--write` regenerates the list).
+Raw data of future runs should be published outside git (Zenodo or similar) with their checksums in
+the manifest.

@@ -19,5 +19,5 @@ sweep12    : two-stage space selection by validation, P-sweep, P_eps.
 
 RBF basis and MLP follow ``minimal_kan.kan2`` (competitors.py, competitor_nets.py); they are
 copied here so that the bench does not import the year-2 package (exception for
-general-purpose baselines, coordination/year2-boundary.md).
+general-purpose baselines, docs/implementation-notes.md).
 """

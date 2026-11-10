@@ -106,7 +106,7 @@ class LsqResult:
     gate_ok: bool
 
     def __str__(self) -> str:
-        return (f"[E0] {self.config}  n_basis={self.n_basis:3d}  "
+        return (f"lsq: {self.config}  n_basis={self.n_basis:3d}  "
                 f"rmse={self.rmse:.4e}  linf={self.linf:.4e}  cond={self.cond:.2e}"
                 + ("" if self.gate_ok else "   (GATE REJECT)"))
 
@@ -133,7 +133,7 @@ def lsq_fit_edge(cfg: BasisConfig,
 
     Предусловие: cfg прошла gate. Если gate=True и конфигурация отвергнута,
     результат возвращается с gate_ok=False и НЕ должен использоваться в
-    сравнении (контракт §8: отвергнутая конфигурация исключается и
+    сравнении (docs/implementation-notes.md: отвергнутая конфигурация исключается и
     фиксируется в отчёте, а не «чинится»).
 
     Замечание о метрике: ошибка считается на сетке, НЕ совпадающей с той, по

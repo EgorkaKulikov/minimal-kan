@@ -10,7 +10,8 @@
 #   TSLIB_URL=/path/to/clone TIMEKAN_URL=/path/to/clone bash tools/setup_tslib.sh   # offline / mirror
 #
 # Datasets are not downloaded: put ETTh1.csv and ETTm1.csv into
-# third_party/Time-Series-Library/dataset/ETT-small/ (TimeKAN reads them through a symlink made here).
+# third_party/Time-Series-Library/dataset/ETT-small/ (TimeKAN reads them through a symlink made here);
+# when present, their sha256 are checked against experiments/DATA-MANIFEST.sha256.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -78,6 +79,16 @@ DS="$TP/Time-Series-Library/dataset/ETT-small"
 mkdir -p "$DS" "$TP/TimeKAN/dataset"
 [[ -e "$TP/TimeKAN/dataset/ETT-small" ]] || ln -s ../../Time-Series-Library/dataset/ETT-small "$TP/TimeKAN/dataset/ETT-small"
 for f in ETTh1.csv ETTm1.csv; do
-  [[ -f "$DS/$f" ]] || echo "note: $DS/$f is missing; place the ETT-small data there before running T-ML-11"
+  if [[ ! -f "$DS/$f" ]]; then
+    echo "note: $DS/$f is missing; place the ETT-small data there before running T-ML-11"
+    continue
+  fi
+  # sha256 of the files used by the published runs (experiments/DATA-MANIFEST.sha256)
+  want=$(awk -v f="third_party/Time-Series-Library/dataset/ETT-small/$f" '$2 == f {print $1}' \
+         "$ROOT/experiments/DATA-MANIFEST.sha256" 2>/dev/null || true)
+  [[ -n "$want" ]] || { echo "note: no checksum for $f in experiments/DATA-MANIFEST.sha256"; continue; }
+  have=$(shasum -a 256 "$DS/$f" 2>/dev/null | awk '{print $1}' || sha256sum "$DS/$f" | awk '{print $1}')
+  [[ "$have" == "$want" ]] || die "$DS/$f: sha256 $have differs from the published runs ($want)"
+  echo "$f: sha256 matches the published runs"
 done
 echo "done. Python packages for the forecasting runs: pip install -r requirements-tslib.txt"

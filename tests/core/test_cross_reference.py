@@ -24,9 +24,12 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import core_basis as REF
 import tp_common as C
+
+# cross-check against the independent reference implementation reference/core_basis.py
+pytestmark = pytest.mark.reference
 
 TOL = 1e-11
 

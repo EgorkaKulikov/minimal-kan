@@ -18,14 +18,14 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.bench.baseline_kan import BSplineKAN
 from minimal_kan.core.gate import run_gate
 from minimal_kan.core.kan_layer import MinimalSplineKANLayer
 from minimal_kan.core.kan_model import MinimalSplineKAN
 from minimal_kan.core.minimal_spline_basis import (BasisConfig, MinimalSplineBasis,
-                                  checks_enabled, runtime_checks)
+                                  checks_enabled, make_generating, runtime_checks)
 from minimal_kan.core.targets import get_target
 from minimal_kan.core.training import TrainConfig, make_dataset, train_model
 
@@ -224,7 +224,9 @@ def test_o5_disabling_checks_hides_nan_failure_mode():
     runtime_checks(False), иначе nan пройдёт в результат без диагностики.
     """
     cfg = C.cfg_T(20, 2 * math.pi)
-    b = MinimalSplineBasis(cfg)
+    # classical frame: nan at gamma*h = 2*pi (the default stable frame gives ~1e30, also rejected
+    # by the runtime check, but finite when checks are off)
+    b = MinimalSplineBasis(cfg, generating=make_generating(cfg, stable=False))
     t = torch.linspace(-0.9, 0.9, 21, dtype=torch.float64)
     with pytest.raises(FloatingPointError):
         b.basis(t)                      # с проверками: явный отказ

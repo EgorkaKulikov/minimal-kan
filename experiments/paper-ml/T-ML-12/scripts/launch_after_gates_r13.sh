@@ -14,7 +14,8 @@ if grep -Eiq "budget.*(exceed|> *250|over stop|STOP)" "$G"; then echo "STOP: bud
 if grep -Eiq "diverg[a-z]* *[:=] *[1-9]" "$G"; then echo "STOP: divergences reported"; exit 0; fi
 echo "mechanical gates OK -> launching full run"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-nohup /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python \
+PY="${PY:-$ROOT/.venv/bin/python}"   # override: PY=/path/to/python
+nohup "$PY" \
   experiments/paper-ml/T-ML-12/scripts/run_tml12.py --mode full --nproc 3 --region-errors \
   > experiments/paper-ml/T-ML-12/raw/L/full.log 2>&1 &
 echo "full run PID $! started $(date)"

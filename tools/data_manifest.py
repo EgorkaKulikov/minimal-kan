@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""sha256 manifest of the input data and the stored raw results of the experiments.
+
+  python tools/data_manifest.py --write    # regenerate experiments/DATA-MANIFEST.sha256
+  python tools/data_manifest.py --check    # verify every listed file that is present (exit 1 on mismatch)
+  python tools/data_manifest.py --check --only ETTh1.csv ETTm1.csv   # check only these basenames
+
+Listed: the ETT csv files of T-ML-11 (third_party/Time-Series-Library/dataset/ETT-small/, not in git;
+missing ones are reported, not an error) and every tracked experiments/**/raw/**/*.json|*.jsonl.
+Format: `sha256  path` (sha256sum-compatible), paths relative to the repository root, sorted.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+MANIFEST = os.path.join(ROOT, "experiments", "DATA-MANIFEST.sha256")
+ETT = ["third_party/Time-Series-Library/dataset/ETT-small/ETTh1.csv",
+       "third_party/Time-Series-Library/dataset/ETT-small/ETTm1.csv"]
+
+
+def sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def raw_files() -> list[str]:
+    out = subprocess.run(["git", "ls-files", "experiments"], cwd=ROOT, capture_output=True, text=True,
+                         check=True).stdout.split()
+    return sorted(p for p in out if "/raw/" in p and p.endswith((".json", ".jsonl")))
+
+
+def write() -> int:
+    paths = [p for p in ETT if os.path.exists(os.path.join(ROOT, p))] + raw_files()
+    missing = [p for p in ETT if p not in paths]
+    with open(MANIFEST, "w") as f:
+        for p in sorted(paths):
+            f.write(f"{sha256(os.path.join(ROOT, p))}  {p}\n")
+    print(f"{os.path.relpath(MANIFEST, ROOT)}: {len(paths)} files")
+    for p in missing:
+        print(f"note: {p} not present, not listed")
+    return 0
+
+
+def check(only: list[str] | None) -> int:
+    bad = absent = ok = 0
+    for line in open(MANIFEST):
+        digest, p = line.rstrip("\n").split("  ", 1)
+        if only and os.path.basename(p) not in only:
+            continue
+        full = os.path.join(ROOT, p)
+        if not os.path.exists(full):
+            absent += 1
+            print(f"absent: {p}")
+        elif sha256(full) != digest:
+            bad += 1
+            print(f"MISMATCH: {p}")
+        else:
+            ok += 1
+    print(f"{ok} ok, {bad} mismatch, {absent} absent")
+    return 1 if bad else 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--check", action="store_true")
+    ap.add_argument("--only", nargs="*", default=None, help="basenames to check (with --check)")
+    a = ap.parse_args(argv)
+    return write() if a.write else check(a.only)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

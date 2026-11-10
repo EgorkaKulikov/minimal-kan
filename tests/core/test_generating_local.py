@@ -4,15 +4,17 @@
 
 Reference: an independent mpmath (50 digits) implementation of the chain and the three-piece formula
 (paper M, eq:aN and the representation theorem) in the classical frames (1, sin, cos) / (1, sinh, cosh).
-Defect being fixed: the old frames lose ~c^2 (c = lambda h) — basis error 4.6e-12 at c = 1e-2,
-3e-4 at c = 1e-6; the new frames must stay at rounding level down to c = 1e-6.
+Defect being fixed: the old frames compute the chain by cancellation, the basis error grows like
+eps/c^2 (c = lambda h) — 4.6e-12 at c = 1e-2, 3e-4 at c = 1e-6; the new frames must stay at rounding level
+down to c = 1e-6. Since 2026-11-10 the new frames are the default of make_generating; the classical ones
+are make_generating(cfg, stable=False).
 """
 import mpmath as mp
 import numpy as np
 import pytest
 import torch
 
-from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis, make_generating
 from minimal_kan.core.generating_local import LocalHypGenerating, LocalTrigGenerating, make_generating_stable
 from minimal_kan.core.shape_derivative import dbasis_dshape
 
@@ -79,12 +81,30 @@ def test_against_mpmath(fam, c):
 
 @pytest.mark.parametrize("fam", ["T", "H"])
 def test_old_frame_defect_documented(fam):
-    """The classical frame loses ~c^2; at c = 1e-4 its error is > 1e-10 (why the new frame exists)."""
+    """The classical frame (stable=False) has error ~eps/c^2; at c = 1e-4 it is > 1e-10 (why the new frame exists)."""
     n, c = 32, 1e-4
     lam = c * n / 2.0
     ts = np.random.default_rng(8).uniform(-1, 1, 40)
-    old = MinimalSplineBasis(_cfg(fam, lam, n)).basis(torch.as_tensor(ts, dtype=F64)).detach().numpy()
-    assert np.max(np.abs(old - _ref(fam, lam, n, ts))) > 1e-10
+    cfg = _cfg(fam, lam, n)
+    old = MinimalSplineBasis(cfg, generating=make_generating(cfg, stable=False))
+    err = np.max(np.abs(old.basis(torch.as_tensor(ts, dtype=F64)).detach().numpy() - _ref(fam, lam, n, ts)))
+    assert err > 1e-10
+
+
+@pytest.mark.parametrize("fam", ["T", "H"])
+@pytest.mark.parametrize("c", [1e-4, 1e-6])
+def test_default_path_is_stable(fam, c):
+    """MinimalSplineBasis(cfg) without an explicit generating function is at rounding level (default frame)."""
+    n = 32
+    lam = c * n / 2.0
+    ts = np.random.default_rng(8).uniform(-1, 1, 40)
+    cfg = _cfg(fam, lam, n)
+    B = MinimalSplineBasis(cfg)
+    assert isinstance(B.gen, LocalTrigGenerating if fam == "T" else LocalHypGenerating)
+    got = B.basis(torch.as_tensor(ts, dtype=F64)).detach().numpy()
+    assert np.max(np.abs(got - _ref(fam, lam, n, ts))) <= 1e-13
+    stab = MinimalSplineBasis(cfg, generating=make_generating_stable(cfg)).basis(torch.as_tensor(ts, dtype=F64))
+    assert np.array_equal(got, stab.detach().numpy())
 
 
 def test_factory_dispatch():
@@ -112,7 +132,7 @@ def test_shape_derivative(fam, lam, name):
     scale = float(new.abs().max())
     assert float((new - fd).abs().max()) <= 1e-6 * max(scale, 1e-3)
     if lam > 1.0:
-        old = dbasis_dshape(MinimalSplineBasis(cfg), t, name)
+        old = dbasis_dshape(MinimalSplineBasis(cfg, generating=make_generating(cfg, stable=False)), t, name)
         assert float((new - old).abs().max()) <= 1e-10 * scale
 
 
@@ -130,16 +150,18 @@ def test_trainable_autograd_matches_formula():
 
 
 def test_edges12_stable_switch():
+    """edges12 uses the stable frames by default; use_stable_ms is a compatibility no-op (no global switch)."""
     from minimal_kan.bench.grant_bench import edges12 as E
     from minimal_kan.bench.grant_bench import edges12_stable as ES
-    s = E.spec("ms", 386, family="T", gamma=1.6)
+    s = E.spec("ms", 386, family="T", gamma=1.6)          # gamma h ~ 0.008: the classical frame is defective
     t = np.linspace(-1, 1, 501)
+    feat_before = E._FEAT["ms"]
     ES.use_stable_ms(True)
-    try:
-        assert ES.stable_ms_enabled()
-        F = E.features(s, t)
-        assert np.max(np.abs(F.sum(1) - 1.0)) < 5e-15
-    finally:
+    assert ES.stable_ms_enabled()
+    assert E._FEAT["ms"] is feat_before                   # nothing patched in edges12
+    F = E.features(s, t)
+    assert np.max(np.abs(F.sum(1) - 1.0)) < 5e-15
+    with pytest.warns(DeprecationWarning):
         ES.use_stable_ms(False)
-    assert not ES.stable_ms_enabled()
-    assert np.allclose(ES.features(s, t), F, atol=0, rtol=0)
+    assert ES.stable_ms_enabled() and E._FEAT["ms"] is feat_before
+    assert np.array_equal(ES.features(s, t), F)

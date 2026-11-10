@@ -4,8 +4,8 @@
 
 Defect fixed (grant-kan, 2026-10-22): ``TrigonometricGenerating`` evaluates (1, sin gu, cos gu) in the
 local coordinate u = t - x_k. For c = gamma*h << 1 the components are nearly dependent
-(cos gu = 1 - (gu)^2/2 + ...), so the chain vectors d_j, a_j^N and the denominators lose ~c^2 relative
-accuracy: the basis is off by ~eps/c^2 (4.6e-12 at c = 1e-2, 5.9e-10 at 1e-3, 3e-4 at 1e-6 against
+(cos gu = 1 - (gu)^2/2 + ...), so the chain vectors d_j, a_j^N and the denominators are computed by
+cancellation: the basis is off by ~eps/c^2 (4.6e-12 at c = 1e-2, 5.9e-10 at 1e-3, 3e-4 at 1e-6 against
 mpmath) and the partition of unity by the same amount. ``HyperbolicGenerating`` with p = q has the same
 defect. In least squares the defect lifts the structural null direction (sum of the basis minus the
 intercept) above the lstsq cutoff, and the fit can put coefficients of size 1e4..1e6 along it
@@ -21,7 +21,9 @@ generating function leaves the basis unchanged); its components tend to (1, u, u
 Derivatives in u are exact; derivatives in the shape parameter use series for |lambda u| < 0.5 to avoid
 the cancellation x cos x - sin x. Use with ``shift=True`` (local coordinates).
 
-Usage:  MinimalSplineBasis(cfg, generating=make_generating_stable(cfg))
+Since 2026-11-10 these frames are the default of ``make_generating`` (``stable=True``); the classical
+frames are ``make_generating(cfg, stable=False)``. ``make_generating_stable`` is kept for compatibility
+(it also gives the stable frame to a trainable H_{p,p}, with the single parameter ``kappa``).
 """
 from __future__ import annotations
 
@@ -34,7 +36,7 @@ from torch import Tensor
 
 from minimal_kan.core.minimal_spline_basis import BasisConfig, GeneratingFunction, make_generating
 
-__all__ = ["LocalTrigGenerating", "LocalHypGenerating", "make_generating_stable"]
+__all__ = ["LocalTrigGenerating", "LocalHypGenerating", "make_generating_stable", "local_frame_phi"]
 
 _SERIES_X = 0.5
 _NTERMS = 10
@@ -75,6 +77,44 @@ def _C(x: Tensor, hyp: bool) -> Tensor:
     return torch.where(small, x * _series(x * x, _C_HYP if hyp else _C_TRIG), direct)
 
 
+# f(x) = s(x)/x and F(x) = 2 s^2(x/2)/x^2 (s = sin or sinh): s(gt)/g = t f(gt), v(gt)/g^2 = t^2 F(gt)
+_F1_TRIG = [(-1) ** k / math.factorial(2 * k + 1) for k in range(_NTERMS + 2)]
+_F2_TRIG = [(-1) ** k / math.factorial(2 * k + 2) for k in range(_NTERMS + 2)]
+_F1_HYP = [1.0 / math.factorial(2 * k + 1) for k in range(_NTERMS + 2)]
+_F2_HYP = [1.0 / math.factorial(2 * k + 2) for k in range(_NTERMS + 2)]
+
+
+def _grad_via_series(direct: Tensor, series: Tensor, small: Tensor) -> Tensor:
+    """Value of `direct` (bitwise), gradient of `series` where `small` (no cancellation in autograd)."""
+    return torch.where(small, direct.detach() + (series - series.detach()), direct)
+
+
+def local_frame_phi(g: Tensor, t: Tensor, deriv: int, hyp: bool) -> Tensor:
+    """phi^{(deriv)}(t) of the frame (1, s(gt)/g, 2 s^2(gt/2)/g^2), s = sin (hyp=False) / sinh (hyp=True).
+
+    Values are the closed forms. Their autograd derivatives (in g and in t) are taken from the Taylor
+    series for |g t| < 0.5: differentiating s(gt)/g directly gives (gt c - s)/g^2, which cancels like
+    eps/(g t)^2 — the defect of the classical frame moved into the shape derivative.
+    """
+    x = g * t
+    if hyp:
+        s, c, v = torch.sinh(x), torch.cosh(x), 2.0 * torch.sinh(0.5 * x) ** 2
+    else:
+        s, c, v = torch.sin(x), torch.cos(x), 2.0 * torch.sin(0.5 * x) ** 2
+    one, zero = torch.ones_like(t), torch.zeros_like(t)
+    if deriv == 2:
+        return torch.stack([zero, (1.0 if hyp else -1.0) * g * s, c], dim=-1)
+    if deriv not in (0, 1):
+        raise ValueError(f"deriv must be 0, 1 or 2, got {deriv}")
+    small = x.abs() < _SERIES_X
+    xs2 = torch.where(small, x, torch.zeros_like(x)) ** 2
+    r = _grad_via_series(s / g, t * _series(xs2, _F1_HYP if hyp else _F1_TRIG), small)
+    if deriv == 1:
+        return torch.stack([zero, c, r], dim=-1)
+    w = _grad_via_series(v / (g * g), t * t * _series(xs2, _F2_HYP if hyp else _F2_TRIG), small)
+    return torch.stack([one, r, w], dim=-1)
+
+
 class _LocalFrame(GeneratingFunction):
     hyp = False
     shift_invariant = True
@@ -101,18 +141,7 @@ class _LocalFrame(GeneratingFunction):
         return torch.sin(x), torch.cos(x), 2.0 * torch.sin(0.5 * x) ** 2
 
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
-        g = self._lam(t)
-        x = g * t
-        s, c, v = self._sc(x)
-        one, zero = torch.ones_like(t), torch.zeros_like(t)
-        sgn = 1.0 if self.hyp else -1.0
-        if deriv == 0:
-            return torch.stack([one, s / g, v / (g * g)], dim=-1)
-        if deriv == 1:
-            return torch.stack([zero, c, s / g], dim=-1)
-        if deriv == 2:
-            return torch.stack([zero, sgn * g * s, c], dim=-1)
-        raise ValueError(f"deriv must be 0, 1 or 2, got {deriv}")
+        return local_frame_phi(self._lam(t), t, deriv, self.hyp)
 
     def dphi_ds(self, t: Tensor, deriv: int, name: str) -> Tensor:
         """d/ds of phi^{(deriv)}(t) for the frame's own parameter (paper M, eq:ds-omega needs it)."""
@@ -149,9 +178,18 @@ class LocalHypGenerating(_LocalFrame):
     _name = "kappa"
     _names = ("kappa",)
 
+    # Read-only aliases: code written for HyperbolicGenerating reads gen.p / gen.q (p = q = kappa).
+    @property
+    def p(self) -> Tensor:
+        return self.kappa
+
+    @property
+    def q(self) -> Tensor:
+        return self.kappa
+
 
 def make_generating_stable(cfg: BasisConfig) -> GeneratingFunction:
-    """As ``make_generating``; T and H_{p,p} with shift=True get the well-conditioned frame."""
+    """T and H_{p,p} with shift=True get the well-conditioned frame (also when trainable)."""
     if cfg.shift and cfg.family == "T":
         return LocalTrigGenerating(cfg.gamma, dtype=cfg.dtype, trainable=cfg.trainable_shape)
     if cfg.shift and cfg.family == "H" and cfg.p == cfg.q:

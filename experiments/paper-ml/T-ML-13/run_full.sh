@@ -5,7 +5,8 @@
 # (phase A: state file has "spaces"; phase B: state has "t_main"; phase D: state has "t_double").
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
+ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+PY="${PY:-$ROOT/.venv/bin/python}"   # override: PY=/path/to/python
 TAG=full
 has() { $PY -c "import json,sys;s=json.load(open('raw/${TAG}_$1_state.json'));sys.exit(0 if '$2' in s else 1)" 2>/dev/null; }
 cell() {

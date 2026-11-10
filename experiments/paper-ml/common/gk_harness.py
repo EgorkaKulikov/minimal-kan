@@ -140,6 +140,14 @@ def train_tol(model, data, seed: int, lr: float = 1e-2, cap: int = 20000,
     `best_epoch` is its checkpoint, and `*_final` are the values at the last
     epoch.  For every k in `slices` (and for `cap`), `best_upto[k]` is the
     minimal-training-RMSE state among checkpoints <= k ("best up to epoch k").
+
+    WARNING: with the default ``metric="test"`` the stop at ``stop_tol`` and
+    ``epochs_to`` use the TEST RMSE, so the set of checkpoints over which the
+    reported point is chosen depends on test data.  The default is kept because
+    the published T-ML-8 runs used it (118 of 460 full runs and 62 of 280
+    controls stopped by test RMSE <= 1e-12; T-ML-8/raw/analysis.json,
+    ``deviations.note_stop``: no cell median changes, max rel. 4.4e-10,
+    verdicts unaffected).  New protocols should pass ``metric="train"``.
     """
     x_tr, y_tr, x_te, y_te = data
     model.reset_parameters(torch.Generator().manual_seed(seed))
@@ -303,8 +311,35 @@ def median_ci_sign(vals: Sequence[float], level: float = 0.95) -> Dict[str, floa
     return {"median": med, "lo": v[j], "hi": v[n - 1 - j], "n": n, "coverage": cov}
 
 
+def min_wins_sign_test(n: int, alpha: float = 0.05) -> Optional[int]:
+    """Smallest number of wins k out of n non-tied cells with two-sided sign-test p < alpha.
+
+    Power note for the outcome rule below: with n = 12 cells a "win" needs k >= 10,
+    with n = 6 it needs k = 6, and for n <= 5 no result can reach p < 0.05 (returns
+    None).  Choose the number of cells of a new protocol from this before the run.
+    """
+    for k in range(n // 2 + 1, n + 1):
+        if sign_test([1.0] * k + [-1.0] * (n - k))["p"] < alpha:
+            return k
+    return None
+
+
+def prob_superiority(ratios: Sequence[float]) -> float:
+    """Share of cells with r = E_rival / E_ours > 1 (ties count 1/2): an estimate of P(ours better).
+
+    Supplementary statistic (Bouthillier et al.); it does not enter `outcome`."""
+    v = [float(r) for r in ratios if math.isfinite(r) and r > 0]
+    if not v:
+        return float("nan")
+    return (sum(1.0 for r in v if r > 1) + 0.5 * sum(1.0 for r in v if r == 1)) / len(v)
+
+
 def outcome(ratios: Sequence[float], band: Tuple[float, float] = (0.8, 1.25)) -> Dict[str, object]:
-    """Unified outcome rule: r = E_rival / E_ours per cell (cell = median over seeds)."""
+    """Unified outcome rule: r = E_rival / E_ours per cell (cell = median over seeds).
+
+    The decision rule is the one of the published protocols and is not changed.
+    For new protocols report alongside it `min_wins_sign_test(n)` (power of the
+    sign test at the planned number of cells) and `prob_superiority(ratios)`."""
     st = sign_test([math.log(r) for r in ratios if r > 0])
     ci = median_ci_sign(ratios)
     if st["n"] and st["p"] < 0.05:

@@ -3,7 +3,7 @@
 """
 Многослойная минимально-сплайновая KAN-сеть.
 
-Библиотечный код. Реализует D8 ([внутр. документ]):
+Библиотечный код. Реализует D8 (docs/implementation-notes.md):
 
     Phi = Phi_{L-1} o Phi_{L-2} o ... o Phi_0,
 
@@ -12,7 +12,7 @@
 ------------------------------------------------------------------------------
 проектное решение: ГЛУБИНА КАК СОДЕРЖАТЕЛЬНЫЙ ФАКТОР, А НЕ ТЕХНИЧЕСКАЯ ДЕТАЛЬ
 ------------------------------------------------------------------------------
-Эксперт предметной области установил ([внутр. документ],
+Эксперт предметной области установил (docs/implementation-notes.md,
 D07-3, `major`): тождественная функция t НЕ лежит ни в span{1,sin gt,cos gt},
 ни в span{1,sh pt,ch qt}, тогда как для phi^B она лежит в порождающем
 пространстве ТОЧНО. Во внутренних слоях KAN функции на рёбрах часто должны
@@ -24,7 +24,7 @@ L >= 2 единственное априорное преимущество не
 статья обязана исследовать. Отсюда:
   * профиль ширин и глубина — ЯВНЫЕ параметры эксперимента;
   * режим L = 1 (при d = 1 — чистая сплайновая аппроксимация) сохраняется
-    как контрольный (P-1 [внутр. документ]);
+    как контрольный (P-1 docs/implementation-notes.md);
   * эксперимент E5b варьирует L при прочих равных.
 
 Реализация обязана делать глубину легко варьируемой и НЕ содержать
@@ -54,7 +54,7 @@ class MinimalSplineKAN(nn.Module):
                     Число слоёв L = len(widths) - 1.
       cfg         : конфигурация базиса. Допускаются три формы:
                     * один `BasisConfig` -- ОБЩАЯ для всех слоёв и рёбер
-                      (решение D-1 [внутр. документ], поведение по умолчанию);
+                      (решение D-1 docs/implementation-notes.md, поведение по умолчанию);
                     * последовательность из L конфигураций -- своя на каждый
                       СЛОЙ (ранее вне библиотеки: `HeteroDepthNet` в E12);
                     * список из L наборов -- своя порождающая на каждом
@@ -62,7 +62,7 @@ class MinimalSplineKAN(nn.Module):
                     Сетка и отрезок остаются общими во всех случаях.
       use_base    : остаточный член w_b*silu, симметрично для всех вариантов
                     порождающей; флаг служит для абляции.
-      sigma_c     : СКО инициализации сплайновых коэффициентов (контракт §5).
+      sigma_c     : СКО инициализации сплайновых коэффициентов (docs/implementation-notes.md).
       init        : схема инициализации (`InitConfig`, решение).
                     'coef' -- исходная схема контракта §5 (по умолчанию);
                     'function' -- общая начальная функция g_0 для всех G.
@@ -96,9 +96,9 @@ class MinimalSplineKAN(nn.Module):
         super().__init__()
         widths = list(widths)
         if len(widths) < 2:
-            raise ValueError(f"widths должен содержать >= 2 элемента, получено {widths}")
+            raise ValueError(f"widths must have >= 2 entries, got {widths}")
         if any(int(w) < 1 for w in widths):
-            raise ValueError(f"все ширины должны быть >= 1, получено {widths}")
+            raise ValueError(f"all widths must be >= 1, got {widths}")
 
         n_layers = len(widths) - 1
         # Один BasisConfig -> однородная сеть (прежнее поведение без изменений).
@@ -110,8 +110,8 @@ class MinimalSplineKAN(nn.Module):
             per_layer = list(cfg)
             if len(per_layer) != n_layers:
                 raise ValueError(
-                    f"ожидалось {n_layers} конфигураций (по одной на слой), "
-                    f"получено {len(per_layer)}")
+                    f"expected {n_layers} configurations (one per layer), "
+                    f"got {len(per_layer)}")
             self.homogeneous = all(
                 isinstance(s, BasisConfig) and s is per_layer[0] for s in per_layer)
 
@@ -150,7 +150,7 @@ class MinimalSplineKAN(nn.Module):
         return x
 
     def reset_parameters(self, generator: Optional[torch.Generator] = None) -> None:
-        """Переинициализация всех слоёв единой схемой (A7, контракт §5)."""
+        """Переинициализация всех слоёв единой схемой (A7, docs/implementation-notes.md)."""
         for lay in self.layers:
             lay.reset_parameters(generator)
 
@@ -162,7 +162,7 @@ class MinimalSplineKAN(nn.Module):
     def n_spline_coefficients(self) -> int:
         """Число сплайновых коэффициентов (без базовых весов).
 
-        Это «размер представления» в смысле §4 [внутр. документ],
+        Это «размер представления» в смысле §4 docs/implementation-notes.md,
         по которому уравнивается сравнение в экспериментах E2/E3.
         """
         return sum(lay.coef.numel() for lay in self.layers)
@@ -200,7 +200,7 @@ class MinimalSplineKAN(nn.Module):
         Вход : layer -- индекс слоя; t -- тензор (T,) точек рабочего отрезка.
         Выход: тензор (T, N_out, N_in): [i, q, p] = g_{layer,q,p}(t_i).
 
-        Замечание (R-A2 [внутр. документ]): если обученные внутренние функции
+        Замечание (R-A2 docs/implementation-notes.md): если обученные внутренние функции
         систематически выходят за [a,b], клиппинг перестаёт быть техническим
         приёмом и становится содержательным ограничением класса представимых
         функций. Диагностика — через `clip_fractions` вместе с этим методом.

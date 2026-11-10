@@ -25,8 +25,8 @@ def _load():
 
 
 GFB = _load()
-M_CORE = os.path.abspath(os.path.join(ROOT, "..", "..", "Scientific Agents", "papers", "grant-kan",
-                                      "paper-m", "numerics"))
+# frozen copy of the paper-M reference kernel (stdlib only; see tests/data/README.md)
+M_CORE = os.path.abspath(os.path.join(ROOT, "tests", "data", "paper_m_numerics"))
 
 
 def bspline2(tau):
@@ -58,10 +58,12 @@ def test_B_profile_is_quadratic_bspline(data):
         assert abs(v - bspline2(tau)) < 1e-14
 
 
-@pytest.mark.skipif(not os.path.exists(os.path.join(M_CORE, "core.py")), reason="paper-M kernel absent")
+@pytest.mark.reference
 def test_profiles_match_paper_M_kernel(data):
-    sys.path.insert(0, M_CORE)
-    import core as C
+    # load under a unique name: a bare `import core` can pick up another module named `core`
+    spec = importlib.util.spec_from_file_location("paper_m_core", os.path.join(M_CORE, "core.py"))
+    C = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(C)
     X = C.uniform_grid(GFB.A, GFB.B_, GFB.N)
     fams = {"T": C.fam_T(2.5), "H": C.fam_H(1.0, 1.0, "pq"), "EP": C.fam_EP(-2.0, 1.0),
             "ET": C.fam_ET(0.5, 2.5)}

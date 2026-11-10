@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.bench.baseline_kan import BSplineKAN
 from minimal_kan.core.kan_model import MinimalSplineKAN
@@ -23,6 +23,10 @@ from minimal_kan.core.lsq_fit import lsq_fit_edge
 from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 from minimal_kan.core.targets import get_target
 from minimal_kan.core.training import TrainConfig, make_dataset, train_model
+
+# Training experiments with scientific claims (minutes of CPU): excluded from the
+# fast suite by `-m "not slow"`.
+pytestmark = [pytest.mark.slow, pytest.mark.experiment]
 
 SEEDS = (1, 2, 3)
 
@@ -54,9 +58,8 @@ def test_v2_gap_reproduced_on_harm1d_budget_12():
     c = _best_rmse(lambda: BSplineKAN([1, 1], grid_size=nb - 3, order=3,
                                       a=-1.0, b=1.0, use_base=False),
                    tgt, tcfg, data)
-    print(f"\n[V2] harm1d, params=12: квадратичный={q:.4e}, "
-          f"кубический={c:.4e}, отношение={q/c:.3f}x")
-    assert 2.0 < q / c < 8.0, f"разрыв {q/c:.3f}x вне ожидаемого диапазона"
+    assert 2.0 < q / c < 8.0, (f"разрыв {q/c:.3f}x вне ожидаемого диапазона "
+                               f"(квадратичный={q:.4e}, кубический={c:.4e})")
 
 
 def test_v2_equal_parameter_count_verified():
@@ -94,8 +97,6 @@ def test_v2_gap_sign_reverses_on_some_targets():
                                           a=-1.0, b=1.0, use_base=False),
                        tgt, tcfg, data)
         ratios[tname] = q / c
-        print(f"\n[V2] {tname}: quad/cub = {q/c:.4f} "
-              f"(quad={q:.3e}, cub={c:.3e})")
     assert ratios["harm1d"] > 1.5, ratios
     assert ratios["mixed1d"] < 1.0, \
         f"на mixed1d разрыв не обратный: {ratios['mixed1d']:.3f}"
@@ -138,15 +139,13 @@ def test_v2_training_reaches_ceiling_for_T_but_not_for_H():
         data = make_dataset(tgt, tcfg)
         e1 = _best_rmse(lambda: MinimalSplineKAN([1, 1], cfg, use_base=False),
                         tgt, tcfg, data)
-        out[fam] = (e0.rmse, e1, float(e0.coef.abs().max()))
-        print(f"\n[V2/D-12-5] {tname} x {fam}: E0={e0.rmse:.4e}, "
-              f"E1={e1:.4e}, E1/E0={e1/e0.rmse:.3e}, |c*|max={out[fam][2]:.3e}")
+        out[fam] = (e0.rmse, e1, float(e0.coef.abs().max()))  # (E0, E1, |c*|max)
     assert out["T"][1] / out["T"][0] < 10.0, \
         f"для T потолок не достигается: {out['T']}"
     assert out["H"][1] / out["H"][0] > 1e6, \
         f"дефект D-12-5 не воспроизводится: {out['H']}"
     assert out["H"][2] / out["T"][2] > 5.0, \
-        "масштаб оптимальных коэффициентов не объясняет расхождение"
+        f"масштаб оптимальных коэффициентов не объясняет расхождение: {out}"
 
 
 def test_v2_H_reaches_ceiling_with_more_epochs():
@@ -166,9 +165,8 @@ def test_v2_H_reaches_ceiling_with_more_epochs():
                      short, init_seed=1).rmse_test
     r2 = train_model(MinimalSplineKAN([1, 1], cfg, use_base=False), d2,
                      long, init_seed=1).rmse_test
-    print(f"\n[V2/D-12-5] exp1d x H: 2000 эпох -> {r1:.4e}; "
-          f"20000 эпох -> {r2:.4e} (улучшение {r1/r2:.1f}x)")
-    assert r2 < r1 / 100.0, (r1, r2)
+    assert r2 < r1 / 100.0, (f"exp1d x H: 2000 эпох -> {r1:.4e}; 20000 эпох -> {r2:.4e} "
+                             f"(улучшение {r1/r2:.1f}x, ожидалось > 100x)")
 
 
 def test_v2_optimal_coefficient_scale_differs_by_family():
@@ -186,6 +184,5 @@ def test_v2_optimal_coefficient_scale_differs_by_family():
         f = lambda u: tgt(((u + 1.0) / 2.0).unsqueeze(-1))
         e0 = lsq_fit_edge(cfg, f, basis=MinimalSplineBasis(cfg))
         scales[fam] = float(e0.coef.abs().max())
-    print(f"\n[V2] масштаб |c*|max по семействам: {scales} (init sigma_c=0.1)")
-    assert scales["H"] > 5 * scales["T"], scales
+    assert scales["H"] > 5 * scales["T"], f"масштаб |c*|max по семействам: {scales} (init sigma_c=0.1)"
     assert scales["H"] > 5 * scales["B"], scales

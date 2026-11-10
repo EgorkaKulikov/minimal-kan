@@ -4,7 +4,7 @@
 # launch command: papers/grant-kan/paper-ml/results/T-ML-12-launch.md.
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
+PY="${PY:-$ROOT/.venv/bin/python}"   # override: PY=/path/to/python
 PILOT_PID=${1:-55812}
 cd "$ROOT"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1

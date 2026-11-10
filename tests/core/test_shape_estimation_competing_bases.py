@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.competing_bases import (ChebyshevEdgeBasis, FourierEdgeBasis,
                              SineEdgeBasis, StructuredKAN, StructuredKANLayer,

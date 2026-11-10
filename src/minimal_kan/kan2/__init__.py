@@ -8,8 +8,8 @@ c = Lambda v (``qi``); KAN layers parametrised by coefficients or nodal values
 (``layers``); competing edge bases and direct least squares for edges and linear ODEs
 (``competitors``, ``competitor_nets``, ``lsq``).
 
-Modules import each other relatively; with ``src/`` on ``sys.path`` use, for example,
-``from kan2 import MinimalSplineBasis, Trig, KAN2``.
+Modules import each other relatively; after ``pip install -e .`` use, for example,
+``from minimal_kan.kan2 import MinimalSplineBasis, Trig, KAN2``.
 """
 from .generating import GeneratingFunction, Poly, Trig, Custom
 from .families import Hyp, ExpPair, TExp, ExpTrig

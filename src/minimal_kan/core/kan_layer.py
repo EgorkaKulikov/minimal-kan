@@ -3,8 +3,8 @@
 """
 KAN-слой с edge-functions в минимально-сплайновом базисе.
 
-Библиотечный код. Реализует D6-D7 ([внутр. документ]) и
-шаг 3 [внутр. документ].
+Библиотечный код. Реализует D6-D7 (docs/implementation-notes.md) и
+шаг 3 docs/implementation-notes.md.
 
 ------------------------------------------------------------------------------
 ОДНОФАКТОРНОСТЬ СРАВНЕНИЯ (обязательное требование контракта §2)
@@ -30,7 +30,7 @@ family='B' (D10). Отдельной реализации квадратичны
 инициализацией, а флаг `use_base` позволяет её отключить для абляции
 (она способна маскировать различие базисов, поглощая часть цели).
 
-`update_grid` НЕ реализован намеренно (контракт §8, решение):
+`update_grid` НЕ реализован намеренно (docs/implementation-notes.md, решение):
 адаптация сетки — независимый фактор, смешивающийся с эффектом
 порождающего пространства.
 
@@ -79,23 +79,23 @@ def _normalize_cfgs(cfg: BasisSpec, n_in: int) -> List[BasisConfig]:
     cfgs = list(cfg)
     if len(cfgs) != int(n_in):
         raise ValueError(
-            f"ожидалось {n_in} конфигураций (по одной на входное ребро), "
-            f"получено {len(cfgs)}")
+            f"expected {n_in} configurations (one per input edge), "
+            f"got {len(cfgs)}")
     if not all(isinstance(c, BasisConfig) for c in cfgs):
-        raise TypeError("все элементы набора должны быть BasisConfig")
+        raise TypeError("all entries must be BasisConfig")
 
     ref = cfgs[0]
     for i, c in enumerate(cfgs):
         if (c.a, c.b) != (ref.a, ref.b):
             raise ValueError(
-                f"ребро {i}: рабочий отрезок [{c.a:g},{c.b:g}] отличается от "
-                f"[{ref.a:g},{ref.b:g}]; рёбра одного слоя обязаны иметь общий отрезок")
+                f"edge {i}: interval [{c.a:g},{c.b:g}] differs from "
+                f"[{ref.a:g},{ref.b:g}]; all edges of a layer must share the interval")
         if c.dtype is not ref.dtype:
-            raise ValueError(f"ребро {i}: dtype {c.dtype} отличается от {ref.dtype}")
+            raise ValueError(f"edge {i}: dtype {c.dtype} differs from {ref.dtype}")
         if c.n_basis != ref.n_basis:
             raise ValueError(
-                f"ребро {i}: n_basis={c.n_basis} против {ref.n_basis}; "
-                "бюджет параметров обязан совпадать между рёбрами (Q7/TP-10)")
+                f"edge {i}: n_basis={c.n_basis} vs {ref.n_basis}; "
+                "all edges must have the same parameter budget")
     return cfgs
 
 
@@ -108,7 +108,7 @@ class MinimalSplineKANLayer(nn.Module):
 
     Все edge-functions слоя используют ОБЩИЕ [a,b] и сетку X, но имеют
     СОБСТВЕННЫЕ коэффициенты c. Порождающая phi по умолчанию тоже общая
-    (решение D-1 [внутр. документ]), однако может задаваться ПОКООРДИНАТНО --
+    (решение D-1 docs/implementation-notes.md), однако может задаваться ПОКООРДИНАТНО --
     своя на каждое входное ребро (решение, см. ниже).
 
     --------------------------------------------------------------------------
@@ -139,7 +139,7 @@ class MinimalSplineKANLayer(nn.Module):
       use_base    : включить остаточный член w_b*silu. По умолчанию
                     False: основная серия ведётся при w^b == 0 (N-4);
       base_fun    : базовая функция b(.), по умолчанию SiLU (Liu et al.);
-      sigma_c     : СКО инициализации (контракт §5). Сохранено для обратной
+      sigma_c     : СКО инициализации (docs/implementation-notes.md). Сохранено для обратной
                     совместимости; при заданном `init` используется init.sigma;
       init        : схема инициализации (`InitConfig`, решение).
                     По умолчанию 'coef' -- ИСХОДНАЯ схема контракта §5, чтобы
@@ -186,8 +186,8 @@ class MinimalSplineKANLayer(nn.Module):
         else:
             if basis is not None or generating is not None:
                 raise ValueError(
-                    "готовый basis/generating несовместим с покоординатным набором "
-                    "конфигураций: каждому ребру отвечает свой базис")
+                    "a ready basis/generating cannot be combined with per-edge "
+                    "configurations: every edge has its own basis")
             # Кэш базиса переиспользуется между рёбрами с ОДНОЙ конфигурацией:
             # в наборе часто повторяются одинаковые записи.
             uniq: Dict[BasisConfig, MinimalSplineBasis] = {}
@@ -228,9 +228,9 @@ class MinimalSplineKANLayer(nn.Module):
 
     # ------------------------------------------------------------------
     def reset_parameters(self, generator: Optional[torch.Generator] = None) -> None:
-        """Инициализация по выбранной схеме (контракт §5 / решение).
+        """Инициализация по выбранной схеме (docs/implementation-notes.md / решение).
 
-        Схема 'coef' (исходная, контракт §5):
+        Схема 'coef' (исходная, docs/implementation-notes.md):
             c ~ N(0, sigma^2), sigma = 0.1 (Liu et al., §2.2, сноска 1).
             Формально однофакторна (коэффициенты побитово совпадают между
             вариантами G), но НЕ НЕЙТРАЛЬНА: масштаб ОПТИМАЛЬНЫХ
@@ -244,7 +244,7 @@ class MinimalSplineKANLayer(nn.Module):
             Уравнивается наблюдаемое начальное состояние, а не служебное
             представление.
 
-        ОТКЛОНЕНИЕ от pykan/efficient-kan (контракт §5): там коэффициенты
+        ОТКЛОНЕНИЕ от pykan/efficient-kan (docs/implementation-notes.md): там коэффициенты
         получаются из ШУМА через `curve2coeff`, то есть цель проекции зависит
         от базиса. Здесь цель проекции g_0 от базиса НЕ зависит — это
         принципиальное отличие, сохраняющее A7.
@@ -293,7 +293,7 @@ class MinimalSplineKANLayer(nn.Module):
         """
         if checks_enabled():
             assert z.shape[-1] == self.n_in, \
-                f"ожидался вход (..., {self.n_in}), получено {tuple(z.shape)}"
+                f"expected input (..., {self.n_in}), got {tuple(z.shape)}"
 
         m = self.basis.resolve_mode(mode)
 

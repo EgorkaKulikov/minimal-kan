@@ -67,7 +67,7 @@ s → d_j → a_j^N → ω_j нет `.detach()`/`.item()`/округлений. 
   (в) ОГРАНИЧЕННАЯ РЕПАРАМЕТРИЗАЦИЯ (принято): обучается неограниченный
       θ ∈ R, а безразмерный параметр получается как
           γh = m + (M − m)·sigmoid(θ),   0 < m < M < π,
-      где [m, M] — рабочий диапазон из [внутр. документ] §6.
+      где [m, M] — рабочий диапазон из docs/implementation-notes.md §6.
 
 ОБОСНОВАНИЕ ВЫБОРА (в): область вырождения становится НЕДОСТИЖИМОЙ
 ПО ПОСТРОЕНИЮ, а не контролируемой проверками. Отображение гладкое и
@@ -81,7 +81,7 @@ s → d_j → a_j^N → ω_j нет `.detach()`/`.item()`/округлений. 
 оптимум лежит на границе, отчёт это покажет.
 
 ВАЖНО: репараметризация задаётся через БЕЗРАЗМЕРНУЮ величину γh, а не через
-γ. Причина — численное наблюдение §2.1 [внутр. документ]: величины
+γ. Причина — численное наблюдение §2.1 docs/implementation-notes.md: величины
 базиса зависят от γ и n только через произведение γh. Поэтому рабочий
 диапазон в терминах γh не зависит от разрешения сетки, и одна и та же
 репараметризация корректна при любом n.
@@ -101,6 +101,7 @@ from minimal_kan.core.init_schemes import InitConfig
 from minimal_kan.core.kan_model import MinimalSplineKAN
 from minimal_kan.core.minimal_spline_basis import (BasisConfig, GeneratingFunction,
                                   MinimalSplineBasis)
+from minimal_kan.core.generating_local import local_frame_phi
 
 __all__ = ["ShapeRange", "BoundedShape", "ReparamTrigGenerating",
            "ReparamHyperbolicGenerating", "make_reparam_generating",
@@ -116,10 +117,12 @@ __all__ = ["ShapeRange", "BoundedShape", "ReparamTrigGenerating",
 class ShapeRange:
     """Рабочий диапазон БЕЗРАЗМЕРНОГО параметра формы (γh либо κh).
 
-    Значения по умолчанию — из [внутр. документ] §6 (эмпирические,
+    Значения по умолчанию — из docs/implementation-notes.md §6 (эмпирические,
     статус: численное наблюдение; float64, равномерная сетка, [-1,1]):
-        T_γ  : γh ∈ [1e-2, 3.0];  вырождение при γh = πm
-        H_κκ : κh ∈ [1e-2, 3.0];  отказ при κh ≈ 3.8
+        T_γ  : γh ∈ [1e-2, 3.0];  degenerate at γh = 2πm; at γh = πm (odd m) the limit is regular
+               but the chain coefficient is 0/0 in floating point -> rejected by the gate (Q7)
+        H_κκ : κh ∈ [1e-2, 3.0];  the gate rejects from κh ≈ 5, MinimalSplineBasis above κh = 6
+               (an implementation limit of core; minimal_kan.kan2 is accurate up to κh ≈ 100)
 
     Верхняя граница 3.0 строго внутри (0, π), поэтому область вырождения
     недостижима. Это консервативно и совпадает с решением контракта по
@@ -131,11 +134,11 @@ class ShapeRange:
 
     def __post_init__(self):
         if not (0.0 < self.lo < self.hi):
-            raise ValueError(f"требуется 0 < lo < hi, получено {self.lo}, {self.hi}")
+            raise ValueError(f"0 < lo < hi required, got {self.lo}, {self.hi}")
         if self.hi >= torch.pi:
             raise ValueError(
-                f"hi={self.hi} >= pi: диапазон включает вырождение γh = π. "
-                "Расширение допустимо только после закрытия конфликта D-S6.")
+                f"hi={self.hi} >= pi: the range would include the degenerate value gamma*h = pi "
+                "(see docs/library.md).")
 
 
 class BoundedShape(nn.Module):
@@ -153,7 +156,7 @@ class BoundedShape(nn.Module):
         self.rng = rng
         if not (rng.lo < init_value < rng.hi):
             raise ValueError(
-                f"начальное значение {init_value} вне рабочего диапазона "
+                f"initial value {init_value} outside the working range "
                 f"({rng.lo}, {rng.hi})")
         frac = (init_value - rng.lo) / (rng.hi - rng.lo)
         theta0 = torch.log(torch.tensor(frac / (1.0 - frac), dtype=dtype))
@@ -178,10 +181,14 @@ class BoundedShape(nn.Module):
 
 
 class ReparamTrigGenerating(GeneratingFunction):
-    """phi^T(t) = (1, sin(γt), cos(γt))^T с ОГРАНИЧЕННЫМ обучаемым γ.
+    """span{1, sin(γt), cos(γt)} с ОГРАНИЧЕННЫМ обучаемым γ.
 
     Обучается θ; γ = value(θ) / h, где value ∈ (lo, hi) — безразмерное γh.
     Поэтому рабочий диапазон не зависит от разрешения сетки.
+
+    Evaluated in the well-conditioned frame (1, sin(γt)/γ, 2 sin²(γt/2)/γ²) of
+    ``generating_local`` (same space, same basis): in the classical frame (1, sin, cos) the autograd
+    derivative ∂ω/∂γ loses accuracy like eps/(γh)^3 (rel. error 4e-6 at γh = 1e-2, 4e-2 at 1e-3).
     """
 
     family = "T"
@@ -199,17 +206,7 @@ class ReparamTrigGenerating(GeneratingFunction):
         return self.bounded() / self.h
 
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
-        g = self.gamma.to(dtype=t.dtype, device=t.device)
-        gt = g * t
-        s, c = torch.sin(gt), torch.cos(gt)
-        zero = torch.zeros_like(t)
-        if deriv == 0:
-            return torch.stack([torch.ones_like(t), s, c], dim=-1)
-        if deriv == 1:
-            return torch.stack([zero, g * c, -g * s], dim=-1)
-        if deriv == 2:
-            return torch.stack([zero, -(g ** 2) * s, -(g ** 2) * c], dim=-1)
-        raise ValueError(f"deriv must be 0, 1 or 2, got {deriv}")
+        return local_frame_phi(self.gamma.to(dtype=t.dtype, device=t.device), t, deriv, hyp=False)
 
     def shape_params(self) -> Dict[str, Tensor]:
         return {"gamma": self.gamma}
@@ -242,17 +239,8 @@ class ReparamHyperbolicGenerating(GeneratingFunction):
         return self.bounded() / self.h
 
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
-        k = self.kappa.to(dtype=t.dtype, device=t.device)
-        kt = k * t
-        sh, ch = torch.sinh(kt), torch.cosh(kt)
-        zero = torch.zeros_like(t)
-        if deriv == 0:
-            return torch.stack([torch.ones_like(t), sh, ch], dim=-1)
-        if deriv == 1:
-            return torch.stack([zero, k * ch, k * sh], dim=-1)
-        if deriv == 2:
-            return torch.stack([zero, (k ** 2) * sh, (k ** 2) * ch], dim=-1)
-        raise ValueError(f"deriv must be 0, 1 or 2, got {deriv}")
+        # same space as (1, sh κt, ch κt), well-conditioned frame (see ReparamTrigGenerating)
+        return local_frame_phi(self.kappa.to(dtype=t.dtype, device=t.device), t, deriv, hyp=True)
 
     def shape_params(self) -> Dict[str, Tensor]:
         return {"p": self.kappa, "q": self.kappa}
@@ -272,11 +260,11 @@ def make_reparam_generating(cfg: BasisConfig, rng: Optional[ShapeRange] = None,
     if cfg.family == "H":
         if cfg.p != cfg.q:
             raise ValueError(
-                "обучаемый параметр формы реализован только для H_{κ,κ} (p == q): "
-                "при p != q сдвиг запрещён (W-3), а без сдвига безразмерная "
-                "репараметризация через κh некорректна (см. L-18)")
+                "a trainable shape parameter is implemented only for H_{k,k} (p == q): "
+                "for p != q the shift is not allowed, and without it the dimensionless "
+                "reparametrisation through k*h is invalid")
         return ReparamHyperbolicGenerating(cfg.p * h, h, rng, cfg.dtype, trainable)
-    raise ValueError(f"family={cfg.family!r} не имеет параметров формы")
+    raise ValueError(f"family={cfg.family!r} has no shape parameters")
 
 
 # ==========================================================================
@@ -397,7 +385,7 @@ class TrainableShapeKAN(nn.Module):
         self.gen = make_reparam_generating(cfg, self.rng, trainable=True)
         self.cfg = cfg.with_(trainable_shape=True)
         # Один общий базис на все слои: сетка, отрезок и порождающая общие
-        # (решение D-1 [внутр. документ]), кэш пересобирается в графе.
+        # (решение D-1 docs/implementation-notes.md), кэш пересобирается в графе.
         self.basis = MinimalSplineBasis(self.cfg, self.gen)
         self.net = MinimalSplineKAN(widths, self.cfg, use_base=use_base,
                                     sigma_c=sigma_c, share_basis=False,
@@ -502,7 +490,7 @@ def two_stage_estimate(family: str,
             return BasisConfig("T", n=n, a=a, b=b, gamma=phys)
         if family == "H":
             return BasisConfig("H", n=n, a=a, b=b, p=phys, q=phys)
-        raise ValueError(f"family={family!r} не имеет параметров формы")
+        raise ValueError(f"family={family!r} has no shape parameters")
 
     scan: List[Tuple[float, float]] = []
     rejected: List[float] = []
@@ -525,7 +513,7 @@ def two_stage_estimate(family: str,
                           dtype=torch.float64).tolist()
     evaluate(grid)
     if not scan:
-        raise RuntimeError("ни одна конфигурация не прошла gate: оценка невозможна")
+        raise RuntimeError("no configuration passed the gate: estimation is impossible")
 
     for _ in range(refine_rounds):
         scan.sort(key=lambda p: p[1])

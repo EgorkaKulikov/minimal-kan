@@ -30,13 +30,17 @@ import numpy as np
 import pytest
 import torch
 
-import conftest  # noqa: F401
+import _helpers  # noqa: F401
 import tp_common as C
 from minimal_kan.core.kan_model import MinimalSplineKAN
 from minimal_kan.core.lsq_fit import lsq_fit_edge
 from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 from minimal_kan.core.targets import get_target
 from minimal_kan.core.training import TrainConfig, make_dataset, train_model
+
+# Training experiments with scientific claims (minutes of CPU): excluded from the
+# fast suite by `-m "not slow"`.
+pytestmark = [pytest.mark.slow, pytest.mark.experiment]
 
 SEEDS = (1, 2, 3)
 
@@ -108,14 +112,10 @@ def test_coefficient_to_amplitude_ratio_is_family_independent():
         amp = _amplitude(tgt)
         ratios[fam] = float(e0.coef.abs().max()) / amp
         amps[fam] = amp
-    print(f"\n[D-12-5] |c*|/|f| по семействам: "
-          + "  ".join(f"{k}={v:.3f}" for k, v in ratios.items()))
-    print(f"[D-12-5] амплитуды целей:        "
-          + "  ".join(f"{k}={v:.3f}" for k, v in amps.items()))
     # нормированный масштаб почти одинаков (разброс < 1.5x)
-    assert max(ratios.values()) / min(ratios.values()) < 1.5, ratios
+    assert max(ratios.values()) / min(ratios.values()) < 1.5, f"|c*|/|f| по семействам: {ratios}"
     # а амплитуды различаются на порядок — вот истинный различающий фактор
-    assert max(amps.values()) / min(amps.values()) > 5.0, amps
+    assert max(amps.values()) / min(amps.values()) > 5.0, f"амплитуды целей: {amps}"
 
 
 # ======================================================================
@@ -136,20 +136,18 @@ def test_cross_test_amplitude_not_family_drives_ceiling_loss():
             ("0.1*exp1d x H (амп 1)", _Rescaled(get_target("exp1d"), 0.1), "H"),
     ):
         e0, e1, amp, _ = _e0_e1(tgt, _cfg(fam))
-        res[lab] = (e0, e1, e1 / max(e0, 1e-300), amp)
-        print(f"\n[D-12-5] {lab:>26s}: E0={e0:.3e} E1={e1:.3e} "
-              f"E1/E0={e1/max(e0,1e-300):.3e} |f|={amp:.3f}")
+        res[lab] = (e0, e1, e1 / max(e0, 1e-300), amp)  # (E0, E1, E1/E0, |f|)
 
     # T при амплитуде 1 — потолок достигнут
-    assert res["harm1d x T (амп 1)"][2] < 10.0
+    assert res["harm1d x T (амп 1)"][2] < 10.0, res
     # T при амплитуде 10 — потолок ПОТЕРЯН (хотя семейство согласовано!)
     assert res["10*harm1d x T (амп 10)"][2] > 1e6, \
-        "усиленная T сохранила потолок — амплитудный механизм не подтверждён"
+        f"усиленная T сохранила потолок — амплитудный механизм не подтверждён: {res}"
     # H при амплитуде 10 — потолок потерян
-    assert res["exp1d x H (амп 10)"][2] > 1e6
+    assert res["exp1d x H (амп 10)"][2] > 1e6, res
     # H при амплитуде 1 — потолок ДОСТИГНУТ (хотя семейство то же!)
     assert res["0.1*exp1d x H (амп 1)"][2] < 10.0, \
-        "ослабленная H не достигла потолка — амплитудный механизм не подтверждён"
+        f"ослабленная H не достигла потолка — амплитудный механизм не подтверждён: {res}"
 
 
 # ======================================================================
@@ -168,9 +166,7 @@ def test_ceiling_loss_threshold_is_the_same_for_T_and_H(nm, fam):
     for target_amp in (1.0, 3.0, 10.0):
         k = target_amp / amp0
         e0, e1, amp, _ = _e0_e1(_Rescaled(tgt0, k), _cfg(fam))
-        rows.append((amp, e0, e1, e1 / max(e0, 1e-300)))
-        print(f"\n[D-12-5] {nm} x {fam}: |f|={amp:6.3f} E0={e0:.3e} "
-              f"E1={e1:.3e} E1/E0={e1/max(e0,1e-300):.3e}")
+        rows.append((amp, e0, e1, e1 / max(e0, 1e-300)))  # (|f|, E0, E1, E1/E0)
     # при амплитуде 1 потолок достигается
     assert rows[0][3] < 10.0, rows
     # при амплитуде 10 — потерян
@@ -197,14 +193,10 @@ def test_normalization_restores_ceiling_on_all_matched_pairs():
         e0, e1, amp, _ = _e0_e1(tgt, _cfg(fam))
         ratio = e1 / max(e0, 1e-300)
         worst = max(worst, ratio)
-        print(f"\n[D-S14] {nm:>13s} x {fam}: |f|={amp:.4f} E0={e0:.3e} "
-              f"E1={e1:.3e} E1/E0={ratio:.3e}")
         assert abs(amp - 1.0) < 1e-9, f"{nm}: нормировка не дала |f|=1"
         assert e0 < 1e-13, f"{nm} x {fam}: потолок E0 не машинный ({e0:.3e})"
-    print(f"\n[D-S14] худшее E1/E0 после нормировки: {worst:.3e} "
-          f"(до нормировки было ~2e+13)")
-    # ключевое: разрыв 13 порядков снят
-    assert worst < 1e4, f"нормировка разрыв не сняла: {worst:.3e}"
+    # ключевое: разрыв 13 порядков снят (до нормировки было ~2e+13)
+    assert worst < 1e4, f"нормировка разрыв не сняла: худшее E1/E0 = {worst:.3e}"
 
 
 # ======================================================================
@@ -224,5 +216,4 @@ def test_normalization_preserves_match_level():
         f = lambda u: tgt(((u + 1.0) / 2.0).unsqueeze(-1))
         e0 = lsq_fit_edge(cfg, f, basis=MinimalSplineBasis(cfg))
         rel = e0.rmse / _amplitude(tgt)
-        print(f"\n[D-S14] k={k:6g}: E0={e0.rmse:.3e}, отн. к амплитуде {rel:.3e}")
-        assert rel < 1e-14, f"k={k}: относительный потолок не машинный"
+        assert rel < 1e-14, f"k={k}: относительный потолок не машинный (E0={e0.rmse:.3e}, rel={rel:.3e})"

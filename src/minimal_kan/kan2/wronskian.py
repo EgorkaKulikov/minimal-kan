@@ -28,7 +28,9 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
     """Проверить W на [x_ext[0], x_ext[-1]].
 
     Возврат: {'method', 'sign', 'min_abs', 'max_abs', 'status'}; status in
-    {'ok','warning','error'}. При strict и status=='error' -- ValueError.
+    {'ok','warning','error'}. Дополнительно gen.step_check(h_max) -- вырожденность
+    цепочки при данном шаге (Trig: gamma*h = 2*pi*m); причина -- в 'step_check'.
+    При strict и status=='error' -- ValueError.
     """
     lo, hi = float(x_ext[0]), float(x_ext[-1])
     b = gen.wronskian_log_bound(lo, hi)
@@ -58,6 +60,11 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
         rep = {"method": "numeric", "sign": int(np.sign(W[0])) if fin else 0,
                "min_abs": mn, "max_abs": mx, "status": st,
                "sign_change": sign_change}
+    xs = x_ext.detach()
+    reason = gen.step_check(float((xs[1:] - xs[:-1]).max())) if xs.numel() > 1 else None
+    if reason is not None:
+        rep["status"] = "error"
+        rep["step_check"] = reason
     if rep["status"] == "warning":
         warnings.warn(f"Wronskian nearly degenerate: {rep}", RuntimeWarning)
     if rep["status"] == "error" and strict:

@@ -102,11 +102,11 @@ def test_rbf_grid_architecture_dependent():                         # NM3
 def test_one_p_max_for_2d():                                        # NM4
     assert ML.P_MAX == {1: 1536, 2: 3072}
     assert ML.p_grid(1)[-1] == 1536 and ML.p_grid(2)[-1] == 3072
-    proto = os.path.join(ROOT, "..", "..", "Scientific Agents", "papers", "grant-kan", "paper-ml",
-                         "protocols", "T-ML-12e-p11.md")
-    if os.path.exists(proto):
-        txt = open(proto).read()
-        assert "3072" in txt and "P_max = 1536" not in txt
+    # frozen copy of the protocol text (see tests/data/README.md)
+    proto = os.path.join(ROOT, "tests", "data", "protocols", "T-ML-12e-p11.md")
+    with open(proto, encoding="utf-8") as fh:
+        txt = fh.read()
+    assert "3072" in txt and "P_max = 1536" not in txt
 
 
 def test_cheb_stage2_margin_never_narrower():                       # minor

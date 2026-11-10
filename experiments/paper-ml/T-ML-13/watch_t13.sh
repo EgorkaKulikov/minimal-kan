@@ -4,8 +4,10 @@
 # "implementer, not validated". It does not launch or modify any run.
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-PY=/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python
-RES="/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/papers/grant-kan/paper-ml/results"
+ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+PY="${PY:-$ROOT/.venv/bin/python}"   # override: PY=/path/to/python
+# copy of the analysis report and tables for the manuscript: RESULTS_DIR (default: raw/results of this dir)
+RES="${RESULTS_DIR:-$(pwd)/raw/results}"
 echo "WATCH START $(date)"
 until grep -q "DONE FULL" raw/full_master.log 2>/dev/null; do sleep 120; done
 echo "DONE FULL seen $(date)"

@@ -15,7 +15,8 @@ Python 3.12 (проверено на 3.12.4), только CPU.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e .
+.venv/bin/pip install -e .                 # библиотека
+.venv/bin/pip install -e ".[dev,bench]"    # + pytest, ruff и стенд, нужные тестам
 ```
 
 Для эксперимента с прогнозированием из ML-статьи нужны ещё Time-Series-Library и TimeKAN на
@@ -45,6 +46,16 @@ python3.12 -m venv .venv
 | `experiments/PATHS-MOVED.md` | старый путь → новый после перестройки в октябре 2026 г. |
 | `tests/`, `tools/`, `docs/` | тесты, служебные скрипты (`reproduce_paper.py`, `setup_tslib.sh`), документация |
 | `archive/` | черновые и устаревшие материалы ([archive/README.md](archive/README.md)) |
+
+## Документация и результаты
+
+* [docs/math.md](docs/math.md) — порождающие пространства, носитель, допустимые параметры формы,
+  измельчение сетки; [docs/api.md](docs/api.md) — публичный API (включая совместимый с efficient-kan
+  `KANLinear`).
+* Результаты ML-статьи — таблицы и рисунки в `experiments/paper-ml/<id>/tables/` и `figures/`;
+  как их получить из сохранённых данных — [docs/reproduce-paper-ml.md](docs/reproduce-paper-ml.md),
+  проверка — `tools/reproduce_paper.py --target all`.
+* Тесты: `.venv/bin/pip install -e ".[dev,bench]"`, затем `.venv/bin/python -m pytest -q`.
 
 ## Статьи
 

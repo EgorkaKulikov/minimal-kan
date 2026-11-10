@@ -6,6 +6,9 @@ y_q = sum_p f_{q,p}(z_p) [+ w_{q,p} silu(z_p)],  f_{q,p} = sum_j c_{q,p,j} omega
 object + nodes) is evaluated once per input column it serves (eval_sparse); edges gather
 3 coefficients per point (layer_ops.contract) -- no dense (n_out n_in N) matrix per point.
 Inputs outside [a,b] are clamped by the basis (spline part constant beyond the ends).
+'nodal' with a trainable shape parameter: Lambda (a buffer, no gradient through it) is
+rebuilt automatically whenever the shape parameters of its basis have changed
+(checked on every coefficient access, `_coef`); v is kept.
 """
 from __future__ import annotations
 
@@ -35,7 +38,7 @@ class KANLayer2(LayerInspectMixin, nn.Module):
                                    for s, _ in bases.values())
         self._binp = [ps for _, ps in bases.values()]
         self.params = nn.ParameterList()
-        self._meta, self._where = [], {}
+        self._meta, self._where, self._qi_key = [], {}, {}
         for g, (s, eg) in enumerate(groups.values()):
             bi = bkeys.index(s.basis_key())
             self._meta.append((bi, s.param, s.qi_kind))
@@ -52,13 +55,22 @@ class KANLayer2(LayerInspectMixin, nn.Module):
         self.w = nn.Parameter(torch.zeros(n_out, n_in, dtype=_DT)) if self.residual else None
         self.reset_parameters()
 
+    def _shape_key(self, bi: int):
+        """Current values of the trainable shape parameters of basis bi (None if static)."""
+        gen = self.bases[bi].gen
+        if not gen.is_trainable():
+            return None
+        return tuple(float(v.detach()) for v in gen.shape_params().values())
+
     def _set_qi(self, g: int):
         bi, param, kind = self._meta[g]
         if param != "nodal":
             return
-        Q = make_qi(kind, self.bases[bi])
-        setattr(self, f"_lam{g}", Q.matrix().detach().clone())
-        setattr(self, f"_tau{g}", Q.points().detach().clone())
+        with torch.no_grad():
+            Q = make_qi(kind, self.bases[bi])
+            setattr(self, f"_lam{g}", Q.matrix().detach().clone())
+            setattr(self, f"_tau{g}", Q.points().detach().clone())
+        self._qi_key[g] = self._shape_key(bi)
 
     @torch.no_grad()
     def rebuild_qi(self):
@@ -68,7 +80,12 @@ class KANLayer2(LayerInspectMixin, nn.Module):
 
     def _coef(self, g: int) -> Tensor:
         P = self.params[g]
-        return P @ getattr(self, f"_lam{g}").T if self._meta[g][1] == "nodal" else P
+        if self._meta[g][1] != "nodal":
+            return P
+        key = self._shape_key(self._meta[g][0])
+        if key is not None and key != self._qi_key.get(g):
+            self._set_qi(g)                       # shape parameter moved: Lambda is stale
+        return P @ getattr(self, f"_lam{g}").T
 
     def _eval(self, z: Tensor, d: int) -> Tensor:
         z = torch.as_tensor(z, dtype=_DT)

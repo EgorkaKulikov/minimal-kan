@@ -3,8 +3,8 @@
 """
 Численный gate исправности конфигурации базиса.
 
-Библиотечный код. Реализует ШАГ 0 [внутр. документ]
-и предположение A3 ([внутр. документ]).
+Библиотечный код. Реализует ШАГ 0 docs/implementation-notes.md
+и предположение A3 (docs/implementation-notes.md).
 
 ------------------------------------------------------------------------------
 ПОЧЕМУ GATE ОБЯЗАТЕЛЕН
@@ -29,7 +29,7 @@ W-5 (контракт): GATE НЕ ОПИРАЕТСЯ НА `den_min`
 ------------------------------------------------------------------------------
 проектное решение / D07-5: СИММЕТРИЧНОЕ ПРИМЕНЕНИЕ
 ------------------------------------------------------------------------------
-Эксперт предметной области ([внутр. документ], D07-5) указал:
+Эксперт предметной области (docs/implementation-notes.md, D07-5) указал:
 для family='B' полнота A^N выполняется на любой строго возрастающей сетке,
 тогда как T/H могут быть отсеяны — сама асимметрия gate есть источник
 систематического смещения сравнения.
@@ -38,7 +38,7 @@ W-5 (контракт): GATE НЕ ОПИРАЕТСЯ НА `den_min`
 ЛОГИРУЕТСЯ, даже если для 'B' он всегда проходит. Отчёт по каждому запуску
 обязан сообщать, сколько конфигураций отсеяно по каждому семейству.
 
-ЗАПРЕТ (контракт §8): конфигурацию, не прошедшую gate, НЕЛЬЗЯ «чинить»
+ЗАПРЕТ (docs/implementation-notes.md): конфигурацию, не прошедшую gate, НЕЛЬЗЯ «чинить»
 подстройкой s, регуляризацией знаменателя или добавлением eps. Она
 исключается из эксперимента с фиксацией в отчёте.
 """
@@ -51,7 +51,8 @@ from typing import Dict, List, Optional
 import torch
 from torch import Tensor
 
-from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
+from minimal_kan.core.minimal_spline_basis import (ALPHA_DEN_REL_MIN, BasisConfig, MinimalSplineBasis,
+                                                   make_generating)
 
 __all__ = ["GateThresholds", "GateReport", "run_gate", "GateRejected", "gate_summary"]
 
@@ -62,7 +63,7 @@ class GateRejected(RuntimeError):
 
 @dataclass(frozen=True)
 class GateThresholds:
-    """Пороги критериев отбраковки ([внутр. документ], шаг 0).
+    """Пороги критериев отбраковки (docs/implementation-notes.md, шаг 0).
 
     Все значения — для float64 на [-1,1] (ограничение L-1 контракта).
     """
@@ -70,6 +71,7 @@ class GateThresholds:
     support: float = 1e-12    # Q2 / TP-2  носитель
     repro: float = 1e-11      # Q4 / TP-3  воспроизведение порождающей
     c1: float = 1e-11         # Q6 / TP-4  C^1-склейка
+    alpha_den: float = ALPHA_DEN_REL_MIN  # Q7  chain denominator d.phi' not at rounding level
     dense_points: int = 40    # плотность контрольной сетки: dense_points * n
 
 
@@ -82,7 +84,7 @@ class GateReport:
       reasons    -- список нарушенных критериев (пусто, если ok);
       metrics    -- значения прямых инвариантов (критерии отбраковки);
       diagnostics-- den_min, chain_min, gram_cond (СПРАВКА, не критерий, W-5);
-      config     -- строковое описание конфигурации (для лога, контракт §4).
+      config     -- строковое описание конфигурации (для лога, docs/implementation-notes.md).
     """
     ok: bool
     config: str
@@ -276,15 +278,28 @@ def _run_gate_body(cfg: BasisConfig,
         # a_j^N в ГЛОБАЛЬНЫХ координатах, независимо от кэша:
         #   d_j = phi_j x phi'_j ;  a_j^N = phi_{j+1} - alpha * phi'_{j+1}
         xg = b.x                                            # узлы, глобальные
-        Pg = b.gen.phi(xg, 0)                               # (n+5,3)
-        Qg = b.gen.phi(xg, 1)                               # (n+5,3)
-        Dg = torch.cross(Pg, Qg, dim=-1)                    # (n+5,3)
         jj_all = torch.arange(n + 2)                        # кодовый индекс = j+2
         i1 = jj_all + 1                                     # позиция j+1
         id_ = jj_all + 2                                    # позиция j+2
-        num = (Dg[id_] * Pg[i1]).sum(-1)
-        den = (Dg[id_] * Qg[i1]).sum(-1)
-        AN_g = Pg[i1] - (num / den).unsqueeze(-1) * Qg[i1]  # (n+2,3)
+
+        def _an_global(gen):
+            Pg, Qg = gen.phi(xg, 0), gen.phi(xg, 1)         # (n+5,3)
+            Dg = torch.cross(Pg, Qg, dim=-1)
+            num = (Dg[id_] * Pg[i1]).sum(-1)
+            den = (Dg[id_] * Qg[i1]).sum(-1)
+            return Pg[i1] - (num / den).unsqueeze(-1) * Qg[i1]  # (n+2,3)
+
+        # The relations hold in ANY frame of the same space; the global-coordinate test is evaluated
+        # in the basis's own frame and, if that is a well-conditioned local frame of T / H_{p,p}
+        # (make_generating default since 2026-11-10), also in the classical frame (1, sin, cos) /
+        # (1, sh, ch). Each frame loses accuracy in global coordinates in its own regime (classical:
+        # eps/(lambda h)^2 at small lambda h; local: large lambda|x|), so the smaller residual is
+        # taken; a wrong basis (F3) fails both. The choice global/local path below is made in the
+        # classical frame, as before the default changed.
+        gens = [b.gen]
+        if type(b.gen).__name__ in ("LocalTrigGenerating", "LocalHypGenerating"):
+            gens.append(make_generating(cfg, stable=False))
+        AN_g = _an_global(gens[-1])
 
         # Глобальный путь применим только пока a_j^N умеренны по МОДУЛЮ.
         # Критерий `isfinite` недостаточен: для H_{k,k} при k*h ~ 2..3
@@ -300,14 +315,21 @@ def _run_gate_body(cfg: BasisConfig,
         # усиливает потерю значности сильнее, чем даёт оценка eps*|a^N|.
         AN_MAX = 1.0e3
         if torch.isfinite(AN_g).all() and float(AN_g.abs().max()) <= AN_MAX:
-            phi_t = b.gen.phi(td, 0)                        # (T,3)
-            AN_sel = AN_g[idx]                              # (T,3,3)
-            an_scale = float(AN_g.abs().max())
-            for i in range(3):
-                got = (W_sparse * AN_sel[:, :, i]).sum(-1)
-                want = phi_t[:, i]
-                scale = max(1.0, float(want.abs().max()), an_scale)
-                repro = max(repro, float((got - want).abs().max()) / scale)
+            repro = float("inf")
+            for gen in gens:
+                AN_gg = _an_global(gen)
+                if not (torch.isfinite(AN_gg).all() and float(AN_gg.abs().max()) <= AN_MAX):
+                    continue
+                phi_t = gen.phi(td, 0)                      # (T,3)
+                AN_sel = AN_gg[idx]                         # (T,3,3)
+                an_scale = float(AN_gg.abs().max())
+                r_gen = 0.0
+                for i in range(3):
+                    got = (W_sparse * AN_sel[:, :, i]).sum(-1)
+                    want = phi_t[:, i]
+                    scale = max(1.0, float(want.abs().max()), an_scale)
+                    r_gen = max(r_gen, float((got - want).abs().max()) / scale)
+                repro = min(repro, r_gen)
         else:
             # Глобальные a_j^N непредставимы: для H_{k,k} они растут как
             # e^{k|x|} и при рабочем k*h в float64 непредставимы (дефект
@@ -366,6 +388,11 @@ def _run_gate_body(cfg: BasisConfig,
                 c1 = max(c1, float(((w_right - w_left).abs() / sc).max()))
         metrics["c1_jump"] = c1
 
+        # ---- Q7 знаменатель цепочки (резонанс T при gamma*h = pi*m) ------------
+        # At gamma*h = pi*m the chain coefficient is 0/0; the computed spline is then arbitrary but
+        # can pass Q1..Q6 (n=10, gamma*h = pi: max|omega| = 4.13 with all invariants at rounding level).
+        metrics["alpha_den"] = b.alpha_den_rel_min()
+
         # ---- ДИАГНОСТИКА (W-5: не критерий отбраковки) ---------------------
         diag.update(b.diagnostics())
         diag["min_val"] = float(W.min())           # неотрицательность (TP-7)
@@ -390,6 +417,9 @@ def _run_gate_body(cfg: BasisConfig,
         reasons.append(f"Q4 воспроизведение phi: {metrics['repro_err']:.3e} > {th.repro:.0e}")
     if not (metrics["c1_jump"] <= th.c1):
         reasons.append(f"Q6 C^1-склейка: {metrics['c1_jump']:.3e} > {th.c1:.0e}")
+    if not (metrics["alpha_den"] > th.alpha_den):
+        reasons.append(f"Q7 chain denominator d.phi' at rounding level: {metrics['alpha_den']:.1e} "
+                       f"<= {th.alpha_den:.0e} (gamma*h is a multiple of pi)")
 
     return GateReport(len(reasons) == 0, cfg.describe(), cfg.family,
                       metrics, diag, reasons)
@@ -400,7 +430,7 @@ def gate_summary(reports: List[GateReport]) -> str:
 
     Разбивка обязательна: асимметрия отсева между семействами сама по себе
     является источником систематического смещения сравнения
-    ([внутр. документ], D07-5; решение).
+    (docs/implementation-notes.md, D07-5; решение).
     """
     fams = sorted({r.family for r in reports})
     lines = ["GATE SUMMARY (отсев по семействам — контроль смещения, D07-5)"]

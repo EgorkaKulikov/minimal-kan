@@ -4,11 +4,11 @@
 Минимально-сплайновый базис {omega_j} для параметризации edge-functions KAN.
 
 Библиотечный код.
-Реализует [внутр. документ] (шаги 0-2, 4) и подчиняется
-[внутр. документ] (предупреждения W-1..W-5).
+Реализует docs/implementation-notes.md (шаги 0-2, 4) и подчиняется
+docs/implementation-notes.md (предупреждения W-1..W-5).
 
 СТАТУС: реализация НЕ подтверждает собственную корректность
-([внутр. документ], пп. 6, 8). Проверка свойств
+(docs/implementation-notes.md, пп. 6, 8). Проверка свойств
 TP-1..TP-14 — задача независимых валидационных тестов (независимая валидация).
 
 ------------------------------------------------------------------------------
@@ -42,7 +42,7 @@ d_j = phi_j x phi'_j; контроль правильности — TP-6 (сов
 ОРГАНИЗАЦИЯ ВЫЧИСЛЕНИЯ: ПО ИНТЕРВАЛАМ, А НЕ ПО ФУНКЦИЯМ
 ------------------------------------------------------------------------------
 
-Вычисление организовано по сеточному интервалу k (см. [внутр. документ],
+Вычисление организовано по сеточному интервалу k (см. docs/implementation-notes.md,
 шаг 1, псевдокод PRECOMPUTE/EVAL_SPARSE): на интервале [x_k, x_{k+1}) отличны
 от нуля ровно три функции, каждая своим куском:
 
@@ -50,7 +50,7 @@ d_j = phi_j x phi'_j; контроль правильности — TP-6 (сов
     omega_{k-1}  -- (wj_center) при j=k-1   -> нужны d_{k-1}, d_k
     omega_{k-2}  -- (wj_right)  при j=k-2   -> нужен d_{k+1}
 
-Это ПРЯМО закрывает замечание D07-4 ([внутр. документ]):
+Это ПРЯМО закрывает замечание D07-4 (docs/implementation-notes.md):
 при ветвлении «по j» точка t=b попадала бы в центральную ветвь для j=n-1 и
 потребовала бы a_n^N, лежащего вне канонической цепочки J_{-2,n-1}
 (в отчёте 07 — KeyError(8)). При организации «по интервалу» индекс интервала
@@ -100,11 +100,23 @@ __all__ = [
 
 # --------------------------------------------------------------------------
 # Глобальный переключатель дорогих проверок времени исполнения.
-# По умолчанию включён (контракт §3, обязательные assertions).
+# По умолчанию включён (docs/implementation-notes.md, обязательные assertions).
 # Отключается в замерах стоимости (эксперимент E3), чтобы проверки не входили
 # в измеряемое время; отключение НЕ меняет численный результат.
 # --------------------------------------------------------------------------
 _RUNTIME_CHECKS = True
+
+# Fraction of clipped inputs in one call above which a RuntimeWarning is issued (once per basis).
+_CLIP_WARN_FRACTION = 0.01
+# Largest kappa*h accepted for H_{kappa,kappa} in core (gate rejects from ~5; beyond 6 the error grows
+# from 1e-9 to 1e-4 at 10 and nan at 20). minimal_kan.kan2 stays accurate up to kappa*h ~ 100.
+_H_MAX_KAPPA_H = 6.0
+# |omega| above this is treated like nan/inf by the runtime check (a partition of unity of a usable
+# configuration stays O(1); degenerate T at gamma*h = 2*pi*m gives ~1e30 in the stable frame).
+_VALUE_MAX = 1e8
+# Relative size of the chain denominator d.phi' below which the gate rejects a configuration
+# (family T at gamma*h = pi*m to rounding accuracy; see gate.py, criterion Q7).
+ALPHA_DEN_REL_MIN = 1e-12
 
 
 class runtime_checks:
@@ -204,7 +216,7 @@ class TrigonometricGenerating(GeneratingFunction):
     """phi^T_gamma(t) = (1, sin(gamma t), cos(gamma t))^T.  W == -gamma^3 (A2).
 
     Параметр формы s = gamma > 0 (частота). Обозначение gamma, а НЕ omega:
-    символ omega_j занят базисными функциями ([внутр. документ], решение по N-2).
+    символ omega_j занят базисными функциями (docs/implementation-notes.md, решение по N-2).
     """
 
     family = "T"
@@ -289,7 +301,7 @@ class HyperbolicGenerating(GeneratingFunction):
 
 @dataclass(frozen=True)
 class BasisConfig:
-    """Конфигурация минимально-сплайнового базиса ([внутр. документ], «Входы»).
+    """Конфигурация минимально-сплайнового базиса (docs/implementation-notes.md, «Входы»).
 
     Поля и ограничения — предусловия P1..P4 спецификации.
 
@@ -305,7 +317,7 @@ class BasisConfig:
       eval_mode  : 'dense' | 'sparse' | 'auto'  (шаг 2 спецификации).
       trainable_shape : перевести s в обучаемые параметры. В раунде 1 = False
                    (A8); поле присутствует, т.к. архитектура обязана допускать
-                   обучение s (контракт §7).
+                   обучение s (docs/implementation-notes.md).
       strict     : применять предусловие P3 (связь family/shift). Отключение
                    допускается ТОЛЬКО для тестов TP-9a/TP-9b, где сравнение
                    shift=True/False и есть предмет проверки.
@@ -339,8 +351,8 @@ class BasisConfig:
             raise ValueError(f"P1 violated: a < b required, got a={self.a}, b={self.b}")
         if self.dtype is not torch.float64:
             raise ValueError(
-                "P4/W-4 violated: базис обязан вычисляться в float64. "
-                "Все пороги контракта (TP-1..TP-9) в float32 недостижимы."
+                "the basis must be computed in float64 (dtype=torch.float64); "
+                "the accuracy thresholds of the gate are unreachable in float32."
             )
         if self.eval_mode not in ("dense", "sparse", "auto"):
             raise ValueError(f"eval_mode must be 'dense'|'sparse'|'auto', got {self.eval_mode!r}")
@@ -371,16 +383,15 @@ class BasisConfig:
             same = (self.p == self.q)
             if same and not self.shift:
                 raise ValueError(
-                    "P3/W-2 violated: для H_{k,k} обязателен shift=True. "
-                    "Без сдвига конструкция разрушается катастрофическим "
-                    "сокращением (при k>=20 -> nan)."
+                    "P3/W-2 violated: H_{k,k} requires shift=True. "
+                    "Without the shift the construction suffers catastrophic "
+                    "cancellation (nan for k>=20)."
                 )
             if (not same) and self.shift:
                 raise ValueError(
-                    "P3/W-3 violated: для H_{p,q} при p != q сдвиг ЗАПРЕЩЁН. "
-                    "Пространство span{1,sh pt,ch qt} не инвариантно к сдвигу; "
-                    "включённый сдвиг молча даёт ДРУГОЙ базис (режим отказа F3), "
-                    "причём разбиение единицы всё равно проходит."
+                    "P3/W-3 violated: H_{p,q} with p != q must use shift=False. "
+                    "span{1, sinh pt, cosh qt} is not shift-invariant; a shift "
+                    "silently yields a DIFFERENT basis, while the partition of unity still holds."
                 )
 
     def _check_exp_family(self) -> None:
@@ -418,7 +429,7 @@ class BasisConfig:
     def shape_scale(self) -> Optional[float]:
         """Безразмерный параметр формы (gamma*h либо q*h), если он определён.
 
-        [внутр. документ] §2.1: величины базиса зависят от gamma и n
+        docs/implementation-notes.md §2.1: величины базиса зависят от gamma и n
         только через произведение gamma*h (статус — численное наблюдение,
         доказательство — в математической части работы, см. D5 замечание 3 / R-D5).
         """
@@ -433,7 +444,7 @@ class BasisConfig:
         return None
 
     def describe(self) -> str:
-        """Однострочное описание конфигурации (для логов запусков, контракт §4)."""
+        """Однострочное описание конфигурации (для логов запусков, docs/implementation-notes.md)."""
         s = f"{self.family}"
         if self.family == "T":
             s += f"(gamma={self.gamma:g})"
@@ -451,13 +462,26 @@ class BasisConfig:
         return replace(self, **kw)
 
 
-def make_generating(cfg: BasisConfig) -> GeneratingFunction:
+def make_generating(cfg: BasisConfig, stable: bool = True) -> GeneratingFunction:
     """Фабрика порождающей вектор-функции по конфигурации.
 
     Диспетчеризация по `cfg.family` — СТРУКТУРНАЯ (на этапе конструирования),
     а не ветвление по значению параметров формы внутри вычисления
     (требование D-1 контракта §7).
+
+    stable=True (default): T_gamma, and H_{p,p} with a fixed shape, get the well-conditioned local
+    frames of ``minimal_kan.core.generating_local`` when shift=True (same space, hence the same basis;
+    without them the basis error grows like eps/(lambda h)^2 at small lambda h). stable=False returns
+    the classical frames (1, sin, cos) / (1, sinh, cosh) — kept to reproduce results computed with them.
+    A trainable H keeps the classical frame with its two parameters p, q (API of ``shape_params``);
+    a bounded trainable kappa in the stable frame is ``shape_estimation.ReparamHyperbolicGenerating``.
     """
+    if stable and cfg.shift and (cfg.family == "T" or (
+            cfg.family == "H" and cfg.p == cfg.q and not cfg.trainable_shape)):
+        from minimal_kan.core.generating_local import LocalHypGenerating, LocalTrigGenerating
+        if cfg.family == "T":
+            return LocalTrigGenerating(cfg.gamma, dtype=cfg.dtype, trainable=cfg.trainable_shape)
+        return LocalHypGenerating(cfg.p, dtype=cfg.dtype, trainable=cfg.trainable_shape)
     if cfg.family == "B":
         return PolynomialGenerating()
     if cfg.family == "T":
@@ -484,7 +508,15 @@ def make_generating(cfg: BasisConfig) -> GeneratingFunction:
 class MinimalSplineBasis(nn.Module):
     """Вычисление omega_j(t) и omega_j'(t) для минимально-сплайнового базиса.
 
-    Реализует шаги 1, 2, 4 [внутр. документ]. Единственное различие между
+    Relation to ``minimal_kan.kan2.MinimalSplineBasis`` (same space, see docs/api.md):
+    core takes a ``BasisConfig`` on a UNIFORM grid (families B/T/H/EP/ET, gate, shape estimation)
+    and returns ``basis(t)`` -> (..., n+2) or ``basis_sparse(t)`` -> (vals, idx);
+    kan2 takes arbitrary nodes and an arbitrary generating function and returns ``eval(t)`` ->
+    (..., n+2) or ``eval_sparse(t)`` -> (k, vals). On a common uniform grid both give the same
+    values (tests/test_core_kan2_agreement.py). Use core for the ML-paper models; use kan2 for
+    non-uniform grids, large shape parameters (H up to kappa*h ~ 100) or custom spaces.
+
+    Реализует шаги 1, 2, 4 docs/implementation-notes.md. Единственное различие между
     вариантами G (`family`) — порождающая вектор-функция; вся остальная
     арифметика идентична. Это структурная гарантия однофакторности
     сравнения (A7, D10).
@@ -510,17 +542,25 @@ class MinimalSplineBasis(nn.Module):
             # Дублирующая защита от F3 на случай strict=False.
             import warnings
             warnings.warn(
-                "W-3: shift=True для порождающего пространства, НЕ инвариантного "
-                "к сдвигу. Базис будет ДРУГИМ (режим отказа F3). Допустимо "
-                "только в тесте TP-9b.", RuntimeWarning, stacklevel=2)
+                "W-3: shift=True for a generating space that is NOT shift-invariant. "
+                "The basis will be a DIFFERENT one; intended for tests only.", RuntimeWarning, stacklevel=2)
 
         # Узлы x_j, j = -2..n+2 (D1). Индекс массива idx = j + 2, длина n+5.
         j = torch.arange(-2, cfg.n + 3, dtype=cfg.dtype)
         self.register_buffer("x", cfg.a + j * cfg.h)
 
-        # Счётчики клиппинга (A6, TP-12).
-        self.register_buffer("_clip_count", torch.zeros((), dtype=torch.float64))
-        self.register_buffer("_total_count", torch.zeros((), dtype=torch.float64))
+        # Счётчики клиппинга (A6, TP-12): plain Python floats, NOT buffers, so that the forward pass
+        # does not mutate module state seen by autograd / torch.func / state_dict.
+        self._clip_count = 0.0
+        self._total_count = 0.0
+        self._clip_warned = False
+
+        if (cfg.family == "H" and cfg.p == cfg.q and cfg.shift
+                and cfg.q * cfg.h > _H_MAX_KAPPA_H):
+            raise ValueError(
+                f"H_{{kappa,kappa}} with kappa*h = {cfg.q * cfg.h:.3g} > {_H_MAX_KAPPA_H:g} is not supported "
+                "by minimal_kan.core: the basis loses accuracy (error ~1e-9 at kappa*h = 6, ~1e-4 at 10). "
+                "Refine the grid or use minimal_kan.kan2 (accurate up to kappa*h ~ 100).")
 
         # Кэш (шаг 1). При обучаемых s пересобирается внутри графа (D-3).
         self.recompute_cache = bool(cfg.trainable_shape)
@@ -530,11 +570,12 @@ class MinimalSplineBasis(nn.Module):
                 self.register_buffer(f"_c_{k}", v)
         self._cache_keys = tuple(cache.keys())
 
+
     # ------------------------------------------------------------------
     # Шаг 1. Предвычисление кэша
     # ------------------------------------------------------------------
     def _build_cache(self) -> Dict[str, Tensor]:
-        """Предвычисление величин, НЕ зависящих от t ([внутр. документ], шаг 1).
+        """Предвычисление величин, НЕ зависящих от t (docs/implementation-notes.md, шаг 1).
 
         Всё вычисляется векторизованно по интервалам k = 0..n-1. Для интервала k
         локальное начало координат c_k = x_k (при shift=True), иначе c_k = 0.
@@ -602,6 +643,23 @@ class MinimalSplineBasis(nn.Module):
             "chain_min": chain_min.reshape(()),
         }
 
+    def alpha_den_rel_min(self) -> float:
+        """min over the chain of |d_{m+2}.phi'_{m+1}| / (|d_{m+2}| |phi'_{m+1}|) (local coordinates).
+
+        For family T it behaves like |sin(gamma*h)|: at gamma*h = pi*m the chain coefficient
+        alpha = (d.phi)/(d.phi') is 0/0 and the computed basis is arbitrary (still a partition of unity).
+        """
+        cfg, x = self.cfg, self.x
+        with torch.no_grad():
+            k = torch.arange(cfg.n, device=x.device)
+            c = x[k + 2] if cfg.shift else torch.zeros(cfg.n, dtype=cfg.dtype, device=x.device)
+            u = x[(k[:, None] + torch.arange(-1, 3, device=x.device)[None, :]) + 2] - c[:, None]
+            P, Q = self.gen.phi(u, 0), self.gen.phi(u, 1)
+            D = torch.cross(P, Q, dim=-1)[:, 1:4]
+            Qm = Q[:, 0:3]
+            den = (D * Qm).sum(-1).abs() / (D.norm(dim=-1) * Qm.norm(dim=-1)).clamp_min(1e-300)
+            return float(den.min())
+
     def _cache(self) -> Dict[str, Tensor]:
         """Актуальный кэш: буферы либо пересборка в графе (D-3)."""
         if self.recompute_cache:
@@ -647,10 +705,18 @@ class MinimalSplineBasis(nn.Module):
         """
         cfg = self.cfg
         with torch.no_grad():
-            outside = ((t < cfg.a) | (t > cfg.b)).sum().to(torch.float64)
-            self._clip_count += outside
-            self._total_count += torch.tensor(float(t.numel()), dtype=torch.float64,
-                                              device=self._total_count.device)
+            outside = float(((t < cfg.a) | (t > cfg.b)).sum())
+        self._clip_count += outside
+        self._total_count += float(t.numel())
+        if (not self._clip_warned and t.numel() > 0
+                and outside > _CLIP_WARN_FRACTION * t.numel()):
+            self._clip_warned = True
+            import warnings
+            warnings.warn(
+                f"{100.0 * outside / t.numel():.1f}% of the inputs lie outside [{cfg.a:g}, {cfg.b:g}] and "
+                "are clipped to the boundary (zero gradient there). Normalize the inputs; "
+                "clip_fraction() reports the running fraction. Warned once per basis "
+                "(reset_clip_stats() re-arms it).", RuntimeWarning, stacklevel=3)
         return t.clamp(min=cfg.a, max=cfg.b)
 
     def clip_fraction(self) -> float:
@@ -664,8 +730,9 @@ class MinimalSplineBasis(nn.Module):
 
     def reset_clip_stats(self) -> None:
         """Обнулить счётчики клиппинга (перед новым запуском)."""
-        self._clip_count.zero_()
-        self._total_count.zero_()
+        self._clip_count = 0.0
+        self._total_count = 0.0
+        self._clip_warned = False
 
     # ------------------------------------------------------------------
     # Шаг 2. Прямой проход
@@ -674,7 +741,7 @@ class MinimalSplineBasis(nn.Module):
                    force_k: Optional[Tensor] = None) -> Tuple[Tensor, Tensor]:
         """Ядро вычисления: три ненулевых значения и их индексы.
 
-        Реализует EVAL_SPARSE ([внутр. документ] §3.2).
+        Реализует EVAL_SPARSE (docs/implementation-notes.md §3.2).
 
         Вход : t     -- тензор (...) ЛЮБОЙ формы; deriv in {0,1}.
                force_k -- принудительный индекс интервала (той же формы, что t).
@@ -717,11 +784,14 @@ class MinimalSplineBasis(nn.Module):
         idx = torch.stack([k, k + 1, k + 2], dim=-1)                 # (...,3)
 
         if _RUNTIME_CHECKS:
-            if not torch.isfinite(vals).all():
+            # The classical frame gives nan at gamma*h = 2*pi*m; the well-conditioned default frame
+            # gives finite values ~1e30 there instead. Both are the same failure mode F1/F2.
+            if not torch.isfinite(vals).all() or (vals.numel() > 0
+                                                     and float(vals.detach().abs().max()) > _VALUE_MAX):
                 raise FloatingPointError(
-                    "Режим отказа F1/F2: базис дал nan/inf. Конфигурация "
-                    f"{cfg.describe()} обязана была быть отвергнута gate'ом "
-                    "(шаг 0 algorithm-spec.md).")
+                    "the basis produced nan/inf or values beyond the admissible bound. Configuration "
+                    f"{cfg.describe()} should have been rejected by the gate "
+                    "(minimal_kan.core.gate.run_gate; see docs/library.md).")
         return vals, idx
 
     def basis_sparse(self, t: Tensor, deriv: int = 0,
@@ -753,7 +823,7 @@ class MinimalSplineBasis(nn.Module):
         out = out.scatter(-1, idx, vals)
         if _RUNTIME_CHECKS:
             assert out.shape == (*t.shape, self.cfg.n_basis), \
-                f"нарушена форма выхода: {tuple(out.shape)}"
+                f"unexpected output shape: {tuple(out.shape)}"
         return out
 
     # `mode` влияет только на путь СВЁРТКИ с коэффициентами (см. kan_layer.py):

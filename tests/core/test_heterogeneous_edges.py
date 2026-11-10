@@ -129,10 +129,10 @@ def test_TPH2b_incompatible_sets_rejected():
     """Несовместимые наборы отвергаются, а не молча дают другой бюджет."""
     with pytest.raises(ValueError, match="n_basis"):
         MinimalSplineKANLayer(2, 1, [_cfg("B", 10), _cfg("B", 12)])
-    with pytest.raises(ValueError, match="отрезок"):
+    with pytest.raises(ValueError, match="interval"):
         MinimalSplineKANLayer(2, 1, [_cfg("B", 10),
                                      BasisConfig(family="B", n=10, a=0.0, b=1.0, dtype=DT)])
-    with pytest.raises(ValueError, match="конфигураций"):
+    with pytest.raises(ValueError, match="configurations"):
         MinimalSplineKANLayer(3, 1, [_cfg("B", 10), _cfg("B", 10)])
 
 

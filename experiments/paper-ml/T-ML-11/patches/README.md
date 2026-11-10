@@ -30,3 +30,11 @@ git -C third_party/TimeKAN apply ../../experiments/paper-ml/T-ML-11/patches/time
 | `timekan-seed-droplast.patch` | the same seed rule for TimeKAN; the last incomplete test batch is kept (otherwise TimeKAN is scored on fewer test windows than the other models) |
 
 Datasets (ETTh1, ETTm1) are not part of this repository; place them under `third_party/Time-Series-Library/dataset/ETT-small/`.
+
+**Effect of `timekan-seed-droplast.patch` on the TimeKAN score.** The patch is not neutral: it changes the
+evaluation (`drop_last=True -> False` for the test loader, so the last incomplete batch of test windows is
+scored, plus a different seed rule). With the patch, TimeKAN on ETTh1 at horizon 96 gives MSE 0.373
+(median over seeds 1–10, IQR [0.372, 0.374]; `tables/tab_tml11_supp.tex`), against 0.367 reported by the
+TimeKAN authors. A run of the unpatched TimeKAN under the same seeds was not made, so the part of the
+difference due to the test windows and the part due to the seeds are not separated. Compare TimeKAN in
+T-ML-11 with this in mind.

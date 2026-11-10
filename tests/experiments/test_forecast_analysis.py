@@ -8,6 +8,8 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T11 = os.path.join(os.path.dirname(os.path.dirname(HERE)), "experiments", "paper-ml", "T-ML-11")
+# frozen copies of the protocol texts (see tests/data/README.md)
+PROTOCOLS = os.path.join(os.path.dirname(HERE), "data", "protocols")
 sys.path.insert(0, T11)
 import analyse_tml11 as A  # noqa: E402
 import full_tml11 as F  # noqa: E402
@@ -180,10 +182,7 @@ def test_cli_tables_and_caption(tmp_path):
 
 
 def test_caption_p8d_verbatim_against_protocol():
-    proto = os.path.join(os.path.expanduser("~"), "Documents", "CourseWorks", "Scientific Agents", "papers",
-                         "grant-kan", "paper-ml", "protocols", "T-ML-11-p8.md")
-    if not os.path.exists(proto):
-        pytest.skip("protocol repository not available")
+    proto = os.path.join(PROTOCOLS, "T-ML-11-p8.md")
     txt = " ".join(open(proto, encoding="utf-8").read().split())
     for s in (A.CAPTION_P8D, A.SUPP_RERUN_TEXT):
         assert " ".join(s.replace("--", "–").split()) in txt
@@ -268,10 +267,7 @@ def test_secondary_caveats_p9_and_supp_ratio():
 
 
 def test_p9_texts_verbatim_against_protocol():
-    proto = os.path.join(os.path.expanduser("~"), "Documents", "CourseWorks", "Scientific Agents", "papers",
-                         "grant-kan", "paper-ml", "protocols", "T-ML-11-p9.md")
-    if not os.path.exists(proto):
-        pytest.skip("protocol repository not available")
+    proto = os.path.join(PROTOCOLS, "T-ML-11-p9.md")
     txt = " ".join(open(proto, encoding="utf-8").read().split())
     for s in (A.WORDING[("eqne", "loss")], A.SUPP_SCHEDULE_P9):
         assert " ".join(s.split()) in txt
