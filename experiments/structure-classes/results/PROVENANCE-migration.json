@@ -1,0 +1,32 @@
+{
+ "experiment": "structure-classes",
+ "alias": "E16",
+ "date": "2026-11-11",
+ "code_commit_suite": "466e681",
+ "criterion1": {
+  "stored": ["experiments/paper-ml/E16/raw/E16-structure.json", "experiments/paper-ml/E16/raw/E16-l2-seeds.json"],
+  "structure_compare_rtol0": 0,
+  "l2_seeds_compare_rtol0": 0,
+  "tables_byte_identical_after_line1": ["table-e16-structure.tex", "table-e16-mixed.tex", "table-e16-l2.tex"]
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 mkbench resample E16 --cells 1000 --steps 3 --sample-seed 2026 --atol 1e-12",
+  "records_compared": 312,
+  "unmatched": 0,
+  "ceiling_max_rel_above_1e-12": 3.79e-13,
+  "ceiling_below_1e-12": ["B|e:add2d_poly", "cubic|e:add2d_poly"],
+  "train_L1_max_rel": 5.41e-11,
+  "train_L2_beyond_rel_1e-5": {"count": 14, "of": 90, "max_rel": 2.0e-2},
+  "seeds10_L2_beyond_rel_1e-5": {"count": 56, "of": 300, "max_rel": 3.04e-2},
+  "verdicts_unchanged": "5/5 indistinguishable",
+  "tables_from_fresh": {"table-e16-mixed.tex": "identical",
+                        "table-e16-structure.tex": ["add2d_poly B ceiling 1.25e-15 -> 1.28e-15 (machine level)",
+                                                    "sep2d_exp L=2 B 1.43e-3 -> 1.44e-3", "sep2d_exp L=2 T4* 2.04e-3 -> 2.05e-3"],
+                        "table-e16-l2.tex": ["sep2d_exp B median 1.43e-3 -> 1.44e-3", "sep2d_exp T4* median 2.04e-3 -> 2.05e-3",
+                                             "comp2d_exp H3* min 6.1e-4 -> 6.2e-4"]},
+  "cause": "trajectory sensitivity of two-layer Adam runs (rule 3g): former plain code reproduces stored exactly; 2^-50 weight perturbation in former code moves values comparably (2.7e-3, 6.0e-4, 1.2e-2); B old/new gap grows 2.4e-15 (ep 100) -> 2.9e-3 (ep 1200)",
+  "status": "author decision needed (printed table entries change in the third digit)"
+ },
+ "criterion3": {"rank_deficient_cells": 42, "cond2_range": [9.28e14, 4.05e15],
+                "reason": "constant repeated in every block of the L=1 design (d=2 targets); mixed1d full rank"}
+}
