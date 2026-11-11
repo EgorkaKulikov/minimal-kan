@@ -1,0 +1,46 @@
+# Direct least squares versus gradient training for one layer (L = 1): the output of a one-layer network
+# d -> 1 is linear in all its coefficients, so they are found by one linear least-squares problem; measured:
+# error and time of the direct solve against Adam and LBFGS training of the same layer (same data, same
+# number d(n + 2) of coefficients), plus the linearity check at L = 1 / L = 2 and the base term in the solve.
+# Former experiment E13 (experiments/paper-ml/E13/scripts/run_e13_direct.py -- run 'main' -- and
+# run_e13_matched.py -- run 'matched', the truly matched edge T_8 added after the main run). The stored
+# records are read in place from the former raw files (task_params.legacy_raw) until the raw data move.
+name: direct-vs-gradient
+aliases: [E13]
+description: one layer 2 -> 1 on [-1, 1]^2; direct least squares (gelsd) vs Adam / LBFGS of the same layer; test
+  RMSE and time (1000 training points, 2000 test points)
+task: direct-vs-grad
+task_params:
+  data: {seed: 20240101, n_train: 1000, n_test: 2000}
+  edges:                                   # name: [family, shape]
+    T4: [T, 4.0]
+    T8: [T, 8.0]
+    H3: [H, 3.0]                           # H_{3,3} = span{1, sinh 3u, cosh 3u}
+    B: [B, null]
+  main:                                    # former run_e13_direct.py, part 1 (order of the former combos)
+    combos: [[harm, T4, matched], [harm, H3, mismatched], [harm, B, baseline], [runge, T4, outside-T],
+             [runge, B, outside-B]]
+    ns: [10, 20, 40]
+    adam: [1000, 3000, 10000, 30000, 60000]
+    lbfgs: [100, 300, 1000]
+  matched: {target: harm, edge: T8, ns: [10, 20, 40], adam: [1000, 10000, 60000], lbfgs: [100, 1000]}
+  lr: {adam: 1.0e-2, lbfgs: 1.0}
+  lbfgs: {max_iter: 20, history_size: 50}
+  train_seed: 1                            # generator of the initial coefficients c ~ N(0, 0.1^2)
+  repeats: 5                               # timing repeats of the direct solve
+  linearity: {target: harm, edge: T4, n: 20, seed: 7, widths: {1: [2, 1], 2: [2, 3, 1]}, Ls: [1, 2],
+              stream_seed: 20240101, n_points: 64}
+  residual: {target: harm, edge: T4, ns: [10, 20, 40]}
+  legacy_raw:
+    direct: ../paper-ml/E13/raw/E13-direct.json
+    matched: ../paper-ml/E13/raw/E13-matched.json
+methods:
+  - {name: e13-direct, label: direct}
+  - {name: e13-grad, label: grad}
+  - {name: e13-linearity, label: linearity}
+  - {name: e13-residual, label: residual}
+targets: ["e13:harm", "e13:runge"]
+seeds:
+  data: [20240101]
+  init: [0]                                # one dummy seed per cell (training seed in task_params)
+metrics: [rmse_test]

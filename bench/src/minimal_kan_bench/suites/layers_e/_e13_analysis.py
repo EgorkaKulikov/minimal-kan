@@ -91,7 +91,7 @@ def _speed_and_verdicts(res: Dict[str, Any], thrs: List[float], spec: Dict[str, 
     t5 = f"thr={float(spec.get('table_threshold', 0.05)):g}"
     ha = bool(true) and all(x["vs_largest_adam"] is not None and x["vs_largest_adam"] >= 10.0
                             and x["rmse_direct"] <= x["best_grad_rmse"] for x in true)
-    best_gap = max((x["best_grad_rmse"] / x["rmse_direct"] - 1.0) for x in others) if others else None
+    best_gap = max(abs(x["best_grad_rmse"] / x["rmse_direct"] - 1.0) for x in others) if others else None
     hb = bool(others) and all(x[t5] is not None and x[t5] > 1.0 for x in others)
     hc = ch.get("L1_scale_dev", 1.0) < 1e-10 and ch.get("L2_scale_dev", 0.0) >= 1e-10
     res_n = [v for k, v in ch.items() if k.startswith("resid_n")]
@@ -100,7 +100,7 @@ def _speed_and_verdicts(res: Dict[str, Any], thrs: List[float], spec: Dict[str, 
         "H_A_true_matched_no_training_run_reaches_direct": all(x[t5] is None for x in true),
         "H_A_speedup_vs_largest_adam_min": min((x["vs_largest_adam"] for x in true), default=None),
         "H_A_supported": ha,
-        "H_B_best_grad_over_direct_max_rel": best_gap,
+        "H_B_best_grad_vs_direct_max_abs_rel": best_gap,
         "H_B_supported": hb,
         "H_C_L1_linear": ch.get("L1_scale_dev", 1.0) < 1e-10,
         "H_C_L2_linear": ch.get("L2_scale_dev", 0.0) < 1e-10,

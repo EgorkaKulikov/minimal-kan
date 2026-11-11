@@ -1,0 +1,17 @@
+# Built-in analysis of the direct-vs-gradient study (minimal_kan_bench.suites.layers_e._e13_analysis): the
+# former raw structures, the speed-up of the direct solve (cheapest training run within (1 + thr) x the direct
+# RMSE; the truly matched rows take the largest Adam budget, no run gets there), the criteria of the plan
+# (H-A ... H-D) and the table tab:e13-direct.
+kind: direct-vs-grad
+main_order: [matched, mismatched, baseline, outside-T, outside-B]
+residual_label: matched
+thresholds: [0.01, 0.05, 0.10]
+table_threshold: 0.05
+table_adam: 60000
+table_lbfgs: 1000
+table_rows:
+  - [matched-true, "согласованная", "$\\mathcal T_8$"]
+  - [matched, "расстроенная ", "$\\mathcal T_4$"]
+  - [mismatched, "несогласованная", "$\\mathcal H_{3,3}$"]
+  - [baseline, "полиномиальная", "$\\mathcal B$ "]
+  - [outside-T, "внешняя цель ", "$\\mathcal T_4$"]
