@@ -106,3 +106,6 @@ class Ec2Task(Task):
                             "step": 0, "method": c.method, "method_name": c.method, "target": c.target,
                             "status": "ok", "node": node, "metrics": m, "timing": {}})
         return out
+
+
+from . import ec1  # noqa: E402,F401  EC1 (experiments/coefficients-to-tolerance): task kan2-ec1, analysis ec1-param-count
