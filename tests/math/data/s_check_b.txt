@@ -1,0 +1,45 @@
+== R1 S1-a EP/TE: 150 grids n=6, steps 1e-3..maxstep, dps=450 (global coords); bad=sign/zero of Delta,G; id=link-GG/DDD
+EP {'p': 1, 'q': 2.5} maxstep=30.2 bad=0 id=0.0e+00
+EP {'p': 0.2, 'q': 7} maxstep=10.0 bad=0 id=0.0e+00
+TE {'lam': 1} maxstep=30.2 bad=0 id=0.0e+00
+TE {'lam': 20} maxstep=3.2 bad=0 id=0.0e+00
+== R2 ET: uniform beta*h=1.5pi (beta=1): min|link|, any zero
+alpha=0 min|link|=4.000e+00 G-signs {-1}
+alpha=0.5 min|link|=5.027e-10 G-signs {-1}
+ET alpha=0 beta*maxh<pi, ratio<=1e3: bad=0 id=2.5e-55
+ET alpha=0.5 beta*maxh<pi, ratio<=1e3: bad=0 id=5.9e-55
+ET alpha=2 beta*maxh<pi, ratio<=1e3: bad=0 id=2.1e-55
+== R3 S2-a: sigma_min/sigma_max of [1,rho_th,sigma_th,f] on 12 pts of [0.3,0.6]
+EP*            2.06e-62
+EP swap        2.28e-62
+EP p=1.1       4.21e-06
+EP c1=0,p=1.7  2.13e-62
+TE*            2.57e-62
+TE lam=3.3     1.77e-05
+TE c2=0,lam=7  3.30e-62
+ET*            4.77e-62
+ET be=-6       4.77e-62
+ET be=6.3      5.42e-04
+ET al=.6       2.11e-04
+== R4 S2-b: c_j=alpha.a_j; max|sum c w - alpha.phi| on 40 pts; alpha from c; cond(A)
+EP repr=2.2e-61 alpha_err=7.3e-62 cond=2.2e+01
+TE repr=3.1e-60 alpha_err=1.7e-61 cond=8.9e+00
+ET repr=2.3e-61 alpha_err=3.3e-62 cond=6.0e+00
+== R5 S3-c(i): -eps^2u"+u=1, u(0)=u(1)=0, H(1/eps) in t-1/2, uniform n=8
+eps=0.1 full   rank=10/10 resid=3.6e-15 err=1.0e-15
+eps=0.1 3 rows rank=5/10 resid=9.7e-16 err=1.1e+00
+eps=0.02 full   rank=10/10 resid=1.8e-15 err=1.1e-15
+eps=0.02 3 rows rank=5/10 resid=1.0e-15 err=1.0e+00
+== R6 S4-a: TE lam*=5, f=0.5+t-exp(-5t); dist on 401 pts (discrete L2, rel)
+n= 4 delta=1e-02 dist=2.777e-05 dist/|d|=2.7768e-03 pred=2.7777e-03 upper=2.3395e-01
+n= 4 delta=1e-03 dist=2.778e-06 dist/|d|=2.7776e-03 pred=2.7777e-03 upper=2.3395e-01
+n= 4 delta=1e-04 dist=2.778e-07 dist/|d|=2.7776e-03 pred=2.7777e-03 upper=2.3395e-01
+n= 8 delta=1e-02 dist=3.870e-06 dist/|d|=3.8696e-04 pred=3.8700e-04 upper=2.3395e-01
+n= 8 delta=1e-03 dist=3.870e-07 dist/|d|=3.8699e-04 pred=3.8700e-04 upper=2.3395e-01
+n= 8 delta=1e-04 dist=3.870e-08 dist/|d|=3.8699e-04 pred=3.8700e-04 upper=2.3395e-01
+n=16 delta=1e-02 dist=5.284e-07 dist/|d|=5.2845e-05 pred=5.2846e-05 upper=2.3395e-01
+n=16 delta=1e-03 dist=5.285e-08 dist/|d|=5.2846e-05 pred=5.2846e-05 upper=2.3395e-01
+n=16 delta=1e-04 dist=5.285e-09 dist/|d|=5.2846e-05 pred=5.2846e-05 upper=2.3395e-01
+== R7 S6-a: R=1, f=EP(1,3) combo on [0,1], g=ET(.5,2) combo on [0,1]; second layer B on image
+cover segment=[-0.38,1.47] image=[-0.28,1.37] max|net-fg|=1.9e-40
+clip  segment=[-0.14,0.68] image=[-0.28,1.37] max|net-fg|=3.5e-01
