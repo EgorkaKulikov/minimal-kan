@@ -110,7 +110,7 @@ class ShapeToleranceTask(Task):
         data = dataset(target, int(self.config.seeds.data[0]), int(tp["n_train"]), int(tp["n_test"]))
         errs = [train_final(make_model(fam, value, n), data, int(s), int(b.steps), float(b.lr))
                 for s in tp["seeds"]]
-        return median3(errs)
+        return median3(errs), errs
 
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
         t0 = time.perf_counter()
@@ -129,7 +129,10 @@ class ShapeToleranceTask(Task):
             metrics: Dict[str, Any] = {"e0": m0}
             want_e1 = part in ("scan", "bound", "l8", "tol") or (part == "reg" and fac["x"] in (None, 1.0))
             if want_e1:
-                metrics["e1"] = self._e1(fam, value, n, tgt) if ok else nan
+                if ok:
+                    metrics["e1"], metrics["e1_seeds"] = self._e1(fam, value, n, tgt)
+                else:
+                    metrics["e1"] = nan
             if part in ("scan", "bound"):
                 metrics["gate"] = ok
         return {"node": {"reasons": reasons}, "metrics": metrics,
@@ -145,7 +148,7 @@ class ShapeToleranceTask(Task):
             errs.append(train_final(m, data, None, int(b.steps), float(b.lr)))
             resids.append(r if r is not None else float("nan"))
         return {"err": median3(errs), "gate": True, "resid": median3(resids),
-                "spread": max(errs) / max(min(errs), EPS_FLOOR)}
+                "spread": max(errs) / max(min(errs), EPS_FLOOR), "errs": errs}
 
     def _spec(self, cell: Cell):
         return next(m for m in self.config.methods if m.key == cell.method)
