@@ -63,3 +63,18 @@ amplified by the late Adam trajectory. The pilot has no verdict in the plan and 
 
 ## Not changed
 `../paper-ml/E12/` (scripts, raw, tables), `tools/reproduce_paper.py` are untouched; removed in phase 5.
+
+## Decision (2026-11-11)
+
+1. LSQ part, n = 320 (uni-H/best_uniform rel 1.07e-6, uni-T 1.82e-6, repro_H 1.44e-12 -> 1.1e-16): accepted under the
+   stable-frames rule. The old script with `stable=False` reproduces the stored values in every printed digit, with
+   stable frames it gives the fresh ones; all verdicts (H-A (1)/(2)/(3), controls, H-C choice, best uniform H_1.75)
+   are unchanged. The published tables remain reproducible bitwise from the stored raw.
+   Text consequence (for the author): the growth of the "coordinate-wise" error with n in revision block B-1 is an
+   artifact of the old unstable frames — with stable frames it stays 1.8e-15...4.2e-15 up to n = 320, and the gap in
+   tab:e12-scan at n = 320 becomes 6.5 orders instead of 4.0. The manuscript statement and table should be revisited.
+2. Pilot H-B (training, no verdict, not in any table): accepted as descriptive under the trajectory-sensitivity rule.
+   T edges differ by the stable-frames switch (old script with stable frames gives the fresh 2.0352327e-3); B edges
+   agree to 3e-16 up to epoch 1000 and drift to 4.3e-7 by epoch 2000 (summation order amplified by late Adam).
+   Text consequence: the L = 3 ratio uni-T/uni-B (1.021 stored, 0.973 fresh) is within this sensitivity; no claim that
+   T is better or worse than B at L = 3 may rest on the pilot.
