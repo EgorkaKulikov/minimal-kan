@@ -1,0 +1,37 @@
+# Estimation of the shape parameter gamma / kappa of a minimal-spline edge from data (answer to the reviewer:
+# "how does the user know gamma or kappa -- inductive bias or oracle experiment?"): two-stage estimate (scan of
+# gamma h, coefficients by least squares, choice by VALIDATION error), joint gradient training of a bounded
+# trainable shape parameter, practicality (gain over B at the ESTIMATED parameter), failure modes (targets without
+# a true shape), plus the fixups A, C, E of run_e810_fixups.py (true median, evaluation grid, gradient decay of
+# the reparametrisation) and the stored rows of part B (E10 H1 multi-seed; generator script missing).
+# Former experiment E8 (experiments/paper-ml/E8/scripts/run_e8_shape.py, run_e810_fixups.py; raw rerun2,
+# commit 52f7a0e).  The stored cells are read in place from the former raw files (task_params.legacy_raw).
+name: shape-estimation
+aliases: [E8]
+description: one edge on [-1, 1], families T (LocalTrig) / H (LocalHyp, p = q), dimensionless shape in
+  ShapeRange (1e-2, 3.0); Q1 = least squares on 600 fit points, choice on 600 validation points, error on 20011;
+  Q2 = KAN [1, 1] with trainable bounded shape, Adam 3000 epochs, minimum of the test RMSE at the log points
+task: shape-estimation
+task_params:
+  seeds: [11, 12, 13]                      # former SEEDS[:3]
+  ns: [10, 20]
+  starts: [0.3, 0.8, 1.5, 2.5]             # Q2 start values of gamma h / kappa h
+  grad_n: 20
+  eval_grid: [2001, 5001, 20011, 100003]   # part C
+  decay_thetas: [0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0]   # part E
+  e10_epochs: [500, 1000, 2000, 4000]      # part B (stored rows only)
+  layer_ks: []                             # part D, empty in the stored run (GRANT_Y1_ONLY)
+  legacy_raw:
+    shape: ../paper-ml/E8/raw/E8-shape.json
+    fixups: ../paper-ml/E8/raw/E810-fixups.json
+methods:
+  - {name: e8-shape, label: B, params: {family: B}}
+  - {name: e8-shape, label: T, params: {family: T}}
+  - {name: e8-shape, label: H, params: {family: H}}
+targets: ["e8:sin(4)"]                     # the design lists its own targets per part (task cells)
+seeds:
+  data: [20240101]                         # former TrainConfig.data_seed of Q2 (train then test draw)
+  init: [0]                                # one job per cell; the init / split seeds are factors of the cells
+# LEGACY: Q2 reports the minimum of the TEST RMSE over the log points (selection on test), as published.
+budget: {steps: 3000, lr: 1.0e-2}
+metrics: [e8-q1, e8-q2, e8-prac, e8-fail, e8-aux]

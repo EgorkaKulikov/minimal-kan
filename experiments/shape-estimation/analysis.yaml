@@ -1,0 +1,5 @@
+# Built-in analysis of E8 (minimal_kan_bench.suites.training_e.e8_analysis): the former raw files E8-shape.json
+# (grad_path, q1_two_stage, q2_joint, practicality, cost, failure_modes) and E810-fixups.json (A_e8_aggregates,
+# B_H1_multiseed, C_eval_grid, C_ratio_stability, D_layer_scan, E_grad_decay) rebuilt from the cells, the numbers
+# quoted in the manuscript (statements) and the tables tab:e8-estimate, tab:e8-practicality, tab:e8-failure.
+kind: shape-estimation
