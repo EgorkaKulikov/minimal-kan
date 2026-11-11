@@ -1,0 +1,88 @@
+{
+ "migration": "T-ML-3 -> trained-edge-structure",
+ "date": "2026-11-11",
+ "code_commits": [
+  "d176830",
+  "5911130"
+ ],
+ "criterion_1": {
+  "stored_analysis": "experiments/paper-ml/T-ML-3/raw/ladder-analysis.json",
+  "records": 293,
+  "diffs_rtol0": 0,
+  "admitted": {
+   "L1": "0/3",
+   "L2": "0/3",
+   "L3-equiv": "0/3"
+  }
+ },
+ "criterion_2": {
+  "command": "mkbench resample trained-edge-structure --cells 10 --sample-seed 1 --rtol 1e-5",
+  "jobs_compared": 10,
+  "n_diffs_beyond_1e-5": 168,
+  "max_rel": 0.4168334670672881,
+  "summary": {
+   "jobs": 10,
+   "max_rel_diff_reported_metrics": 0.15985912889500825,
+   "same_flags": 10
+  },
+  "sample": [
+   [
+    "B|sep2d_harm3|job=L1-variant-a:sep2d_harm3|2-5-1|B|1|L1",
+    1,
+    0
+   ],
+   [
+    "EP|sep2d_et|job=L1-scaled:sep2d_et|2-5-1|EP|1|L1",
+    1,
+    0
+   ],
+   [
+    "EP|sep2d_et|job=floor:floor|sep2d_et|EP",
+    0,
+    0
+   ],
+   [
+    "ET|sep2d_et|job=L3-equiv:sep2d_et|2-5-1|ET|1|L2",
+    1,
+    0
+   ],
+   [
+    "H|comp2d_harm|job=L1-scaled:comp2d_harm|2-5-1|H|2|L1",
+    2,
+    0
+   ],
+   [
+    "T|sep2d_harm3|job=L1-scaled:sep2d_harm3|2-5-1|T|1|L1",
+    1,
+    0
+   ],
+   [
+    "cheb|sep2d_et|job=L2-scaled:sep2d_et|2-5-1|cheb|1|L2",
+    1,
+    0
+   ],
+   [
+    "cheb|sep2d_harm3|job=L1-variant-a:sep2d_harm3|2-5-1|cheb|1|L1",
+    1,
+    0
+   ],
+   [
+    "cubicB|comp2d_harm|job=L1-scaled:comp2d_harm|2-2-1|cubicB|2|L1",
+    2,
+    0
+   ],
+   [
+    "cubicB|sep2d_harm3|job=r3-pilot:sep2d_harm3|2-2-1|cubicB|1",
+    1,
+    0
+   ]
+  ],
+  "verdicts_equal": true,
+  "sensitivity_check": "MIGRATION.md, section 'Sensitivity check' (former code bitwise; 2^-50 init perturbation 1.6e-5..0.44)"
+ },
+ "deterministic": {
+  "E_floor_rows": 21,
+  "max_rel_above_1e-12": 5.5e-14,
+  "init_point_jobs": 128
+ }
+}
