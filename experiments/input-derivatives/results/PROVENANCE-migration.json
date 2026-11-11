@@ -1,0 +1,269 @@
+{
+ "migration": "T-ML-6 -> input-derivatives",
+ "date": "2026-11-11",
+ "code_commits": [
+  "69f5c43",
+  "8484b06",
+  "a8257d3"
+ ],
+ "criterion_1": {
+  "stored_analysis": "experiments/paper-ml/T-ML-6/raw/analysis.json",
+  "records": 1962,
+  "diffs_rtol0": 0,
+  "tables_identical_after_header": [
+   "tab_tml6_H6b.tex",
+   "tab_tml6_H6c.tex"
+  ],
+  "supp_summary_rows_identical": 54
+ },
+ "criterion_2": {
+  "command": "mkbench resample input-derivatives --cells 40 --sample-seed 2026",
+  "jobs_compared": 40,
+  "n_diffs_beyond_1e-6": 165,
+  "max_rel": 0.9849083771814054,
+  "summary": {
+   "jobs": 40,
+   "max_rel_diff_reported_metrics": 0.6837564942072549,
+   "same_flags": 40
+  },
+  "sample": [
+   [
+    "B|comp2d_harm|job=supp:comp2d_harm|B|10|5",
+    5,
+    0
+   ],
+   [
+    "B|comp2d_harm|job=supp:comp2d_harm|B|40|3",
+    3,
+    0
+   ],
+   [
+    "B|f_T-0.05|job=full:f_T-0.05|B|20|1",
+    1,
+    0
+   ],
+   [
+    "B|f_T-0.35|job=full:f_T-0.35|B|10|1",
+    1,
+    0
+   ],
+   [
+    "B|f_T-0.35|job=full:f_T-0.35|B|40|1",
+    1,
+    0
+   ],
+   [
+    "B|f_T|job=full:f_T|B|20|2",
+    2,
+    0
+   ],
+   [
+    "B|mixed|job=full:mixed|B|10|4",
+    4,
+    0
+   ],
+   [
+    "EP|f_T-0.05|job=full:f_T-0.05|EP|5|3",
+    3,
+    0
+   ],
+   [
+    "EP|f_T-0.35|job=full:f_T-0.35|EP|40|2",
+    2,
+    0
+   ],
+   [
+    "ET|comp2d_harm|job=supp:comp2d_harm|ET|40|8",
+    8,
+    0
+   ],
+   [
+    "ET|f_H|job=full:f_H|ET|40|5",
+    5,
+    0
+   ],
+   [
+    "H|comp2d_harm|job=supp:comp2d_harm|H|40|10",
+    10,
+    0
+   ],
+   [
+    "H|f_ET|job=full:f_ET|H|10|4",
+    4,
+    0
+   ],
+   [
+    "H|f_H|job=full:f_H|H|10|1",
+    1,
+    0
+   ],
+   [
+    "H|f_T-0.05|job=full:f_T-0.05|H|20|1",
+    1,
+    0
+   ],
+   [
+    "H|f_T-0.20|job=full:f_T-0.20|H|20|5",
+    5,
+    0
+   ],
+   [
+    "H|f_T-0.35|job=full:f_T-0.35|H|20|4",
+    4,
+    0
+   ],
+   [
+    "T|comp2d_harm|job=supp:comp2d_harm|T|10|10",
+    10,
+    0
+   ],
+   [
+    "T|comp2d_harm|job=supp:comp2d_harm|T|20|9",
+    9,
+    0
+   ],
+   [
+    "T|f_EP|job=full:f_EP|T|40|3",
+    3,
+    0
+   ],
+   [
+    "T|f_H|job=full:f_H|T|10|2",
+    2,
+    0
+   ],
+   [
+    "T|f_T+0.05|job=full:f_T+0.05|T|40|1",
+    1,
+    0
+   ],
+   [
+    "T|f_T+0.20|job=full:f_T+0.20|T|5|3",
+    3,
+    0
+   ],
+   [
+    "T|f_T+0.35|job=full:f_T+0.35|T|40|3",
+    3,
+    0
+   ],
+   [
+    "T|f_T-0.35|job=full:f_T-0.35|T|20|1",
+    1,
+    0
+   ],
+   [
+    "cheb|f_H|job=full:f_H|cheb|5|2",
+    2,
+    0
+   ],
+   [
+    "cheb|f_T+0.20|job=full:f_T+0.20|cheb|5|4",
+    4,
+    0
+   ],
+   [
+    "cheb|f_T-0.05|job=full:f_T-0.05|cheb|40|4",
+    4,
+    0
+   ],
+   [
+    "cheb|f_T-0.20|job=full:f_T-0.20|cheb|10|4",
+    4,
+    0
+   ],
+   [
+    "cheb|f_T-0.20|job=full:f_T-0.20|cheb|40|1",
+    1,
+    0
+   ],
+   [
+    "cheb|f_T-0.35|job=full:f_T-0.35|cheb|10|5",
+    5,
+    0
+   ],
+   [
+    "cheb|runge|job=full:runge|cheb|20|4",
+    4,
+    0
+   ],
+   [
+    "cheb|runge|job=full:runge|cheb|40|3",
+    3,
+    0
+   ],
+   [
+    "cubicB|f_EP|job=full:f_EP|cubicB|20|1",
+    1,
+    0
+   ],
+   [
+    "cubicB|f_H|job=full:f_H|cubicB|10|2",
+    2,
+    0
+   ],
+   [
+    "cubicB|f_T+0.20|job=full:f_T+0.20|cubicB|40|1",
+    1,
+    0
+   ],
+   [
+    "cubicB|f_T+0.35|job=full:f_T+0.35|cubicB|10|5",
+    5,
+    0
+   ],
+   [
+    "cubicB|f_T+0.35|job=full:f_T+0.35|cubicB|40|3",
+    3,
+    0
+   ],
+   [
+    "cubicB|runge|job=full:runge|cubicB|20|4",
+    4,
+    0
+   ],
+   [
+    "cubicB|runge|job=full:runge|cubicB|40|2",
+    2,
+    0
+   ]
+  ],
+  "part_D": {
+   "jobs": 34,
+   "reported_beyond_1e-6": [
+    "f_H|H|10|1 (e' 4.97e-12 rel 2.5e-5; rmse 6.6e-13 machine level)"
+   ],
+   "stop_epochs_equal": true
+  },
+  "deterministic": {
+   "lsq_values": 672,
+   "lsq_max_rel_above_1e-12": 2.8e-10,
+   "lsq_below_1e-12": 76,
+   "part_S_flags_equal": true,
+   "max_formula_vs_mpmath": [
+    8.418976745862896e-12,
+    3.663243064976212e-12
+   ]
+  },
+  "supp": {
+   "jobs": 6,
+   "status": "NOT MET, stopped for author decision",
+   "max_rel_e_prime": 0.671,
+   "controls_bitwise": [
+    "supp:comp2d_harm|cheb|5|3",
+    "supp:comp2d_harm|cubicB|5|4"
+   ],
+   "old_code_deterministic": "supp:comp2d_harm|B|10|5 bitwise from HEAD run_tml6_supp.worker"
+  },
+  "analysis_with_substituted_records": {
+   "H6b": "win 20/24 p 1.5e-3 (unchanged)",
+   "H6c": "difference not established (unchanged)",
+   "tables_identical": [
+    "tab_tml6_H6b.tex",
+    "tab_tml6_H6c.tex"
+   ],
+   "numbers_beyond_1e-5": 22,
+   "supp_cells_changed": 6
+  }
+ }
+}
