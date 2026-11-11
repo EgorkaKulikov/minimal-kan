@@ -1,0 +1,16 @@
+## EX2-t: ET(1,5) [1,1]; valid True; others_after []; torch threads 1
+t_tol column (A-45 B1): {'LOSS': 9, 'PARITY': 3}
+t_tol pairwise tau (A-45 B1): spec+0.05/B 0.0887, spec+0.05/CB3 0.0871, spec+0.05/CHEB 0.0373, spec+0.05/RBFw 0.03, spec-0.05/B 0.0887, spec-0.05/CB3 0.0871, spec-0.05/CHEB 0.0373, spec-0.05/RBFw 0.03, spec_hat_n/B 0.0887, spec_hat_n/CB3 0.0871, spec_hat_n/CHEB 0.0373, spec_hat_n/RBFw 0.03
+  spec=spec_hat_n X=B t_tol=LOSS
+  spec=spec_hat_n X=CB3 t_tol=PARITY
+  spec=spec_hat_n X=CHEB t_tol=LOSS
+  spec=spec_hat_n X=RBFw t_tol=LOSS
+  spec=spec+0.05 X=B t_tol=LOSS
+  spec=spec+0.05 X=CB3 t_tol=PARITY
+  spec=spec+0.05 X=CHEB t_tol=LOSS
+  spec=spec+0.05 X=RBFw t_tol=LOSS
+  spec=spec-0.05 X=B t_tol=LOSS
+  spec=spec-0.05 X=CB3 t_tol=PARITY
+  spec=spec-0.05 X=CHEB t_tol=LOSS
+  spec=spec-0.05 X=RBFw t_tol=LOSS
+Adam step spec_hat_n 0.712 ms vs B 0.245 ms (x2.9); Adam steps to tau 1600 vs 1500 (x1.07)

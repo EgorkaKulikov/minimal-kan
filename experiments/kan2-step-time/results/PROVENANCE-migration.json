@@ -1,0 +1,24 @@
+{
+ "experiment": "kan2-step-time",
+ "alias": ["EC2t", "EX2t"],
+ "date": "2026-11-12",
+ "code_commit_suite": "54ee041",
+ "status": "migrated (criterion 1 only: timing experiment)",
+ "criterion1": {
+  "stored_runs": ["experiments/kan2/raw/EC2t-{f2e2,ET15,EP27,P1k2,P2m2}.json", "experiments/kan2/raw/EX2-timing.json"],
+  "variant_records": {"EC2t": 45, "EX2t": 11},
+  "stored_medians_max_rel": 0.0,
+  "H_EC2a_ratios_vs_stored_max_rel": 0.0,
+  "EC2_summary_time_columns_byte_identical": "45/45 lines + H-EC2a block",
+  "EX_summary_t_tol_column": "tau line verbatim, 12/12 cell outcomes, counts {'LOSS': 9, 'PARITY': 3}",
+  "stored_t_tol_recomputed_max_rel": {"EC2t": 0.0, "EX2t": 0.0},
+  "verdict": "H-EC2a REFUTED (unchanged)"
+ },
+ "nontime_check": {
+  "script": "~/.veai/temp/mkarch/4/kan2t/evals.py",
+  "cells": ["f2e2:interp", "f2e2:CB3", "P1k2:spec", "P1k2:B"],
+  "lbfgs_func_evals_equal": "4/4",
+  "n_params": {"f2e2:interp": 12, "f2e2:CB3": 12, "P1k2:spec": 48, "P1k2:B": 48}
+ },
+ "times_compared": false
+}

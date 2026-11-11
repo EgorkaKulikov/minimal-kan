@@ -1,0 +1,8 @@
+# Analysis of the stored EC2-t / EX2-t runs (minimal_kan_bench.suites.timing_e._kan2t_analysis): medians and
+# quartiles of the stored repeats, ratios to B, verdict H-EC2a (spec/B Adam-step median ratio <= 1.10 in every
+# [2,R,1] cell), time to accuracy t_tol of EX2 (A-45 B1, pairwise tau).  The stored training records are read
+# only for E, checkpoints, s_adam, k_lbfgs.  Tables EC2t-columns.txt / EX2t-columns.txt = the time columns of
+# the former raw/EC2-summary.txt and raw/EX-summary.txt.
+kind: kan2-step-time
+ec2_train_raw: experiments/kan2/raw/EC2-*_*.json
+ex2_train_raw: experiments/kan2/raw/EX2-EX2_train_*.json

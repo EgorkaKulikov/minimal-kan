@@ -1,0 +1,31 @@
+# Step time of the kan2 network comparisons: former timing parts EC2-t (experiments/kan2/scripts/ec2_timing.py,
+# raw EC2t-<cfg>.json) and EX2-t (ex2_timing.py, raw EX2-timing.json).  Machine-dependent: only criterion 1
+# (analysis of the stored runs) is a migration criterion; a re-measurement is not ported (the blocks refuse to
+# run), times are never compared.  Stored runs are read in place until the raw data move in phase 5.
+# The training parts (EC2 -> edge-training-stability; EX2 -> kan2_compare_e) are separate experiments; their
+# stored training records are read by the analysis only for the non-time inputs of t_tol (analysis.yaml).
+name: kan2-step-time
+aliases: [EC2t, EX2t]
+description: time of one Adam step (block of 50) and one LBFGS step call, 1 thread, 3 warm-up rounds, 20
+  interleaved repeats, init seed 1 -- EC2 networks ([1,1] f2e2 / ET15 / EP27, [2,R,1] P1k2 / P2m2; B, nodal,
+  special and competitor edges, MLP) and EX2 damped harmonic ET(1,5) [1,1]; verdict H-EC2a and time to accuracy
+task: timing
+task_params:
+  runs:
+    ec2t-f2e2: ../kan2/raw/EC2t-f2e2.json
+    ec2t-ET15: ../kan2/raw/EC2t-ET15.json
+    ec2t-EP27: ../kan2/raw/EC2t-EP27.json
+    ec2t-P1k2: ../kan2/raw/EC2t-P1k2.json
+    ec2t-P2m2: ../kan2/raw/EC2t-P2m2.json
+    ex2t: ../kan2/raw/EX2-timing.json
+  warmup: 3
+  repeats: 20
+  adam_block: 50
+methods:
+  - {name: ec2t-step, label: ec2t}
+  - {name: ex2t-step, label: ex2t}
+targets: ["kan2t:ec2", "kan2t:ex2"]
+seeds:
+  data: [12345]
+  init: [1]
+metrics: [lbfgs-evals]                 # the only non-time field of a step-time record (LBFGS evaluations)
