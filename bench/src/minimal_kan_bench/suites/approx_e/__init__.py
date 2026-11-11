@@ -2,7 +2,9 @@
 
 Ported so far: E0 (``experiments/lsq-accuracy-ceiling``), the least-squares ceiling of one edge, E5
 (``experiments/multidim-ceiling``: task ``md-ceiling`` in ``_md_task``, analysis kind ``md-ceiling``) and E5b
-(``experiments/identity-cost-depth``: task ``identity-depth`` in ``_id_task``, analysis kind ``identity-depth``).
+(``experiments/identity-cost-depth``: task ``identity-depth`` in ``_id_task``, analysis kind ``identity-depth``) and
+E16 (``experiments/structure-classes``: task ``structure-classes`` in ``_st_task``, analysis kind
+``structure-classes``).
 
 Task ``lsq-ceiling``: one cell = (method, target, n) or, for the shape-parameter scan, (method, target, n,
 ratio); each cell is a sequential task with the single step 0, so that stored records of the former format
@@ -33,6 +35,9 @@ from . import _md_task  # noqa: F401  (registers the task md-ceiling and its met
 from . import _id_task  # noqa: F401  (registers the task identity-depth and the target e:identity)
 from . import id_analysis as _id_analysis
 from . import id_tables as _id_tables
+from . import _st_task  # noqa: F401  (registers the task structure-classes and the E16 targets)
+from . import st_analysis as _st_analysis
+from . import st_tables as _st_tables
 from ._fit import cubic_reference, fit_design, fit_ms, gated_basis
 from ._targets import make_targets
 
@@ -45,6 +50,7 @@ register("method", "lsq-bspline-cubic", doc="[lsq-ceiling] cubic B-spline edge, 
 register_analysis("lsq-ceiling", _analysis.analyse, _tables.render)
 register_analysis("md-ceiling", _md_analysis.analyse, _md_tables.render)
 register_analysis("identity-depth", _id_analysis.analyse, _id_tables.render)
+register_analysis("structure-classes", _st_analysis.analyse, _st_tables.render)
 
 NS_DEFAULT = (5, 10, 20, 40, 80)
 
