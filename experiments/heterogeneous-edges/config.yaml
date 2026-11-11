@@ -1,0 +1,42 @@
+# Heterogeneous generating spaces on the edges of one layer: best approximation of additive targets by a
+# one-layer network d -> 1 by direct least squares (no training), controls, choice of the edge spaces from
+# data, a depth pilot with training, and the revision blocks (extension in n, reproduction residual, dense
+# scan of uniform spaces, spread over fit samples).
+# Former experiment E12 (experiments/paper-ml/E12/scripts/run_e12_hetero.py, run_e12_revision.py,
+# run_e12_scan_all_n.py). This config reproduces the published runs; their units are read in place from the
+# former raw files (task_params.legacy_raw) until the raw data move in phase 5.
+name: heterogeneous-edges
+aliases: [E12]
+description: one layer d -> 1 on [-1, 1]^d with one generating space per edge (B, T_2, H_2) vs one space for
+  all edges; relative L2 error of the least-squares best approximation (6000 fit points, 20000 test points)
+task: layer-lsq
+task_params:
+  configs: [hetero, uni-T, uni-H, uni-B, hetero-wrong, hetero-TH]
+  ns: [10, 20, 40]
+  stability: {targets: [mix2, same2], configs: [hetero, uni-T, uni-B], n: 20,
+              variants: [base, seed+1, seed+2, "n_fit=3000", "n_fit=12000"]}
+  select: {targets: [mix2, same2, none2], n: 20, t_shapes: [1.0, 2.0, 3.0, 4.0], h_shapes: [1.0, 2.0, 3.0, 4.0]}
+  pilot: {target: add_harm, Ls: [1, 2, 3, 4], schemes: [uni-T, uni-B, hetero], n: 10, epochs: 2000, lr: 1.0e-2,
+          seeds: [1, 2, 3]}
+  extension: {target: mix2, ns: [10, 20, 40, 80, 160, 320]}
+  repro: {target: mix2, ns: [10, 20, 40, 80, 160, 320], gamma: 2.0, kappa: 2.0}
+  scan: {target: mix2, ns: [10, 20, 40, 80, 160, 320], grid: {step: 0.25, count: 24}, second_ns: [10, 20]}
+  spread: {target: mix2, configs: [hetero, uni-H], n: 20}
+  legacy_raw:
+    hetero: ../paper-ml/E12/raw/E12-hetero.json
+    revision: ../paper-ml/E12/raw/E12-revision.json
+    scan: ../paper-ml/E12/raw/E12-scan-all-n.json
+methods:
+  - {name: he-edges, label: edges}
+  - {name: he-stability, label: stability}
+  - {name: he-select, label: select}
+  - {name: he-pilot, label: pilot}
+  - {name: he-extension, label: extension}
+  - {name: he-repro, label: repro}
+  - {name: he-scan, label: scan}
+  - {name: he-spread, label: spread}
+targets: ["he:mix2", "he:mix3", "he:same2", "he:none2"]
+seeds:
+  data: [20240101]                         # fit / val / test samples: seeds 20240101 / 20240102 / 20240103
+  init: [0]                                # least squares: one dummy seed per cell (pilot seeds in task_params)
+metrics: [rmse_test]

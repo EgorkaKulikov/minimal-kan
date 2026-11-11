@@ -1,0 +1,8 @@
+# Built-in analysis of the heterogeneous-edges study (minimal_kan_bench.suites.layers_e.analysis): the former
+# raw structures (H_A, stability, verdicts, H_C, H_B_pilot; B1/M2/M3 of the revision; scan over all n), the
+# criteria of the plan for H-A ((1) hetero < 1e-12 at every n, (2) best uniform > 1e-4 at n = 10, (3) uniform
+# B within 10x of the best uniform at n = 10), the controls, and the tables tab:e12-hetero / -scan / -select.
+kind: hetero-edges
+ns: [10, 20, 40]
+m2_ns: [10, 20]
+cross_implementation_note: {author_n40: 1.0378e-14, validator_n40: 1.02e-13, factor: 9.8}
