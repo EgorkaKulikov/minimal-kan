@@ -1,0 +1,62 @@
+{
+ "experiment": "direct-vs-gradient",
+ "alias": "E13",
+ "date": "2026-11-11",
+ "code_commit_suite": "d0f03ce",
+ "criterion1": {
+  "stored": [
+   "experiments/paper-ml/E13/raw/E13-direct.json",
+   "experiments/paper-ml/E13/raw/E13-matched.json"
+  ],
+  "analysis_compare_rtol0_keys": [
+   "E13_direct",
+   "E13_matched"
+  ],
+  "analysis_diffs": 0,
+  "table_byte_identical_after_line1_on_raw": "archive/experiments/raw/E13-*.json.c61f005.superseded (the raw the table was made from)",
+  "table_on_current_raw": "error cells identical; speed-up column differs (timings of the rerun2 run)",
+  "speedup_range_current_raw": {
+   "thr=0.05": [
+    39.3,
+    212.5
+   ],
+   "thr=0.01": [
+    66.8,
+    212.5
+   ],
+   "thr=0.1": [
+    38.6,
+    120.5
+   ]
+  },
+  "verdicts": "H-A, H-B, H-C, H-D supported"
+ },
+ "criterion2": {
+  "script": "~/.veai/temp/mkarch/3/layers_e13/resample.py (run_sweep per cell, two processes, ~22 min)",
+  "records_compared": 130,
+  "cells_total": 158,
+  "errors": 0,
+  "node_diffs": 0,
+  "max_rel_ge_1e-12": {
+   "direct": 6.9e-13,
+   "linearity": 8.5e-13,
+   "residual": 3.8e-13,
+   "lbfgs": 1.2e-11,
+   "adam_le_3e3": 9.1e-10,
+   "adam_ge_1e4": 1.0
+  },
+  "rule_3a_below_1e-12": [
+   "direct T8 n=10/20/40 (machine floor)",
+   "linearity L=1 scale_dev 0"
+  ],
+  "rule_3_rank_deficient_cond2": "15 main-run designs, stored 2.4e14..5.9e15, fresh 5.0e15..8.0e15",
+  "rule_3g_adam_ge_1e4_beyond": 17,
+  "rule_3g_evidence": "old core stable=False reproduces stored; old code with start x(1+2^-50) and B (no switch) show rounding growth along the trajectory",
+  "effect": "verdicts unchanged; speed-up 0/45 values changed; 3 cells of the Adam 6e4 column change (T8 n=10, T8 n=40, B n=40)"
+ },
+ "commits": {
+  "suite": "d0f03ce",
+  "experiment": "73f2f3a",
+  "test": "8ef74a0"
+ }
+}
