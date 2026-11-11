@@ -68,7 +68,7 @@ class Problem:
             mf, mg = float(fr(sx).abs().max()), float(gr(sy).abs().max())
             a = math.sqrt(mg / mf)
             self.alpha.append(a)
-            self.sup_raw.append((mf, mg))
+            self.sup_raw.append([mf, mg])          # list, as stored in JSON
             self.f.append(lambda x, fr=fr, a=a: a * fr(x))
             self.g.append(lambda y, gr=gr, a=a: gr(y) / a)
 
