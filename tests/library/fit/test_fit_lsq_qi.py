@@ -1,7 +1,8 @@
 """minimal_kan.fit.lsq and fit.qi against the older implementations (core.lsq_fit, kan2.lsq, kan2.qi).
 
-Same data, same basis: coefficients, rmse, linf agree to <= 1e-12; kan2 functions are moved, so
-their results are identical; QI against the direct solution.
+Same data, same basis: coefficients, rmse, linf agree to <= 1e-12; kan2 functions were moved, so
+their results are identical; QI against the direct solution.  The former side is a golden fixture
+(tests/library/data/golden/basis_fit.*) produced by the former functions with exactly these inputs.
 """
 import math
 
@@ -11,12 +12,10 @@ import torch
 
 from minimal_kan import basis as MB
 from minimal_kan import fit as F
-from minimal_kan.core.lsq_fit import lsq_fit_edge as core_lsq_fit_edge
-from minimal_kan.core.minimal_spline_basis import BasisConfig
-from minimal_kan.kan2 import lsq as K2L
-from minimal_kan.kan2 import qi as K2Q
+from mk_golden import load
 
 DT = torch.float64
+A, V = load("basis_fit")
 
 
 def _target(t):
@@ -30,14 +29,14 @@ CASES = [("B", {}, MB.Poly()), ("T", {"gamma": 1.7}, MB.LocalTrig(1.7)),
 @pytest.mark.parametrize("fam,kw,gen", CASES, ids=[c[0] for c in CASES])
 def test_lsq_fit_function_matches_core(fam, kw, gen):
     n = 12
-    old = core_lsq_fit_edge(BasisConfig(fam, n, **kw), _target, n_fit=801, n_eval=2001)
+    old = V[f"core_lsq/{fam}"]
     new = F.lsq_fit_function(MB.MinimalSplineBasis.uniform(n, -1.0, 1.0, gen), _target,
                              n_fit=801, n_eval=2001)
-    assert old.gate_ok and new.gate_ok
-    assert float((old.coef - new.coef).abs().max()) <= 1e-12
-    assert abs(old.rmse - new.rmse) <= 1e-12
-    assert abs(old.linf - new.linf) <= 1e-12
-    assert new.n_basis == old.n_basis == n + 2
+    assert old["gate_ok"] and new.gate_ok
+    assert float((A[f"core_lsq/{fam}/coef"] - new.coef).abs().max()) <= 1e-12
+    assert abs(old["rmse"] - new.rmse) <= 1e-12
+    assert abs(old["linf"] - new.linf) <= 1e-12
+    assert new.n_basis == old["n_basis"] == n + 2
 
 
 def test_lsq_fit_function_admissible_rejects():
@@ -54,12 +53,11 @@ def test_fit_edge_and_helpers_identical_to_kan2():
     t = np.sort(rng.uniform(0.0, 2.0, 300))
     y = np.cos(2.0 * t) + 0.1 * t ** 2
     w = rng.uniform(0.5, 1.5, 300)
-    c_old, r_old = K2L.fit_edge(B, t, y, weights=w)
     c_new, r_new = F.fit_edge(B, t, y, weights=w)
-    assert torch.equal(c_old, c_new) and r_old == r_new
+    assert torch.equal(A["kan2_fit_edge/coef"], c_new) and V["kan2_fit_edge/rmse"] == r_new
     tt = np.linspace(0.0, 2.0, 51)
     for d in (0, 1, 2):
-        assert np.array_equal(K2L.evaluate(B, c_new, tt, d), F.evaluate(B, c_new, tt, d))
+        assert np.array_equal(A[f"kan2_evaluate/{d}"].numpy(), F.evaluate(B, c_new, tt, d))
     assert F.rel_l2(y, y) == (0.0, False) and F.rel_linf(np.zeros(3), np.zeros(3))[1]
     R = F.Reflected(B, 0.0, 2.0)
     assert np.allclose(F.design(R, [0.3], 1), -F.design(B, [1.7], 1), atol=0, rtol=0)
@@ -74,11 +72,10 @@ def test_solve_linear_ode_identical_to_kan2():
     def rhs(t):
         return (1.0 + math.pi ** 2) * torch.sin(math.pi * t)
     bc = [(0.0, 0, 0.0), (1.0, 0, 0.0)]
-    old = K2L.solve_linear_ode(B, coeffs, rhs, colloc, bc)
     new = F.solve_linear_ode(B, coeffs, rhs, colloc, bc)
-    assert torch.equal(old["coeffs"], new["coeffs"])
-    assert {k: v for k, v in old.items() if k != "coeffs"} == \
-        {k: v for k, v in new.items() if k != "coeffs"}
+    assert torch.equal(A["kan2_ode/coeffs"], new["coeffs"])
+    rest = {k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in new.items() if k != "coeffs"}
+    assert rest == V["kan2_ode/rest"]
     tt = np.linspace(0.0, 1.0, 201)
     err, _ = F.rel_l2(F.evaluate(B, new["coeffs"], tt), np.sin(np.pi * tt))
     assert err < 1e-2   # quadratic collocation, n = 24: the solution is close to the exact one
@@ -87,8 +84,9 @@ def test_solve_linear_ode_identical_to_kan2():
 @pytest.mark.parametrize("kind", ["theta", "schoenberg", "interp", "nodes"])
 def test_qi_identical_to_kan2(kind):
     B = MB.MinimalSplineBasis.uniform(9, -1.0, 1.0, MB.LocalTrig(1.1))
-    old, new = K2Q.make_qi(kind, B), F.make_qi(kind, B)
-    assert torch.equal(old.points(), new.points()) and torch.equal(old.matrix(), new.matrix())
+    new = F.make_qi(kind, B)
+    assert torch.equal(A[f"kan2_qi/{kind}/points"], new.points())
+    assert torch.equal(A[f"kan2_qi/{kind}/matrix"], new.matrix())
 
 
 def test_qi_reproduces_space_and_matches_direct_solution():

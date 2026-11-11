@@ -1,0 +1,46 @@
+{
+ "generated_at_commit": "e28f06f1f85e3b61757ab4ed72bbe5ed1ca663ae",
+ "numpy": "2.5.2",
+ "source": "former minimal_kan.core MinimalSplineBasis / lsq_fit / shape_estimation / shape_derivative and minimal_kan.kan2 lsq / qi, inputs of test_basis_package, test_fit_lsq_qi, test_fit_refine_shape",
+ "torch": "2.13.0",
+ "values": {
+  "bounded/0.01_3.0_0.4": {
+   "edge_proximity": 0.7391304347826086,
+   "value": 0.4
+  },
+  "bounded/0.1_2.0_1.9": {
+   "edge_proximity": 0.894736842105263,
+   "value": 1.9
+  },
+  "core_lsq/B": {
+   "gate_ok": true,
+   "linf": 0.001184236852762366,
+   "n_basis": 14,
+   "rmse": 0.0004966045762606766
+  },
+  "core_lsq/H": {
+   "gate_ok": true,
+   "linf": 0.0012445303731933866,
+   "n_basis": 14,
+   "rmse": 0.0005318638258619622
+  },
+  "core_lsq/T": {
+   "gate_ok": true,
+   "linf": 0.0009116432394098428,
+   "n_basis": 14,
+   "rmse": 0.00033873940207678057
+  },
+  "kan2_fit_edge/rmse": 0.0026440567007195814,
+  "kan2_ode/rest": {
+   "coef_max": 1.0016850508212853,
+   "cond": 662.0821601494288,
+   "cond_raw": 15418.6109742364,
+   "cond_rownorm": 662.0821601494285,
+   "n_degen": 0,
+   "rank": 26,
+   "residual": 0.0018863982624407049,
+   "row_norm_max": 1411.4165202908769,
+   "tau": 1e-08
+  }
+ }
+}

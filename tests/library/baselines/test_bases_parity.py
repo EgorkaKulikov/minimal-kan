@@ -1,18 +1,20 @@
-"""New edge bases reproduce the former copies (values ≤1e-12; derivatives where defined)."""
+"""New edge bases reproduce the former copies (values <=1e-12; derivatives where defined).
+
+The former side is a golden fixture (tests/library/data/golden/baselines_bases.*), produced by the former
+core.competing_bases, kan2.competitors, bench.baseline_kan and grant_bench.sparse_bspline with exactly
+these inputs.
+"""
 import math
 
 import pytest
 import torch
 
 import minimal_kan.baselines as NB
-import _legacy  # noqa: F401  (sys.path to the frozen former implementations)
-from mk_legacy import bench_baseline_kan as OLD_BK
-from mk_legacy import gb_sparse_bspline as OLD_SB
-from mk_legacy import core_competing_bases as OLD_CB
-from mk_legacy import kan2_competitors as OLD_K2
+from mk_golden import load
 
 DT = torch.float64
 TOL = 1e-12
+A, V = load("baselines_bases")
 
 
 def _t(lo=-1.3, hi=1.3, n=97, seed=0):
@@ -31,56 +33,49 @@ def close(a, b, tol=TOL):
 def test_core_structured_bases(kind, n_basis, ab):
     if kind == "sine" and n_basis < 1:
         pytest.skip()
-    old = OLD_CB._make_basis(kind, n_basis, *ab, DT)
     new = NB.structured_basis(kind, n_basis, *ab)
-    t = _t()
-    close(new(t), old(t))
-    assert new.n_basis == old.n_basis
-    assert abs(new.clip_fraction() - old.clip_fraction()) < 1e-15
+    k = f"core_structured/{kind}/{n_basis}/{ab[0]}_{ab[1]}"
+    close(new(_t()), A[k + "/out"])
+    assert new.n_basis == V[k + "/n_basis"]
+    assert abs(new.clip_fraction() - V[k + "/clip_fraction"]) < 1e-15
 
 
 @pytest.mark.parametrize("deg", [0, 1, 4, 9])
 @pytest.mark.parametrize("d", [0, 1, 2])
 def test_kan2_chebyshev(deg, d):
-    old, new = OLD_K2.ChebyshevBasis(deg, -0.5, 2.0), NB.kan2_chebyshev(deg, -0.5, 2.0)
-    t = _t(-0.5, 2.0)
-    close(new.eval(t, d), old.eval(t, d))
+    new = NB.kan2_chebyshev(deg, -0.5, 2.0)
+    close(new.eval(_t(-0.5, 2.0), d), A[f"kan2_cheb/{deg}/{d}"])
 
 
 @pytest.mark.parametrize("K", [1, 3, 6])
 @pytest.mark.parametrize("d", [0, 1, 2])
 def test_kan2_fourier(K, d):
-    old, new = OLD_K2.FourierBasis(K, 0.0, 3.0), NB.kan2_fourier(K, 0.0, 3.0)
-    t = _t(0.0, 3.0)
-    close(new.eval(t, d), old.eval(t, d))
-    assert new.n_basis == old.n_basis
+    new = NB.kan2_fourier(K, 0.0, 3.0)
+    close(new.eval(_t(0.0, 3.0), d), A[f"kan2_fourier/{K}/{d}"])
+    assert new.n_basis == V[f"kan2_fourier/{K}/{d}/n_basis"]
 
 
 @pytest.mark.parametrize("m,width", [(2, None), (7, None), (7, 0.3)])
 @pytest.mark.parametrize("d", [0, 1, 2])
 def test_kan2_rbf(m, width, d):
-    old, new = OLD_K2.GaussianRBFBasis(m, -1.0, 2.0, width), NB.kan2_rbf(m, -1.0, 2.0, width)
-    t = _t(-1.5, 2.5)
-    close(new.eval(t, d), old.eval(t, d))
+    new = NB.kan2_rbf(m, -1.0, 2.0, width)
+    close(new.eval(_t(-1.5, 2.5), d), A[f"kan2_rbf/{m}/{width}/{d}"])
 
 
 @pytest.mark.parametrize("n", [1, 4, 11])
 @pytest.mark.parametrize("d", [0, 1, 2])
 def test_kan2_cubic_bspline(n, d):
-    old, new = OLD_K2.CubicBSplineBasis(n, 0.0, 1.0), NB.kan2_cubic_bspline(n, 0.0, 1.0)
-    t = _t(-0.2, 1.2)
-    close(new.eval(t, d), old.eval(t, d))
-    assert new.n_basis == old.n_basis == n + 3
+    new = NB.kan2_cubic_bspline(n, 0.0, 1.0)
+    close(new.eval(_t(-0.2, 1.2), d), A[f"kan2_cubic/{n}/{d}"])
+    assert new.n_basis == V[f"kan2_cubic/{n}/{d}/n_basis"] == n + 3
 
 
 @pytest.mark.parametrize("G,k", [(1, 1), (5, 3), (8, 2), (3, 4)])
 def test_baseline_kan_bspline_basis(G, k):
-    old = OLD_BK.BSplineBasis(G, k, -1.0, 2.0, DT)
     new = NB.BSplineBasis(G, k, -1.0, 2.0, clamp=True)
-    t = _t(-1.5, 2.5)
-    close(new(t), old(t))
-    assert new.n_basis == old.n_basis
-    assert abs(new.clip_fraction() - old.clip_fraction()) < 1e-15
+    close(new(_t(-1.5, 2.5)), A[f"bk_bspline/{G}/{k}/out"])
+    assert new.n_basis == V[f"bk_bspline/{G}/{k}/n_basis"]
+    assert abs(new.clip_fraction() - V[f"bk_bspline/{G}/{k}/clip_fraction"]) < 1e-15
 
 
 def test_cardinal_equals_cox_de_boor_inside():
@@ -93,15 +88,14 @@ def test_cardinal_equals_cox_de_boor_inside():
 @pytest.mark.parametrize("k", [2, 3])
 @pytest.mark.parametrize("need_d", [True, False])
 def test_bspline_sparse(k, need_d):
-    x = _t(-1.4, 1.4)
-    o = OLD_SB.bspline_sparse(x, 7, k, -1.0, 1.0, need_d)
-    n = NB.bspline_sparse(x, 7, k, -1.0, 1.0, need_d)
-    close(n[0], o[0])
-    assert torch.equal(n[2], o[2])
+    n = NB.bspline_sparse(_t(-1.4, 1.4), 7, k, -1.0, 1.0, need_d)
+    key = f"bspline_sparse/{k}/{need_d}"
+    close(n[0], A[key + "/vals"])
+    assert torch.equal(n[2], A[key + "/idx"])
     if need_d:
-        close(n[1], o[1])
+        close(n[1], A[key + "/dvals"])
     else:
-        assert n[1] is None and o[1] is None
+        assert n[1] is None and V[key + "/d_is_none"]
 
 
 def test_rejects_bad_options():

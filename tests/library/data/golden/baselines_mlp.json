@@ -1,0 +1,108 @@
+{
+ "generated_at_commit": "e28f06f1f85e3b61757ab4ed72bbe5ed1ca663ae",
+ "numpy": "2.5.2",
+ "source": "frozen mk_legacy kan2_competitor_nets/gb_edges_own MLP + experiments/paper-ml/T-ML-13/t13core, inputs of test_mlp_and_external",
+ "torch": "2.13.0",
+ "values": {
+  "count/gb/(1, 1, 1, 5)": 16,
+  "count/gb/(3, 2, 3, 17)": 716,
+  "count/kan2/(1, 1, 1, 5)": 16,
+  "count/kan2/(3, 2, 3, 17)": 716,
+  "ext/pykan/False/n_params": 159,
+  "ext/pykan/True/n_params": 159,
+  "mlp/gelu/gb/n_params": 122,
+  "mlp/gelu/gb/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/gelu/kan2/n_params": 122,
+  "mlp/gelu/kan2/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/relu/gb/n_params": 122,
+  "mlp/relu/gb/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/relu/kan2/n_params": 122,
+  "mlp/relu/kan2/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/silu/gb/n_params": 122,
+  "mlp/silu/gb/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/silu/kan2/n_params": 122,
+  "mlp/silu/kan2/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/tanh/gb/n_params": 122,
+  "mlp/tanh/gb/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "mlp/tanh/kan2/n_params": 122,
+  "mlp/tanh/kan2/param_names": [
+   "net.0.weight",
+   "net.0.bias",
+   "net.2.weight",
+   "net.2.bias",
+   "net.4.weight",
+   "net.4.bias"
+  ],
+  "t13/mlp_param_count": 99,
+  "t13/n_params": 99,
+  "width_kan2/10": [
+   1,
+   7
+  ],
+  "width_kan2/4000": [
+   61,
+   4027
+  ],
+  "width_kan2/513": [
+   20,
+   501
+  ],
+  "width_kan2/97": [
+   8,
+   105
+  ],
+  "width_t13/10": 1,
+  "width_t13/4000": 61,
+  "width_t13/513": 20,
+  "width_t13/97": 8
+ }
+}

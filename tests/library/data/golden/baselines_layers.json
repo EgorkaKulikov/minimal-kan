@@ -1,0 +1,172 @@
+{
+ "generated_at_commit": "e28f06f1f85e3b61757ab4ed72bbe5ed1ca663ae",
+ "numpy": "2.5.2",
+ "source": "frozen mk_legacy competitor layers + experiments/paper-ml/T-ML-12c/compute12c.ChebVecLayer, inputs and seeds of test_layers_parity",
+ "torch": "2.13.0",
+ "values": {
+  "basis_kan/cheb/n_params": 30,
+  "basis_kan/fourier2/n_params": 30,
+  "bspline_kan/False/4/2/clip_fractions": {
+   "shared": 0.1024390243902439
+  },
+  "bspline_kan/False/4/2/describe": "external baseline: cubic B-spline G=4 k=2 [-1,1] n_basis=6",
+  "bspline_kan/False/4/2/n_trainable": 54,
+  "bspline_kan/False/4/2/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ],
+  "bspline_kan/False/5/3/clip_fractions": {
+   "shared": 0.1024390243902439
+  },
+  "bspline_kan/False/5/3/describe": "external baseline: cubic B-spline G=5 k=3 [-1,1] n_basis=8",
+  "bspline_kan/False/5/3/n_trainable": 72,
+  "bspline_kan/False/5/3/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ],
+  "bspline_kan/True/4/2/clip_fractions": {
+   "shared": 0.1024390243902439
+  },
+  "bspline_kan/True/4/2/describe": "external baseline: cubic B-spline G=4 k=2 [-1,1] n_basis=6",
+  "bspline_kan/True/4/2/n_trainable": 63,
+  "bspline_kan/True/4/2/param_names": [
+   "layers.0.coef",
+   "layers.0.w_base",
+   "layers.1.coef",
+   "layers.1.w_base"
+  ],
+  "bspline_kan/True/5/3/clip_fractions": {
+   "shared": 0.1024390243902439
+  },
+  "bspline_kan/True/5/3/describe": "external baseline: cubic B-spline G=5 k=3 [-1,1] n_basis=8",
+  "bspline_kan/True/5/3/n_trainable": 81,
+  "bspline_kan/True/5/3/param_names": [
+   "layers.0.coef",
+   "layers.0.w_base",
+   "layers.1.coef",
+   "layers.1.w_base"
+  ],
+  "cheb/False/1/param_names": [
+   "coef"
+  ],
+  "cheb/False/5/param_names": [
+   "coef"
+  ],
+  "cheb/True/1/param_names": [
+   "coef"
+  ],
+  "cheb/True/5/param_names": [
+   "coef"
+  ],
+  "cheb_vec/param_names": [
+   "coef"
+  ],
+  "fourier/False/param_names": [
+   "coef",
+   "bias"
+  ],
+  "fourier/True/param_names": [
+   "coef",
+   "bias"
+  ],
+  "rbf/2/None/False/param_names": [
+   "coef"
+  ],
+  "rbf/2/None/True/param_names": [
+   "coef",
+   "w_base"
+  ],
+  "rbf/3/False/False/param_names": [
+   "coef"
+  ],
+  "rbf/3/False/True/param_names": [
+   "coef",
+   "w_base"
+  ],
+  "rbf/3/None/False/param_names": [
+   "coef",
+   "layernorm.weight",
+   "layernorm.bias"
+  ],
+  "rbf/3/None/True/param_names": [
+   "coef",
+   "w_base",
+   "layernorm.weight",
+   "layernorm.bias"
+  ],
+  "sparse_bspline/2/param_names": [
+   "coef"
+  ],
+  "sparse_bspline/3/param_names": [
+   "coef"
+  ],
+  "structured_kan/chebyshev/False/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/chebyshev/False/n_spline_coefficients": 54,
+  "structured_kan/chebyshev/False/n_trainable": 54,
+  "structured_kan/chebyshev/False/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ],
+  "structured_kan/chebyshev/True/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/chebyshev/True/n_spline_coefficients": 54,
+  "structured_kan/chebyshev/True/n_trainable": 63,
+  "structured_kan/chebyshev/True/param_names": [
+   "layers.0.coef",
+   "layers.0.w_base",
+   "layers.1.coef",
+   "layers.1.w_base"
+  ],
+  "structured_kan/fourier/False/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/fourier/False/n_spline_coefficients": 54,
+  "structured_kan/fourier/False/n_trainable": 54,
+  "structured_kan/fourier/False/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ],
+  "structured_kan/fourier/True/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/fourier/True/n_spline_coefficients": 54,
+  "structured_kan/fourier/True/n_trainable": 63,
+  "structured_kan/fourier/True/param_names": [
+   "layers.0.coef",
+   "layers.0.w_base",
+   "layers.1.coef",
+   "layers.1.w_base"
+  ],
+  "structured_kan/sine/False/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/sine/False/n_spline_coefficients": 54,
+  "structured_kan/sine/False/n_trainable": 54,
+  "structured_kan/sine/False/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ],
+  "structured_kan/sine/True/clip_keys": [
+   "shared"
+  ],
+  "structured_kan/sine/True/n_spline_coefficients": 54,
+  "structured_kan/sine/True/n_trainable": 63,
+  "structured_kan/sine/True/param_names": [
+   "layers.0.coef",
+   "layers.0.w_base",
+   "layers.1.coef",
+   "layers.1.w_base"
+  ],
+  "structured_unshared/clip_keys": [
+   "layer0",
+   "layer1"
+  ],
+  "structured_unshared/param_names": [
+   "layers.0.coef",
+   "layers.1.coef"
+  ]
+ }
+}

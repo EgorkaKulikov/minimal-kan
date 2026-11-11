@@ -1,5 +1,5 @@
 """minimal_kan.basis: one hierarchy, mpmath reference, refinement nesting, gradients, rejections,
-agreement with core and kan2."""
+agreement with the former core basis (golden fixture tests/library/data/golden/basis_fit.*)."""
 import math
 
 import pytest
@@ -7,8 +7,7 @@ import torch
 
 from minimal_kan import basis as MB
 from minimal_kan.basis import reference as R
-from minimal_kan.core import BasisConfig
-from minimal_kan.core import MinimalSplineBasis as CoreBasis
+from mk_golden import load
 
 DT = torch.float64
 X = torch.linspace(-1.0, 1.0, 9, dtype=DT)
@@ -109,14 +108,8 @@ def test_sparse_format_and_clamp_warning():
     ("H", {"p": 2.0, "q": 2.0}, MB.LocalHyp(2.0)), ("EP", {"l1": -2.0, "l2": 1.0}, MB.ExpRates(-2.0, 1.0)),
     ("ET", {"mu": 0.5, "gamma": 2.5}, MB.DampedTrig(0.5, 2.5))])
 def test_agrees_with_core(family, kw, gen):
+    import json
     t = torch.linspace(-1.0, 1.0, 401, dtype=DT)
-    w_core = CoreBasis(BasisConfig(family, n=8, **kw)).basis(t)
+    w_core = load("basis_fit")[0][f"core_basis/{family}/{json.dumps(kw, sort_keys=True)}"]
     w_new = MB.MinimalSplineBasis.uniform(8, -1.0, 1.0, gen).dense(t)
     assert float((w_core - w_new).abs().max()) <= 1e-12
-
-
-def test_kan2_names_are_basis_objects():
-    from minimal_kan import kan2
-    from minimal_kan.kan2 import families, grids, reference_mp
-    assert kan2.MinimalSplineBasis is MB.MinimalSplineBasis and kan2.Trig is MB.Trig
-    assert families.Hyp is MB.Hyp and grids is MB.grid and reference_mp is R

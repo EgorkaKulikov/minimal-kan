@@ -2,7 +2,8 @@
 
 refine: the edge function is preserved to <= 1e-12 on nested grids (P, T, H; uniform and
 non-uniform), non-nested grids are rejected. shape: the bounded reparametrisation reproduces
-core.shape_estimation, dbasis_dshape matches core.shape_derivative and central differences.
+core.shape_estimation, dbasis_dshape matches core.shape_derivative and central differences.  The former
+core side is a golden fixture (tests/library/data/golden/basis_fit.*) produced with exactly these inputs.
 """
 import numpy as np
 import pytest
@@ -10,13 +11,10 @@ import torch
 
 from minimal_kan import basis as MB
 from minimal_kan import fit as F
-from minimal_kan.core import shape_estimation as CSE
-from minimal_kan.core.generating_local import make_generating_stable
-from minimal_kan.core.minimal_spline_basis import BasisConfig
-from minimal_kan.core.minimal_spline_basis import MinimalSplineBasis as CoreBasis
-from minimal_kan.core.shape_derivative import dbasis_dshape as core_dbasis_dshape
+from mk_golden import load
 
 DT = torch.float64
+A, V = load("basis_fit")
 GENS = {"P": lambda: MB.Poly(), "T": lambda: MB.LocalTrig(1.4), "H": lambda: MB.LocalHyp(0.9)}
 TT = torch.linspace(-1.0, 1.0, 1001, dtype=DT)
 
@@ -76,11 +74,11 @@ def test_refine_detects_non_nested_space(monkeypatch):
 
 def test_shape_range_and_bounded_shape_match_core():
     for lo, hi, v in [(1e-2, 3.0, 0.4), (0.1, 2.0, 1.9)]:
-        old = CSE.BoundedShape(v, CSE.ShapeRange(lo, hi))
+        k = f"bounded/{lo}_{hi}_{v}"
         new = F.BoundedShape(v, F.ShapeRange(lo, hi))
-        assert torch.equal(old.theta.detach(), new.theta.detach())
-        assert float(new()) == pytest.approx(v, abs=1e-14) and float(old()) == float(new())
-        assert old.edge_proximity() == new.edge_proximity()
+        assert torch.equal(A[k + "/theta"], new.theta.detach())
+        assert float(new()) == pytest.approx(v, abs=1e-14) and V[k]["value"] == float(new())
+        assert V[k]["edge_proximity"] == new.edge_proximity()
     with pytest.raises(ValueError):
         F.ShapeRange(0.1, 3.5)
     with pytest.raises(ValueError):
@@ -92,17 +90,14 @@ def test_reparam_matches_core(fam, lam_h):
     n = 10
     h = 2.0 / n
     lam = lam_h / h
-    kw = {"gamma": lam} if fam == "T" else {"p": lam, "q": lam}
-    cfg = BasisConfig(fam, n, trainable_shape=True, **kw)
-    old_gen = CSE.make_reparam_generating(cfg)
+    k = f"reparam/{fam}/{lam_h}"
     new_gen = F.make_reparam(fam, lam, h)
-    old_b = CoreBasis(cfg, old_gen)
     new_b = MB.MinimalSplineBasis.uniform(n, -1.0, 1.0, new_gen)
     t = torch.linspace(-1.0, 1.0, 301, dtype=DT)
-    assert float((old_b.basis(t) - new_b.dense(t)).abs().max()) <= 1e-12
-    assert float((old_b.basis(t, 1) - new_b.dense(t, 1)).abs().max()) <= 1e-12 / h
+    assert float((A[k + "/basis0"] - new_b.dense(t)).abs().max()) <= 1e-12
+    assert float((A[k + "/basis1"] - new_b.dense(t, 1)).abs().max()) <= 1e-12 / h
     # gradient in theta through the whole basis
-    g_old = torch.autograd.grad(old_b.basis(t).pow(2).sum(), old_gen.bounded.theta)[0]
+    g_old = A[k + "/grad_theta"]
     g_new = torch.autograd.grad(new_b.dense(t).pow(2).sum(), new_gen.bounded.theta)[0]
     assert float((g_old - g_new).abs()) <= 1e-10 * max(1.0, float(g_old.abs()))
 
@@ -125,10 +120,7 @@ def test_dbasis_dshape_matches_core_and_central_difference(fam, val, mk, name, d
     t = torch.linspace(-0.97, 0.97, 41, dtype=DT)
     B = MB.MinimalSplineBasis.uniform(n, -1.0, 1.0, mk(val))
     D = F.dbasis_dshape(B, t, name, deriv)
-    kw = {"gamma": val} if fam == "T" else {"p": val, "q": val}
-    cfg = BasisConfig(fam, n, trainable_shape=True, **kw)
-    ob = CoreBasis(cfg) if fam == "T" else CoreBasis(cfg, make_generating_stable(cfg))
-    assert float((D - core_dbasis_dshape(ob, t, name, deriv)).abs().max()) <= 1e-12
+    assert float((D - A[f"dshape/{fam}/{val}/{deriv}"]).abs().max()) <= 1e-12
     eps = 1e-6
     up = MB.MinimalSplineBasis.uniform(n, -1.0, 1.0, mk(val + eps)).dense(t, deriv).detach()
     dn = MB.MinimalSplineBasis.uniform(n, -1.0, 1.0, mk(val - eps)).dense(t, deriv).detach()

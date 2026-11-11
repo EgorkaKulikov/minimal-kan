@@ -1,0 +1,45 @@
+{
+ "generated_at_commit": "e28f06f1f85e3b61757ab4ed72bbe5ed1ca663ae",
+ "numpy": "2.5.2",
+ "source": "former minimal_kan.core MinimalSplineKANLayer/MinimalSplineKAN and the frozen mk_legacy kan2_layers/kan2_edge_spec, inputs and seeds of test_nn_equivalence",
+ "torch": "2.13.0",
+ "values": {
+  "core_hetero/coef/n_trainable": 54,
+  "core_hetero/function/n_trainable": 54,
+  "core_layer/B/False/coef/n_trainable": 54,
+  "core_layer/B/False/function/n_trainable": 54,
+  "core_layer/B/True/coef/n_trainable": 60,
+  "core_layer/B/True/function/n_trainable": 60,
+  "core_layer/H/False/coef/n_trainable": 54,
+  "core_layer/H/False/function/n_trainable": 54,
+  "core_layer/H/True/coef/n_trainable": 60,
+  "core_layer/H/True/function/n_trainable": 60,
+  "core_layer/T/False/coef/n_trainable": 54,
+  "core_layer/T/False/function/n_trainable": 54,
+  "core_layer/T/True/coef/n_trainable": 60,
+  "core_layer/T/True/function/n_trainable": 60,
+  "core_model/False/clip_keys": [
+   "shared"
+  ],
+  "core_model/False/n_spline_coefficients": 72,
+  "core_model/False/n_trainable": 72,
+  "core_model/True/clip_keys": [
+   "shared"
+  ],
+  "core_model/True/n_spline_coefficients": 72,
+  "core_model/True/n_trainable": 81,
+  "kan2_layer/Hyp/False/coef/n_trainable": 54,
+  "kan2_layer/Hyp/False/nodal/n_trainable": 90,
+  "kan2_layer/Hyp/True/coef/n_trainable": 60,
+  "kan2_layer/Hyp/True/nodal/n_trainable": 96,
+  "kan2_layer/Poly/False/coef/n_trainable": 54,
+  "kan2_layer/Poly/False/nodal/n_trainable": 90,
+  "kan2_layer/Poly/True/coef/n_trainable": 60,
+  "kan2_layer/Poly/True/nodal/n_trainable": 96,
+  "kan2_layer/Trig/False/coef/n_trainable": 54,
+  "kan2_layer/Trig/False/nodal/n_trainable": 90,
+  "kan2_layer/Trig/True/coef/n_trainable": 60,
+  "kan2_layer/Trig/True/nodal/n_trainable": 96,
+  "kan2_model/n_trainable": 104
+ }
+}
