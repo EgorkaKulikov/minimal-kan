@@ -41,7 +41,8 @@ def _key(part: str, r: Dict[str, Any]) -> tuple:
 class QiNodalTask(Task):
     name = "qi-nodal"
     needs_budget = False
-    resample_ignore = (r"time_s$",)
+    # rank_G / ref_kind: added to the runner by A-19 after parts a-n* were written (absent there)
+    resample_ignore = (r"time_s$", r"rank_G$", r"ref_kind$")
 
     def _files(self, key: str) -> List[str]:
         root = self.config.root or os.getcwd()
