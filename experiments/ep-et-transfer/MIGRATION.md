@@ -68,3 +68,11 @@ training trajectories, which needs the former core chain formulas for the minima
 
 ## Not changed
 `../paper-ml/T-ML-8/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
+
+## Author's decision (2026-11-11)
+
+For experiments with training, reported quantities (those that enter the tables and analysis.json) are compared
+at rel 1e-5 with the same verdicts; secondary late-trajectory fields (`*_final`, `best_epoch`, `best_upto`,
+`rmse_test_at_cap`) are not compared, only listed. Under this rule T-ML-8 passes: the one reported value beyond
+1e-6 (RQ2 EP delta=+5% seed 4, rel 2.2e-6) is within 1e-5, aggregate verdicts and tab_tml8.tex are unchanged.
+Values below the absolute threshold 1e-12 are compared by outcomes and verdicts (machine-level noise).

@@ -43,3 +43,9 @@ rounding rule (`docs/reproduce-paper-ml.md` §4: errors 1e-16...1e-12 in E0 -- c
 ## Not changed
 `../paper-ml/E0/` (script, raw, tables), `../paper-ml/common/` and `tools/reproduce_paper.py` are untouched;
 they are removed in phase 5. The raw cells stay in place (`task_params.legacy_raw`).
+
+## Author's decision (2026-11-11)
+
+Values below the absolute threshold 1e-12 are compared by outcomes and verdicts, not at rel 1e-6: there the old
+unstable T/H chain formulas carry noise ~eps/(lambda h)^2 (up to 1e-14) and the new stable basis ~1e-15. The 28 such
+cells are listed above; above the threshold every value agrees within rel 2.5e-8.
