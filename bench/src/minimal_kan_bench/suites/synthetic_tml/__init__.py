@@ -578,3 +578,4 @@ def records_by_batch(records: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, 
 
 
 from . import analysis as _analysis  # noqa: E402  (registers the analysis kinds)
+from . import tml6 as _tml6  # noqa: E402,F401  (registers the protocol tml6)
