@@ -1,0 +1,51 @@
+# Sensitivity of one minimal-spline edge to its shape parameter: detuning scan (E0 least squares, E1 training),
+# boundaries of the working range in gamma*h, dependence on gamma*h only (L8), tolerance of the detuning that
+# keeps the gain over the polynomial baseline B (and its lower edge), the two-regime law of the gain in n, and the
+# ablation of the initialisation scheme and of the class of the initial function g_0 (E4b).
+# Former experiment E4 (experiments/paper-ml/E4/scripts/run_e4_shape.py, run_e4_tolerance.py,
+# run_e4_tolerance_lower.py, run_e4_two_regimes.py, run_e4b_init.py; raw c61f005, 2026-09-30). The stored cells are
+# read in place from the former raw files (task_params.legacy_raw) until the raw data move in phase 5.
+name: shape-tolerance
+aliases: [E4]
+description: one edge [1, 1] on [-1, 1], families B / T (gamma* = 4, target sin 8x) / H (kappa* = 3, target sh 3u),
+  targets normalised to sup = 1; E0 = least squares, E1 = test RMSE after 2000 Adam epochs (final state), median
+  of 3 init seeds
+task: shape-tolerance
+task_params:
+  scan_ns: [10, 20, 40]
+  detune: [0.25, 0.5, 0.7, 0.85, 0.95, 1.0, 1.05, 1.15, 1.3, 1.6, 2.0, 3.0, 4.0]
+  boundary_n: 20
+  boundary_gh: [0.001, 0.01, 0.1, 0.5, 1.0, 2.0, 3.0, 3.1, 3.1405926535897932, 3.141592653589793,
+                3.151592653589793, 4.0, 6.283185307179586]
+  l8_gh: [0.5, 1.0, 2.0]
+  l8_ns: [10, 20, 40]
+  tol_ns: [10, 20, 40]
+  tol_mults: [0.4, 0.6, 0.75, 0.85, 0.9, 0.95, 0.98, 0.99, 0.995, 1.0, 1.005, 1.01, 1.02, 1.05, 1.1, 1.2, 1.35,
+              1.6, 2.0, 2.5]
+  lower_n: 20
+  lower_mults: [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5]
+  regime_ns: [10, 20, 40, 80]
+  regime_detune: 1.35
+  init:                                    # E4b: blocks 1 ('coef' / 'function', g_0 trig) and 3 (classes of g_0)
+    n: 10
+    schemes: [coef, function]
+    g0: [trig, poly, piecewise]
+    targets: [poly1d, harm1d, exp1d, mixed1d]
+  train: {seeds: [1, 2, 3], n_train: 1000, n_test: 2000}
+  legacy_raw:
+    shape: ../paper-ml/E4/raw/e4-shape.json
+    tolerance: ../paper-ml/E4/raw/e4-tolerance.json
+    tolerance_lower: ../paper-ml/E4/raw/e4-tolerance-lower.json
+    two_regimes: ../paper-ml/E4/raw/e4-two-regimes.json
+    init: ../paper-ml/E4/raw/e4b-init.json
+methods:
+  - {name: e4-edge, label: B, params: {family: B}}
+  - {name: e4-edge, label: T, params: {family: T, matched: 4.0}}
+  - {name: e4-edge, label: H, params: {family: H, matched: 3.0}}
+targets: ["e347:poly1d", "e347:harm1d", "e347:exp1d", "e347:mixed1d"]
+seeds:
+  data: [20240101]                         # former TrainConfig.data_seed: one draw, train then test
+  init: [0]                                # one job per cell; the init seeds are task_params.train.seeds
+# LEGACY: the reported training error is the TEST RMSE of the final state after a fixed budget (no selection).
+budget: {steps: 2000, lr: 1.0e-2}
+metrics: [e0, e1]

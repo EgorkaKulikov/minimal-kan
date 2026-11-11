@@ -1,0 +1,9 @@
+# Built-in analysis of E4 (minimal_kan_bench.suites.training_e.e4_analysis): the former raw files rebuilt from the
+# cells (scan widths, boundary, L8, tolerance and its summary, lower edge, two-regime law with observed orders and
+# the contamination of E1 cells, E4b rows) and the tables tab:e4-detune, tab:e4-width, tab:e4-tolerance,
+# tab:e4-two-regimes, tab:e4b-init.
+kind: shape-tolerance
+floor: 1.0e-13                             # former EPS_FLOOR (A10) of the gain ratios
+init_targets: [poly1d, harm1d, exp1d, mixed1d]
+init_g0: [trig, poly, piecewise]
+init_schemes: [coef, function]
