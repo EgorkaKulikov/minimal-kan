@@ -9,6 +9,8 @@ import time
 
 import torch
 
+from minimal_kan.baselines.layers import EdgeKANLayer
+
 from . import _models as M
 
 VARIANTS = {"spec": ("A3-spec", "rand"), "spec-i": ("A3-spec", "i"), "B": ("A3-B", "rand"),
@@ -46,11 +48,17 @@ def metrics(net, pb, Xte, Xtr, lohi=None):
 def rand_init(net, seed, scale=1.0):
     """N(0, 0.1^2) on all trainable coefficients, one generator per seed; ``scale`` = 1 + eps (rule 3g)."""
     g = torch.Generator().manual_seed(int(seed))
-    for p in net.parameters():
-        if p.requires_grad:
-            p.copy_(INIT_STD * torch.randn(p.shape, generator=g, dtype=p.dtype))
-            if scale != 1.0:
-                p.mul_(scale)
+    for m in net.modules():
+        if isinstance(m, EdgeKANLayer):
+            # former BasisKANLayer: one (n_out, n_basis) tensor per input, drawn in input order
+            for p in range(m.n_in):
+                m.coef[:, p, :].copy_(INIT_STD * torch.randn(m.n_out, m.n_basis, generator=g, dtype=m.coef.dtype))
+        elif not list(m.children()):
+            for p in m.parameters(recurse=False):
+                if p.requires_grad:
+                    p.copy_(INIT_STD * torch.randn(p.shape, generator=g, dtype=p.dtype))
+    if scale != 1.0:
+        scale_params(net, scale)
 
 
 @torch.no_grad()
