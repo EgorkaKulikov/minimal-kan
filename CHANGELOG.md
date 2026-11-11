@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 Fixes after the repository review of 2026-11-10.
 
+### Removed
+- Run logs and the author's working protocols from the repository (protocols are not published;
+  experiment `PROTOCOL.md` files quote the decisive wording). Both remain in the history up to the tag
+  `pre-arch-2026-11`.
+
 ### Packaging and release
 - Runtime dependencies reduced to what the library imports (torch, numpy, scipy, mpmath) with lower
   bounds; the paper bench, the experiment scripts and development tools moved to the extras `bench`,

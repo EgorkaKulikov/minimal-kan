@@ -1,6 +1,6 @@
 # Protocol: shape-estimation (former E8)
 
-There is no separate protocol file for E8 in `experiments/paper-ml/protocols/source/`; the protocol is the
+There is no separate protocol file for E8 among the author's working protocols (not published); the protocol is the
 docstring of the former scripts, quoted verbatim below.  No hypotheses are added here.
 
 ## `experiments/paper-ml/E8/scripts/run_e8_shape.py` (lines 3-16)

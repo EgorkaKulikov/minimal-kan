@@ -1,7 +1,7 @@
 # param-efficiency (former T-ML-12): parameters to a given accuracy
 
 This experiment was declared and frozen before its full run under the ID **T-ML-12**. The binding protocol
-is the chain of files kept verbatim in `../paper-ml/protocols/source/` (Russian, as written before the run);
+is a chain of the author's working protocols (not published; written in Russian before the run);
 this page only points to them and states the hypotheses in one place. Nothing here amends the protocol.
 
 ## Binding files (in order of precedence, later amends earlier)

@@ -1,8 +1,7 @@
 # edge-evaluation-cost (former T-ML-12c): evaluation cost at equal accuracy
 
 This experiment was declared and frozen before its timing run under the ID **T-ML-12c** ("c" = compute; not
-the metric files `T-ML-12c-p8/p9` of T-ML-12). The binding protocol is the chain of files kept verbatim in
-`../paper-ml/protocols/source/` (Russian, written before any timing run); this page only points to them.
+the metric files `T-ML-12c-p8/p9` of T-ML-12). The binding protocol is a chain of the author's working protocols (not published; written in Russian before the run); this page only points to them.
 Nothing here amends the protocol.
 
 ## Binding files (later amends earlier)

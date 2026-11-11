@@ -2,7 +2,7 @@
 
 E15 was run in the first study of the minimal-spline layer and re-run on the published code (rerun2, 2026-10-23,
 commit 52f7a0e, `../paper-ml/E15/raw/PROVENANCE-rerun2-E15-stability.json`, `PROVENANCE-rerun2-E15-scale.json`).
-It has no separate frozen protocol file in `../paper-ml/protocols/source/` (it is cited there only as the source
+It has no separate frozen protocol file among the author's working protocols (not published; it is cited there only as the source
 of the axis "stability of computations", `coverage-p8.md` row 5); its design is the docstrings and code of the
 former scripts `../paper-ml/E15/scripts/run_e15_stability.py` and `run_e15_scale.py`, and its role is in
 `docs/reproduce-paper-ml.md` (row E15: "conditioning versus the dimensionless shape scale; working ranges").

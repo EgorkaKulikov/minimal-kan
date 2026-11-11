@@ -1,6 +1,6 @@
 # heterogeneous-edges (former E12): different generating spaces on the edges of one layer
 
-E12 has no separate frozen protocol file in `../paper-ml/protocols/source/` (README-p8 lists E12 only among the
+E12 has no separate frozen protocol file among the author's working protocols (not published; README-p8 lists E12 only among the
 rerun experiments); its plan was an internal document written before the runs, and its design is the docstrings
 and code of the former scripts `../paper-ml/E12/scripts/run_e12_hetero.py` (main run),
 `run_e12_revision.py` (revision after validation: B-1, M-2, M-3) and `run_e12_scan_all_n.py` (scan over all n,

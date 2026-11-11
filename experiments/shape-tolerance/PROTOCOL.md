@@ -3,7 +3,7 @@
 E4 was run in the first study of the minimal-spline layer (raw committed in `c61f005`, 2026-09-30; the shape,
 tolerance and two-regime scripts were re-run on the published code on 2026-10-24, `archive/experiments/rerun-logs/`,
 and `e4-tolerance-lower.json` was regenerated 40/40 by `run_e4_tolerance_lower.py`). It has no separate frozen
-protocol file in `../paper-ml/protocols/source/`; its design is the docstrings and code of the former scripts
+protocol file among the author's working protocols (not published); its design is the docstrings and code of the former scripts
 `../paper-ml/E4/scripts/run_e4_shape.py`, `run_e4_tolerance.py`, `run_e4_tolerance_lower.py`,
 `run_e4_two_regimes.py`, `run_e4b_init.py` with the helpers `../paper-ml/common/common_e347.py`; the tables come
 from `../paper-ml/E4/scripts/make_tables_figures.py`; the row of `docs/reproduce-paper-ml.md` reads "sensitivity

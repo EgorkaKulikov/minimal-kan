@@ -1,7 +1,6 @@
 # lsq-accuracy-ceiling (former E0): approximation ceiling without training
 
-E0 was run in the first study of the minimal-spline layer. It has no separate frozen protocol file in
-`../paper-ml/protocols/source/`; its design is the docstring and code of the former script
+E0 was run in the first study of the minimal-spline layer. It has no separate frozen protocol file among the author's working protocols (not published); its design is the docstring and code of the former script
 `../paper-ml/E0/scripts/run_E0.py` with the shared protocol helpers `../paper-ml/common/common.py`, and its
 role is described in `docs/implementation-notes.md` (E0 = direct least squares without training, separation of
 approximation from optimisation; §3.4, §5.4, L-13) and `docs/reproduce-paper-ml.md` §3. This page restates

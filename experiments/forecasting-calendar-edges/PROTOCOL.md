@@ -1,8 +1,7 @@
 # forecasting-calendar-edges (former T-ML-11): calendar edges for long-term forecasting (ETTh1, ETTm1)
 
 This experiment was declared and frozen before its pilot and its full run under the ID **T-ML-11**. The binding
-protocol is the chain of files kept verbatim in `../paper-ml/protocols/source/` (Russian, as written before the
-run); this page only points to them and quotes the hypothesis and the decisions. Nothing here amends the
+protocol is a chain of the author's working protocols (not published; written in Russian before the run); this page only points to them and quotes the hypothesis and the decisions. Nothing here amends the
 protocol.
 
 ## Binding files (later amends earlier)

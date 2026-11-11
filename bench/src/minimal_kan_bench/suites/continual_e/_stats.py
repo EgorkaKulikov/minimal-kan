@@ -2,7 +2,7 @@
 
 T-ML-13 statistics (protocol p3 + p2 by reference). Pure functions, no I/O.
 
-Outcome rule (protocols/README.md): two-sided sign test over cells (cell value = median over seeds);
+Outcome rule (protocol README of the author's working protocols, not published): two-sided sign test over cells (cell value = median over seeds);
 r = E_competitor / E_ours = 10**Delta, Delta = ACC_log(comp) - ACC_log(ms-naive) (> 0 favours us).
 Equivalence: median r and its >= 95 % order-statistic CI inside [0.8, 1.25]; otherwise
 'not established'. Ties |Delta| < 1e-12 -> sign 0, excluded from the sign test (p3 minor 1).

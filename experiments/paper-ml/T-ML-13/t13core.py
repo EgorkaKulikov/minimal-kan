@@ -1,6 +1,6 @@
 """T-ML-13 (continual learning) core: tasks, targets, edge models, replay, EWC, metrics.
 
-Protocol: Scientific Agents/papers/grant-kan/paper-ml/protocols/T-ML-13-p2.md + -p3.md (frozen
+Protocol: the author's working protocols T-ML-13-p2 + -p3 (not published; frozen
 before any run). Pure functions where possible so that unit tests can check metrics, selection
 (no test data), the replay buffer and the EWC penalty.
 """

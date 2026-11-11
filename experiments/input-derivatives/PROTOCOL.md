@@ -1,8 +1,7 @@
 # input-derivatives (former T-ML-6): derivatives of a trained edge with respect to its input
 
 This experiment was declared and frozen before its full run (2026-10-21) under the ID **T-ML-6** (r3).
-The binding protocol is kept verbatim (Russian, as written before the run) in
-`../paper-ml/protocols/source/`; this page only points to it and restates the declared design in one place.
+The binding protocol is an author's working protocol (not published; written in Russian before the run); this page only points to it and restates the declared design in one place.
 Nothing here amends the protocol.
 
 ## Binding files (later amends earlier)

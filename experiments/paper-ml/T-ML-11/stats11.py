@@ -1,4 +1,4 @@
-"""T-ML-11 statistics: the common outcome rule (protocols/README.md r4) as
+"""T-ML-11 statistics: the common outcome rule (protocol README r4 of the author's working protocols, not published) as
 declared for T-ML-11 (T-ML-11-p2.md, H11; T-ML-11-p6.md, seeds 1-10).
 
 Cell = (dataset, H); cell value = median over seeds; r = E_rival / E_A

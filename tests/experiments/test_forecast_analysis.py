@@ -9,7 +9,17 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 T11 = os.path.join(os.path.dirname(os.path.dirname(HERE)), "experiments", "paper-ml", "T-ML-11")
 # frozen copies of the protocol texts (see tests/data/README.md)
-PROTOCOLS = os.path.join(os.path.dirname(HERE), "data", "protocols")
+# Decisive passages of the author's working protocols T-ML-11-p8 (p8d) and T-ML-11-p9 (not published).
+# Copied verbatim (whitespace-normalised) on 2026-11-11, when the protocol files were removed from the
+# repository; the tests below keep the code constants from drifting from the agreed wording.
+PROTOCOL_P8D_PASSAGES = (
+    "Arms A–D and DLinear: our runs with the TSLib data pipeline (commit 4e938a1), the same split, test windows, metrics and seeds 1–10; median (IQR) over seeds. PatchTST, iTransformer and TimeKAN were not rerun on the full grid because of their CPU cost (for a rerun on ETTh1 at horizon 96 see the supplementary); their numbers are as reported for look-back window 96 [Nie et al. 2023, Table 9, L = 96; Liu et al. 2024, Table 10 (also PatchTST); Huang et al. 2025, Table 1]. DLinear at window 96 is also given as reported in [Liu et al. 2024, Table 10; Huang et al. 2025, Table 1]. Reported numbers come from other training protocols, hyperparameters and seeds; the comparison of arm A with them is descriptive and enters no hypothesis.",
+    "iTransformer (official scripts, official hyperparameters) and TimeKAN (authors' code, commit 3a7c366, with the same seed and test-window patches) were rerun on ETTh1 at horizon 96 with seeds 1–10; median (IQR) is shown next to the reported numbers. No tolerance or test is applied.",
+)
+PROTOCOL_P9_PASSAGES = (
+    "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, since for the chosen grid (n = 5 intervals on [−0.5, 0.5], γh ≤ 1.2) their bases nearly coincide (max |T − B| = 0.024).",
+    "The models were trained with the standard TSLib schedule (type1, 10 epochs), under which the KAN arms do not reach early stopping on ETTh1; with a cosine schedule and 20 epochs the directions of the comparisons are the same (Table S…).",
+)
 sys.path.insert(0, T11)
 import analyse_tml11 as A  # noqa: E402
 import full_tml11 as F  # noqa: E402
@@ -182,10 +192,8 @@ def test_cli_tables_and_caption(tmp_path):
 
 
 def test_caption_p8d_verbatim_against_protocol():
-    proto = os.path.join(PROTOCOLS, "T-ML-11-p8.md")
-    txt = " ".join(open(proto, encoding="utf-8").read().split())
-    for s in (A.CAPTION_P8D, A.SUPP_RERUN_TEXT):
-        assert " ".join(s.replace("--", "–").split()) in txt
+    got = tuple(" ".join(s.replace("--", "–").split()) for s in (A.CAPTION_P8D, A.SUPP_RERUN_TEXT))
+    assert got == PROTOCOL_P8D_PASSAGES
 
 
 def test_full_driver_order_and_counts():
@@ -267,7 +275,5 @@ def test_secondary_caveats_p9_and_supp_ratio():
 
 
 def test_p9_texts_verbatim_against_protocol():
-    proto = os.path.join(PROTOCOLS, "T-ML-11-p9.md")
-    txt = " ".join(open(proto, encoding="utf-8").read().split())
-    for s in (A.WORDING[("eqne", "loss")], A.SUPP_SCHEDULE_P9):
-        assert " ".join(s.split()) in txt
+    got = tuple(" ".join(s.split()) for s in (A.WORDING[("eqne", "loss")], A.SUPP_SCHEDULE_P9))
+    assert got == PROTOCOL_P9_PASSAGES

@@ -3,7 +3,7 @@
 Source of the protocol: the plan written before the runs, `papers/new-kan1/experiments/experiment-plan-E13.md`
 (project Scientific Agents; status draft, agent 13, round 9), the docstrings of the former scripts
 `../paper-ml/E13/scripts/run_e13_direct.py` and `run_e13_matched.py`, and the deviation recorded after the runs in
-`papers/new-kan1/experiments/results-E13.md` §0. E13 has no file in `../paper-ml/protocols/source/` (README-p8
+`papers/new-kan1/experiments/results-E13.md` §0. E13 has no file among the author's working protocols (not published; README-p8
 lists it only among the rerun experiments). This page restates that design; it adds no hypotheses.
 
 ## Question (plan, "Проверяемое положение")

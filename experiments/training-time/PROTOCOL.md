@@ -1,6 +1,6 @@
 # Protocol: training-time (former E14)
 
-There is no separate protocol file for E14 in `experiments/paper-ml/protocols/source/`. The former script
+There is no separate protocol file for E14 among the author's working protocols (not published). The former script
 `experiments/paper-ml/E14/scripts/run_e14_timing.py` says the plan was an internal document written before the
 runs ("План: [внутр. документ] (составлен до прогонов)", docstring line 6). This file quotes the script
 docstrings verbatim (Russian, as in the source). It adds no hypotheses.

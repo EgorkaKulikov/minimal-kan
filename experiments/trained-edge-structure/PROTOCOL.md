@@ -1,7 +1,7 @@
 # trained-edge-structure (former T-ML-3): structure of sep / comp targets in the trained first-layer edges
 
 This experiment was declared under the ID **T-ML-3** (r3, amended r5 -> r7 before the pilot П-5). The binding
-protocol is kept verbatim (Russian, as written before the runs) in `../paper-ml/protocols/source/`; this page only
+protocol is an author's working protocol (not published; written in Russian before the run); this page only
 points to it and restates the declared design in one place. Nothing here amends the protocol.
 
 ## Binding files (later amends earlier)

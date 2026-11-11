@@ -1,8 +1,7 @@
 # multidim-ceiling (former E5): multivariate targets — ceiling without training and training
 
 E5 was run in the first study of the minimal-spline layer and re-run on the published code (rerun2,
-2026-10-23, `../paper-ml/E5/raw/PROVENANCE-rerun2-E5.json`). It has no separate frozen protocol file in
-`../paper-ml/protocols/source/` (it is listed there only as part of the re-run stream V, `README-p8.md`,
+2026-10-23, `../paper-ml/E5/raw/PROVENANCE-rerun2-E5.json`). It has no separate frozen protocol file among the author's working protocols (not published; it is listed there only as part of the re-run stream V, `README-p8.md`,
 `coverage-p8.md` row 4); its design is the docstring and code of the former script
 `../paper-ml/E5/scripts/run_e5_multidim.py` with the shared helpers `../paper-ml/common/common_e56.py`, and its
 role is described in `docs/reproduce-paper-ml.md` §3. This page restates that design; it adds no hypotheses.

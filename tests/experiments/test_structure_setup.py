@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Tests of the T-ML-3 r6 setup (experiments/paper-ml/T-ML-3/tml3_p6.py), stream S-3.
 
-Protocol r6 (papers/grant-kan/paper-ml/protocols/T-ML-3-p6.md): random init N(0, 0.3^2)
+Protocol r6 (author's working protocol T-ML-3-p6, not published): random init N(0, 0.3^2)
 for every coefficient of both layers, no projection through the basis (rule 13); second
 layer always B on [-3, 3]; reported point = minimal training RMSE (Adam + LBFGS);
 E_floor with scales {0.5, 1, 1.5}.

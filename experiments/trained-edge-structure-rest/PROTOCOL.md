@@ -1,7 +1,7 @@
 # trained-edge-structure-rest (former T-ML-3-rest): admission of the T-ML-3 targets outside the pilot
 
 This run belongs to the experiment declared as **T-ML-3** (protocol of the pilot: `../trained-edge-structure/
-PROTOCOL.md`; binding texts, Russian, verbatim: `../paper-ml/protocols/source/T-ML-3*.md`). Nothing here amends the
+PROTOCOL.md`; binding texts: the author's working protocols `T-ML-3*`, Russian, not published). Nothing here amends the
 protocol; this page only records why the run exists and what it is.
 
 ## Why the run exists (quoted)

@@ -1,6 +1,6 @@
 # equal-budget-baselines (former T-ML-10): equal-parameter baselines
 
-Frozen protocol: `../paper-ml/protocols/source/T-ML-10.md` (r3) with the parts `T-ML-10-p2.md` (targets),
+Frozen protocol: the author's working protocol `T-ML-10` (r3; not published) with the parts `T-ML-10-p2.md` (targets),
 `T-ML-10-p3.md` (checks, lr slice, pilot, budget), `T-ML-10-p5.md` (amendments after the pilot), `T-ML-10-p6.md`,
 `T-ML-10-p7.md` (RBF-KAN grid by architecture), `T-ML-10.dead-ends.md`, and the round notes `README-p5.md`
 (amendment P-A), `README-p7.md` (check N5).  This page points to them and states what of the protocol has data;
