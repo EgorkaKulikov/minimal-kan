@@ -1,0 +1,13 @@
+# Former experiment ES3 of experiments/kan2 (scripts/run_es3.py, es_common.py, es_exact.py; tables
+# make_tables_es.py). Deterministic collocation, no training; stored cells read in place until phase 5.
+name: ode-closed-form
+aliases: [ES3]
+description: ES3 linear ODEs with closed-form solutions -- (a) -eps^2 u''+u=1 on H(1/eps,1/eps), (b) damped oscillator on ET, (c) u''+(1+t^2)u=f on T3/T1, (d) u''+u=f on T1/T3, vs B, cubic B-splines, Chebyshev; quarter collocation
+task: ode
+task_params:
+  part: ES3
+  legacy_raw: [../kan2/raw/ES3-odes.json]
+methods: [{name: "ode:B"}]
+targets: ["es1:f1"]
+seeds: {data: [0], init: [0]}
+metrics: [ode-E]

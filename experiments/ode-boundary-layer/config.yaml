@@ -1,0 +1,13 @@
+# Former experiment ES1 of experiments/kan2 (scripts/run_es1.py, es_common.py, es_exact.py; tables
+# make_tables_es.py). Deterministic collocation, no training; stored cells read in place until phase 5.
+name: ode-boundary-layer
+aliases: [ES1]
+description: ES1 boundary layer -eps u'' + u' = f, u(0)=u(1)=0 (f1 = 1, f2 = 1 + cos pi t), collocation on TE(1/eps), EP(1/eps,2/eps), B, cubic B-splines, Chebyshev; grids uniform / Shishkin / geometric(q=0.9); schemes quarter / mid / node04
+task: ode
+task_params:
+  part: ES1
+  legacy_raw: [../kan2/raw/ES1-bl-a.json, ../kan2/raw/ES1-bl-b.json]
+methods: [{name: "ode:B"}]
+targets: ["es1:f1"]
+seeds: {data: [0], init: [0]}
+metrics: [ode-E]
