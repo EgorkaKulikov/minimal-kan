@@ -1,0 +1,93 @@
+"""KAN: a stack of ``KANLayer`` (formerly core.MinimalSplineKAN and kan2.KAN2).
+
+No normalisation between layers: the interval of layer l+1 is set by its edge specs (inputs outside
+are clamped and counted, ``clip_fractions``).
+"""
+from __future__ import annotations
+
+from typing import Dict, Optional, Sequence
+
+import torch
+import torch.nn as nn
+from torch import Tensor
+
+from .edge_spec import EdgeSpec
+from .init import InitConfig
+from .layer import KANLayer
+
+__all__ = ["KAN"]
+
+
+def _per_layer(x, L: int, name: str, scalar_types):
+    if isinstance(x, scalar_types) or x is None:
+        return [x] * L
+    x = list(x)
+    if len(x) != L:
+        raise ValueError(f"{name}: expected one item per layer ({L}), got {len(x)}")
+    return x
+
+
+class KAN(nn.Module):
+    """Stack of KAN layers with widths (N_0, ..., N_L).
+
+    Args:
+      widths       : layer widths, at least two entries.
+      edges        : EdgeSpec for all layers, or a sequence of L items (each passed to its layer as
+                     ``edges``: EdgeSpec, list of n_in specs or an n_out x n_in matrix).
+      base, base_clamp, base_init, init : as in ``KANLayer`` (``base`` may be given per layer).
+      share_basis  : layers whose edges have the same generating object and nodes share one basis
+                     object (clamp statistics are then aggregated, key 'shared' in clip_fractions).
+    """
+
+    def __init__(self, widths: Sequence[int], edges, *, base=None, base_clamp: bool = True,
+                 base_init: str = "xavier", init: Optional[InitConfig] = None,
+                 share_basis: bool = False):
+        super().__init__()
+        widths = [int(w) for w in widths]
+        if len(widths) < 2 or any(w < 1 for w in widths):
+            raise ValueError(f"widths: at least two entries >= 1, got {widths}")
+        L = len(widths) - 1
+        E = _per_layer(edges, L, "edges", EdgeSpec)
+        Bs = _per_layer(base, L, "base", (str, bool, nn.Module))
+        self.widths, self.share_basis = widths, bool(share_basis)
+        cache: Optional[Dict] = {} if self.share_basis else None
+        self.layers = nn.ModuleList(
+            KANLayer(widths[i], widths[i + 1], E[i], base=Bs[i], base_clamp=base_clamp,
+                     base_init=base_init, init=init, basis_cache=cache)
+            for i in range(L))
+
+    @property
+    def depth(self) -> int:
+        return len(self.layers)
+
+    def forward(self, x: Tensor) -> Tensor:
+        for layer in self.layers:
+            x = layer(x)
+        return x
+
+    def reset_parameters(self, generator: Optional[torch.Generator] = None) -> None:
+        for layer in self.layers:
+            layer.reset_parameters(generator)
+
+    def n_trainable(self) -> int:
+        return sum(P.numel() for P in self.parameters() if P.requires_grad)
+
+    def n_spline_coefficients(self) -> int:
+        return sum(layer.n_spline_coefficients() for layer in self.layers)
+
+    def clip_fractions(self) -> Dict[str, float]:
+        """{'shared': f} when one basis object serves all layers, else {'layer<i>': f}."""
+        ids = {id(B) for layer in self.layers for B in layer.bases}
+        if self.share_basis and len(ids) == 1 and len(self.layers) > 1:
+            return {"shared": self.layers[0].clip_fraction()}
+        return {f"layer{i}": layer.clip_fraction() for i, layer in enumerate(self.layers)}
+
+    def reset_clip_stats(self) -> None:
+        for layer in self.layers:
+            layer.reset_clip_stats()
+
+    def layer_edge_functions(self, layer: int, t: Tensor) -> Tensor:
+        return self.layers[layer].edge_functions(t)
+
+    def extra_repr(self) -> str:
+        return f"widths={self.widths}, L={self.depth}, params={self.n_trainable()}"

@@ -1,0 +1,358 @@
+"""KAN layer on quadratic minimal splines (one implementation of the former core and kan2 layers).
+
+    y_q = sum_p f_{q,p}(z_p) [ + w_{q,p} b(z_p) ],   f_{q,p} = sum_j c_{q,p,j} omega_j.
+
+Edges are given by ``EdgeSpec`` (one spec for all edges, one per input, or an n_out x n_in matrix):
+each edge may have its own generating space and grid. Edges with the same generating object and nodes
+share one basis, evaluated once per input column; three nonzero basis values per point are contracted
+with the coefficients (no dense (n_out, n_in, N) tensor per point).
+
+Parametrisations: 'coef' (trainable c) and 'nodal' (trainable v = f(tau), c = Lambda v; Lambda is a
+buffer rebuilt automatically when a trainable shape parameter of its basis has changed).
+
+The two former layers differ only in options, made explicit here:
+
+    option        core.MinimalSplineKANLayer          kan2.KANLayer2
+    base          base_fun (default SiLU) if use_base 'silu' if residual
+    base_clamp    True  (b(clamp(z)))                 False (b(z))
+    base_init     'xavier' (U(+-sqrt(6/(n_in+n_out))))'normal' (N(0, sigma^2))
+    init          InitConfig('coef', sigma, 'edge')   InitConfig('coef', sigma, 'group')
+
+Inputs outside the interval of an edge are clamped by its basis (the spline part is constant beyond
+the ends); ``clip_fraction`` reports the running fraction (docs/migration/nn.md).
+"""
+from __future__ import annotations
+
+from typing import Dict, List, Optional, Union
+
+import torch
+import torch.nn as nn
+from torch import Tensor
+
+from minimal_kan.basis.spline import MinimalSplineBasis
+# TODO: switch to minimal_kan.fit in 1b-4 (quasi-interpolation operators).
+from minimal_kan.kan2.qi import make_qi
+
+from ._ops import contract, silu_d
+from .edge_spec import EdgeSpec, edge_grid, group_edges
+from .init import InitConfig, draw_harmonics, eval_harmonics, project_to_basis
+
+__all__ = ["KANLayer", "BASE_INITS"]
+
+_DT = torch.float64
+_OFF = torch.arange(3)
+BASE_INITS = ("xavier", "normal")
+
+
+def _make_base(base) -> Optional[nn.Module]:
+    if base is None or base is False:
+        return None
+    if base is True or base == "silu":
+        return nn.SiLU()
+    if isinstance(base, nn.Module):
+        return base
+    raise ValueError(f"base must be None, 'silu' or an nn.Module, got {base!r}")
+
+
+class KANLayer(nn.Module):
+    """Minimal-spline KAN layer n_in -> n_out.
+
+    Args:
+      n_in, n_out  : widths.
+      edges        : EdgeSpec | list of n_in EdgeSpec | n_out x n_in matrix of EdgeSpec.
+      base         : None (no base term), 'silu' or an nn.Module b(.); the term w_{q,p} b(z_p).
+      base_clamp   : apply b to the input clamped to the edge interval (True) or to the raw input.
+      base_init    : 'xavier' (uniform, gain 1) or 'normal' (N(0, sigma^2)) for w.
+      init         : InitConfig; default InitConfig('coef', 0.1, layout='edge').
+      basis_cache  : dict shared between layers: equal (generating object, nodes) -> one basis object
+                     (clamp statistics are then aggregated over those layers).
+    Trainable parameters: one tensor per group of edges (``params``), w (``w_base``) if base is set,
+    and trainable shape parameters of the generating functions.
+    """
+
+    def __init__(self, n_in: int, n_out: int, edges, *, base=None, base_clamp: bool = True,
+                 base_init: str = "xavier", init: Optional[InitConfig] = None,
+                 basis_cache: Optional[Dict] = None):
+        super().__init__()
+        self.n_in, self.n_out = int(n_in), int(n_out)
+        if base_init not in BASE_INITS:
+            raise ValueError(f"base_init must be one of {BASE_INITS}, got {base_init!r}")
+        self.init = init if init is not None else InitConfig(scheme="coef", sigma=0.1)
+        self.base_clamp, self.base_init = bool(base_clamp), base_init
+        self.grid = edge_grid(edges, self.n_in, self.n_out)
+        bases, groups = group_edges(self.grid)
+        bkeys = list(bases)
+        blist = []
+        for key, (s, _) in bases.items():
+            B = basis_cache.get(key) if basis_cache is not None else None
+            if B is None:
+                B = MinimalSplineBasis(s.nodes, s.generating, s.check)
+                if basis_cache is not None:
+                    basis_cache[key] = B
+            blist.append(B)
+        self.bases = nn.ModuleList(blist)
+        self._binp = [ps for _, ps in bases.values()]
+        self.params = nn.ParameterList()
+        self._meta, self._where, self._qi_key = [], {}, {}
+        for g, (s, eg) in enumerate(groups.values()):
+            bi = bkeys.index(s.basis_key())
+            self._meta.append((bi, s.param, s.qi_kind))
+            for r, qp in enumerate(eg):
+                self._where[qp] = (g, r)
+            self.register_buffer(f"_q{g}", torch.tensor([q for q, _ in eg]))
+            self.register_buffer(f"_c{g}", torch.tensor([self._binp[bi].index(p) for _, p in eg]))
+            self.register_buffer(f"_lam{g}", torch.zeros(0, dtype=_DT))
+            self.register_buffer(f"_tau{g}", torch.zeros(0, dtype=_DT))
+            self._set_qi(g)
+            M = (getattr(self, f"_lam{g}").shape[1] if s.param == "nodal"
+                 else self.bases[bi].n_basis)
+            self.params.append(nn.Parameter(torch.zeros(len(eg), M, dtype=_DT)))
+        self.base_fun = _make_base(base)
+        if self.base_fun is not None:
+            self.w_base = nn.Parameter(torch.zeros(self.n_out, self.n_in, dtype=_DT))
+            lo = [self.grid[0][p].a for p in range(self.n_in)]
+            hi = [self.grid[0][p].b for p in range(self.n_in)]
+            if self.base_clamp and any(self.grid[q][p].a != lo[p] or self.grid[q][p].b != hi[p]
+                                       for q in range(self.n_out) for p in range(self.n_in)):
+                raise ValueError("base_clamp=True needs one interval per input (all edges of an "
+                                 "input must share [a, b])")
+            self.register_buffer("_lo", torch.tensor(lo, dtype=_DT))
+            self.register_buffer("_hi", torch.tensor(hi, dtype=_DT))
+        else:
+            self.register_parameter("w_base", None)
+        self.init_projection_resid: Optional[float] = None
+        self.reset_parameters()
+
+    @property
+    def has_base(self) -> bool:
+        return self.base_fun is not None
+
+    # -- quasi-interpolation for 'nodal' -------------------------------------------------
+    def _shape_key(self, bi: int):
+        gen = self.bases[bi].gen
+        if not gen.is_trainable():
+            return None
+        return tuple(float(v.detach()) for v in gen.shape_params().values())
+
+    def _set_qi(self, g: int):
+        bi, param, kind = self._meta[g]
+        if param != "nodal":
+            return
+        with torch.no_grad():
+            Q = make_qi(kind, self.bases[bi])
+            setattr(self, f"_lam{g}", Q.matrix().detach().clone())
+            setattr(self, f"_tau{g}", Q.points().detach().clone())
+        self._qi_key[g] = self._shape_key(bi)
+
+    @torch.no_grad()
+    def rebuild_qi(self) -> None:
+        """Recompute Lambda and tau from the current shape parameters (v kept)."""
+        for g in range(len(self._meta)):
+            self._set_qi(g)
+
+    def _coef(self, g: int) -> Tensor:
+        P = self.params[g]
+        if self._meta[g][1] != "nodal":
+            return P
+        key = self._shape_key(self._meta[g][0])
+        if key is not None and key != self._qi_key.get(g):
+            self._set_qi(g)                       # the shape parameter moved: Lambda is stale
+        return P @ getattr(self, f"_lam{g}").T
+
+    # -- initialisation -------------------------------------------------------------------
+    @torch.no_grad()
+    def reset_parameters(self, generator: Optional[torch.Generator] = None) -> None:
+        """Initialise by ``self.init`` (coefficients first, then the base weights)."""
+        cfg = self.init
+        if cfg.scheme == "coef":
+            if cfg.layout == "group":
+                for P in self.params:
+                    P.normal_(0.0, cfg.sigma, generator=generator)
+            else:
+                W = max(P.shape[1] for P in self.params)
+                R = torch.empty(self.n_out, self.n_in, W, dtype=_DT).normal_(
+                    0.0, cfg.sigma, generator=generator)
+                for (q, p), (g, r) in self._where.items():
+                    self.params[g][r].copy_(R[q, p, :self.params[g].shape[1]])
+            self.init_projection_resid = None
+        else:
+            self._init_function(generator)
+        if self.has_base:
+            if self.base_init == "xavier":
+                bound = (6.0 / (self.n_in + self.n_out)) ** 0.5
+                self.w_base.uniform_(-bound, bound, generator=generator)
+            else:
+                self.w_base.normal_(0.0, cfg.sigma, generator=generator)
+
+    def _init_function(self, generator) -> None:
+        """Every edge starts from g_0 (basis-independent); 'coef' edges get its LSQ projection."""
+        cfg = self.init
+        s0 = self.grid[0][0]
+        alpha, beta = draw_harmonics(self.n_out, self.n_in, cfg, s0.n, _DT, generator)
+        resid = 0.0
+        for g, (bi, param, _) in enumerate(self._meta):
+            eg = [qp for qp, (gg, _) in sorted(self._where.items(), key=lambda kv: kv[1][1])
+                  if gg == g]
+            s = self.grid[eg[0][0]][eg[0][1]]
+            t_fit = torch.linspace(s.a, s.b, cfg.n_fit, dtype=_DT)
+            G = eval_harmonics(t_fit, alpha, beta, s.a, s.b)              # (T, n_out, n_in)
+            std = G.std(dim=0).clamp_min(1e-300)                          # (n_out, n_in)
+            qs = torch.tensor([q for q, _ in eg])
+            ps = torch.tensor([p for _, p in eg])
+            scale = cfg.sigma / std[qs, ps]                               # (E,)
+            if param == "nodal":
+                tau = getattr(self, f"_tau{g}")
+                V = eval_harmonics(tau, alpha, beta, s.a, s.b)[:, qs, ps] * scale
+                self.params[g].copy_(V.T)
+            else:
+                coef, rel = project_to_basis(self.bases[bi], G[:, qs, ps] * scale, t_fit)
+                self.params[g].copy_(coef)
+                resid = max(resid, rel)
+        self.init_projection_resid = resid
+
+    @torch.no_grad()
+    def init_from_function(self, fn, zero_base: bool = True) -> None:
+        """fn(t) for all edges or fn[q][p](t). 'coef': c = theta-projection of fn; 'nodal': v = fn(tau)."""
+        theta = {}
+        for (q, p), (g, r) in self._where.items():
+            f = fn if callable(fn) else fn[q][p]
+            bi, param, _ = self._meta[g]
+            if param == "nodal":
+                self.params[g][r] = f(getattr(self, f"_tau{g}"))
+            else:
+                if bi not in theta:
+                    theta[bi] = make_qi("theta", self.bases[bi])
+                Q = theta[bi]
+                self.params[g][r] = Q.apply(f(Q.points()))
+        if self.has_base and zero_base:
+            self.w_base.zero_()
+
+    # -- evaluation -----------------------------------------------------------------------
+    def _base(self, z: Tensor, d: int) -> Tensor:
+        """b^{(d)} applied to z (..., n_in), clamped to the edge intervals if base_clamp."""
+        if self.base_clamp:
+            inside = (z >= self._lo) & (z <= self._hi)
+            z = torch.minimum(torch.maximum(z, self._lo), self._hi)
+        if d == 0:
+            out = self.base_fun(z)
+        elif isinstance(self.base_fun, nn.SiLU):
+            out = silu_d(z, d)
+        else:
+            raise ValueError("derivatives of the base term are implemented for SiLU only")
+        if d > 0 and self.base_clamp:
+            out = out * inside.to(out.dtype)
+        return out
+
+    def _eval(self, z: Tensor, d: int) -> Tensor:
+        z = torch.as_tensor(z, dtype=_DT)
+        if z.shape[-1] != self.n_in:
+            raise ValueError(f"expected input (..., {self.n_in}), got {tuple(z.shape)}")
+        ev = [B.eval_sparse(z[..., self._binp[bi]], d) for bi, B in enumerate(self.bases)]
+        y = z.new_zeros(*z.shape[:-1], self.n_out)
+        for g, (bi, _, _) in enumerate(self._meta):
+            k, vals = ev[bi]
+            c = getattr(self, f"_c{g}")
+            out = contract(self._coef(g), k[..., c], vals[..., c, :])
+            y = y.index_add(y.dim() - 1, getattr(self, f"_q{g}"), out)
+        if self.has_base:
+            y = y + self._base(z, d) @ self.w_base.T
+        return y
+
+    def forward(self, z: Tensor) -> Tensor:
+        """z (..., n_in) -> (..., n_out)."""
+        return self._eval(z, 0)
+
+    def derivative(self, z: Tensor, deriv: int = 1) -> Tensor:
+        """sum_p f_{q,p}^{(deriv)}(z_p) [+ w_{q,p} b^{(deriv)}(z_p)]."""
+        return self._eval(z, deriv)
+
+    def edge_function(self, q: int, p: int, t: Tensor, deriv: int = 0) -> Tensor:
+        """f_{q,p}^{(deriv)}(t) including the base term w_{q,p} b^{(deriv)}(t)."""
+        g, r = self._where[(q, p)]
+        t = torch.as_tensor(t, dtype=_DT)
+        k, vals = self.bases[self._meta[g][0]].eval_sparse(t, deriv)
+        f = (self._coef(g)[r][k.unsqueeze(-1) + _OFF] * vals).sum(-1)
+        if self.has_base:
+            zz = t.unsqueeze(-1).expand(*t.shape, self.n_in)
+            f = f + self.w_base[q, p] * self._base(zz, deriv)[..., p]
+        return f
+
+    def edge_functions(self, t: Tensor) -> Tensor:
+        """All edge functions on points t (T,): (T, n_out, n_in), [i, q, p] = f_{q,p}(t_i)."""
+        t = torch.as_tensor(t, dtype=_DT)
+        return torch.stack([torch.stack([self.edge_function(q, p, t) for p in range(self.n_in)], -1)
+                            for q in range(self.n_out)], -2)
+
+    # -- inspection -----------------------------------------------------------------------
+    def _grid_of(self, Ts: List[Tensor]) -> Tensor:
+        W = max(T.shape[1] for T in Ts)
+        out = Ts[0].new_zeros(self.n_out, self.n_in, W)
+        for (q, p), (g, r) in self._where.items():
+            out[q, p, :Ts[g].shape[1]] = Ts[g][r]
+        return out
+
+    def coefficients(self) -> Tensor:
+        """Effective c, (n_out, n_in, N_max); zero-padded if N differs between edges."""
+        return self._grid_of([self._coef(g) for g in range(len(self._meta))])
+
+    @property
+    def coef(self) -> Tensor:
+        """Alias of ``coefficients()`` (the attribute name of the former core layer)."""
+        return self.coefficients()
+
+    def nodal_values(self) -> Tensor:
+        """v, (n_out, n_in, M_max); only for layers whose edges are all 'nodal'."""
+        if any(m[1] != "nodal" for m in self._meta):
+            raise ValueError("nodal_values: all edges must have param='nodal'")
+        return self._grid_of(list(self.params))
+
+    def nodal_points(self, q: int, p: int) -> Tensor:
+        g, _ = self._where[(q, p)]
+        if self._meta[g][1] != "nodal":
+            raise ValueError("nodal_points: the edge is not 'nodal'")
+        return getattr(self, f"_tau{g}")
+
+    def lam_matrix(self, q: int, p: int) -> Tensor:
+        g, _ = self._where[(q, p)]
+        return getattr(self, f"_lam{g}")
+
+    def edge_spec(self, q: int, p: int) -> EdgeSpec:
+        return self.grid[q][p]
+
+    def basis_of(self, q: int, p: int) -> MinimalSplineBasis:
+        g, _ = self._where[(q, p)]
+        return self.bases[self._meta[g][0]]
+
+    def n_trainable(self) -> int:
+        return sum(P.numel() for P in self.parameters() if P.requires_grad)
+
+    def n_spline_coefficients(self) -> int:
+        return sum(P.numel() for P in self.params)
+
+    def _unique_bases(self):
+        seen = {}
+        for B in self.bases:
+            seen.setdefault(id(B), B)
+        return list(seen.values())
+
+    def clip_fraction(self) -> float:
+        """Running fraction of clamped inputs over the bases of the layer."""
+        clipped = sum(B._clip_count for B in self._unique_bases())
+        total = sum(B._total_count for B in self._unique_bases())
+        return clipped / total if total > 0 else 0.0
+
+    def reset_clip_stats(self) -> None:
+        for B in self._unique_bases():
+            B.reset_clip_stats()
+
+    def describe_edges(self) -> str:
+        specs = {}
+        for p in range(self.n_in):
+            for q in range(self.n_out):
+                s = self.grid[q][p]
+                specs.setdefault(id(s), f"{s.generating.extra_repr()} n={s.n} [{s.a:g},{s.b:g}] {s.param}")
+        return " | ".join(specs.values())
+
+    def extra_repr(self) -> str:
+        return (f"n_in={self.n_in}, n_out={self.n_out}, bases={len(self.bases)}, "
+                f"groups={len(self._meta)}, base={self.has_base}, params={self.n_trainable()}")
