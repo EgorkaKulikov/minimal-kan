@@ -1,0 +1,45 @@
+# Transfer of the T/H results (RQ1-RQ5) to the exponential families EP = (1, e^{-pt}, e^{-qt}) and
+# ET = (1, e^{-mu t} cos gamma t, e^{-mu t} sin gamma t); one layer of mixed families (T, ET).
+# Declared protocol: PROTOCOL.md (T-ML-8 r3 + README-p5..p7, frozen before the full run of 2026-10-21).
+# This config reproduces the published runs: full (490 jobs + LSQ part) and declared controls (280 jobs +
+# LSQ part); their rows are read in place from the former directory (task_params.legacy_raw) until the raw
+# data move in phase 5.  Job plan, ids and training = former run_tml8_ep_et.py (task synthetic-jobs).
+name: ep-et-transfer
+aliases: [T-ML-8]
+description: EP / ET minimal-spline edges -- in-space verification, detuning law, n_eps vs B and
+  Chebyshev, two-stage shape estimate, L = 1 spread, mixed (T, ET) layer; controls runge / mixed
+task: synthetic-jobs
+task_params:
+  protocol: tml8
+  # LEGACY: the published runs stopped training at TEST RMSE <= 1e-12 (former gk_harness.train_tol,
+  # metric="test" by default): 118 of 460 full runs and 62 of 280 controls ended by that rule.  Kept
+  # ONLY to reproduce the published numbers (MIGRATION.md); new runs must stop on validation data
+  # (PROTOCOL.md, "Future runs").
+  legacy_stop_on_test: true
+  legacy_raw:
+    full: ../paper-ml/T-ML-8/raw/full.jsonl
+    full-lsq: ../paper-ml/T-ML-8/raw/full-lsq.json
+    controls: ../paper-ml/T-ML-8/raw/controls.jsonl
+    controls-lsq: ../paper-ml/T-ML-8/raw/controls-lsq.json
+# Variants of the job plan (label = former variant name); n and the shape s of each job come from the plan
+# (job dict in every record), the params below give the family and the reference shape s*.
+methods:
+  - {name: minimal-kan, label: B, params: {family: B}}
+  - {name: minimal-kan, label: T, params: {family: T, gamma: 3.0}}
+  - {name: minimal-kan, label: H, params: {family: H, kappa: 3.0}}
+  - {name: minimal-kan, label: EP, params: {family: EP, p: 1.0, q: 3.0}}
+  - {name: minimal-kan, label: ET, params: {family: ET, mu: 1.0, gamma: 1.4}}
+  - {name: chebyshev-kan, label: cheb}         # n + 2 functions per edge
+  - {name: bspline-kan, label: cubicB}         # cubic, grid n -> n + 3 coefficients per edge
+  - {name: minimal-kan-mixed, label: TET, params: {families: [T, ET]}}   # RQ4: own space per input
+  - {name: tml-lsq, label: lsq}                # deterministic least-squares part (one record per batch)
+targets: [f_EP, f_ET]                       # own targets; detuned, 2D and control targets come from the plan
+seeds:
+  data: [20261001]                          # one data draw (1000 train / 2000 test), as published
+  init: {range: [1, 6]}                     # seeds 1-5 (init generator); 1-2 also run the doubling to 40000
+budget: {steps: 20000, extend_to: 40000, lr: 1.0e-2, check_every: 50}
+stop:
+  metric: test                              # LEGACY (see task_params.legacy_stop_on_test)
+  tol: 1.0e-12
+  legacy_stop_on_test: true
+metrics: [rmse_test, rmse_train]

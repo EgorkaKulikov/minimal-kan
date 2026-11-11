@@ -1,0 +1,4 @@
+# Analysis of T-ML-8 as published (former analyse_tml8.py, ported to the suite synthetic_tml):
+# K1 / K2 / K3 / window G (RQ1), two-stage estimate (RQ2), L = 1 spread (RQ3), mixed layer (RQ4,
+# descriptive), declared controls; aggregation per RQ.  Table tab_tml8.tex of the paper.
+kind: tml8
