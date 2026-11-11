@@ -1,0 +1,278 @@
+"""Experiment schema: dataclasses + YAML, validated on load.
+
+A config fixes everything that parametrises a run, so that the run is a pure function of the
+config, the code commit and the seeds::
+
+    name: param-efficiency
+    aliases: [T-ML-12]
+    task: regression
+    task_params: {n_train: 1000, n_test: 2000, n_val: 0}
+    methods:
+      - {name: minimal-kan, label: T, params: {family: T, gamma: 3.0, n: 8}}
+      - {name: chebyshev-kan, params: {n_basis: 10}}
+    targets: [f_T, runge]
+    seeds: {data: 20261001, init: [1, 2, 3, 4, 5]}
+    budget: {steps: 20000, check_every: 50, checkpoints: [5000, 20000]}
+    stop: {metric: val, tol: 1.0e-12}
+    metrics: [rmse_test, rmse_train]
+    output: results
+
+Seeds are kept separate (data / init / batch); ``stop.metric: test`` is refused unless
+``stop.legacy_stop_on_test: true`` is set explicitly (used only to reproduce published runs).
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional, Union
+
+__all__ = ["ConfigError", "MethodSpec", "SeedSpec", "BudgetSpec", "StopSpec", "ExperimentConfig",
+           "load_config", "OPTIMIZERS", "STOP_METRICS"]
+
+OPTIMIZERS = ("adam", "lbfgs")
+STOP_METRICS = ("val", "train", "test")
+
+
+class ConfigError(ValueError):
+    """Invalid experiment configuration (message names the offending field)."""
+
+
+def _err(where: str, msg: str) -> ConfigError:
+    return ConfigError(f"{where}: {msg}")
+
+
+def _int_list(v: Any, where: str, allow_none: bool = False) -> Optional[List[int]]:
+    if v is None:
+        if allow_none:
+            return None
+        raise _err(where, "is required")
+    if isinstance(v, bool):
+        raise _err(where, f"expected an integer or a list of integers, got {v!r}")
+    if isinstance(v, int):
+        return [v]
+    if isinstance(v, dict) and set(v) == {"range"}:
+        lo, hi = v["range"]
+        return list(range(int(lo), int(hi)))
+    if isinstance(v, (list, tuple)) and v and all(isinstance(x, int) and not isinstance(x, bool)
+                                                   for x in v):
+        return [int(x) for x in v]
+    raise _err(where, f"expected an integer, a non-empty list of integers or {{range: [lo, hi]}}, "
+                      f"got {v!r}")
+
+
+@dataclass
+class MethodSpec:
+    """One method of the comparison: registry name + constructor parameters."""
+    name: str
+    params: Dict[str, Any] = field(default_factory=dict)
+    label: Optional[str] = None
+
+    @property
+    def key(self) -> str:
+        return self.label or self.name
+
+    @classmethod
+    def from_obj(cls, obj: Any, where: str) -> "MethodSpec":
+        if isinstance(obj, str):
+            return cls(name=obj)
+        if not isinstance(obj, dict) or "name" not in obj:
+            raise _err(where, f"a method is a registry name or {{name, params, label}}, got {obj!r}")
+        unknown = set(obj) - {"name", "params", "label"}
+        if unknown:
+            raise _err(where, f"unknown keys {sorted(unknown)}")
+        params = obj.get("params") or {}
+        if not isinstance(params, dict):
+            raise _err(f"{where}.params", "must be a mapping")
+        return cls(name=str(obj["name"]), params=dict(params), label=obj.get("label"))
+
+
+@dataclass
+class SeedSpec:
+    """Seeds of the three independent random streams (Bouthillier et al.)."""
+    data: List[int]
+    init: List[int]
+    batch: Optional[List[int]] = None
+
+    @classmethod
+    def from_obj(cls, obj: Any, where: str = "seeds") -> "SeedSpec":
+        if not isinstance(obj, dict):
+            raise _err(where, "must be a mapping {data, init[, batch]}")
+        unknown = set(obj) - {"data", "init", "batch"}
+        if unknown:
+            raise _err(where, f"unknown keys {sorted(unknown)}")
+        return cls(data=_int_list(obj.get("data"), f"{where}.data"),
+                   init=_int_list(obj.get("init"), f"{where}.init"),
+                   batch=_int_list(obj.get("batch"), f"{where}.batch", allow_none=True))
+
+
+@dataclass
+class BudgetSpec:
+    """Training budget: optimiser steps (epochs of full-batch training) and optional wall time."""
+    steps: int
+    optimizer: str = "adam"
+    lr: float = 1e-2
+    check_every: int = 50
+    checkpoints: List[int] = field(default_factory=list)
+    extend_to: Optional[int] = None
+    time_s: Optional[float] = None
+    batch_size: Optional[int] = None          # None = full batch
+
+    @classmethod
+    def from_obj(cls, obj: Any, where: str = "budget") -> "BudgetSpec":
+        if not isinstance(obj, dict) or "steps" not in obj:
+            raise _err(where, "must be a mapping with at least 'steps'")
+        unknown = set(obj) - set(cls.__dataclass_fields__)
+        if unknown:
+            raise _err(where, f"unknown keys {sorted(unknown)}")
+        b = cls(**obj)
+        b.steps = int(b.steps)
+        if b.steps < 1:
+            raise _err(f"{where}.steps", "must be >= 1")
+        if b.optimizer not in OPTIMIZERS:
+            raise _err(f"{where}.optimizer", f"one of {OPTIMIZERS}, got {b.optimizer!r}")
+        if b.check_every < 1:
+            raise _err(f"{where}.check_every", "must be >= 1")
+        b.checkpoints = sorted(int(k) for k in (b.checkpoints or []))
+        if any(k < 1 for k in b.checkpoints):
+            raise _err(f"{where}.checkpoints", "must be positive")
+        if b.extend_to is not None and int(b.extend_to) <= b.steps:
+            raise _err(f"{where}.extend_to", "must exceed steps (doubling check)")
+        return b
+
+
+@dataclass
+class StopSpec:
+    """Early stop: training stops when ``metric`` RMSE <= ``tol`` (checked every check_every)."""
+    metric: str = "val"
+    tol: Optional[float] = None
+    tols: List[float] = field(default_factory=list)   # tolerances whose first epoch is recorded
+    legacy_stop_on_test: bool = False
+
+    @classmethod
+    def from_obj(cls, obj: Any, where: str = "stop") -> "StopSpec":
+        if obj is None:
+            return cls()
+        if not isinstance(obj, dict):
+            raise _err(where, "must be a mapping")
+        unknown = set(obj) - set(cls.__dataclass_fields__)
+        if unknown:
+            raise _err(where, f"unknown keys {sorted(unknown)}")
+        s = cls(**obj)
+        if s.metric not in STOP_METRICS:
+            raise _err(f"{where}.metric", f"one of {STOP_METRICS}, got {s.metric!r}")
+        if s.metric == "test" and not s.legacy_stop_on_test:
+            raise _err(f"{where}.metric", "stopping on TEST data is refused; set "
+                                          "'legacy_stop_on_test: true' only to reproduce a published run")
+        s.tols = [float(t) for t in (s.tols or [])]
+        return s
+
+
+@dataclass
+class ExperimentConfig:
+    name: str
+    task: str
+    methods: List[MethodSpec]
+    targets: List[str]
+    seeds: SeedSpec
+    budget: BudgetSpec
+    stop: StopSpec = field(default_factory=StopSpec)
+    metrics: List[str] = field(default_factory=lambda: ["rmse_test", "rmse_train"])
+    task_params: Dict[str, Any] = field(default_factory=dict)
+    aliases: List[str] = field(default_factory=list)
+    description: str = ""
+    output: str = "results"
+    root: Optional[str] = None          # directory of config.yaml (set by load_config)
+
+    @property
+    def output_dir(self) -> str:
+        base = self.root or os.getcwd()
+        return self.output if os.path.isabs(self.output) else os.path.join(base, self.output)
+
+    @property
+    def raw_path(self) -> str:
+        return os.path.join(self.output_dir, "raw", "runs.jsonl")
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        d.pop("root", None)
+        return d
+
+    def validate(self, registry: Any = None) -> "ExperimentConfig":
+        """Check names against the registries (default: the global one)."""
+        if registry is None:
+            from . import registry as registry_mod
+            registry_mod._load_builtins()
+            registry = registry_mod.REGISTRY
+        registry.check("task", self.task, "task")
+        for i, m in enumerate(self.methods):
+            registry.check("method", m.name, f"methods[{i}].name")
+        keys = [m.key for m in self.methods]
+        dup = sorted({k for k in keys if keys.count(k) > 1})
+        if dup:
+            raise _err("methods", f"duplicate labels {dup}; give each repeated method a 'label'")
+        for i, t in enumerate(self.targets):
+            registry.check("target", t, f"targets[{i}]")
+        for i, m in enumerate(self.metrics):
+            registry.check("metric", m, f"metrics[{i}]")
+        return self
+
+
+_TOP_KEYS = {"name", "task", "methods", "targets", "seeds", "budget", "stop", "metrics",
+             "task_params", "aliases", "description", "output"}
+
+
+def config_from_dict(obj: Dict[str, Any], root: Optional[str] = None,
+                     validate: bool = True) -> ExperimentConfig:
+    if not isinstance(obj, dict):
+        raise ConfigError("config: top level must be a mapping")
+    unknown = set(obj) - _TOP_KEYS
+    if unknown:
+        raise ConfigError(f"config: unknown keys {sorted(unknown)}")
+    for k in ("name", "task", "methods", "targets", "seeds", "budget"):
+        if k not in obj:
+            raise ConfigError(f"config: '{k}' is required")
+    methods = obj["methods"]
+    if not isinstance(methods, list) or not methods:
+        raise ConfigError("methods: must be a non-empty list")
+    targets = obj["targets"]
+    if isinstance(targets, str):
+        targets = [targets]
+    if not isinstance(targets, list) or not targets:
+        raise ConfigError("targets: must be a non-empty list of names")
+    cfg = ExperimentConfig(
+        name=str(obj["name"]), task=str(obj["task"]),
+        methods=[MethodSpec.from_obj(m, f"methods[{i}]") for i, m in enumerate(methods)],
+        targets=[str(t) for t in targets],
+        seeds=SeedSpec.from_obj(obj["seeds"]),
+        budget=BudgetSpec.from_obj(obj["budget"]),
+        stop=StopSpec.from_obj(obj.get("stop")),
+        metrics=list(obj.get("metrics") or ["rmse_test", "rmse_train"]),
+        task_params=dict(obj.get("task_params") or {}),
+        aliases=[str(a) for a in (obj.get("aliases") or [])],
+        description=str(obj.get("description", "")),
+        output=str(obj.get("output", "results")), root=root)
+    if cfg.stop.metric == "val" and cfg.stop.tol is not None and \
+            int(cfg.task_params.get("n_val", 0) or 0) <= 0:
+        raise ConfigError("stop.metric: 'val' needs task_params.n_val > 0 (or use metric: train)")
+    return cfg.validate() if validate else cfg
+
+
+def load_config(source: Union[str, os.PathLike, Dict[str, Any]],
+                validate: bool = True) -> ExperimentConfig:
+    """Load a config from a YAML file, an experiment directory or a dict."""
+    if isinstance(source, dict):
+        return config_from_dict(source, validate=validate)
+    path = os.fspath(source)
+    if os.path.isdir(path):
+        path = os.path.join(path, "config.yaml")
+    if not os.path.isfile(path):
+        raise ConfigError(f"config: file not found: {path}")
+    import yaml
+    with open(path, encoding="utf-8") as fh:
+        obj = yaml.safe_load(fh)
+    return config_from_dict(obj, root=os.path.dirname(os.path.abspath(path)), validate=validate)
+
+
+def dump_config(cfg: ExperimentConfig) -> str:
+    import yaml
+    return yaml.safe_dump(cfg.to_dict(), sort_keys=False, allow_unicode=True)
