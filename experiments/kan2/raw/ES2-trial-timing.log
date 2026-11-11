@@ -1,6 +1,0 @@
-{'OMP_NUM_THREADS': None, 'MKL_NUM_THREADS': None, 'VECLIB_MAXIMUM_THREADS': None, 'torch_num_threads': 6} True
-TE 50 ok None with_stlsq=1.6s n16_nostlsq=0.1s ok
-TE 1000 ok None with_stlsq=3.1s n16_nostlsq=0.1s ok
-EP 50 ok None with_stlsq=0.6s n16_nostlsq=0.4s ok
-EP 1000 ok None with_stlsq=2.4s n16_nostlsq=0.6s ok
-rc=0

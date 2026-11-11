@@ -26,6 +26,11 @@ KNOWN_MOVES = {
     "experiments/rerun2/compare-rerun2.json": "archive/experiments/rerun2/logs/compare-rerun2.json",
 }
 
+# Run journals (``*.log``, ``*.nohup``, ``*.out``, ``*.err``) were removed from the repository on 2026-11-11 by the
+# author's decision; provenance records still name them as the journal of the run. They are available in the git
+# history up to the tag ``pre-arch-2026-11`` and are not required to resolve.
+REMOVED_JOURNAL = re.compile(r"\.(log|nohup|out|err)$")
+
 _PATH = re.compile(r"((?:experiments|src|tools|tests|docs)/[A-Za-z0-9_./\-]*[A-Za-z0-9_\-]\.[A-Za-z0-9]+)")
 
 
@@ -76,6 +81,8 @@ def test_provenance_paths_resolve():
         text = open(os.path.join(ROOT, rec), encoding="utf-8", errors="replace").read()
         for p in sorted(set(_PATH.findall(text))):
             n += 1
+            if REMOVED_JOURNAL.search(p):
+                continue
             if _resolve(p, rec, moves) is None:
                 missing.append(f"{rec}: {p}")
     assert n > 100, f"only {n} paths found; the path pattern no longer matches the records"

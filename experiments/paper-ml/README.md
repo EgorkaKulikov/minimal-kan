@@ -65,3 +65,5 @@ that every analysis reruns from the repository alone; the history is not rewritt
 [`../DATA-MANIFEST.sha256`](../DATA-MANIFEST.sha256) (`python tools/data_manifest.py --check`). Raw
 data of future runs are to be published outside git (Zenodo or similar) with their sha256 in the
 manifest. Logs (`*.log`, `*.nohup`, `*.bak`) of new runs are ignored by git.
+
+Run journals (`*.log`, `*.nohup`, `*.out`, `*.err`) and backups (`*.bak*`) were removed from git on 2026-11-11; they remain in the history up to the tag `pre-arch-2026-11`.

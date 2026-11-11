@@ -1,6 +1,0 @@
-noise: 0/12 class-C cell blocks noisy (share 0.00, rule > 0.20 triggered=False); missing 0
-HC-train {'n': 12, 'plus': 12, 'minus': 0, 'median_r': 11.967783911866514, 'ci95': [2.0334713703220038, 42.582640105034635], 'p': 0.00048828125, 'alpha': 0.025, 'threshold': 11, 'outcome': 'win'}
-HC-train sensitivity: {'cpu_min': 'win', 'med': 'win'} differs: []
-HC-inf {'n': 12, 'plus': 12, 'minus': 0, 'median_r': 13.786232306905339, 'ci95': [1.876469183664501, 43.22454054324958], 'p': 0.00048828125, 'alpha': 0.05, 'threshold': 10, 'outcome': 'win'}
-HC-inf sensitivity: {'cpu_min': 'win', 'med': 'win'} differs: []
-crossover K*: {'cheb': 32, 'fourier': 16, 'rbf': 32} dropped curve K (d=1): [8, 24, 192, 384] K* upper bound only: ['cheb', 'fourier', 'rbf']

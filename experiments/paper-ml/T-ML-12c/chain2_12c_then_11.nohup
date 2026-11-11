@@ -1,1 +1,0 @@
-./chain2_12c_then_11.sh: line 65: 80434 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$STOP_S" "${CMD12[@]}" > "$D12C/raw/time12c.log" 2>&1
