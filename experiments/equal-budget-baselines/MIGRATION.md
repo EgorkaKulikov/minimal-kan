@@ -68,3 +68,15 @@ Manuscript (paper ML): none -- T-ML-10 is not cited; the equality of the efficie
 Protocol text: `T-ML-10-p5.md` quotes the pilot ratios "B (9,1), φ̂ (9,6) и pykan (19,8)"; these are values of one
 chaotic training run per seed -- on the bench B 8.6, phi-hat 14.9, pykan 19.8 (unchanged). Text consequence:
 precision of citation (the decision drawn from them is unchanged).
+
+## Decision (2026-11-11)
+
+Accepted under the trajectory-sensitivity rule. All verdicts are unchanged: the 10 % criterion passes for the same
+2 of 16 pairs, `all_pass` stays False, the N5 best configuration (11), the full order and `val_best` are identical.
+The four pilot ranking rows that change on fresh runs fail the 10 % criterion before and after. The 10000-epoch RMSE
+of phi_hat and B is chaotic: for B (no stable switch) old/new grow from ~1e-16 (epoch 10) to 0.65 (epoch 5000), and a
+start perturbed by 2^-52 ... 2^-48 in the former code moves the values by 0.18 ... 0.99. The one job flagged
+"port defect" by `sensitivity_check` at 2^-50 alone (a1 phi_hat H kappa=2 seed 103) moves by 0.85 ... 0.99 at the
+neighbouring perturbations, i.e. it is chaotic as well.
+Text consequence: the manuscript does not cite T-ML-10. The protocol T-ML-10-p5.md quotes pilot ratios
+"B (9.1), phi_hat (9.6), pykan (19.8)" from single chaotic runs; they are reproducible only in order of magnitude.
