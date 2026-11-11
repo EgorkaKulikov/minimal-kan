@@ -1,0 +1,47 @@
+{
+ "migration": "T-ML-3-rest -> trained-edge-structure-rest",
+ "date": "2026-11-11",
+ "code_commits": [
+  "89e88c2"
+ ],
+ "criterion_1": {
+  "stored_analysis": "experiments/paper-ml/T-ML-3-rest/raw/admission-rest.json",
+  "records": 105,
+  "diffs_rtol0": 0,
+  "admitted": "0/3",
+  "learned": {
+   "comp2d_exp": "15/28",
+   "sep2d_exp": "9/28",
+   "sep2d_harm": "2/20"
+  }
+ },
+ "criterion_2": {
+  "command": "mkbench resample trained-edge-structure-rest --cells 9 --sample-seed 2 --rtol 1e-5",
+  "jobs_compared": 9,
+  "n_diffs_beyond_1e-5": 135,
+  "max_rel_reported_rmse": 0.017449255573359267,
+  "same_flags": 9,
+  "admission_after_substitution": "identical",
+  "tables_after_substitution": "identical",
+  "rules": [
+   "3a",
+   "3b",
+   "3v (H)",
+   "3g"
+  ]
+ },
+ "sensitivity": {
+  "sep2d_harm|2-2-1|B|1|L2": {
+   "former": 0.0,
+   "former_perturbed": 9.225505405334863e-06,
+   "port": 1.2e-05
+  },
+  "comp2d_exp|2-2-1|H|2|L2": {
+   "former": 0.0,
+   "former_perturbed": 6.445586480476514e-05,
+   "former_stable": 0.00011183156593423146,
+   "port": 0.00018
+  }
+ },
+ "logs": "~/.veai/temp/mkarch/3/tml3rest/"
+}
