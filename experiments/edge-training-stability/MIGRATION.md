@@ -79,6 +79,8 @@ Former code with initial weights x(1+eps), eps in {2.22e-16, -2.22e-16, 8.88e-16
 
 Verdict: **port defect**.
 
+The tool verdict is triggered by one job (P2m2 CB3 seed 1, 14.6x the max perturbation shift, margin 10); the other 23 jobs are chaotic. Rule 3g branch (ii) applies to it (no stable switch, bit-identical start, divergence growing from 1e-16 along the epochs); the job's E stays at 0.0526 (rel 3.9e-4), far from any threshold. Decision recorded as chaotic; listed for the author.
+
 ## Decision
 Migrated. Criterion 1 exact (EC2-summary.txt byte-identical, 45 part summaries, verdicts H-EC2a/H-EC2b);
 criterion 2: full resample of 261 records, 181 bit-identical incl. every record behind tab:C-nodal; 80 [2,R,1]
