@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 
 from .stats import outcome
 
-__all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of"]
+__all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of", "experiment_records", "extra_tables"]
 
 AGGREGATES = {"median": statistics.median, "mean": statistics.fmean, "min": min}
 
@@ -33,8 +33,8 @@ def load_spec(path: str) -> Dict[str, Any]:
     import yaml
     with open(path, encoding="utf-8") as fh:
         spec = yaml.safe_load(fh) or {}
-    if not isinstance(spec, dict) or "metric" not in spec:
-        raise ValueError(f"{path}: analysis spec must be a mapping with at least 'metric'")
+    if not isinstance(spec, dict) or ("metric" not in spec and "kind" not in spec):
+        raise ValueError(f"{path}: analysis spec must be a mapping with 'metric' (or a built-in 'kind')")
     return spec
 
 
@@ -88,18 +88,49 @@ def analyse_records(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict
     return out
 
 
+def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Records of an experiment: stored records of the task (e.g. a former raw format, read in place)
+    overlaid by results/raw (a record with the same (cell, seed[, step]) key replaces the stored one)."""
+    from .compare import record_key
+    from .runner import read_records
+    from .tasks.base import get_task
+    merged: Dict[tuple, Dict[str, Any]] = {}
+    for r in get_task(cfg).stored_records():
+        merged[record_key(r)] = r
+    for r in read_records(raw_path or cfg.raw_path):
+        merged[record_key(r)] = r
+    return list(merged.values())
+
+
+def _builtin_analysis(kind: str):
+    if kind == "lsq-sweep":
+        from .lsq.analysis import analyse_records as fn
+        return fn
+    raise ValueError(f"analysis: unknown kind {kind!r} (known: lsq-sweep; or omit 'kind')")
+
+
+def extra_tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
+    """Tables of a built-in analysis kind: {file name: text} (written into results/tables/)."""
+    if res.get("kind") == "lsq-sweep":
+        from .lsq.tables import render
+        return render(res, spec)
+    return {}
+
+
 def analyse_dir(exp_dir: str, records: Optional[List[Dict[str, Any]]] = None,
                 raw_path: Optional[str] = None) -> Dict[str, Any]:
-    """Analysis of an experiment directory (analysis.py wins over analysis.yaml)."""
+    """Analysis of an experiment directory: analysis.py, else analysis.yaml (built-in ``kind`` or the
+    pairwise rule)."""
     from .config import load_config
-    from .runner import read_records
     cfg = load_config(exp_dir)
     if records is None:
-        records = read_records(raw_path or cfg.raw_path)
+        records = experiment_records(cfg, raw_path)
     spec_path = os.path.join(exp_dir, "analysis.yaml")
     spec = load_spec(spec_path) if os.path.isfile(spec_path) else {"metric": cfg.metrics[0]}
     custom = os.path.join(exp_dir, "analysis.py")
-    if os.path.isfile(custom):
+    if spec.get("kind"):
+        res = _builtin_analysis(spec["kind"])(records, spec)
+    elif os.path.isfile(custom):
         s = importlib.util.spec_from_file_location(f"_mkb_analysis_{cfg.name}", custom)
         mod = importlib.util.module_from_spec(s)
         s.loader.exec_module(mod)

@@ -56,6 +56,7 @@ def make_data(target, data_seed: int, n_train: int = 1000, n_test: int = 2000, n
 @register("task", "regression", doc="fit a target function on [-1, 1]^d (synthetic protocols)")
 class RegressionTask(Task):
     name = "regression"
+    needs_budget = True
 
     def factors(self) -> List[Tuple[str, List[Any]]]:
         ds = self.config.seeds.data

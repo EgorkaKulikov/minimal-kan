@@ -11,10 +11,11 @@ import math
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
-__all__ = ["compare_json", "compare_records", "DEFAULT_IGNORE", "rel_diff"]
+__all__ = ["compare_json", "compare_records", "record_key", "DEFAULT_IGNORE", "rel_diff"]
 
 DEFAULT_IGNORE = (r"^timing$", r"^seconds$", r"^s_per_epoch$", r"^wall_s$", r"^utc$",
-                  r"^versions$", r"^provenance$", r"^traceback$", r"^curve$", r"^experiment$")
+                  r"^versions$", r"^provenance$", r"^traceback$", r"^curve$", r"^experiment$",
+                  r"^t_fit$", r"^t_select$")
 
 
 def rel_diff(a: float, b: float, atol: float = 0.0) -> float:
@@ -67,13 +68,21 @@ def compare_json(a: Any, b: Any, rtol: float = 1e-6, atol: float = 1e-300,
     return out
 
 
+def record_key(r: Dict[str, Any]) -> tuple:
+    """(cell, seed) of a record, plus the step of a sequential task."""
+    return (r["cell"], r["seed"]) + ((r["step"],) if "step" in r else ())
+
+
 def compare_records(stored: List[Dict[str, Any]], fresh: List[Dict[str, Any]], rtol: float = 1e-6,
-                    fields: Optional[Iterable[str]] = ("metrics",)) -> Dict[str, Any]:
-    """Match fresh records to stored ones by (cell, seed) and compare the given fields."""
-    idx = {(r["cell"], r["seed"]): r for r in stored if r.get("status") == "ok"}
+                    fields: Optional[Iterable[str]] = ("metrics",), atol: float = 1e-300,
+                    ignore: Iterable[str] = DEFAULT_IGNORE) -> Dict[str, Any]:
+    """Match fresh records to stored ones by (cell, seed[, step]) and compare the given fields.
+
+    ``atol``: absolute floor below which numeric differences are not counted (default: none)."""
+    idx = {record_key(r): r for r in stored if r.get("status") == "ok"}
     diffs, unmatched, max_rel = [], [], 0.0
     for r in fresh:
-        key = (r["cell"], r["seed"])
+        key = record_key(r)
         s = idx.get(key)
         if s is None:
             unmatched.append(key)
@@ -82,10 +91,10 @@ def compare_records(stored: List[Dict[str, Any]], fresh: List[Dict[str, Any]], r
             diffs.append({"cell": key[0], "seed": key[1], "kind": "status", "b": r.get("error")})
             continue
         for f in fields or ():
-            for d in compare_json(s.get(f), r.get(f), rtol=rtol, path=f):
-                d.update(cell=key[0], seed=key[1])
+            for d in compare_json(s.get(f), r.get(f), rtol=rtol, atol=atol, ignore=ignore, path=f):
+                d.update(cell=key[0], seed=key[1], **({"step": key[2]} if len(key) > 2 else {}))
                 diffs.append(d)
-            for d in compare_json(s.get(f), r.get(f), rtol=0.0, path=f):
+            for d in compare_json(s.get(f), r.get(f), rtol=0.0, atol=atol, ignore=ignore, path=f):
                 if d.get("kind") == "number":
                     max_rel = max(max_rel, d["rel"])
     return {"compared": len(fresh) - len(unmatched), "unmatched": unmatched, "diffs": diffs,

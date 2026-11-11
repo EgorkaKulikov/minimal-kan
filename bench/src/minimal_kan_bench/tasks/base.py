@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterator, List, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from ..config import ExperimentConfig
 
@@ -32,8 +32,16 @@ class Task:
     Subclasses are registered as tasks: ``@register("task", "<name>")``.  ``run_cell`` must be a
     pure function of (config, cell, seed) and return a JSON-serialisable dict with a
     ``metrics`` mapping; the runner adds the bookkeeping fields.
+
+    *Sequential* tasks (a job is a sweep over ordered steps, e.g. a parameter grid with a stop rule)
+    return the step list from ``steps(cell)`` and implement ``run_step(cell, seed, step)`` and
+    ``stop(cell, seed, history)``; the runner then writes one record per step (field ``step``), resumes
+    a sweep at its next step and stops it when ``stop`` holds.  Every step is a pure function of
+    (config, cell, seed, step).
     """
     name = "base"
+    needs_budget = True       # the config must have 'budget' (tasks that train by gradient steps)
+    resample_ignore: Tuple[str, ...] = ()   # extra keys (regex) not compared by ``mkbench resample``
 
     def __init__(self, config: ExperimentConfig) -> None:
         self.config = config
@@ -59,6 +67,26 @@ class Task:
 
     def run_cell(self, cell: Cell, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
+
+    # -- sequential tasks -----------------------------------------------------------------------
+    def steps(self, cell: Cell) -> Optional[List[Any]]:
+        """Ordered steps of a sweep job, or None for a one-shot job (default)."""
+        return None
+
+    def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    def stop(self, cell: Cell, seed: int, history: List[Dict[str, Any]]) -> bool:
+        """Whether a sweep stops after the computed steps ``history`` (records, in step order)."""
+        return False
+
+    def stored_records(self) -> List[Dict[str, Any]]:
+        """Records of earlier runs kept outside results/raw (e.g. a former format), for verification."""
+        return []
+
+    def resample_summary(self, pairs: List[Tuple[Dict[str, Any], Dict[str, Any]]]) -> Dict[str, Any]:
+        """Task-specific summary of (stored, fresh) record pairs of ``mkbench resample``."""
+        return {}
 
 
 def get_task(config: ExperimentConfig) -> Task:

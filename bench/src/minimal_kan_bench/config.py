@@ -174,7 +174,7 @@ class ExperimentConfig:
     methods: List[MethodSpec]
     targets: List[str]
     seeds: SeedSpec
-    budget: BudgetSpec
+    budget: Optional[BudgetSpec] = None   # required by tasks that train (Task.needs_budget)
     stop: StopSpec = field(default_factory=StopSpec)
     metrics: List[str] = field(default_factory=lambda: ["rmse_test", "rmse_train"])
     task_params: Dict[str, Any] = field(default_factory=dict)
@@ -204,6 +204,8 @@ class ExperimentConfig:
             registry_mod._load_builtins()
             registry = registry_mod.REGISTRY
         registry.check("task", self.task, "task")
+        if getattr(registry.get("task", self.task), "needs_budget", True) and self.budget is None:
+            raise _err("budget", f"task {self.task!r} trains models: 'budget' (at least 'steps') is required")
         for i, m in enumerate(self.methods):
             registry.check("method", m.name, f"methods[{i}].name")
         keys = [m.key for m in self.methods]
@@ -228,7 +230,7 @@ def config_from_dict(obj: Dict[str, Any], root: Optional[str] = None,
     unknown = set(obj) - _TOP_KEYS
     if unknown:
         raise ConfigError(f"config: unknown keys {sorted(unknown)}")
-    for k in ("name", "task", "methods", "targets", "seeds", "budget"):
+    for k in ("name", "task", "methods", "targets", "seeds"):
         if k not in obj:
             raise ConfigError(f"config: '{k}' is required")
     methods = obj["methods"]
@@ -244,7 +246,7 @@ def config_from_dict(obj: Dict[str, Any], root: Optional[str] = None,
         methods=[MethodSpec.from_obj(m, f"methods[{i}]") for i, m in enumerate(methods)],
         targets=[str(t) for t in targets],
         seeds=SeedSpec.from_obj(obj["seeds"]),
-        budget=BudgetSpec.from_obj(obj["budget"]),
+        budget=BudgetSpec.from_obj(obj["budget"]) if obj.get("budget") is not None else None,
         stop=StopSpec.from_obj(obj.get("stop")),
         metrics=list(obj.get("metrics") or ["rmse_test", "rmse_train"]),
         task_params=dict(obj.get("task_params") or {}),

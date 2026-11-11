@@ -7,7 +7,9 @@ Every job writes one line to ``<output>/raw/runs.jsonl``::
      "versions": {...}, "utc", ["error"]}
 
 Jobs whose (cell, seed) is already in the file with status "ok" are skipped (resume); failed jobs
-are retried.  A provenance record ``raw/PROVENANCE-<utc>.json`` is written at every launch.
+are retried.  Sequential tasks (``Task.steps``) write one record per step (field ``step``); a sweep is
+done when its last step was written or the task's stop rule holds on the written steps; otherwise it is
+resumed at its next step.  A provenance record ``raw/PROVENANCE-<utc>.json`` is written at every launch.
 Results are independent of the number of workers: each job is a pure function of
 (config, cell, seed).
 """
@@ -25,7 +27,7 @@ from .config import ExperimentConfig, config_from_dict
 from .provenance import collect, versions
 from .tasks.base import Cell, get_task
 
-__all__ = ["run", "read_records", "done_keys", "job_key", "run_job"]
+__all__ = ["run", "read_records", "done_keys", "job_key", "run_job", "run_sweep", "sweep_history"]
 
 
 def job_key(cell_key: str, seed: int) -> str:
@@ -45,25 +47,80 @@ def read_records(path: str) -> List[Dict[str, Any]]:
 
 
 def done_keys(path: str) -> Set[str]:
-    return {job_key(r["cell"], r["seed"]) for r in read_records(path) if r.get("status") == "ok"}
+    return {job_key(r["cell"], r["seed"]) for r in read_records(path)
+            if r.get("status") == "ok" and "step" not in r}
+
+
+def _bookkeeping(cfg: ExperimentConfig, spec, cell: Cell, seed: int) -> Dict[str, Any]:
+    return {"experiment": cfg.name, "cell": cell.key, "factors": dict(cell.factors),
+            "seed": int(seed), "method": cell.method, "method_name": spec.name,
+            "method_params": spec.params, "target": cell.target}
+
+
+def _finish(rec: Dict[str, Any]) -> Dict[str, Any]:
+    rec["versions"] = versions()
+    rec["utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    return rec
+
+
+def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps: List[Any]
+                  ) -> List[Dict[str, Any]]:
+    """Written ok records of one sweep in step order (the longest prefix of ``steps``)."""
+    by = {r["step"]: r for r in records
+          if r.get("cell") == cell_key and r.get("seed") == seed and "step" in r and r.get("status") == "ok"}
+    out = []
+    for st in steps:
+        if st not in by:
+            break
+        out.append(by[st])
+    return out
+
+
+def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int,
+              history: List[Dict[str, Any]], out_path: Optional[str] = None,
+              only_steps: Optional[List[Any]] = None) -> List[Dict[str, Any]]:
+    """Run the remaining steps of one sequential job; records are appended to ``out_path`` as they
+    are produced (a killed sweep keeps its finished steps).  ``only_steps``: run exactly these steps
+    (no stop rule; used by resample).  Never raises: an error ends the sweep with an error record."""
+    cfg = config_from_dict(cfg_dict, root=root)
+    task = get_task(cfg)
+    spec = next(m for m in cfg.methods if m.key == cell.method)
+    steps = task.steps(cell)
+    hist = list(history)
+    todo = list(only_steps) if only_steps is not None else steps[len(hist):]
+    new = []
+    for st in todo:
+        if only_steps is None and task.stop(cell, seed, hist):
+            break
+        rec = _bookkeeping(cfg, spec, cell, seed)
+        rec["step"] = st
+        try:
+            rec.update(status="ok", **task.run_step(cell, seed, st))
+        except Exception as e:  # recorded, never silently dropped
+            rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
+                       metrics={}, timing={})
+        _finish(rec)
+        if out_path:
+            _append(out_path, rec)
+        new.append(rec)
+        if rec["status"] != "ok":
+            break
+        hist.append(rec)
+    return new
 
 
 def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int) -> Dict[str, Any]:
     """One (cell, seed) job; never raises (errors are recorded)."""
     cfg = config_from_dict(cfg_dict, root=root)
     spec = next(m for m in cfg.methods if m.key == cell.method)
-    rec: Dict[str, Any] = {"experiment": cfg.name, "cell": cell.key, "factors": dict(cell.factors),
-                           "seed": int(seed), "method": cell.method, "method_name": spec.name,
-                           "method_params": spec.params, "target": cell.target}
+    rec: Dict[str, Any] = _bookkeeping(cfg, spec, cell, seed)
     try:
         out = get_task(cfg).run_cell(cell, seed)
         rec.update(status="ok", **out)
     except Exception as e:  # recorded, never silently dropped
         rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
                    metrics={}, timing={})
-    rec["versions"] = versions()
-    rec["utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    return rec
+    return _finish(rec)
 
 
 def _append(path: str, rec: Dict[str, Any]) -> None:
@@ -79,6 +136,9 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
     path = out_path or cfg.raw_path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     task = get_task(cfg)
+    first = next(iter(task.cells()), None)
+    if first is not None and task.steps(first) is not None:
+        return _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log)
     have = done_keys(path) if resume else set()
     jobs: List[Tuple[Cell, int]] = [(c, s) for c, s in task.jobs()
                                     if job_key(c.key, s) not in have and (select is None or select(c, s))]
@@ -111,4 +171,55 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
     summary = {"experiment": cfg.name, "jobs": len(jobs), "ok": n_ok, "errors": n_err,
                "skipped_done": len(have), "seconds": time.perf_counter() - t0, "raw": path}
     log(f"{cfg.name}: {n_ok} ok, {n_err} errors, {len(have)} already done -> {path}")
+    return summary
+
+
+def _sweep_worker(args):
+    cfg_dict, root, cell, seed, history, path = args
+    return run_sweep(cfg_dict, root, cell, seed, history, out_path=path)
+
+
+def _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log):
+    """Sequential tasks: one job per (cell, seed) sweep, resumed at its next step."""
+    recs = read_records(path) if resume else []
+    jobs = []
+    n_done = 0
+    for c, s in task.jobs():
+        if select is not None and not select(c, s):
+            continue
+        steps = task.steps(c)
+        hist = sweep_history(recs, c.key, s, steps)
+        if len(hist) == len(steps) or (hist and task.stop(c, s, hist)):
+            n_done += 1
+            continue
+        jobs.append((c, s, hist))
+    if limit is not None:
+        jobs = jobs[: int(limit)]
+    if provenance and jobs:
+        prov = collect(start=cfg.root)
+        prov.update(experiment=cfg.name, n_jobs=len(jobs), config=cfg.to_dict())
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
+                  encoding="utf-8") as fh:
+            json.dump(prov, fh, indent=1, default=str)
+    cfg_dict, root = cfg.to_dict(), cfg.root
+    n_ok = n_err = 0
+    t0 = time.perf_counter()
+    args = [(cfg_dict, root, c, s, h, path) for c, s, h in jobs]
+    if workers <= 1:
+        results = (_sweep_worker(a) for a in args)
+    else:
+        ex = ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"))
+        results = (f.result() for f in as_completed([ex.submit(_sweep_worker, a) for a in args]))
+    try:
+        for new in results:
+            n_ok += sum(r["status"] == "ok" for r in new)
+            n_err += sum(r["status"] != "ok" for r in new)
+    finally:
+        if workers > 1:
+            ex.shutdown()
+    summary = {"experiment": cfg.name, "jobs": len(jobs), "ok": n_ok, "errors": n_err,
+               "skipped_done": n_done, "seconds": time.perf_counter() - t0, "raw": path}
+    log(f"{cfg.name}: {len(jobs)} sweeps, {n_ok} steps ok, {n_err} errors, {n_done} sweeps already "
+        f"done -> {path}")
     return summary

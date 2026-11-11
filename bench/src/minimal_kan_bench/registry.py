@@ -129,3 +129,4 @@ def _load_builtins() -> None:
         return
     _LOADED = True
     from . import methods, metrics, targets, tasks  # noqa: F401
+    from .lsq import targets as _lsq_targets  # noqa: F401  (registers the T-ML-12 targets)
