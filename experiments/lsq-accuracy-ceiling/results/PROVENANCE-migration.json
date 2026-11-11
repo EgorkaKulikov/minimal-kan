@@ -1,0 +1,76 @@
+{
+ "experiment": "lsq-accuracy-ceiling",
+ "alias": "E0",
+ "date": "2026-11-11",
+ "code_commit_suite": "a32acba",
+ "criterion1": {
+  "stored": "experiments/paper-ml/E0/raw/E0-matrix.json",
+  "analysis_compare_rtol0_keys": [
+   "ns",
+   "targets",
+   "gamma0",
+   "kappa0",
+   "matrix",
+   "gamma_scan",
+   "gate_log",
+   "diag_ok"
+  ],
+  "analysis_diffs": 0,
+  "tables_byte_identical_after_line1": [
+   "table-E0-matrix.tex",
+   "table-E0-diagonal.tex",
+   "table-E0-gamma-window.tex"
+  ],
+  "mkbench_verify": "identical"
+ },
+ "criterion2": {
+  "command": "mkbench resample E0 --cells 1000 --steps 1 --sample-seed 2026",
+  "records_compared": 453,
+  "unmatched": 0,
+  "beyond_rtol_1e-6": 51,
+  "cells_beyond": [
+   "exp1d_full|H(k=3)*|10",
+   "exp1d_full|H(k=3)*|20",
+   "exp1d_full|H(k=3)*|40",
+   "exp1d_full|H(k=3)*|5",
+   "exp1d_full|H(k=3)*|80",
+   "exp1d|H(k=3)*|10",
+   "exp1d|H(k=3)*|20",
+   "exp1d|H(k=3)*|40",
+   "exp1d|H(k=3)*|5",
+   "exp1d|H(k=3)*|80",
+   "harm1d_full|T(g=4)*|10",
+   "harm1d_full|T(g=4)*|20",
+   "harm1d_full|T(g=4)*|40",
+   "harm1d_full|T(g=4)*|5",
+   "harm1d_full|T(g=4)*|80",
+   "harm1d|T(g=4)*|10",
+   "harm1d|T(g=4)*|20",
+   "harm1d|T(g=4)*|40",
+   "harm1d|T(g=4)*|5",
+   "harm1d|T(g=4)*|80",
+   "poly1d|B|10",
+   "poly1d|B|20",
+   "poly1d|B|40",
+   "poly1d|B|5",
+   "poly1d|B|80"
+  ],
+  "max_rel_all": 0.9669902912621359,
+  "max_rel_values_ge_1e-12": 2.5253079204750905e-08,
+  "atol_1e-12_rtol_1e-6": {
+   "diffs": 0,
+   "max_rel": 2.4108712282252347e-13
+  },
+  "largest_differing_value": 1.0124058411986437e-14,
+  "max_cond2_all_cells": 59.19,
+  "effect": {
+   "diag_ok": "True in both",
+   "gate_rejections": "0 in both",
+   "gains_G_max_rel": 6.37e-09,
+   "gain_gt1_flips": 0,
+   "scan_gain_diffs_gt_1e-6": 0,
+   "tables_from_fresh": "matrix/diagonal/gamma-window differ only in the machine-level cells (<= 1.01e-14) of the matched pairs"
+  },
+  "cause_check": "former core path with make_generating(stable=False) (frames of the published run) reproduces the stored rmse of all 135 B/T4*/H3* cells exactly (max rel 0)"
+ }
+}

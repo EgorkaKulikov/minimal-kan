@@ -1,0 +1,33 @@
+# Least-squares accuracy ceiling of one edge: best approximation error of the minimal-spline bases B, T_gamma,
+# H_kappa (and a cubic B-spline reference of equal budget) on 1-D targets, no training.
+# Former experiment E0 (experiments/paper-ml/E0/scripts/run_E0.py). This config reproduces the published run;
+# its 405 matrix cells and 48 scan cells are read in place from the former raw file (task_params.legacy_raw)
+# until the raw data move in phase 5.
+name: lsq-accuracy-ceiling
+aliases: [E0]
+description: approximation ceiling without training -- direct least squares of one edge on [-1, 1]
+  (4001 fit points, RMSE on 20011 independent points), targets normalised to sup = 1, matrix target x basis
+  x n plus the detuning window of T_gamma on sin(8x)
+task: lsq-ceiling
+task_params:
+  ns: [5, 10, 20, 40, 80]
+  scan: {target: "e:harm1d", ns: [10, 20, 40],
+         ratios: [0.50, 0.70, 0.85, 0.90, 0.95, 0.98, 0.99, 1.00, 1.01, 1.02, 1.05, 1.10, 1.15, 1.30, 1.50, 2.00]}
+  legacy_raw: ../paper-ml/E0/raw/E0-matrix.json
+methods:
+  - {name: lsq-ms, label: B, params: {family: B}}
+  - {name: lsq-ms, label: "T(g=2)", params: {family: T, gamma: 2.0}}
+  - {name: lsq-ms, label: "T(g=4)*", params: {family: T, gamma: 4.0}}
+  - {name: lsq-ms, label: "T(g=6)", params: {family: T, gamma: 6.0}}
+  - {name: lsq-ms, label: "T(g=8)", params: {family: T, gamma: 8.0}}
+  - {name: lsq-ms, label: "H(k=1.5)", params: {family: H, kappa: 1.5}}
+  - {name: lsq-ms, label: "H(k=3)*", params: {family: H, kappa: 3.0}}
+  - {name: lsq-ms, label: "H(k=4.5)", params: {family: H, kappa: 4.5}}
+  - {name: lsq-bspline-cubic, label: cubic}
+  - {name: lsq-ms-scan, label: "T-scan", params: {family: T, gamma0: 4.0}}
+targets: ["e:poly1d", "e:harm1d", "e:harm1d_full", "e:exp1d", "e:exp1d_full", "e:harm1d_detuned",
+          "e:harm1d_two_freq", "e:mixed1d", "e:runge1d"]
+seeds:
+  data: [0]                                # deterministic: no data sampling
+  init: [0]                                # least squares: no initialisation; one dummy seed per cell
+metrics: [rmse_test]

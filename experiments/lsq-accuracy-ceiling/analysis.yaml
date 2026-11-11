@@ -1,0 +1,14 @@
+# Built-in analysis of the least-squares ceiling (minimal_kan_bench.suites.approx_e.analysis): matrix, gains
+# G = E(B) / E(variant) with the 1e-13 floor (A10), diagonal check of prediction L4 (matched pairs <= 1e-12),
+# detuning window of T_gamma; tables T1-T3 of the former make_tables.py.
+kind: lsq-ceiling
+baseline: B
+gamma0: 4.0
+kappa0: 3.0
+floor: 1.0e-13
+diag_tol: 1.0e-12
+diagonal: [[poly1d, B], [harm1d, "T(g=4)*"], [harm1d_full, "T(g=4)*"], [exp1d, "H(k=3)*"], [exp1d_full, "H(k=3)*"]]
+targets: [poly1d, harm1d, harm1d_full, exp1d, exp1d_full, harm1d_detuned, harm1d_two_freq, mixed1d, runge1d]
+labels: [B, "T(g=2)", "T(g=4)*", "T(g=6)", "T(g=8)", "H(k=1.5)", "H(k=3)*", "H(k=4.5)", cubic]
+table_n: 10
+scan_ns: [10, 20, 40]
