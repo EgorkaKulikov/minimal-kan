@@ -1,0 +1,34 @@
+# Continual learning on drifting inputs (former T-ML-13; protocol T-ML-13-p2 + -p3, frozen before any run).
+# Four tasks whose input interval drifts across [-1, 1]; KANs whose edges all share one space (minimal splines
+# phi_hat selected per cell, ms-oracle, quadratic B, cubic B, Chebyshev, periodic Fourier, RBF) and an MLP with
+# the KAN's parameter count, trained naive / with a replay buffer / with EWC (Adam + cosine, 1500 steps per task,
+# lr 1e-2 chosen in the pilot).  The published run (raw/full_*.jsonl + full_*_state.json, 19 cells) is read in
+# place from the former directory (task_params.legacy_raw / legacy_state) until the raw data move in phase 5.
+name: continual-drift
+aliases: [T-ML-13]
+description: continual learning on four drifting-input tasks -- minimal-spline KAN vs B-spline, Chebyshev, Fourier,
+  RBF KANs and MLP, naive / replay / EWC; forgetting (BWT_log, F) and final average log-error ACC_log
+task: continual
+task_params:
+  lr: 1.0e-2                                   # pilot choice (raw/pilot_lr.json), used by the full run
+  legacy_raw: ../paper-ml/T-ML-13/raw/full_*.jsonl
+  legacy_state: ../paper-ml/T-ML-13/raw/full_*_state.json
+  threads: 1
+# Methods = arms of the former driver (label = arm); the edge space of an arm is selected per cell
+# (10 + 6 scheme of T-ML-12, MLP: depth x activation), not fixed here.
+methods:
+  - {name: t13-model, label: select}           # selection job of a cell (space, lr, buffer, lambda)
+  - {name: t13-model, label: phi_hat}
+  - {name: t13-model, label: ms_oracle}
+  - {name: t13-model, label: B}
+  - {name: t13-model, label: bspl3}
+  - {name: t13-model, label: cheb}
+  - {name: t13-model, label: fourier_per}
+  - {name: t13-model, label: rbf}
+  - {name: t13-model, label: mlp}
+targets: [s_low-edge, s_mid-edge, s_high-edge, d_low-edge, d_mid-edge, d_high-edge, a1-21, a2-21, a3-21,
+  a1-251, a2-251, a3-251, R-edge, k-edge, a4-21, a4-251, a1-21-one, a2-21-one, a3-21-one]
+seeds:
+  data: [1]                                    # data seed = run seed (1000 + seed), identical for all methods
+  init: {range: [1, 11]}                       # main seeds 1-10; buffer 10 and doubling: seeds 1-3
+metrics: [rmse_test]                           # the task's metrics are the former rows (R, Rval, ACC_log, BWT_log, F)

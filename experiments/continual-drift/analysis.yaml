@@ -1,0 +1,8 @@
+# Hypotheses of T-ML-13-p2 (+ p3 minors), former analyse_t13.py ported verbatim (suite continual_e):
+#   H1      ms-naive vs {Chebyshev, Fourier, RBF, MLP}-naive, Holm on 4;
+#   H1-lok  ms-naive vs {B2, B3}-naive, Holm on 2;
+#   H2      ms-naive vs the per-cell best of eight {Chebyshev, Fourier, RBF, MLP} x {replay, EWC}, no Holm;
+#   rule 12 (doubled budget on seeds 1-3 becomes the main one if it changes a sign), N2 retain rule.
+# Keys of analysis.json = the former raw/analysis_t13.json (+ kind, experiment); tables tab_t13_{hyp,cells,bwt}.tex.
+kind: continual-t13
+tag: full
