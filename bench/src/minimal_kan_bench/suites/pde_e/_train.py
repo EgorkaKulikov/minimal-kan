@@ -1,0 +1,132 @@
+"""ES5 training core and metrics (former es5_train.py / es5_models.metrics): random init N(0, 0.1^2),
+Adam 3000 x mult full-batch steps (lr 1e-3) then exactly 25 x mult LBFGS step calls (strong Wolfe);
+fixed step counts, no early stop.  ``run_one`` returns one record in the former raw format.
+"""
+from __future__ import annotations
+
+import math
+import time
+
+import torch
+
+from . import _models as M
+
+VARIANTS = {"spec": ("A3-spec", "rand"), "spec-i": ("A3-spec", "i"), "B": ("A3-B", "rand"),
+            "B-i": ("A3-B", "i"), "cub": ("KAN-cub", "rand"), "mlp": ("MLP", "rand"),
+            "A1": ("A1", "lsq")}
+DETERMINISTIC = ("spec-i", "B-i", "A1")
+ADAM_STEPS, ADAM_LR, LBFGS_CALLS, INIT_STD = 3000, 1e-3, 25, 0.1
+LBFGS_KW = dict(lr=1.0, max_iter=20, max_eval=25, history_size=100, tolerance_grad=0.0,
+                tolerance_change=0.0, line_search_fn="strong_wolfe")
+
+
+def metrics(net, pb, Xte, Xtr, lohi=None):
+    X = Xte.clone().requires_grad_(True)
+    uh = net(X).reshape(-1)
+    du = torch.autograd.grad(uh.sum(), X)[0]
+    Xe = Xte.clone().requires_grad_(True)
+    ue = pb.u(Xe)
+    de = torch.autograd.grad(ue.sum(), Xe)[0]
+    uh, ue = uh.detach(), ue.detach()
+
+    def rl2(a, b):
+        return float(torch.linalg.norm(a - b) / torch.linalg.norm(b))
+
+    out = dict(E=rl2(uh, ue), E_inf=float((uh - ue).abs().max() / ue.abs().max()),
+               E_dx=rl2(du[:, 0], de[:, 0]), E_dy=rl2(du[:, 1], de[:, 1]),
+               n_params=M.n_params(net), oor_frac=None)
+    if lohi is not None:
+        with torch.no_grad():
+            Z = net.core[0](torch.cat([Xtr, Xte]) * net.s + net.o)
+        out["oor_frac"] = float(((Z < lohi[0]) | (Z > lohi[1])).double().mean(0).max())
+    return out
+
+
+@torch.no_grad()
+def rand_init(net, seed, scale=1.0):
+    """N(0, 0.1^2) on all trainable coefficients, one generator per seed; ``scale`` = 1 + eps (rule 3g)."""
+    g = torch.Generator().manual_seed(int(seed))
+    for p in net.parameters():
+        if p.requires_grad:
+            p.copy_(INIT_STD * torch.randn(p.shape, generator=g, dtype=p.dtype))
+            if scale != 1.0:
+                p.mul_(scale)
+
+
+@torch.no_grad()
+def scale_params(net, scale):
+    for p in net.parameters():
+        if p.requires_grad:
+            p.mul_(scale)
+
+
+def build(var, pb, Xtr, lo2, hi2, seed, scale=1.0):
+    arch, init = VARIANTS[var]
+    if arch == "A1":
+        return M.fit_a1(pb, Xtr)
+    if init == "i":
+        net = M.s6a(pb, arch == "A3-spec", Xtr, lo2, hi2)
+    elif arch == "MLP":
+        torch.manual_seed(int(seed))
+        net = M.mlp(pb, M.n_params(M.kan_a3(pb, False, lo2, hi2)))
+    else:
+        net = (M.kan_cub(pb, lo2, hi2, seed) if arch == "KAN-cub"
+               else M.kan_a3(pb, arch == "A3-spec", lo2, hi2))
+        rand_init(net, seed)
+    if scale != 1.0:
+        scale_params(net, scale)
+    return net
+
+
+def train(net, X, y, mult):
+    """Adam ADAM_STEPS*mult full-batch steps, then exactly LBFGS_CALLS*mult LBFGS step calls."""
+    def loss_fn():
+        return torch.mean((net(X).reshape(-1) - y) ** 2)
+    opt = torch.optim.Adam(net.parameters(), lr=ADAM_LR)
+    for _ in range(ADAM_STEPS * mult):
+        opt.zero_grad()
+        loss_fn().backward()
+        opt.step()
+    opt = torch.optim.LBFGS(net.parameters(), **LBFGS_KW)
+
+    def closure():
+        opt.zero_grad()
+        lv = loss_fn()
+        lv.backward()
+        return lv
+    calls = 0
+    for _ in range(LBFGS_CALLS * mult):
+        opt.step(closure)
+        calls += 1
+    with torch.no_grad():
+        return float(loss_fn()), calls
+
+
+def run_one(var, pb, Xtr, Xte, lo2, hi2, seed, mult, scale=1.0):
+    arch, init = VARIANTS[var]
+    det, ts = var in DETERMINISTIC, time.time()
+    lohi = None if arch in ("A1", "MLP") else (lo2, hi2)
+    m, st, err, lf, nc, e0 = {}, "ok", None, None, 0, None
+    try:
+        net = build(var, pb, Xtr, lo2, hi2, seed, scale)
+        if arch != "A1":
+            if init == "i":
+                e0 = metrics(net, pb, Xte, Xtr, lohi)["E"]
+            lf, nc = train(net, Xtr, pb.u(Xtr), mult)
+            if not math.isfinite(lf):
+                raise FloatingPointError(f"loss_final={lf}")
+        m = metrics(net, pb, Xte, Xtr, lohi)
+        if not all(math.isfinite(v) for v in m.values() if isinstance(v, float)):
+            raise FloatingPointError(f"non-finite metrics {m}")
+    except Exception as ex:                                # noqa: BLE001
+        m, st, err = {}, "error", repr(ex)
+    oor = None if m.get("oor_frac") is None else m["oor_frac"] > 0.01
+    return dict(
+        exp="ES5", task=pb.task, param=pb.par, arch=arch, variant=var,
+        init=init + ("+train" if init == "i" else ""), seed=None if det else seed, mode="a",
+        budget=None if arch == "A1" else f"x{mult}",
+        replicate_kind="none" if det else "seeds", n1=None if arch == "MLP" else 8,
+        n2=None if arch in ("A1", "MLP") else 8, **m, oor=oor, E_init=e0, loss_final=lf,
+        adam_steps=0 if arch == "A1" else ADAM_STEPS * mult, n_step_calls=nc,
+        t_sec=time.time() - ts, t_kind="wall_clock", status=st, error=err,
+        interval2=None if lohi is None else [lo2, hi2])
