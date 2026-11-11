@@ -1,0 +1,41 @@
+# Structural classes of targets (completeness of the taxonomy of the grant application): polynomial, harmonic,
+# exponential and mixed components; additive, separable and compositional structure. L = 1 least-squares ceiling
+# without training, Adam training at L = 1 (all targets) and L = 2 (targets whose structure one layer cannot
+# represent), and the L = 2 re-run on 10 seeds (former defect D-16-1).
+# Former experiment E16 (experiments/paper-ml/E16/scripts/run_e16_structure.py, run_e16_l2_seeds.py, re-run
+# rerun2 2026-10-23). The stored cells are read in place from the former raw files until the raw data move in
+# phase 5.
+name: structure-classes
+aliases: [E16]
+description: structural classes of targets at n = 10 -- L = 1 least-squares ceiling of a KAN [d, 1] (as in E5),
+  training (Adam, best test RMSE) at L = 1 and L = 2 (3 seeds) and at L = 2 on 10 seeds (median and spread);
+  targets normalised to sup = 1 (probe set 'e56'), no base term
+task: structure-classes
+task_params:
+  n: 10
+  depths:
+    1: all
+    2: ["e:sep2d_harm", "e:sep2d_exp", "e:comp2d_harm", "e:comp2d_exp", "e:comp2d_poly"]
+  seeds10: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # former SEEDS10 of run_e16_l2_seeds.py (cells part=seeds10)
+  n_train: 1200
+  n_test: 3000
+  sigma_c: 0.1
+  legacy_structure: ../paper-ml/E16/raw/E16-structure.json
+  legacy_l2: ../paper-ml/E16/raw/E16-l2-seeds.json
+methods:
+  - {name: md-ms, label: B, params: {family: B}}
+  - {name: md-ms, label: "T(g=4)*", params: {family: T, gamma: 4.0}}
+  - {name: md-ms, label: "T(g=8)", params: {family: T, gamma: 8.0}}
+  - {name: md-ms, label: "H(k=3)*", params: {family: H, kappa: 3.0}}
+  - {name: md-ms, label: "H(k=1.5)", params: {family: H, kappa: 1.5}}
+  - {name: md-bspline-cubic, label: cubic}
+# former TARGETS_E16 order; mixed1d of E16 is normalised on the 'e56' probe (e:mixed1d_md), not on the 'e0' one
+targets: ["e:add2d_poly", "e:mixed1d_md", "e:mix2d_three", "e:sep2d_harm", "e:sep2d_exp", "e:comp2d_harm",
+          "e:comp2d_exp", "e:comp2d_poly"]
+seeds:
+  data: [20240101]                         # former TrainConfig.data_seed: one draw, train then test
+  init: [1, 2, 3]                          # former SEEDS (cells part=train; ceiling and seeds10 cells: seed 0)
+# LEGACY: the reported training error is the minimum TEST RMSE over checks every 25 epochs (former
+# common_e56.run_training, track_best) -- selection on test data, kept ONLY to reproduce the published run.
+budget: {steps: 1200, lr: 1.0e-2, check_every: 25}
+metrics: [rmse_test]

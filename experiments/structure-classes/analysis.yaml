@@ -1,0 +1,18 @@
+# Built-in analysis of E16 (minimal_kan_bench.suites.approx_e.st_analysis): part 1 ceilings (kind exact-L1 /
+# arch-L1), part 2 re-check of the E5 ceilings (former REFERENCE_CEILING, deviation above 5 % listed, both values
+# below 1e-13 -> machine floor), part 3 training medians at L = 1, 2, part 4 spread max/min over the variants
+# (floor 1e-13), and the 10-seed statistics at L = 2 (median, min, max, inclusive quartiles, spread within a
+# variant vs between the medians -> distinguishable / indistinguishable); tables table-e16-*.tex.
+kind: structure-classes
+labels: [B, "T(g=4)*", "T(g=8)", "H(k=3)*", "H(k=1.5)", cubic]
+targets: [add2d_poly, mixed1d, mix2d_three, sep2d_harm, sep2d_exp, comp2d_harm, comp2d_exp, comp2d_poly]
+targets_L2: [sep2d_harm, sep2d_exp, comp2d_harm, comp2d_exp, comp2d_poly]
+floor: 1.0e-13
+machine_floor: 1.0e-13
+recheck_tol_pct: 5.0
+reference_ceiling:
+  add2d_poly: {B: 1.25e-15, "T(g=4)*": 7.12e-04, "H(k=3)*": 3.91e-04, cubic: 1.98e-15}
+  sep2d_harm: {B: 4.84e-01, "T(g=4)*": 4.84e-01, "H(k=3)*": 4.84e-01, cubic: 4.84e-01}
+  sep2d_exp: {B: 9.93e-02, "T(g=4)*": 9.93e-02, "H(k=3)*": 9.93e-02, cubic: 9.94e-02}
+  comp2d_harm: {B: 5.71e-01, "T(g=4)*": 5.71e-01, "H(k=3)*": 5.71e-01, cubic: 5.71e-01}
+  comp2d_exp: {B: 5.98e-02, "T(g=4)*": 5.98e-02, "H(k=3)*": 5.98e-02, cubic: 5.99e-02}
