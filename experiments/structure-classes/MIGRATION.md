@@ -81,3 +81,12 @@ reproducible only to ~1e-2 relative (third significant digit); the verdict "vari
 Accept the L = 2 rows by verdict (rule 3g extended to a third-digit change of three printed table entries, which a
 2^-50 weight perturbation in the published code produces as well; the published tables stay those of the stored
 run, reproduced byte for byte by criterion 1), or require another treatment.
+
+## Decision (2026-11-11)
+
+Accepted by verdicts under the trajectory-sensitivity rule. The published tables are those of the stored run and
+reproduce byte for byte (criterion 1). Training values at L = 2 are determined only to ~1e-2 relative: the old code
+with `stable=False` reproduces them exactly, a 2^-50 weight perturbation in the same old code moves them as much as the
+port does, and for B (no stable switch) old/new diverge along the epochs 2.4e-15 -> 1.2e-5 -> 2.9e-3. Fresh runs move
+three printed L = 2 entries in the third digit; the verdict (5/5 targets indistinguishable at L = 2) is unchanged.
+Text consequence: L = 2 values in tab:e16-structure and tab:e16-l2 must not be quoted beyond two significant figures.
