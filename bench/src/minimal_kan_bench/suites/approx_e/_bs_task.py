@@ -51,6 +51,8 @@ def legacy_rows(stab: Dict[str, Any], scale: Dict[str, Any]) -> Dict[str, List[D
 class BasisStabilityTask(Task):
     name = "basis-stability"
     needs_budget = False
+    # former fields not recomputed: 'config' (core BasisConfig text), the gate path of the former core
+    resample_ignore = (r"^config$", r"^gate_repro$", r"^gate_reasons$", r"^error$")
 
     def _spec(self, cell: Cell):
         return next(m for m in self.config.methods if m.key == cell.method)
