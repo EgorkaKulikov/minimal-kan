@@ -1,0 +1,10 @@
+# Port of summarize_ex.py (non-probe branch): results/tables/EX-summary.txt (byte-identical to the former
+# raw/EX-summary.txt) and, in analysis.json, the numbers behind new-kan2 sec8 tab:C-params (RBF-w column),
+# tab:C-damped and the EC4 rows of tab:C-classes. Read-only inputs (not recomputed here):
+#   ec1_legacy -- stored EC1 run (spec sides of EX1, EC1 N_tol for the EX2 N_tol column);
+#   timing_raw -- stored EX2t step times (t_tol column; migration check of EX2t is in suite timing_e);
+#   ex3_json   -- stored EX3 result (section "EX3" of the file; migrated in experiments/target-structure-in-edges).
+kind: kan2-ex
+ec1_legacy: experiments/kan2/raw/EC1-all.json
+timing_raw: experiments/kan2/raw/EX2-timing.json
+ex3_json: experiments/kan2/raw/EX3-extended.json
