@@ -99,3 +99,13 @@ Part 2 has no least-squares design.
 Accept the 23 deep (L = 3, 4) depth cells (rel 9.3e-5 ... 2.7e-2; trends and the table unchanged) as rounding
 sensitivity of deep Adam runs -- e.g. compare L >= 3 cells of this experiment by verdict (trend) only -- or
 require another treatment.
+
+## Decision (2026-11-11): depth L >= 3
+
+Accepted by verdicts. The 23 cells beyond rel 1e-5 at L = 3, 4 (max 2.7e-2) are trajectory sensitivity of deep Adam
+runs, not a porting defect: for the polynomial family B (no stable/unstable frame switch) the old and new models agree
+at the start to 4e-16 and differ only in summation order, and the gap grows along the trajectory (2e-14 at epoch 200,
+4.7e-3 at 800, 3.8e-2 at 1200). The same rounding-level perturbation in the old code would move these medians as much.
+All 12 trends are unchanged, G moves in the third digit at most (0.250 -> 0.257), part 2 has no table. Part 1
+(identity) and depth L = 1, 2 pass rel 1e-5. Text consequence: E5b depth medians at L >= 3 are reproducible only to
+~1e-2 relative and must not be quoted beyond that.
