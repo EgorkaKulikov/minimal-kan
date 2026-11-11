@@ -1,0 +1,37 @@
+# Multivariate targets (additive, separable, compositional): does the gain of the matched generating space,
+# established in 1-D (E0), carry over to d > 1?  L = 1 least-squares ceiling without training (linear in all
+# coefficients) and Adam training of the same variants at L = 1 (L = 2 on sep2d_harm, comp2d_harm).
+# Former experiment E5 (experiments/paper-ml/E5/scripts/run_e5_multidim.py, re-run rerun2 2026-10-23). This
+# config reproduces the published run; its 48 ceiling cells and 180 training runs are read in place from the
+# former raw file (task_params.legacy_raw) until the raw data move in phase 5.
+name: multidim-ceiling
+aliases: [E5]
+description: L = 1 least-squares ceiling of a KAN [d, 1] on multivariate targets (gelsd on 20000 points of
+  [-1, 1]^d, RMSE on 40000 independent points), targets normalised to sup = 1 (probe set 'e56'), n = 10;
+  training (Adam, best test RMSE, 3 seeds) of the same variants at L = 1 and L = 2
+task: md-ceiling
+task_params:
+  n: 10
+  depths:
+    1: all
+    2: ["e:sep2d_harm", "e:comp2d_harm"]
+  n_train: 1200
+  n_test: 3000
+  sigma_c: 0.1
+  legacy_raw: ../paper-ml/E5/raw/E5-multidim.json
+methods:
+  - {name: md-ms, label: B, params: {family: B}}
+  - {name: md-ms, label: "T(g=4)*", params: {family: T, gamma: 4.0}}
+  - {name: md-ms, label: "T(g=8)", params: {family: T, gamma: 8.0}}
+  - {name: md-ms, label: "H(k=3)*", params: {family: H, kappa: 3.0}}
+  - {name: md-ms, label: "H(k=1.5)", params: {family: H, kappa: 1.5}}
+  - {name: md-bspline-cubic, label: cubic}
+targets: ["e:add2d_harm", "e:add2d_poly", "e:add2d_mixed", "e:add4d_harm", "e:sep2d_harm", "e:sep2d_exp",
+          "e:comp2d_harm", "e:comp2d_exp"]
+seeds:
+  data: [20240101]                         # former TrainConfig.data_seed: one draw, train then test
+  init: [1, 2, 3]                          # init generator of the training runs (ceiling cells: seed 0)
+# LEGACY: the reported training error is the minimum TEST RMSE over checks every 25 epochs (former
+# common_e56.run_training, track_best) -- selection on test data, kept ONLY to reproduce the published run.
+budget: {steps: 1200, lr: 1.0e-2, check_every: 25}
+metrics: [rmse_test]

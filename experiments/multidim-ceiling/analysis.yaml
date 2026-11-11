@@ -1,0 +1,14 @@
+# Built-in analysis of the multivariate ceiling (minimal_kan_bench.suites.approx_e.md_analysis): ceilings, gain
+# G = E(B) / E(matched) with the 1e-13 floor (A10), separation of explanations (part 4 of run_e5_multidim.py:
+# G(training) / G(ceiling) in [0.2, 5] and G(ceiling) > 3 -> approximation; G(ceiling) <= 3 -> no gain; else
+# divergence -> optimisation), seed spread; tables table-E5-ceiling.tex, table-E5-gain.tex.
+kind: md-ceiling
+baseline: B
+floor: 1.0e-13
+matched_labels: {T: "T(g=4)*", H: "H(k=3)*", B: B}
+family_order: [T, H, B]
+agree: [0.2, 5.0]
+gain_min: 3.0
+targets: [add2d_harm, add2d_poly, add2d_mixed, add4d_harm, sep2d_harm, sep2d_exp, comp2d_harm, comp2d_exp]
+labels: [B, "T(g=4)*", "T(g=8)", "H(k=3)*", "H(k=1.5)", cubic]
+table_labels: [B, "T(g=4)*", "H(k=3)*", cubic]

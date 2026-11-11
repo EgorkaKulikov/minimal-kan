@@ -1,0 +1,28 @@
+{
+ "experiment": "multidim-ceiling",
+ "alias": "E5",
+ "date": "2026-11-11",
+ "code_commit_suite": "ef60fa1",
+ "criterion1": {
+  "stored": "experiments/paper-ml/E5/raw/E5-multidim.json",
+  "analysis_results_compare_rtol0": 0,
+  "tables_byte_identical_after_line1": ["table-E5-ceiling.tex", "table-E5-gain.tex"],
+  "verdicts_part4_equal_stored_txt": true
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 mkbench resample E5 --cells 1000 --steps 3 --sample-seed 2026 --atol 1e-12",
+  "records_compared": 228,
+  "unmatched": 0,
+  "ceiling_max_rel_above_1e-12": 3.8e-13,
+  "ceiling_below_1e-12": ["B|e:add2d_poly", "T(g=4)*|e:add2d_harm", "T(g=4)*|e:add4d_harm", "cubic|e:add2d_poly"],
+  "training_within_rel_1e-5": 176,
+  "training_below_1e-12": ["T(g=4)*|e:add4d_harm|L=1 seeds 1,2,3"],
+  "training_beyond_rel_1e-5": [{"cell": "T(g=4)*|e:add2d_mixed|n=10,part=train,L=1", "seed": 2,
+                                "stored": 0.001136727061980144, "fresh": 0.0011364824005568779,
+                                "rel": 2.15e-4, "cause": "plain vs stable T frames, late Adam test-RMSE minimum"}],
+  "verdicts_unchanged": true,
+  "status": "author decision needed"
+ },
+ "criterion3": {"rank_deficient_cells": 48, "cond2_range": [2.39e15, 6.79e15],
+                "reason": "constant repeated in every block of the L=1 design (rank d(n+2)-(d-1))"}
+}
