@@ -1,0 +1,35 @@
+{
+ "experiment": "shape-estimation",
+ "alias": "E8",
+ "date": "2026-11-11",
+ "code_commit_suite": "59b02ee, 23d2ce3",
+ "criterion1": {
+  "stored": ["experiments/paper-ml/E8/raw/E8-shape.json", "experiments/paper-ml/E8/raw/E810-fixups.json"],
+  "stored_cells": 250,
+  "compare_rtol0_differences": 0,
+  "tables_byte_identical_after_line1": ["table-e8-estimate.tex", "table-e8-practicality.tex", "table-e8-failure.tex"],
+  "part_B_e10_h1": "stored rows analysed only; generator run_e10_anomaly.py missing, not recreated"
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 python resample_e8.py full|q2|q2rev (task.run_step per cell; one thread; two processes)",
+  "cells_rerun": {"non_training": 98, "q2": 48, "q2_total": 144, "q2_selection": "seed 11, all targets / n / starts"},
+  "errors": 0,
+  "non_training_above_1e-12_max_rel": 6.67e-10,
+  "q1_est_bitwise_equal": true,
+  "n_evals_n_rejected_equal": true,
+  "below_1e-12_rule3a": 63,
+  "rule3v_grad_path": {"fields": ["fd", "rel_err"], "max_rel": 0.966, "former_code_52f7a0e_reproduces_stored": true,
+                       "passes_unchanged": true},
+  "q2_reported_within_1e-5": "all but one run",
+  "q2_rule3g": {"run": "H sinh(3) n=10 start=2.5 seed=11", "rmse_rel_port": 0.0162, "rmse_rel_perturbation": 0.0304,
+                "verdict": "chaotic"},
+  "q2_converged_flips": 0, "q2_edge_flips": 0,
+  "tables_from_fresh": {"table-e8-estimate.tex": "identical",
+                        "table-e8-practicality.tex": "12 machine-level E(gamma*) entries (rule 3a)",
+                        "table-e8-failure.tex": "2 machine-level E(B) entries of poly (rule 3a)"},
+  "verdicts_unchanged": true,
+  "evidence": "~/.veai/temp/mkarch/3/E8/{resample_e8.py,fresh_full.jsonl,fresh_q2all.jsonl,full.log,q2.log,q2rev.log,cmp.py,overlay.py,old52/gp_old.py,old52/q2_old.py,old52/sens.jsonl,probe*.py}"
+ },
+ "criterion3": {"rank_deficient_cells": 0},
+ "status": "migrated (criterion 1 exact; criterion 2 accepted under rules 3a, 3v, 3b, 3g)"
+}
