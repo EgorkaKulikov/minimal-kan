@@ -1,0 +1,50 @@
+# Cost of the identity g(t) = t for non-polynomial generating spaces (inner KAN edges must pass values on):
+# part 1 least-squares projection of g(t) = t without training (decay in n, growth in the shape parameter);
+# part 2 depth L = 1..4 as a factor of trained KANs, with and without the SiLU residual term.
+# Former experiment E5b (experiments/paper-ml/E5b/scripts/run_e5b_identity.py, run_e5b_depth.py, re-run rerun2
+# 2026-10-23). Part 1 stored no JSON: its reference values are those of the former code
+# (results/legacy-identity-oldcode.json, equal to every printed value of E5b-identity.txt); part 2 is read in
+# place from the former raw file (task_params.legacy_depth) until the raw data move in phase 5.
+name: identity-cost-depth
+aliases: [E5b]
+description: relative L2 error of the least-squares projection of g(t) = t on minimal-spline spaces (T, H, B,
+  cubic reference; n = 5..160) and the gain G = E(B) / E(variant) of trained KANs over depth L = 1..4
+  (widths [d, 2, ..., 2, 1], n = 10, Adam, best test RMSE, median of 2 seeds), w^b = 0 and with SiLU
+task: identity-depth
+task_params:
+  identity:
+    labels: [B, "T(g=2)", "T(g=4)", "T(g=6)", "T(g=8)", "T(g=12)", "H(k=1.5)", "H(k=3)", "H(k=4.5)", cubic]
+    ns: [5, 10, 20, 40, 80, 160]
+  depth:
+    labels: [B, "T(g=4)*", "H(k=3)*"]
+    targets: ["e:comp2d_harm", "e:sep2d_harm", "e:add2d_harm"]
+    depths: [1, 2, 3, 4]
+    modes: [nobase, base]
+    seeds: [1, 2]                          # former SEEDS; the stored value is the median over them
+    n: 10
+    n_train: 1200
+    n_test: 3000
+    sigma_c: 0.1
+  legacy_identity: results/legacy-identity-oldcode.json
+  legacy_depth: ../paper-ml/E5b/raw/E5b-depth.json
+methods:
+  - {name: md-ms, label: B, params: {family: B}}
+  - {name: md-ms, label: "T(g=2)", params: {family: T, gamma: 2.0}}
+  - {name: md-ms, label: "T(g=4)", params: {family: T, gamma: 4.0}}
+  - {name: md-ms, label: "T(g=6)", params: {family: T, gamma: 6.0}}
+  - {name: md-ms, label: "T(g=8)", params: {family: T, gamma: 8.0}}
+  - {name: md-ms, label: "T(g=12)", params: {family: T, gamma: 12.0}}
+  - {name: md-ms, label: "H(k=1.5)", params: {family: H, kappa: 1.5}}
+  - {name: md-ms, label: "H(k=3)", params: {family: H, kappa: 3.0}}
+  - {name: md-ms, label: "H(k=4.5)", params: {family: H, kappa: 4.5}}
+  - {name: md-bspline-cubic, label: cubic}
+  - {name: md-ms, label: "T(g=4)*", params: {family: T, gamma: 4.0}}
+  - {name: md-ms, label: "H(k=3)*", params: {family: H, kappa: 3.0}}
+targets: ["e:identity", "e:comp2d_harm", "e:sep2d_harm", "e:add2d_harm"]
+seeds:
+  data: [20240101]                         # former TrainConfig.data_seed: one draw, train then test
+  init: [0]                                # one job per cell; the init seeds of part 2 are task_params.depth.seeds
+# LEGACY: the reported training error is the minimum TEST RMSE over checks every 25 epochs (former
+# common_e56.run_training, track_best) -- selection on test data, kept ONLY to reproduce the published run.
+budget: {steps: 1200, lr: 1.0e-2, check_every: 25}
+metrics: [eps_rel, rmse_test]

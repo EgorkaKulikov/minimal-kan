@@ -1,0 +1,27 @@
+{
+ "experiment": "identity-cost-depth",
+ "alias": "E5b",
+ "date": "2026-11-11",
+ "code_commit_suite": "3e46a7e",
+ "criterion1": {
+  "stored": ["experiments/paper-ml/E5b/raw/E5b-depth.json", "experiments/paper-ml/E5b/raw/E5b-identity.txt",
+             "experiments/paper-ml/E5b/raw/E5b-depth.txt"],
+  "depth_compare_rtol0": 0,
+  "tables_byte_identical_after_line1": ["table-E5b-identity.tex"],
+  "printed_orders_exponents_C_trends_equal": true
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 mkbench resample E5b --cells 1000 --steps 1 --sample-seed 2026 --atol 1e-12",
+  "records_compared": 132,
+  "unmatched": 0,
+  "identity_max_rel_above_1e-12": 1.25e-8,
+  "identity_below_1e-12": ["B n=5..160", "cubic n=5..160"],
+  "depth_within_rel_1e-5": {"L=1": "18/18", "L=2": "18/18", "L=3": "8/18", "L=4": "5/18"},
+  "depth_beyond_rel_1e-5": 23,
+  "depth_max_rel": 2.7e-2,
+  "trend_verdicts_unchanged": "12/12",
+  "cause": "rounding sensitivity of deep (L>=3) Adam runs; affects B too (no T/H frames); former code with stable frames diverges likewise; former code with plain frames reproduces stored exactly",
+  "status": "author decision needed"
+ },
+ "criterion3": {"rank_deficient_cells": 0}
+}

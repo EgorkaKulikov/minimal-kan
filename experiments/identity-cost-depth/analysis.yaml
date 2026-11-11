@@ -1,0 +1,21 @@
+# Built-in analysis of E5b (minimal_kan_bench.suites.approx_e.id_analysis): part 1 -- the identity cost table,
+# observed order in h (log-log slope, expected 3), exponent in gamma and kappa (expected 2), the constant
+# C = eps / (gamma^2 h^3) and the practical number of nodes for eps = 1e-3, 1e-4, 1e-5; part 2 -- medians over
+# seeds per depth (= former E5b-depth.json), gain G = E(B) / E(variant) per L with floor 1e-13 and the trend
+# rule of run_e5b_depth.py (G(L=4) < G(L=1)/1.5 decreasing, > 1.5 G(L=1) increasing); table-E5b-identity.tex.
+kind: identity-depth
+ns: [5, 10, 20, 40, 80, 160]
+gammas: [2.0, 4.0, 6.0, 8.0, 12.0]
+kappas: [1.5, 3.0, 4.5]
+tiny: 1.0e-13
+eps_levels: [1.0e-3, 1.0e-4, 1.0e-5]
+practical: {T: [4.0, 8.0], H: [3.0]}
+baseline: B
+floor: 1.0e-13
+trend: 1.5
+depths: [1, 2, 3, 4]
+labels: [B, "T(g=4)*", "H(k=3)*"]
+targets: [comp2d_harm, sep2d_harm, add2d_harm]
+modes: [nobase, base]
+table_gammas: [2.0, 4.0, 8.0]
+table_kappas: [1.5, 3.0]
