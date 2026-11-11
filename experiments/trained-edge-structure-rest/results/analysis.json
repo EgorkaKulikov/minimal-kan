@@ -1,0 +1,192 @@
+{
+ "kind": "tml3-admission-rest",
+ "n_records": 105,
+ "admission": {
+  "n_records": 84,
+  "record_issues": [],
+  "diverged": 0,
+  "excluded_pairs": [
+   [
+    "sep2d_harm",
+    "EP"
+   ],
+   [
+    "sep2d_harm",
+    "H"
+   ]
+  ],
+  "targets": {
+   "comp2d_exp": {
+    "learned": 15,
+    "total": 28,
+    "share": 0.5357142857142857,
+    "per_width": {
+     "2": "11/14",
+     "5": "4/14"
+    },
+    "not_training_cells_0of2": "5/14",
+    "not_training_cells_proportional": "8/14",
+    "admitted": false,
+    "admitted_any_width": false
+   },
+   "sep2d_exp": {
+    "learned": 9,
+    "total": 28,
+    "share": 0.32142857142857145,
+    "per_width": {
+     "2": "6/14",
+     "5": "3/14"
+    },
+    "not_training_cells_0of2": "6/14",
+    "not_training_cells_proportional": "13/14",
+    "admitted": false,
+    "admitted_any_width": false
+   },
+   "sep2d_harm": {
+    "learned": 2,
+    "total": 20,
+    "share": 0.1,
+    "per_width": {
+     "2": "0/10",
+     "5": "2/10"
+    },
+    "not_training_cells_0of2": "8/10",
+    "not_training_cells_proportional": "10/10",
+    "admitted": false,
+    "admitted_any_width": false
+   }
+  }
+ },
+ "floor": [
+  {
+   "target": "sep2d_harm",
+   "variant": "B",
+   "E_floor_221": 0.00026575013635144303,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "T",
+   "E_floor_221": 7.759023710907829e-16,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "H",
+   "E_floor_221": 0.00041425975518081,
+   "excluded_from_admission": true
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "EP",
+   "E_floor_221": 0.00034149220384102575,
+   "excluded_from_admission": true
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "ET",
+   "E_floor_221": 0.00025436437852533226,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "cheb",
+   "E_floor_221": 2.999989747843891e-15,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_harm",
+   "variant": "cubicB",
+   "E_floor_221": 1.7297318902206048e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "B",
+   "E_floor_221": 3.7941441740776006e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "T",
+   "E_floor_221": 7.600494261409503e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "H",
+   "E_floor_221": 1.2182365540644818e-15,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "EP",
+   "E_floor_221": 7.229367123986516e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "ET",
+   "E_floor_221": 5.545291057808689e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "cheb",
+   "E_floor_221": 5.20606473020974e-16,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "sep2d_exp",
+   "variant": "cubicB",
+   "E_floor_221": 1.595035349673296e-06,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "B",
+   "E_floor_221": 3.762228603883756e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "T",
+   "E_floor_221": 4.589367118139155e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "H",
+   "E_floor_221": 4.519422353988239e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "EP",
+   "E_floor_221": 3.869013824426069e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "ET",
+   "E_floor_221": 3.8674225307625587e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "cheb",
+   "E_floor_221": 3.7622286038855437e-05,
+   "excluded_from_admission": false
+  },
+  {
+   "target": "comp2d_exp",
+   "variant": "cubicB",
+   "E_floor_221": 3.7622286038850625e-05,
+   "excluded_from_admission": false
+  }
+ ],
+ "summary": [
+  "L2-scaled: admitted 0/3 targets (comp2d_exp 15/28, sep2d_exp 9/28, sep2d_harm 2/20); diverged 0, record issues 0"
+ ],
+ "experiment": "trained-edge-structure-rest"
+}

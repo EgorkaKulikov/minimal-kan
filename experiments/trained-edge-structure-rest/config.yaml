@@ -1,0 +1,39 @@
+# Admission of the three T-ML-3 targets outside the r6 pilot (sep2d_harm, sep2d_exp, comp2d_exp) at ladder stage
+# L2 (former T-ML-3-rest; supervisor decision of the rule conflict 2026-10-22, variant (ii)).  Same setup, code and
+# admission rule as the pilot (experiments/trained-edge-structure, protocol tml3); only the targets and the raw files
+# differ.  Published runs: E_floor (21 rows) and L2-scaled (84 jobs: seeds 1-2, starts s, s+100, s+200, widths 2 and
+# 5, init random-scaled); their rows are read in place from the former directory (task_params.legacy_raw) until the
+# raw data move in phase 5.  Job plan, ids and training = former tml3_p6.py (byte copy of the pilot's, d1f74ea).
+name: trained-edge-structure-rest
+aliases: [T-ML-3-rest]
+description: admission of the targets sep2d_harm, sep2d_exp, comp2d_exp by the learning ladder stage L2 (B, T, H, EP,
+  ET, Chebyshev, cubic B first layer; quadratic B second layer on [-3, 3]) -- the T-ML-3 targets outside the pilot
+task: synthetic-jobs
+task_params:
+  protocol: tml3
+  targets: [sep2d_harm, sep2d_exp, comp2d_exp]
+  batches: [floor, L2-scaled]                        # the only stages run for these targets (run_rest.sh)
+  legacy_raw:
+    floor: ../paper-ml/T-ML-3-rest/raw/p6-floor.json
+    L2-scaled: ../paper-ml/T-ML-3-rest/raw/p6-pilot-L2-scaled.jsonl
+# First-layer variants (label = former variant name; shape = s* on the target of its own family -- T gamma 4 on
+# sep2d_harm, H kappa 3 on sep2d_exp / comp2d_exp -- otherwise the reference shape).  Second layer: always
+# quadratic B (minimal spline, family B), n2 = 20 on [-3, 3].
+methods:
+  - {name: minimal-kan, label: B, params: {family: B, n: 20}}
+  - {name: minimal-kan, label: T, params: {family: T, gamma: 3.0, n: 20}}
+  - {name: minimal-kan, label: H, params: {family: H, kappa: 3.0, n: 20}}
+  - {name: minimal-kan, label: EP, params: {family: EP, p: 1.0, q: 3.0, n: 20}}
+  - {name: minimal-kan, label: ET, params: {family: ET, mu: 1.0, gamma: 1.4, n: 20}}
+  - {name: chebyshev-kan, label: cheb, params: {n_basis: 22}}         # n1 + 2 functions per edge
+  - {name: bspline-kan, label: cubicB, params: {grid_size: 20}}       # cubic, grid n1 -> n1 + 3 coefficients
+targets: [sep2d_harm, sep2d_exp, comp2d_exp]
+seeds:
+  data: [20261001]                          # one data draw (1000 train / 2000 test), as published
+  init: {range: [1, 3]}                     # seeds 1-2; ladder L2 starts s, s + 100, s + 200
+# Adam lr 1e-2 -> 1e-4 cosine over 20000 epochs, then LBFGS <= 500 iterations (zero tolerances, LBFGS-fix);
+# reported point = minimal TRAINING RMSE; no stop rule (test data select nothing).
+budget: {steps: 20000, lr: 1.0e-2}
+stop:
+  metric: train
+metrics: [rmse_test, rmse_train]          # + learned, clip_train, pi in every training record

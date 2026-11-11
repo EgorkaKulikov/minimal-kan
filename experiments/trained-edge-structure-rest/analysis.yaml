@@ -1,0 +1,8 @@
+# Admission of the three rest targets at ladder stage L2 (former admission_rest.py, ported to the suite
+# synthetic_tml, kind tml3-admission-rest): a target is admitted if >= 80 % of its runs over the pairs not
+# excluded by E_floor (> 3e-4) learned AND no (width, variant) cell has 0 of 2 learned; the proportional reading
+# (< 0.6) and the per-width shares are printed too.  Key ``admission`` = the former raw/admission-rest.json.
+# No hypothesis (pi) analysis: H3 is not evaluated (0 of 6 targets admitted, narrowing rule of T-ML-3-p5-ladder).
+kind: tml3-admission-rest
+batch: L2-scaled
+threshold: 3.0e-4
