@@ -99,7 +99,18 @@ def model_for(variant: str, widths: Sequence[int], n: int,
     """Network of a former gk_harness variant; all edges share one configuration (use_base False)."""
     widths = [int(w) for w in widths]
     if variant in SPLINE_FAMILIES:
-        return build_method("minimal-kan", widths, {"family": variant, "n": int(n), **(shape or {})})
+        try:
+            return build_method("minimal-kan", widths, {"family": variant, "n": int(n), **(shape or {})})
+        except ValueError as e:
+            if variant != "EP" or "Wronskian check failed" not in str(e):
+                raise
+        # EP: W = -pq(q - p) e^{-(p+q)t} never vanishes, but the library's NUMERIC check refuses a dynamic
+        # range |W|min / |W|max <= 1e-12 on the extended grid (e.g. (p, q) = (4, 8) on [-1.2, 1.2]:
+        # e^{-28.8}).  The former core basis built such candidates (RQ2 grid of T-ML-8); same network,
+        # check off.
+        from minimal_kan import nn as N
+        g = generating_for("EP", **(shape or {}))
+        return N.KAN(widths, N.EdgeSpec(g, n=int(n), a=-1.0, b=1.0, param="coef", check=False), base=None)
     if variant == "cheb":
         return build_method("chebyshev-kan", widths, {"n_basis": int(n) + 2})
     if variant == "cubicB":
@@ -154,7 +165,7 @@ def rmse(model, x, y) -> float:
 def edge_features(model, t):
     """(T, m) design matrix of the first-layer basis (one-edge networks and shared bases)."""
     lay = model.layers[0]
-    if hasattr(lay, "bases"):
+    if getattr(lay, "bases", None) is not None:      # minimal-spline KANLayer (EdgeKANLayer: bases None)
         return lay.bases[0].eval(t)
     return lay.features(t[:, None])[:, 0, :]
 
@@ -163,7 +174,7 @@ def set_first_coef(model, coef) -> None:
     """Coefficients (n_out, n_in, m) of the first layer (former ``layers[0].coef.copy_``)."""
     lay = model.layers[0]
     with torch.no_grad():
-        if hasattr(lay, "bases"):
+        if getattr(lay, "bases", None) is not None:
             for (q, p), (g, r) in lay._where.items():
                 lay.params[g][r].copy_(coef[q, p, :lay.params[g].shape[1]])
         else:
