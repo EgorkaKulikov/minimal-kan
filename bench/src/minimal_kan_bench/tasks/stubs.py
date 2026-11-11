@@ -3,11 +3,14 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from ..registry import register
+from ..registry import REGISTRY, register
 from .base import Cell, Task
 
 
 def _stub(name: str, doc: str):
+    if REGISTRY.has("task", name):      # implemented by a suite (minimal_kan_bench.suites)
+        return REGISTRY.get("task", name)
+
     class _Stub(Task):
         __doc__ = doc
 

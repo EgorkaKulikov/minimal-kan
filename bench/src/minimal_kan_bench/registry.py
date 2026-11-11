@@ -128,5 +128,12 @@ def _load_builtins() -> None:
     if _LOADED:
         return
     _LOADED = True
-    from . import methods, metrics, targets, tasks  # noqa: F401
+    import importlib
+    import pkgutil
+
+    from . import methods, metrics, targets  # noqa: F401
     from .lsq import targets as _lsq_targets  # noqa: F401  (registers the T-ML-12 targets)
+    from . import suites
+    for mod in sorted(m.name for m in pkgutil.iter_modules(suites.__path__)):
+        importlib.import_module(f"{suites.__name__}.{mod}")
+    from . import tasks  # noqa: F401  (built-in task types; stubs skip names a suite registered)
