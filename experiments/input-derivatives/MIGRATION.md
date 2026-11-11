@@ -74,3 +74,40 @@ minimal-spline columns.
 
 ## Not changed
 `../paper-ml/T-ML-6/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
+
+## Supp L = 2: sensitivity check (2026-11-11)
+Question: are the supp differences a defect of the port, or is the published value itself chaotic? The 6
+resampled minimal-spline supp jobs were re-run with the FORMER code (HEAD copy of `run_tml6_supp.py` +
+`experiments/paper-ml/common/gk_*.py` + `minimal_kan.core`, `torch.set_num_threads(1)`) in three modes:
+- `stable=False`: classical T/H frames (1, sin, cos) / (1, sinh, cosh), as in the published run;
+- `stable=False` + perturbation: after the seeded initialisation every parameter is multiplied by (1 + 2^-50),
+  i.e. changed by a few units in the last place (the mathematics is unchanged);
+- `stable=True`: well-conditioned local T/H frames of `core.generating_local` (same space, same basis up to rounding).
+  This mode is defined only for T and H; B is polynomial and ET has no local frame.
+Values are e' = max(e'_1, e'_2); relative difference to the stored value in brackets. Scripts and log:
+`~/.veai/temp/mkarch/3/tml6/supp-check/` (`one.py`, `run.sh`, `results.jsonl`).
+
+| job (comp2d_harm) | stored e' | former, stable=False | former, stable=False, init x (1+2^-50) | former, stable=True | new (bench) |
+|---|---|---|---|---|---|
+| B n=10 s5 | 0.00832223 | 0.00832223 (=) | 0.00841016 (1.0e-2) | -- (B: no frame) | 0.00832256 (4.0e-5) |
+| B n=40 s3 | 60.6616 | 60.6616 (=) | 55.4724 (8.6e-2) | -- (B: no frame) | 54.1118 (1.1e-1) |
+| T n=10 s10 | 0.0140742 | 0.0140742 (=) | 0.0140594 (1.0e-3) | 0.0136071 (3.3e-2) | 0.0136883 (2.7e-2) |
+| T n=20 s9 | 0.0920112 | 0.0920112 (=) | 0.217814 (5.8e-1) | 0.0347181 (6.2e-1) | 0.0303157 (6.7e-1) |
+| H n=40 s10 | 26.1329 | 26.1329 (=) | 26.3212 (7.2e-3) | 26.2389 (4.0e-3) | 26.372 (9.1e-3) |
+| ET n=40 s8 | 42.4981 | 42.4981 (=) | 41.6441 (2.0e-2) | -- (ET: no frame) | 42.9884 (1.1e-2) |
+
+Findings:
+- The former code with `stable=False` reproduces all 6 stored values bitwise. The ported setup is therefore
+  right; the difference comes only from rounding of the basis columns.
+- A last-digit perturbation of the initial weights in the former code itself shifts e' by 1e-3 .. 0.58. That is
+  the same order as the new code (4e-5 .. 0.67) and sometimes larger, in the opposite direction (T n=20 s9:
+  0.092 -> 0.218 by perturbation, -> 0.030 new). For B, which has no `stable` switch and only polynomial columns,
+  the perturbation alone gives 1e-2 and 8.6e-2.
+- `stable=True` in the former code differs from the stored value as much as the new code does: T 3.3e-2 / 0.62,
+  H 4.0e-3. It lands close to the new code (T n=20: 0.0347 vs 0.0303).
+- Conclusion: **the published supp e' is a chaotic quantity**, not a defect of the port. The 10^4-step Adam
+  trajectories of the L = 2 network amplify rounding-level differences to O(1e-2 .. 1) in the reported minimum.
+  The descriptive supp cells (median and range over 10 seeds) are therefore known only to that resolution. Rule
+  (3в)(a) holds: the former code with stable=False is exact, and stable=True differs as much or more. (б) fails
+  for the supp only: 6 of 28 descriptive cells change, but the supp has no verdicts. Accepting the supp under
+  these terms is the author's/supervisor's decision.
