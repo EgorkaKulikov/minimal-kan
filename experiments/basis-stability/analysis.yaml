@@ -1,0 +1,6 @@
+# Built-in analysis of E15 (minimal_kan_bench.suites.approx_e.bs_analysis): the rows of every block are put back
+# into the shape of the former raw files (``stability`` = E15-stability.json, ``scale`` = E15-scale.json; derived
+# rows den_min_spread and window_all_ok recomputed) and a summary of the verdicts (working ranges and limiting
+# indicator, upper bounds at the C^1 tolerances 1e-11 / 1e-10, window near pi, illegality of the shift at p != q);
+# tables table-e15-{stability,shift,scale,range}.tex.
+kind: basis-stability

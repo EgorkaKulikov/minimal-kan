@@ -1,0 +1,63 @@
+{
+ "experiment": "basis-stability",
+ "alias": "E15",
+ "date": "2026-11-11",
+ "code_commit_suite": "0bf959f",
+ "status": "stopped: criterion 2 changes verdicts and tables (author decision)",
+ "criterion1": {
+  "stored": [
+   "experiments/paper-ml/E15/raw/E15-stability.json",
+   "experiments/paper-ml/E15/raw/E15-scale.json"
+  ],
+  "stability_compare_rtol0": 0,
+  "scale_compare_rtol0": 0,
+  "tables_byte_identical_after_line1": [
+   "table-e15-stability.tex",
+   "table-e15-shift.tex",
+   "table-e15-scale.tex",
+   "table-e15-range.tex"
+  ],
+  "former_scripts_at_52f7a0e_rerun": "all 4 raw files and 4 tables byte-identical (cmp)"
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 mkbench resample E15 --cells 1000 --steps 3 --sample-seed 2026 --atol 1e-12",
+  "rows_compared": 219,
+  "unmatched": 0,
+  "classical_frame": {
+   "identical": 154,
+   "machine_level_only": 15,
+   "substantive": 50
+  },
+  "local_frame": {
+   "identical": 76,
+   "machine_level_only": 5,
+   "substantive": 138,
+   "note": "den_min/chain_min frame-dependent"
+  },
+  "tables_from_fresh": {
+   "table-e15-scale.tex": "identical",
+   "table-e15-range.tex": "T 5.8/6.1, H 4.1/4.7 -> 12/12, limiting none",
+   "table-e15-stability.tex": "eps_PU, eps_phi columns -> ~1e-16 (cond columns unchanged)",
+   "table-e15-shift.tex": "noshift residuals smaller (growth kept); p!=q residuals 1e-16 -> 1e-3..9e-3, diff 0.04..0.33 -> 0.04..0.21"
+  },
+  "verdicts_changed": [
+   "ranges upper T 5.8->12, H 4.1->12",
+   "lower 0.01->1e-6",
+   "H nonneg 4.1->12",
+   "scale_scan 11 fail->ok (C1-limited)",
+   "scale ok_H at 5.0 fail->ok",
+   "exact pi n>=20 fail->ok"
+  ],
+  "verdicts_unchanged": [
+   "window near pi all ok",
+   "shift illegal at p!=q (3/3)",
+   "conditioning comparison (tab:e15-scale)"
+  ]
+ },
+ "criterion3_rank_deficient": [
+  "T gamma*h=2pi n=10: cond Gamma 1.6e17",
+  "T gamma*h=2pi n=40: cond Gamma 3.0e16"
+ ],
+ "cause": "former core chain-formula evaluation: rounding ~e^{kappa h} in omega and C^1 jump (H 4.2: 2.8e-11, H 8: 1.8e-6; mpmath error 2.4e-11/2.1e-6) vs kernel evaluation of minimal_kan.basis (~1e-14); former stable=True gives H 3.8/4.5 -- not the frame switch (rule 3v not applicable)",
+ "artifacts": "~/.veai/temp/mkarch/3/approx_e/E15/"
+}

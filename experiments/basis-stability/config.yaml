@@ -1,0 +1,28 @@
+# Computational stability of the minimal-spline parametrisation against the B-spline one: conditioning (Gram
+# and design matrices), closeness to degeneration (normalised denominators, chain determinant), loss of accuracy
+# (partition of unity TOGETHER with the reproduction of the generating space), working range in the
+# dimensionless shape parameter, the effect of moving the origin, and (former supplementary block) the
+# dependence of conditioning on the shape parameter, the range at two C^1 tolerances and the window near pi.
+# Former experiment E15 (experiments/paper-ml/E15/scripts/run_e15_stability.py, run_e15_scale.py; re-run
+# rerun2 2026-10-23, commit 52f7a0e). The stored rows are read in place from the former raw files until the raw
+# data move in phase 5.
+name: basis-stability
+aliases: [E15]
+description: stability indicators of the quadratic minimal-spline bases B, T_gamma, H_{kappa,kappa} on [-1, 1]
+  (gamma*h = kappa*h = 0.4 for the family comparison), against classical B-splines of order 2 and 3; scans in
+  the dimensionless shape parameter; no fitting, no training
+task: basis-stability
+task_params:
+  legacy_stability: ../paper-ml/E15/raw/E15-stability.json
+  legacy_scale: ../paper-ml/E15/raw/E15-scale.json
+methods:
+  # frame 'classical' = (1, sin gt, cos gt) / (1, sinh kt, cosh kt), the frames of the published run;
+  # 'local' = the library default (LocalTrig / LocalHyp, same spaces, well conditioned) -- see MIGRATION.md
+  - {name: basis-stability, label: classical, params: {frame: classical}}
+targets: ["e15:families", "e15:scale_scan", "e15:scale_invariance", "e15:shift", "e15:substitution", "e15:ranges",
+          "e15:mp_control", "e15:scale", "e15:thresholds", "e15:repro_far", "e15:pi_fine", "e15:pi_exact",
+          "e15:dimensions"]
+seeds:
+  data: [0]                                # deterministic: no data
+  init: [0]
+metrics: [gram_cond]
