@@ -1,4 +1,6 @@
-"""kan2: quadratic minimal splines with an arbitrary generating function on KAN edges.
+"""Deprecated: use minimal_kan.basis / nn / fit / baselines in new code (docs/architecture-migration.md).
+
+kan2: quadratic minimal splines with an arbitrary generating function on KAN edges.
 
 Generating functions phi = (1, rho, sigma) with a Wronskian check (``generating``,
 ``families``, ``wronskian``); non-uniform grids including Shishkin and geometric

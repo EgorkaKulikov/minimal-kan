@@ -44,3 +44,11 @@ to rounding (`tests/test_core_kan2_agreement.py`). They differ in scope and inte
 Use `core` to reproduce or extend the ML paper and for the efficient-kan-compatible `KANLinear`; use
 `kan2` for non-uniform grids, large shape parameters or custom generating spaces. Merging the two into
 one implementation is planned and not done yet.
+
+## Deprecated modules
+
+`minimal_kan.core`, `minimal_kan.kan2` and the competitor modules of `minimal_kan.bench`
+(`baseline_kan`, `grant_bench.edges_own/sparse_bspline/edges_ext/local_fused`) are kept for the
+existing experiments. Use `minimal_kan.basis`, `minimal_kan.nn`, `minimal_kan.fit` and
+`minimal_kan.baselines` in new code; the status of every old module is in
+`docs/architecture-migration.md`.

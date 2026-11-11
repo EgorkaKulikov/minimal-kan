@@ -1,4 +1,6 @@
-"""minimal_kan.core: minimal-spline basis, KAN layer/model, least squares, training.
+"""Deprecated: use minimal_kan.basis / nn / fit / baselines in new code (docs/architecture-migration.md).
+
+minimal_kan.core: minimal-spline basis, KAN layer/model, least squares, training.
 
 Public API (see docs/api.md)::
 
