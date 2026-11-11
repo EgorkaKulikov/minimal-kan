@@ -1,0 +1,43 @@
+# Structure of sep / comp targets in the trained first-layer edges of a [2, w, 1] KAN (T-ML-3) -- admission
+# ladder of the r6 pilot.  Declared protocol: PROTOCOL.md (T-ML-3 r3 + p5 + p6 + p6b + p7).  This config
+# reproduces the published pilot runs: E_floor (21 rows), ladder L1 / L2 / L3 (random-scaled init, variant (b)),
+# the variant-(a) L1 control (partial, 44 of 84 jobs), the partial direct L3 run (4 of 42) and the superseded r3
+# pilot; their rows are read in place from the former directory (task_params.legacy_raw) until the raw data move
+# in phase 5.  Job plan, ids and training = former tml3_p6.py / run_tml3_edges.py (task synthetic-jobs).
+name: trained-edge-structure
+aliases: [T-ML-3]
+description: affine distance of trained first-layer edges to the target components (pi) and admission of the
+  targets sep2d_harm3, comp2d_harm, sep2d_et by the learning ladder L1 / L2 / L3 (B, T, H, EP, ET, Chebyshev,
+  cubic B first layer; quadratic B second layer on [-3, 3])
+task: synthetic-jobs
+task_params:
+  protocol: tml3
+  targets: [sep2d_harm3, comp2d_harm, sep2d_et]      # pilot targets of T-ML-3 r6 (T-ML-3-rest: the other three)
+  legacy_raw:
+    floor: ../paper-ml/T-ML-3/raw/p6-floor.json
+    L1-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L1-scaled.jsonl
+    L2-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L2-scaled.jsonl
+    L3-equiv: ../paper-ml/T-ML-3/raw/p6-pilot-L3-equiv-from-L2.jsonl
+    L3-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L3-scaled.jsonl
+    L1-variant-a: ../paper-ml/T-ML-3/raw/p6-pilot-L1-variant-a/p6-pilot-L1.jsonl
+    r3-pilot: ../paper-ml/T-ML-3/raw/pilot.jsonl
+# First-layer variants (label = former variant name; shape = s* on the target of its own family, otherwise
+# the reference shape).  Second layer: always quadratic B (minimal spline, family B), n2 = 20 on [-3, 3].
+methods:
+  - {name: minimal-kan, label: B, params: {family: B, n: 20}}
+  - {name: minimal-kan, label: T, params: {family: T, gamma: 3.0, n: 20}}
+  - {name: minimal-kan, label: H, params: {family: H, kappa: 3.0, n: 20}}
+  - {name: minimal-kan, label: EP, params: {family: EP, p: 1.0, q: 3.0, n: 20}}
+  - {name: minimal-kan, label: ET, params: {family: ET, mu: 1.0, gamma: 1.4, n: 20}}
+  - {name: chebyshev-kan, label: cheb, params: {n_basis: 22}}         # n1 + 2 functions per edge
+  - {name: bspline-kan, label: cubicB, params: {grid_size: 20}}       # cubic, grid n1 -> n1 + 3 coefficients
+targets: [sep2d_harm3, comp2d_harm, sep2d_et]
+seeds:
+  data: [20261001]                          # one data draw (1000 train / 2000 test), as published
+  init: {range: [1, 3]}                     # pilot seeds 1-2; ladder L2 / L3 starts s, s + 100, s + 200
+# Adam lr 1e-2 -> 1e-4 cosine over 20000 epochs, then LBFGS <= 500 iterations; reported point = minimal
+# TRAINING RMSE (every Adam epoch and LBFGS evaluation); no stop rule (test data select nothing).
+budget: {steps: 20000, lr: 1.0e-2}
+stop:
+  metric: train
+metrics: [rmse_test, rmse_train]          # + learned, clip_train, pi, pi_init in every training record

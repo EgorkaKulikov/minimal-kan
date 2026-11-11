@@ -1,0 +1,9 @@
+# Admission analysis per ladder stage (former analyse_ladder.py, ported to the suite synthetic_tml, protocol
+# tml3): a target is admitted at a stage if >= 80 % of its runs learned AND no (width, variant) cell has 0 of 2
+# learned; pairs with E_floor > 3e-4 are dropped from admission.  Keys of ``stages`` = keys of the former
+# raw/ladder-analysis.json (stored file -> batch of this config).  No hypothesis (pi) analysis in the pilot.
+kind: tml3-ladder
+stages:
+  p6-pilot-L1-scaled.jsonl: L1-scaled
+  p6-pilot-L2-scaled.jsonl: L2-scaled
+  p6-pilot-L3-equiv-from-L2.jsonl: L3-equiv
