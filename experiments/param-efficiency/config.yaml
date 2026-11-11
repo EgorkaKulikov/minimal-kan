@@ -1,0 +1,30 @@
+# Least-squares parameter sweep: parameters needed to reach a test RMSE eps, minimal-spline edge vs bases.
+# Declared protocol: PROTOCOL.md (T-ML-12 r9-r14, frozen before the full run of 2026-10). This config
+# reproduces the published run; its 1870 node rows are read in place from the former directory
+# (task_params.legacy_raw) until the raw data move in phase 5.
+name: param-efficiency
+aliases: [T-ML-12]
+description: parameters to a given accuracy (P_eps) of the minimal-spline edge with selected space against
+  B-spline (quadratic, cubic), Chebyshev, Fourier (two arms) and RBF edges; least squares, one hidden layer
+  of additive edges; 24 targets of classes P, G, E, C (headline), A
+task: lsq-sweep
+task_params:
+  final_seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  selection_seeds: [101, 102, 103]
+  region_errors: true                      # addendum T-ML-12L-p1 (errors away from a kink / peak)
+  legacy_raw: ../paper-ml/T-ML-12/raw/L/full.jsonl
+methods:
+  - {name: lsq-ms-select, label: phi_hat}
+  - {name: lsq-ms-B, label: B}
+  - {name: lsq-bspline3, label: bspl3}
+  - {name: lsq-chebyshev, label: cheb}
+  - {name: lsq-fourier, label: fourier}
+  - {name: lsq-fourier-periodic, label: fourier_per}
+  - {name: lsq-rbf, label: rbf}
+targets: [p1, p2, p3, g_low, g_mid, g_high, e1, e2, e3,
+          c_hk_low, c_hp_low, c_dk_low, c_dp_low, c_hk_mid, c_hp_mid, c_dk_mid, c_dp_mid,
+          c_hk_high, c_hp_high, c_dk_high, c_dp_high, a1, a2, a3]
+seeds:
+  data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]    # final refits (data seed s: numpy default_rng(1000 s + 1))
+  init: [0]                                # least squares: no initialisation; one dummy seed per cell
+metrics: [rmse_test]

@@ -1,0 +1,5 @@
+# Built-in analysis of a least-squares sweep (minimal_kan_bench.lsq.analysis): P_eps per cell and seed,
+# ratios with the censoring table (T-ML-12c-p9), Chebyshev testability (NB1), hypotheses H12-B (headline,
+# best of B / bspl3 per class-C target), H12-G (secondary, each global base) and the superseded r9 H12.
+kind: lsq-sweep
+hypotheses: true
