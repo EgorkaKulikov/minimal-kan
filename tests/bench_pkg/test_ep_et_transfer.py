@@ -73,3 +73,15 @@ def test_resample_three_cheap_jobs(task):
     rep = compare_records(list(stored.values()), fresh, rtol=1e-6, fields=("node", "metrics"),
                           ignore=DEFAULT_IGNORE + tuple(task.resample_ignore))
     assert rep["compared"] == len(CHEAP) and rep["diffs"] == [], rep["diffs"][:5]
+
+
+def test_lsq_controls_and_wide_ep_candidate():
+    """LSQ on Chebyshev / cubic-B layers and the RQ2 grid corner EP (p, q) = (4, 8) (numeric Wronskian range
+    below 1e-12, refused by the library check, built by the former core) work as in the published run."""
+    warnings.simplefilter("ignore")
+    from minimal_kan_bench.suites import synthetic_tml as S
+    full_lsq = json.load(open(os.path.join(OLD, "raw", "full-lsq.json")))["lsq"]["K3"]["EP"]
+    for v in ("cheb", "B"):
+        new = S.tml8_lsq_err(S.target("f_EP"), v, 10)
+        assert abs(new - full_lsq[v]["10"]) <= 1e-6 * full_lsq[v]["10"]
+    assert sum(p.numel() for p in S.model_for("EP", [1, 1], 20, {"p": 4.0, "q": 8.0}).parameters()) == 22

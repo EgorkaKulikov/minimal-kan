@@ -1,0 +1,246 @@
+{
+ "migration": "T-ML-8 -> ep-et-transfer",
+ "date": "2026-11-11",
+ "code_commit_before_fixes": "7555a15",
+ "criterion_1": {
+  "stored_analysis": "experiments/paper-ml/T-ML-8/raw/analysis.json",
+  "records": 772,
+  "diffs_rtol0": 0,
+  "table_identical_after_header": [
+   "tab_tml8.tex"
+  ],
+  "table_reference": "Scientific Agents/papers/grant-kan/paper-ml/manuscript/tables/tab_tml8.tex"
+ },
+ "criterion_2": {
+  "command": "mkbench resample ep-et-transfer --cells 40 --sample-seed 2026",
+  "extra_jobs": [
+   "full-lsq:lsq",
+   "controls-lsq:lsq-controls",
+   "full:RQ2|f_EP|EP|20|2|0.0|EP",
+   "full:RQ2|f_EP|EP|20|4|0.05|EP"
+  ],
+  "jobs_compared": 40,
+  "n_diffs_beyond_1e-6": 122,
+  "max_rel": 0.9977321592415898,
+  "summary": {
+   "jobs": 40,
+   "max_rel_diff_reported_metrics": 0.22471890476846312,
+   "same_flags": 39
+  },
+  "note": "first run: 1 RQ2 EP job failed on the Wronskian check (fixed, re-run in extra_jobs); diffs are in secondary fields of the late Adam trajectory; reported values within 1e-6 above 1e-12 except RQ2 EP +5% seed 4 (rel 2.2e-6)",
+  "analysis_with_substituted_records": {
+   "substituted": 43,
+   "aggregate_identical": true,
+   "table_identical": true,
+   "numbers_beyond_1e-6": 6
+  },
+  "sample": [
+   [
+    "B|add2d_tet|job=full:RQ4|add2d_tet|B|10|3|None|ET",
+    3,
+    0
+   ],
+   [
+    "B|add2d_tet|job=full:RQ4|add2d_tet|B|40|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "B|mixed|job=controls:CTRL|mixed|B|10|4|None|ET",
+    4,
+    0
+   ],
+   [
+    "B|mixed|job=controls:CTRL|mixed|B|20|3|None|ET",
+    3,
+    0
+   ],
+   [
+    "B|runge|job=controls:CTRL|runge|B|10|1|None|ET",
+    1,
+    0
+   ],
+   [
+    "B|runge|job=controls:CTRL|runge|B|20|1|None|ET",
+    1,
+    0
+   ],
+   [
+    "B|runge|job=controls:CTRL|runge|B|40|4|None|ET",
+    4,
+    0
+   ],
+   [
+    "B|runge|job=controls:CTRL|runge|B|80|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "EP|f_EP|job=full:K3|f_EP|EP|10|1|None|EP",
+    1,
+    0
+   ],
+   [
+    "EP|f_EP|job=full:K3|f_EP|EP|40|4|None|EP",
+    4,
+    0
+   ],
+   [
+    "EP|f_EP|job=full:RQ2|f_EP|EP|20|2|0.0|EP",
+    2,
+    0
+   ],
+   [
+    "EP|mixed|job=controls:CTRL|mixed|EP|10|3|None|EP",
+    3,
+    0
+   ],
+   [
+    "EP|runge|job=controls:CTRL|runge|EP|40|5|None|EP",
+    5,
+    0
+   ],
+   [
+    "ET|add2d_tet|job=full:RQ4|add2d_tet|ET|40|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "ET|add2d_tet|job=full:RQ4|add2d_tet|ET|5|3|None|ET",
+    3,
+    0
+   ],
+   [
+    "ET|f_ET|job=full:K2|f_ET|ET|20|1|-0.02|ET",
+    1,
+    0
+   ],
+   [
+    "ET|f_ET|job=full:K2|f_ET|ET|20|2|-0.05|ET",
+    2,
+    0
+   ],
+   [
+    "ET|f_ET|job=full:K2|f_ET|ET|20|4|0.05|ET",
+    4,
+    0
+   ],
+   [
+    "ET|f_ET|job=full:K3|f_ET|ET|40|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "ET|f_ET|job=full:RQ2|f_ET|ET|20|4|0.05|ET",
+    4,
+    0
+   ],
+   [
+    "ET|mixed|job=controls:CTRL|mixed|ET|5|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "ET|runge|job=controls:CTRL|runge|ET|10|1|None|ET",
+    1,
+    0
+   ],
+   [
+    "H|add2d_tet|job=full:RQ4|add2d_tet|H|40|3|None|ET",
+    3,
+    0
+   ],
+   [
+    "H|comp2d_et|job=full:RQ3|comp2d_et|H|10|5|None|",
+    5,
+    0
+   ],
+   [
+    "TET|add2d_tet|job=full:RQ4|add2d_tet|TET|10|5|None|ET",
+    5,
+    0
+   ],
+   [
+    "TET|add2d_tet|job=full:RQ4|add2d_tet|TET|20|1|None|ET",
+    1,
+    0
+   ],
+   [
+    "T|comp2d_et|job=full:RQ3|comp2d_et|T|10|1|None|",
+    1,
+    0
+   ],
+   [
+    "T|sep2d_et|job=full:RQ3|sep2d_et|T|10|5|None|",
+    5,
+    0
+   ],
+   [
+    "cheb|f_EP|job=controls:K2|f_EP|cheb|20|2|-0.1|EP",
+    2,
+    0
+   ],
+   [
+    "cheb|f_EP|job=controls:K2|f_EP|cheb|20|4|-0.02|EP",
+    4,
+    0
+   ],
+   [
+    "cheb|f_EP|job=full:K3|f_EP|cheb|10|1|None|EP",
+    1,
+    0
+   ],
+   [
+    "cheb|f_EP|job=full:K3|f_EP|cheb|40|4|None|EP",
+    4,
+    0
+   ],
+   [
+    "cheb|f_EP|job=full:K3|f_EP|cheb|80|2|None|EP",
+    2,
+    0
+   ],
+   [
+    "cheb|f_ET|job=controls:K2|f_ET|cheb|20|2|0.02|ET",
+    2,
+    0
+   ],
+   [
+    "cheb|f_ET|job=controls:K2|f_ET|cheb|20|3|0.05|ET",
+    3,
+    0
+   ],
+   [
+    "cheb|f_ET|job=full:K3|f_ET|cheb|5|1|None|ET",
+    1,
+    0
+   ],
+   [
+    "cheb|f_ET|job=full:K3|f_ET|cheb|80|2|None|ET",
+    2,
+    0
+   ],
+   [
+    "cheb|runge|job=controls:CTRL|runge|cheb|5|4|None|ET",
+    4,
+    0
+   ],
+   [
+    "cubicB|comp2d_et|job=full:RQ3|comp2d_et|cubicB|10|4|None|",
+    4,
+    0
+   ],
+   [
+    "cubicB|sep2d_et|job=full:RQ3|sep2d_et|cubicB|10|5|None|",
+    5,
+    0
+   ]
+  ]
+ },
+ "legacy_stop_on_test": {
+  "full_runs_stopped_by_test_rule": 118,
+  "full_training_runs": 460,
+  "controls_stopped_by_test_rule": 62,
+  "controls_runs": 280
+ }
+}
