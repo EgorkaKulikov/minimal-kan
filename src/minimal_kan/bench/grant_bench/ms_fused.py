@@ -16,7 +16,7 @@ import torch.nn as nn
 
 from minimal_kan.core.minimal_spline_basis import BasisConfig, MinimalSplineBasis
 
-from .local_fused import local_fused
+from minimal_kan.baselines._local_fused import local_fused
 
 
 class MSFusedLayer(nn.Module):
