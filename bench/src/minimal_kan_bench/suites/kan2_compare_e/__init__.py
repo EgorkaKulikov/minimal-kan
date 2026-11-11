@@ -109,3 +109,4 @@ class Ec2Task(Task):
 
 
 from . import ec1  # noqa: E402,F401  EC1 (experiments/coefficients-to-tolerance): task kan2-ec1, analysis ec1-param-count
+from . import ex  # noqa: E402,F401  EX1 and EX2 (experiments/rbf-width-and-damped-harmonic): task kan2-ex, analysis kan2-ex
