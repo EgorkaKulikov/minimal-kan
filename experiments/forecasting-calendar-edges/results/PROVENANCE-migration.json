@@ -1,0 +1,18 @@
+{
+ "what": "migration of T-ML-11 to the bench (phase 3): criterion 1 = mkbench analyse on the stored raw",
+ "commit_base": "fc24fbd0d730adbcec5c177366c9629f96e3fbf2",
+ "command": ".venv/bin/python -m minimal_kan_bench analyse experiments/forecasting-calendar-edges",
+ "inputs": {
+  "experiments/paper-ml/T-ML-11/raw/full.jsonl": "aa8196921a1622fc894b514b18285e600439b38378f4d06dff81d70ebe6f1378"
+ },
+ "compared_with": {
+  "experiments/paper-ml/T-ML-11/raw/full-analysis.json": "1ecbcaeb2eb5df77f0356d09253982d86c53ae6cd233598de07b5ff05e92a6ab",
+  "experiments/paper-ml/T-ML-11/tables/tab_tml11_arms.tex": "b6cb7aacd88b2fb8f109141d9432cb85736ce23cc8a7eb2c1280a5da11712ae6",
+  "experiments/paper-ml/T-ML-11/tables/tab_tml11_bases.tex": "5ba8f41e21a42d9680fe73ca0be9cd7f969220016eb58fe3eac4895173e56086",
+  "experiments/paper-ml/T-ML-11/tables/tab_tml11_supp.tex": "b9ebd29c0420c22f7fd479d2553bfeb642868692e738aeb5bd1178be85b11920"
+ },
+ "result": "analysis.json minus (kind, experiment, cell_stats) == former full-analysis.json (exact); three tables byte-identical after the GENERATED line",
+ "python": "3.12.4",
+ "torch": "2.13.0",
+ "platform": "macOS-15.5-arm64-arm-64bit"
+}

@@ -1,0 +1,31 @@
+# Long-term forecasting with calendar edges (former T-ML-11; protocol T-ML-11 r4 + p2, p3, p5-p9).
+# A one-layer minimal-spline KAN (96 lags on quadratic B-edges with a SiLU base term) gets the calendar
+# features of the first forecast step on T-edges matched to the daily / weekly period (arm A), on B-edges
+# (arm B), not at all (arm C) or as sin / cos features through nn.Linear (arm D); DLinear rerun under the same
+# conditions; iTransformer and TimeKAN rerun on ETTh1 x H96 only (supplementary); PatchTST, iTransformer,
+# TimeKAN in the main table "as reported" (p8d), not in this config.  All runs go through the pinned TSLib
+# run.py (TimeKAN: its own pinned run.py) with the patches of ../paper-ml/T-ML-11/patches/ (external code,
+# tools/setup_tslib.sh, extra [tslib]).  The published run (raw/full.jsonl, 580 rows) is read in place.
+name: forecasting-calendar-edges
+aliases: [T-ML-11]
+description: ETTh1 / ETTm1 long-term forecasting (window 96, H 96-720) -- calendar-edge KAN arms A-D vs
+  DLinear under the same TSLib pipeline; transformers as reported
+task: forecasting
+task_params:
+  legacy_raw: ../paper-ml/T-ML-11/raw/full.jsonl
+  repo_root: ../..                         # directory with third_party/{Time-Series-Library,TimeKAN}
+  threads: 2                               # per run, as in the full run (--threads 2)
+  recompute_baselines: false               # DLinear / iTransformer / TimeKAN rows are stored only
+methods:
+  - {name: calendar-kan, label: A}
+  - {name: calendar-kan, label: B}
+  - {name: calendar-kan, label: C}
+  - {name: calendar-kan, label: D}
+  - {name: tslib-model, label: DLinear}
+  - {name: tslib-model, label: iTransformer}
+  - {name: tslib-model, label: TimeKAN}
+targets: [ETTh1, ETTm1]
+seeds:
+  data: [0]                                # fixed TSLib split; the run seed seeds every RNG (seed patch)
+  init: {range: [1, 11]}                   # seeds 1-10 (p6)
+metrics: [n_params]                        # the task's metrics are the former rows (mse, mae, n_test, ...)

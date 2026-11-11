@@ -1,0 +1,9 @@
+# Former analyse_tml11.py --mode full (T-ML-11-p8 with p8d, p9), ported verbatim (suite forecasting_e):
+#   completeness first (seeds 1-10 per required cell x method, equal test windows), else no outcome;
+#   primary A vs B and A vs C: two-sided sign test over the 8 cells (ETTh1, ETTm1 x H), Holm over 2;
+#   secondary A vs D and A vs DLinear (uncorrected, "secondary observation", p9 caveats);
+#   wording from the p2 table + p9 row; A vs reported numbers descriptive only; supplementary rerun
+#   ETTh1 x H96 (iTransformer, TimeKAN) and supp block (A-D, ETTh1, cosine, 20 epochs).
+# Keys of analysis.json = the former raw/full-analysis.json (+ kind, experiment, cell_stats);
+# tables tab_tml11_{arms,bases,supp}.tex.
+kind: forecasting-t11
