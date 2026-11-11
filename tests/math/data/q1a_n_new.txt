@@ -1,0 +1,40 @@
+# A. symbolic: D(a,u)=det(phi(a),phi'(a),phi(a+u)), K = normalized kernel
+E: W(t)=p*q*(p - q)*exp(-t*(p + q)); D(a,0)=0; dD/du-g(a+u): sym=0, num30=0.0e+00; g|a=0 - W0*K = 0
+   D0(u)=p - p*exp(-q*u) - q + q*exp(-p*u);  int_0^u K = (-p*exp(p*u) + q*exp(q*u) + (p - q)*exp(u*(p + q)))*exp(-u*(p + q))/(p*q*(p - q));  D0-W0*intK = 0
+tE: W(t)=lambda**2*exp(-lambda*t); D(a,0)=0; dD/du-g(a+u): sym=0, num30=0.0e+00; g|a=0 - W0*K = 0
+   D0(u)=lambda*u - 1 + exp(-lambda*u);  int_0^u K = u/lambda - 1/lambda**2 + exp(-lambda*u)/lambda**2;  D0-W0*intK = 0
+ET: W(t)=beta*(alpha**2 + beta**2)*exp(-2*alpha*t); D(a,0)=0; dD/du-g(a+u): sym=0, num30=1.4e-16; g|a=0 - W0*K = 0
+   D0(u)=(-alpha*sin(beta*u) + beta*exp(alpha*u) - beta*cos(beta*u))*exp(-alpha*u);  int_0^u K = (-alpha*sin(beta*u) + beta*exp(alpha*u) - beta*cos(beta*u))*exp(-alpha*u)/(beta*(alpha**2 + beta**2));  D0-W0*intK = 0
+ET: I(u)=int_0^u e^{-as}sin(bs)ds; I(m pi/b) = (-alpha*sin(pi*m) + beta*exp(pi*alpha*m/beta) - beta*cos(pi*m))*exp(-pi*alpha*m/beta)/(alpha**2 + beta**2)
+limit p->q of D0_E/(q-p): (p*u - exp(p*u) + 1)*exp(-p*u)
+limit lam->0 of D0_tE/W0: u**2/2
+alpha=0 of D0_ET/W0: (1 - cos(beta*u))/beta**2
+u->0 series D0_E/W0: u**3*(-p**2/(6*(p - q)) + q**2/(6*(p - q))) + u**2*(p/(2*(p - q)) - q/(2*(p - q)))
+u->0 series D0_tE/W0: -lambda*u**3/6 + u**2/2
+u->0 series D0_ET/W0: u**3*(-alpha**3/(3*(alpha**2 + beta**2)) - alpha*beta**2/(3*(alpha**2 + beta**2))) + u**2*(alpha**2/(2*(alpha**2 + beta**2)) + beta**2/(2*(alpha**2 + beta**2)))
+
+# B. w_k=om_{k-1}(x_k), k=0..n; 20 random grids/param set, step ratio 1e3; dw=max|w_lib-w_formula|; Dn=min|D0(h)/W0| over steps
+E(1.0, 2.0): min|w|=1.117e-03 dw=8.2e-10 minDn=2.02e-08 maxPoU=1.1e-16 fail=0
+E(2.0, 7.0): min|w|=1.301e-03 dw=4.8e-11 minDn=1.58e-08 maxPoU=1.1e-16 fail=0
+E(10.0, 20.0): min|w|=3.136e-03 dw=8.3e-12 minDn=1.17e-08 maxPoU=1.1e-16 fail=0
+E(50.0, 100.0): min|w|=1.137e-02 dw=9.1e-14 minDn=1.33e-08 maxPoU=1.1e-16 fail=0
+tE(1.0,): min|w|=1.056e-03 dw=4.6e-10 minDn=1.55e-08 maxPoU=1.1e-16 fail=0
+tE(10.0,): min|w|=1.748e-03 dw=5.3e-12 minDn=1.05e-08 maxPoU=1.1e-16 fail=0
+tE(100.0,): min|w|=1.044e-02 dw=8.9e-14 minDn=2.20e-08 maxPoU=1.1e-16 fail=0
+tE(1000.0,): min|w|=1.193e-01 dw=5.6e-16 minDn=2.63e-08 maxPoU=1.1e-16 fail=0
+ET(0.1, 1.0) mid max(beta*maxh/pi)=0.9876373340114647: min|w|=7.832e-04 dw=4.2e-11 minDn=4.62e-07 maxPoU=1.1e-16 fail=0
+ET(0.1, 1.0) edge max(beta*maxh/pi)=0.9999: min|w|=3.721e-07 dw=4.3e-12 minDn=4.92e-06 maxPoU=1.1e-16 fail=0
+ET(1.0, 4.0) mid max(beta*maxh/pi)=0.9822394282493707: min|w|=3.987e-04 dw=1.0e-11 minDn=4.18e-08 maxPoU=1.1e-16 fail=0
+ET(1.0, 4.0) edge max(beta*maxh/pi)=0.9999: min|w|=3.602e-07 dw=5.7e-12 minDn=3.08e-07 maxPoU=1.1e-16 fail=0
+ET(3.0, 12.0) mid max(beta*maxh/pi)=0.8963097941709572: min|w|=5.367e-04 dw=2.1e-11 minDn=3.52e-09 maxPoU=1.1e-16 fail=0
+ET(3.0, 12.0) edge max(beta*maxh/pi)=0.9999: min|w|=3.882e-07 dw=4.9e-12 minDn=3.42e-08 maxPoU=1.1e-16 fail=0
+ET(0.0, 4.0) mid max(beta*maxh/pi)=0.9682067118305279: min|w|=7.817e-05 dw=3.8e-12 minDn=3.77e-08 maxPoU=1.1e-16 fail=0
+ET(0.0, 4.0) edge max(beta*maxh/pi)=0.9999: min|w|=2.467e-07 dw=2.2e-12 minDn=3.08e-07 maxPoU=1.1e-16 fail=0
+
+# red-team
+E(1.0, 1.01): min|w|=1.098e-03 dw=2.0e-08 PoU=1.1e-16
+E(1.0, 1.001): min|w|=3.315e-03 dw=9.9e-08 PoU=1.1e-16
+tE(0.01,): min|w|=9.939e-03 dw=2.2e-06 PoU=1.1e-16
+tE(0.001,): min|w|=6.180e-03 dw=8.5e-04 PoU=1.1e-16
+ET(0.0,1) uniform beta*h=1.5pi, 9 nodes: min|w|=5.000e-01 dw=0.0e+00 PoU=1.1e-16
+ET(0.5,1) uniform beta*h=1.5pi, 9 nodes: min|w|=1.038e+00 dw=2.2e-16 PoU=2.2e-16
