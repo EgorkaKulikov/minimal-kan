@@ -1975,6 +1975,11 @@
    "from": "experiments/paper-ml/T-ML-8/raw/full.jsonl",
    "to": "experiments/ep-et-transfer/results/raw/full.jsonl",
    "sha256": "8fd763e019127002faeafd93c953878da3e277f0e3895909d9eee7790a3bca27"
+  },
+  {
+   "from": "archive/experiments/raw/E14-timing.json.c61f005.superseded",
+   "to": "experiments/training-time/results/raw/c61f005/E14-timing.json",
+   "sha256": "215bf0747f6bb72958dad2949825d2cb55ee372d57f15f0e4963c3a4d4f9268a"
   }
  ]
 }

@@ -18,7 +18,7 @@ description: one-layer KAN 1 -> 1 with n + 2 coefficients per edge (B, T_4, H_{3
 task: timing
 task_params:
   runs:
-    c61f005: ../../archive/experiments/raw/E14-timing.json.c61f005.superseded
+    c61f005: results/raw/c61f005/E14-timing.json
     rerun2-tdef: results/raw/rerun2-E14-tdef/E14-timing.json
     rerun2-t1: results/raw/rerun2-E14-t1/E14-timing.json
   n_values: [10, 20, 40]
