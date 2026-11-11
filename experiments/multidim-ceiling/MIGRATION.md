@@ -60,3 +60,12 @@ and E6 (other blocks of `make_tables_figures_e56.py`) are not part of this port.
 ## Decision needed
 Accept the add2d_mixed x T4*, seed-2 run (rel 2.2e-4, no table or verdict affected) as a late-trajectory
 effect of the stable frames, or require another treatment.
+
+## Decision (2026-11-11)
+
+Accepted. A reported value beyond rel 1e-5 is admissible when all three hold: (a) the cause is shown to be the switch
+to the stable T/H frames — the old code with `stable=False` reproduces the stored value exactly and with
+`stable=True` diverges as much or more; (b) tables and verdicts are unchanged; (c) the case is listed here with numbers.
+The one case in E5 (add2d_mixed x T(g=4), L=1, seed 2: 1.136727e-3 -> 1.136482e-3, rel 2.2e-4; old code with stable
+frames rel 2.5e-3; late Adam plateau, best test RMSE at epoch 1150 of 1200) meets all three: it enters neither the
+tables nor the verdicts (add2d_mixed has no matched space), all 7 verdicts are unchanged. E5 is migrated.
