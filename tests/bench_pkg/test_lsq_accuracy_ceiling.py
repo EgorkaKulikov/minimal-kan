@@ -1,7 +1,8 @@
 """Migration of E0 to the bench (experiments/lsq-accuracy-ceiling, suite approx_e).
 
 * the config is valid and resolves by its alias;
-* targets equal the former normalised targets (parity with ``experiments/paper-ml/common``);
+* targets equal the former normalised targets (``experiments/paper-ml/common``, golden fixture
+  tests/bench_pkg/data/golden/e_targets.*);
 * ``mkbench analyse`` on the stored cells reproduces the stored E0-matrix.json exactly and the published
   tables byte for byte (after the one-line ``% GENERATED`` header);
 * a quick resample (a sample of cells) agrees with the stored cells within rel 1e-6 above the rounding
@@ -9,7 +10,6 @@
 """
 import json
 import os
-import sys
 
 import pytest
 import torch
@@ -18,6 +18,8 @@ from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
+
+from ._golden import load
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "lsq-accuracy-ceiling")
@@ -38,16 +40,13 @@ def test_config_valid_and_alias():
 
 
 def test_targets_equal_former_normalised_targets():
-    sys.path.insert(0, os.path.join(ROOT, "experiments", "paper-ml", "common"))
-    try:
-        from common import TARGETS_1D, edge_fn, normalized
-    finally:
-        sys.path.pop(0)
+    A, V = load("e_targets")
     u = torch.linspace(-1.0, 1.0, 1001, dtype=torch.float64)
-    for nm in TARGETS_1D:
-        new, old = get("target", f"e:{nm}"), normalized(nm)
-        assert new.scale == old.scale
-        assert torch.equal(new.edge(u), edge_fn(old)(u))
+    assert len(V["E0_names"]) == 9
+    for nm in V["E0_names"]:
+        new = get("target", f"e:{nm}")
+        assert new.scale == V[f"E0/{nm}/scale"]
+        assert torch.equal(new.edge(u), A[f"E0/{nm}/edge"])
 
 
 def test_analyse_reproduces_stored(tmp_path):

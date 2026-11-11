@@ -10,7 +10,6 @@
 import json
 import os
 import shutil
-import sys
 
 import pytest
 import torch
@@ -19,6 +18,8 @@ from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
+
+from ._golden import load
 from minimal_kan_bench.tasks.base import get_task
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -42,17 +43,14 @@ def test_config_valid_and_alias():
 
 
 def test_targets_equal_former_normalised_targets():
-    sys.path.insert(0, os.path.join(ROOT, "experiments", "paper-ml", "common"))
-    try:
-        from common_e56 import TARGETS_MD, normalized
-    finally:
-        sys.path.pop(0)
-    g = torch.Generator().manual_seed(5)
-    for nm in TARGETS_MD:
-        new, old = get("target", f"e:{nm}"), normalized(nm)
-        x = torch.rand(300, old.d, generator=g, dtype=torch.float64)
-        assert new.scale == old.scale and torch.equal(new(x), old(x))
-        assert new.structure == old.structure and new.matched == old.matched
+    # former common_e56.normalized: golden fixture tests/bench_pkg/data/golden/e_targets.*
+    A, V = load("e_targets")
+    assert len(V["E5_names"]) == 8
+    for nm in V["E5_names"]:
+        new, old = get("target", f"e:{nm}"), V[f"E5/{nm}"]
+        x = A[f"E5/{nm}/x"]
+        assert new.scale == old["scale"] and torch.equal(new(x), A[f"E5/{nm}/value"])
+        assert new.structure == old["structure"] and new.matched == old["matched"]
 
 
 def test_analyse_reproduces_stored(tmp_path):

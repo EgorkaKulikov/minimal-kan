@@ -1,0 +1,200 @@
+{
+ "generated_at_commit": "e28f06f1f85e3b61757ab4ed72bbe5ed1ca663ae",
+ "numpy": "2.5.2",
+ "source": "former normalised targets of experiments/paper-ml/common (common.normalized/edge_fn, common_e347.normalize_target(core.targets.get_target), common_e56.normalized) and E16/scripts/run_e16_structure.target_of, inputs of the E0/E4/E5/E16 target tests",
+ "torch": "2.13.0",
+ "values": {
+  "E0/exp1d/scale": 10.017874927409903,
+  "E0/exp1d_full/scale": 10.744555954334825,
+  "E0/harm1d/scale": 0.9999999999932538,
+  "E0/harm1d_detuned/scale": 0.9999999979728615,
+  "E0/harm1d_full/scale": 1.0062257743212673,
+  "E0/harm1d_two_freq/scale": 1.565706920685905,
+  "E0/mixed1d/scale": 4.394720724846353,
+  "E0/poly1d/scale": 1.078125,
+  "E0/runge1d/scale": 1.0,
+  "E0_names": [
+   "poly1d",
+   "harm1d",
+   "harm1d_full",
+   "exp1d",
+   "exp1d_full",
+   "harm1d_detuned",
+   "harm1d_two_freq",
+   "mixed1d",
+   "runge1d"
+  ],
+  "E16/add2d_poly": {
+   "formula": "u1^2 - 0.7u2^2 + 0.4u1",
+   "matched": {
+    "B": "exact",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 1.4,
+   "structure": "additive"
+  },
+  "E16/comp2d_exp": {
+   "formula": "sh(3(u1+u2)/2)",
+   "matched": {
+    "B": "none",
+    "H": "approx",
+    "T": "none"
+   },
+   "scale": 10.017874927409903,
+   "structure": "compositional"
+  },
+  "E16/comp2d_harm": {
+   "formula": "sin(8(x1+x2)/2)",
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "approx"
+   },
+   "scale": 0.9999997898531467,
+   "structure": "compositional"
+  },
+  "E16/comp2d_poly": {
+   "formula": "((u_1+u_2)/2)^2",
+   "matched": {
+    "B": "approx",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 1.0,
+   "structure": "compositional"
+  },
+  "E16/mix2d_three": {
+   "formula": "0.4u_1^2 + sin(8x_1) + 0.3sh(3u_2)",
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 4.394720724846353,
+   "structure": "mixed"
+  },
+  "E16/mixed1d": {
+   "formula": "0.4u^2 + sin(8x) + 0.3sh(3u)",
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 4.394720724846353,
+   "structure": "mixed"
+  },
+  "E16/sep2d_exp": {
+   "formula": "sh(3u1) * ch(3u2)",
+   "matched": {
+    "B": "none",
+    "H": "approx",
+    "T": "none"
+   },
+   "scale": 100.85657868513961,
+   "structure": "separable"
+  },
+  "E16/sep2d_harm": {
+   "formula": "sin(8x1) * cos(8x2)",
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "approx"
+   },
+   "scale": 0.9999997898531467,
+   "structure": "separable"
+  },
+  "E16_names": [
+   "add2d_poly",
+   "mixed1d",
+   "mix2d_three",
+   "sep2d_harm",
+   "sep2d_exp",
+   "comp2d_harm",
+   "comp2d_exp",
+   "comp2d_poly"
+  ],
+  "E5/add2d_harm": {
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "exact"
+   },
+   "scale": 1.9999997898531467,
+   "structure": "additive"
+  },
+  "E5/add2d_mixed": {
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 11.01787471726305,
+   "structure": "additive"
+  },
+  "E5/add2d_poly": {
+   "matched": {
+    "B": "exact",
+    "H": "none",
+    "T": "none"
+   },
+   "scale": 1.4,
+   "structure": "additive"
+  },
+  "E5/add4d_harm": {
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "exact"
+   },
+   "scale": 3.9912064179352367,
+   "structure": "additive"
+  },
+  "E5/comp2d_exp": {
+   "matched": {
+    "B": "none",
+    "H": "approx",
+    "T": "none"
+   },
+   "scale": 10.017874927409903,
+   "structure": "compositional"
+  },
+  "E5/comp2d_harm": {
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "approx"
+   },
+   "scale": 0.9999997898531467,
+   "structure": "compositional"
+  },
+  "E5/sep2d_exp": {
+   "matched": {
+    "B": "none",
+    "H": "approx",
+    "T": "none"
+   },
+   "scale": 100.85657868513961,
+   "structure": "separable"
+  },
+  "E5/sep2d_harm": {
+   "matched": {
+    "B": "none",
+    "H": "none",
+    "T": "approx"
+   },
+   "scale": 0.9999997898531467,
+   "structure": "separable"
+  },
+  "E5_names": [
+   "add2d_harm",
+   "add2d_poly",
+   "add2d_mixed",
+   "add4d_harm",
+   "sep2d_harm",
+   "sep2d_exp",
+   "comp2d_harm",
+   "comp2d_exp"
+  ]
+ }
+}

@@ -1,6 +1,7 @@
 """Pilot migration of T-ML-12 to the bench (experiments/param-efficiency).
 
-* the ported lattice, targets, analysis and tables equal the former modules / stored files;
+* the ported lattice, targets, analysis and tables equal the former modules / stored files (former
+  grant_bench lattice12 / targets12 / edges12_stable as a golden fixture, tests/bench_pkg/data/golden/tml12.*);
 * edge columns on the library agree with the former core-based columns to rounding;
 * ``mkbench analyse`` on the stored raw rows reproduces the published tables byte for byte (after the
   one-line ``% GENERATED`` header) and the stored analysis JSON exactly;
@@ -25,6 +26,8 @@ from minimal_kan_bench.lsq import sweep as ML
 from minimal_kan_bench.lsq import tables as TB
 from minimal_kan_bench.lsq import targets as NT
 
+from ._golden import load
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "param-efficiency")
 OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12")
@@ -46,19 +49,26 @@ def test_config_valid_and_alias():
     assert len(cfg.targets) == 24
 
 
+def _js(v):
+    if isinstance(v, dict):
+        return {str(k): _js(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_js(x) for x in v]
+    return v
+
+
 def test_lattice_and_targets_equal_former_modules():
-    from minimal_kan.bench.grant_bench import lattice12 as OL
-    from minimal_kan.bench.grant_bench import targets12 as OT
-    assert NL.PHI_STAGE1 == OL.PHI_STAGE1 and NL.STAGE1_AXIS == OL.STAGE1_AXIS
-    assert NL.MULT == OL.MULT and NL.DELTA2 == OL.DELTA2
-    assert NT.r9_names() == OT.r9_names()
+    A, V = load("tml12")
+    assert _js(NL.PHI_STAGE1) == V["PHI_STAGE1"] and _js(NL.STAGE1_AXIS) == V["STAGE1_AXIS"]
+    assert _js(NL.MULT) == V["MULT"] and _js(NL.DELTA2) == V["DELTA2"]
+    assert list(NT.r9_names()) == V["r9_names"]
     X = np.random.default_rng(0).uniform(-1, 1, size=(500, 2))
     for n in NT.r9_names():
-        d = NT.get(n).dim
-        assert NT.get(n).scale == OT.get(n).scale and NT.get(n).sig == OT.get(n).sig
-        assert np.array_equal(NT.get(n)(X[:, :d]), OT.get(n)(X[:, :d]))
-        a, b = NT.sample(n, 50, 1001), OT.sample(n, 50, 1001)
-        assert np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])
+        tg, old = NT.get(n), V[f"target/{n}"]
+        assert tg.dim == old["dim"] and tg.scale == old["scale"] and _js(tg.sig) == old["sig"]
+        assert np.array_equal(tg(X[:, :tg.dim]), A.np(f"target/{n}/value"))
+        a = NT.sample(n, 50, 1001)
+        assert np.array_equal(a[0], A.np(f"target/{n}/sample_x")) and np.array_equal(a[1], A.np(f"target/{n}/sample_y"))
 
 
 @pytest.mark.parametrize("kind, shape", [
@@ -67,13 +77,13 @@ def test_lattice_and_targets_equal_former_modules():
     ("bspl", {"k": 3}), ("cheb", {}), ("fourier", {"period": 2.1}), ("rbf", {"width_ratio": 0.75})])
 def test_edge_columns_agree_with_former(kind, shape):
     warnings.simplefilter("ignore")
-    from minimal_kan.bench.grant_bench import edges12_stable as OE
+    A, _ = load("tml12")
     t = np.linspace(-1.0, 1.0, 1001)
     for K in (8, 33, 130):
         K = NE.feasible_K(kind, K)
-        a = OE.features(OE.spec(kind, K, a=-1.1, b=1.1, **shape), t)
-        b = NE.features(NE.spec(kind, K, a=-1.1, b=1.1, **shape), t)
-        assert np.max(np.abs(a - b)) <= 1e-12
+        a = A.np(f"edge/{kind}/{json.dumps(shape, sort_keys=True)}/{K}")      # former columns, every 7th point
+        b = NE.features(NE.spec(kind, K, a=-1.1, b=1.1, **shape), t)[::7]
+        assert a.shape == b.shape and np.max(np.abs(a - b)) <= 1e-12
 
 
 def test_analysis_reproduces_stored_json():

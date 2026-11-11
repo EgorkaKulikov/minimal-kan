@@ -478,7 +478,13 @@ def gen_training():
     G = load_file("experiments/paper-ml/common/gk_harness.py", "_g_gk_harness")
     GT = load_file("experiments/paper-ml/common/gk_targets.py", "_g_gk_targets")
     from minimal_kan.bench.grant_bench import train as GBT
-    S = Store("training", "former experiments/paper-ml/common/gk_harness.train_tol/make_data/build_model and "
+    # The parity under test is the TRAINING LOOP (former gk_harness.train_tol vs training.train on one and the
+    # same model).  The model is built by the library (suites.synthetic_tml.model_for, the port of the
+    # former gk_harness.build_model) so that the test can build the identical model after the former code
+    # is removed; the former loop runs on it here.
+    from minimal_kan_bench.suites.synthetic_tml import model_for
+    S = Store("training", "former experiments/paper-ml/common/gk_harness.train_tol/make_data run on models of "
+                          "minimal_kan_bench.suites.synthetic_tml.model_for, and the former "
                           "minimal_kan.bench.grant_bench.train.run_job, cases of test_training")
     for variant, target, stop_tol in [("T", "f_T", 1e-12), ("B", "runge", 1e-12), ("cheb", "f_H", None),
                                       ("H", "f_H", 0.05)]:
@@ -486,7 +492,7 @@ def gen_training():
         k = f"tol/{variant}/{target}/{stop_tol}"
         for i, a in enumerate(data):
             S.arr(f"{k}/data{i}", a)
-        m = G.build_model(variant, [1, 1], 6)
+        m = model_for(variant, [1, 1], 6)
         r = G.train_tol(m, data, seed=3, cap=200, extend_to=260, check_every=20, tols=(1e-2, 1e-12),
                         stop_tol=stop_tol, metric="test", slices=(60,))
         S.val(k, _js({**{kk: r[kk] for kk in TRAIN_KEYS}, "rmse_test_at_cap": r["rmse_test_at_cap"],
@@ -495,7 +501,7 @@ def gen_training():
             S.arr(f"{k}/state/{n}", v)
         S.val(k + "/state_names", list(m.state_dict()))
     data = G.make_data(GT.get_target("f_ET"), 150, 200)
-    m = G.build_model("ET", [1, 1], 5)
+    m = model_for("ET", [1, 1], 5)
     r = G.train_tol(m, data, seed=1, cap=120, check_every=10, tols=(1e-3,), stop_tol=None, metric="train")
     S.val("train_metric", _js({kk: r[kk] for kk in ("epochs_to", "stopped_at", "best_epoch", "rmse_test",
                                                        "rmse_train")}))
@@ -598,6 +604,8 @@ def gen_e_targets():
 
 
 if __name__ == "__main__":
+    wanted = set(sys.argv[1:])
     for fn in (gen_nn, gen_bases, gen_layers, gen_mlp, gen_basis_fit, gen_stats_targets, gen_training,
                gen_tml12, gen_e_targets):
-        fn()
+        if not wanted or fn.__name__ in wanted:
+            fn()

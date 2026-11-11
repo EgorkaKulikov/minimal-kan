@@ -1,7 +1,8 @@
 """Migration of E4 / E4b to the bench (experiments/shape-tolerance, suite training_e, task shape-tolerance).
 
 * the config is valid and resolves by its alias; the plan equals the stored cells;
-* the e347 targets equal the former normalised targets (core.targets + common_e347.normalize_target);
+* the e347 targets equal the former normalised targets (core.targets + common_e347.normalize_target, golden
+  fixture tests/bench_pkg/data/golden/e_targets.*);
 * ``mkbench analyse`` on the stored cells reproduces the five former raw files exactly (rtol 0) and the five
   published tables byte for byte (after the one-line ``% GENERATED`` header);
 * a quick resample (least-squares cells, one training cell, one E4b cell) agrees with the stored values.
@@ -9,7 +10,6 @@
 import json
 import os
 import shutil
-import sys
 
 import pytest
 import torch
@@ -18,6 +18,8 @@ from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
+
+from ._golden import load
 from minimal_kan_bench.tasks.base import get_task
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -43,17 +45,11 @@ def test_config_valid_and_alias():
 
 
 def test_targets_equal_former_normalised_targets():
-    sys.path.insert(0, os.path.join(ROOT, "experiments", "paper-ml", "common"))
-    try:
-        from common_e347 import normalize_target
-        from minimal_kan.core.targets import get_target
-    finally:
-        sys.path.pop(0)
+    A, _ = load("e_targets")
     g = torch.Generator().manual_seed(5)
     x = torch.rand(300, 1, generator=g, dtype=torch.float64)
     for nm in ("poly1d", "harm1d", "exp1d", "mixed1d"):
-        new, old = get("target", f"e347:{nm}"), normalize_target(get_target(nm), 1.0)
-        assert torch.equal(new(x), old(x)), nm
+        assert torch.equal(get("target", f"e347:{nm}")(x), A[f"E4/{nm}"]), nm
 
 
 def test_analyse_reproduces_stored(tmp_path):
