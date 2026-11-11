@@ -58,6 +58,9 @@ def test_registry_contents_and_aliases():
 
 def test_stub_tasks_raise():
     from minimal_kan_bench.tasks.base import Cell
-    c = load_config(_cfg(task="ode"), validate=False)   # forecasting: implemented by suite forecasting_e
+    stubs = [e.name for e in R.REGISTRY.entries("task") if "[interface only]" in e.doc]
+    if not stubs:   # forecasting, ode, timing, continual: all implemented by suites
+        pytest.skip("no interface-only task types left")
+    c = load_config(_cfg(task=stubs[0]), validate=False)
     with pytest.raises(NotImplementedError, match="phase 3"):
-        R.get("task", "ode")(c).run_cell(Cell("mlp", "f_T"), 1)
+        R.get("task", stubs[0])(c).run_cell(Cell("mlp", "f_T"), 1)
