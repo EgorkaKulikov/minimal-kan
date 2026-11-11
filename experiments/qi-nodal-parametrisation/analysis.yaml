@@ -1,0 +1,4 @@
+# Analysis kind qi-nodal (minimal_kan_bench.suites.qi_e.analysis): the former EQ1-summary.txt line by line
+# (H-Q1 shares dist <= 1e-6, H-Q2 sigma_max ratios and k_tol order, H-Q3 sign tests, part c implicit limit,
+# H-Q4 nodal defect, budget doubling). A = part a without the rank G < N cells, AD = a-rankdef rerun.
+kind: qi-nodal
