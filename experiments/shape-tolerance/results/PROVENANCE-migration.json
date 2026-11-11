@@ -1,0 +1,32 @@
+{
+ "experiment": "shape-tolerance",
+ "alias": "E4",
+ "date": "2026-11-11",
+ "code_commit_suite": "16c20cf",
+ "criterion1": {
+  "stored": ["experiments/paper-ml/E4/raw/e4-shape.json", "experiments/paper-ml/E4/raw/e4-tolerance.json",
+             "experiments/paper-ml/E4/raw/e4-tolerance-lower.json", "experiments/paper-ml/E4/raw/e4-two-regimes.json",
+             "experiments/paper-ml/E4/raw/e4b-init.json"],
+  "compare_rtol0_differences": 0,
+  "tables_byte_identical_after_line1": ["table-e4-detune.tex", "table-e4-width.tex", "table-e4-tolerance.tex",
+                                        "table-e4-two-regimes.tex", "table-e4b-init.tex"]
+ },
+ "criterion2": {
+  "command": "OMP_NUM_THREADS=1 mkbench resample E4 --cells 150 --steps 1 --sample-seed 2026 --atol 1e-12; remaining 171 cells by run_sweep (rest.py)",
+  "cells_rerun": 321, "errors": 0,
+  "e0_above_1e-12": {"count": 235, "max_rel": 1.42e-9},
+  "e0_below_1e-12_rule3a": 20,
+  "e1": {"count": 237, "within_1e-5": 235, "max_rel_within": 1.71e-6, "beyond_rule3g": ["B|exp1d|reg n=80", "H|exp1d|reg n=80"]},
+  "e4b_err": {"count": 60, "max_rel": 9.26e-7, "below_1e-12_rule3a": 1},
+  "gate_changed_rule3v": ["T gamma*h=0.001 n=20 (boundary)", "T mult 0.02 n=20 (lower edge)", "H kappa=6 n=10 (scan, tolerance)"],
+  "spread_beyond_rule3g": 3,
+  "verdicts_unchanged": true,
+  "tables_from_fresh": {"table-e4-width.tex": "identical", "table-e4-tolerance.tex": "identical",
+                        "table-e4b-init.tex": "identical",
+                        "table-e4-detune.tex": "2 machine-level matched E0 entries (rule 3a)",
+                        "table-e4-two-regimes.tex": "8 machine-level matched E0 entries (rule 3a)"},
+  "evidence": "~/.veai/temp/mkarch/3/training_e/E4/{resample.log,resample.json,rest.jsonl,eval.log,eval.json,cause.log,cause2.log,cause_reg.log,probe_gate.py,old_e0.py}"
+ },
+ "criterion3": {"rank_deficient_cells": 0},
+ "status": "migrated (accepted by verdicts under rules 3a, 3v, 3g)"
+}
