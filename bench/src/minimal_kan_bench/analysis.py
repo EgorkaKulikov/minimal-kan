@@ -24,7 +24,8 @@ from typing import Any, Dict, List, Optional
 
 from .stats import outcome
 
-__all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of", "experiment_records", "extra_tables"]
+__all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of", "experiment_records", "extra_tables",
+           "register_analysis", "ANALYSIS_KINDS"]
 
 AGGREGATES = {"median": statistics.median, "mean": statistics.fmean, "min": min}
 
@@ -102,11 +103,25 @@ def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, An
     return list(merged.values())
 
 
+# analysis kinds contributed by suites: kind -> (analyse(records, spec) -> dict, tables(res, spec) -> {name: text})
+ANALYSIS_KINDS: Dict[str, Any] = {}
+
+
+def register_analysis(kind: str, analyse, tables=None) -> None:
+    """Register an analysis ``kind`` of analysis.yaml (used by suites; the result must carry 'kind')."""
+    ANALYSIS_KINDS[kind] = (analyse, tables)
+
+
 def _builtin_analysis(kind: str):
     if kind == "lsq-sweep":
         from .lsq.analysis import analyse_records as fn
         return fn
-    raise ValueError(f"analysis: unknown kind {kind!r} (known: lsq-sweep; or omit 'kind')")
+    from .registry import _load_builtins
+    _load_builtins()
+    if kind in ANALYSIS_KINDS:
+        return ANALYSIS_KINDS[kind][0]
+    raise ValueError(f"analysis: unknown kind {kind!r} (known: lsq-sweep, {', '.join(sorted(ANALYSIS_KINDS))}; "
+                     "or omit 'kind')")
 
 
 def extra_tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
@@ -114,6 +129,9 @@ def extra_tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
     if res.get("kind") == "lsq-sweep":
         from .lsq.tables import render
         return render(res, spec)
+    entry = ANALYSIS_KINDS.get(res.get("kind"))
+    if entry is not None and entry[1] is not None:
+        return entry[1](res, spec)
     return {}
 
 
