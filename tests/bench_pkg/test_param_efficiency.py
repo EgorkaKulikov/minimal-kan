@@ -78,7 +78,8 @@ def test_edge_columns_agree_with_former(kind, shape):
 
 def test_analysis_reproduces_stored_json():
     stored = json.load(open(os.path.join(OLD, "raw", "L", "full-analysis.json")))
-    assert compare_json(stored, AN.analyse(_rows()), rtol=0.0) == []
+    # the analysis recomputes condition numbers from the stored cells: equal to the last bit only on the same BLAS
+    assert compare_json(stored, AN.analyse(_rows()), rtol=1e-12) == []
 
 
 def test_mkbench_analyse_reproduces_published_tables(tmp_path, monkeypatch):

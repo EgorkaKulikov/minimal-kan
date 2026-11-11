@@ -23,4 +23,5 @@ jobs:
         run: ruff check src tests tools examples bench
       - name: Tests
         # Tests that need data outside the repository skip themselves when it is absent.
-        run: pytest -q -m "not slow"
+        # Comparisons with stored runs are exact only on the reference platform; see tests/bench_pkg/conftest.py.
+        run: pytest -q -m "not slow and not reference_platform"

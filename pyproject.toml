@@ -74,6 +74,7 @@ markers = [
     "slow: long-running test (training runs); deselect with -m 'not slow'",
     "experiment: checks a scientific claim of an experiment rather than library behaviour",
     "reference: compares against a high-precision (mpmath) reference",
+    "reference_platform: recomputes stored runs; exact only on the platform that produced them (macOS arm64, torch 2.13)",
 ]
 
 [tool.ruff]
