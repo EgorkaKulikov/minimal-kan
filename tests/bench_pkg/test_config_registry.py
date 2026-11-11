@@ -58,6 +58,6 @@ def test_registry_contents_and_aliases():
 
 def test_stub_tasks_raise():
     from minimal_kan_bench.tasks.base import Cell
-    c = load_config(_cfg(task="forecasting"), validate=False)
+    c = load_config(_cfg(task="ode"), validate=False)   # forecasting: implemented by suite forecasting_e
     with pytest.raises(NotImplementedError, match="phase 3"):
-        R.get("task", "forecasting")(c).run_cell(Cell("mlp", "f_T"), 1)
+        R.get("task", "ode")(c).run_cell(Cell("mlp", "f_T"), 1)
