@@ -111,3 +111,12 @@ Findings:
   (3в)(a) holds: the former code with stable=False is exact, and stable=True differs as much or more. (б) fails
   for the supp only: 6 of 28 descriptive cells change, but the supp has no verdicts. Accepting the supp under
   these terms is the author's/supervisor's decision.
+
+## Decision (2026-11-11): supp L = 2
+
+Accepted as a descriptive supplement. The sensitivity check shows the published e' of supp L = 2 is chaotic: the old
+code reproduces all six stored values bitwise, and multiplying the initial weights by (1+2^-50) in that same old code
+moves e' by 1e-3...0.58 (also for B, which has no stable switch), the same order as the port (4e-5...0.67). Supp has
+no verdicts; its cells are medians over 10 seeds determined only to O(1e-2...1). The port is correct; the stored
+summary stays the reference record of the published run. Text consequence for the manuscript: supp L = 2 values
+must not be quoted to more significant figures than this sensitivity supports.
