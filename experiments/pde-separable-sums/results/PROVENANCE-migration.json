@@ -1,0 +1,1 @@
+{"experiment": "pde-separable-sums", "alias": "ES5", "former_raw": "experiments/kan2/raw/{ES5-P*.json,ES5-deterministic.json}", "former_summary": "experiments/kan2/raw/ES5-summary.txt", "migrated_from_commit": "4b992b9", "suite": "minimal_kan_bench.suites.pde_e"}

@@ -1,0 +1,14 @@
+# Former experiment ES5 of experiments/kan2 (scripts/run_es5.py, es5_problems.py, es5_models.py, es5_train.py,
+# es5_deterministic.py; summary summarize_es5.py). Trained parts (10 seeds) + deterministic part; stored records
+# read in place until phase 5.
+name: pde-separable-sums
+aliases: [ES5]
+description: ES5 model PDEs P1-P4 (heat, Helmholtz, boundary layer, Stokes layer) with separable exact solutions; [2, 2R, 1] network with special first-layer edges (Trig / TExp / ExpTrig) vs B-edges, cubic B-spline KAN, MLP; Adam 3000 + LBFGS 25 calls, budget x2 check
+task: pde-separable
+task_params:
+  legacy_raw: ["../kan2/raw/ES5-P*.json", "../kan2/raw/ES5-deterministic.json"]
+methods: [{name: "pde:spec"}, {name: "pde:B"}, {name: "pde:cub"}, {name: "pde:mlp"}, {name: "pde:spec-i"},
+          {name: "pde:B-i"}, {name: "pde:A1"}, {name: "pde:spec-i0"}, {name: "pde:B-i0"}, {name: "pde:A1d"}]
+targets: ["es5:P1", "es5:P2", "es5:P3", "es5:P4"]
+seeds: {data: [12345], init: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+metrics: [pde-E]
