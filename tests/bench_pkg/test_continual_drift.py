@@ -31,6 +31,9 @@ OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-13")
 # The analysis recomputes aggregates (means, logs) from the stored runs: equal to the last bits only on the
 # same platform (CI on Linux x86 differs at rel ~1e-14).
 RTOL_ANALYSIS = 1e-12
+# BWT_log is a difference of log10 values: near zero (|BWT_log| ~ 1e-7) the cross-platform rounding of the logs
+# (~1e-16 absolute) is a large relative error, so an absolute tolerance is needed as well.
+ATOL_ANALYSIS = 1e-14
 QUICK = (("R-edge", "phi_hat", "naive", 1), ("R-edge", "cheb", "naive", 1))
 
 
@@ -82,10 +85,10 @@ def test_analysis_reproduces_stored(tmp_path):
     assert mkbench(["analyse", str(out)]) == 0
     res = json.load(open(out / "results" / "analysis.json"))
     stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
+    assert compare_json(stored, res, rtol=RTOL_ANALYSIS, atol=ATOL_ANALYSIS) == []
     former = json.load(open(os.path.join(OLD, "raw", "analysis_t13.json")))
     assert compare_json(former, {k: v for k, v in res.items() if k not in ("kind", "experiment")},
-                        rtol=RTOL_ANALYSIS) == []
+                        rtol=RTOL_ANALYSIS, atol=ATOL_ANALYSIS) == []
     assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
     assert legacy_raw(os.path.join(OLD, "raw", "full_*.jsonl"))
 
