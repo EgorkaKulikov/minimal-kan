@@ -18,8 +18,7 @@ from torch import Tensor
 
 from minimal_kan.basis.generating import GeneratingFunction
 from minimal_kan.basis.grid import uniform
-# TODO: switch to minimal_kan.fit in 1b-4 (quasi-interpolation operators).
-from minimal_kan.kan2.qi import KINDS
+from minimal_kan.fit.qi import KINDS
 
 __all__ = ["EdgeSpec", "PARAMS", "edge_grid", "group_edges"]
 

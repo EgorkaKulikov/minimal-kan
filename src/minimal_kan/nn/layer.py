@@ -30,8 +30,7 @@ import torch.nn as nn
 from torch import Tensor
 
 from minimal_kan.basis.spline import MinimalSplineBasis
-# TODO: switch to minimal_kan.fit in 1b-4 (quasi-interpolation operators).
-from minimal_kan.kan2.qi import make_qi
+from minimal_kan.fit.qi import make_qi
 
 from ._ops import contract, silu_d
 from .edge_spec import EdgeSpec, edge_grid, group_edges
