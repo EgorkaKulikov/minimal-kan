@@ -1,0 +1,42 @@
+{
+ "experiment": "continual-drift",
+ "alias": "T-ML-13",
+ "date": "2026-11-11",
+ "code_commit_suite": "91206b5",
+ "head_at_writing": "4af1c39",
+ "criterion1": {
+  "records": 4337,
+  "analysis_equal_rtol0": true,
+  "tables_byte_identical": [
+   "tab_t13_hyp.tex",
+   "tab_t13_cells.tex",
+   "tab_t13_bwt.tex"
+  ],
+  "verdicts": {
+   "stage_used": "double",
+   "H1": {
+    "cheb": "loss",
+    "fourier_per": "loss",
+    "rbf": "win",
+    "mlp": "win"
+   },
+   "H1_lok": "not_established x2",
+   "H2": "loss"
+  }
+ },
+ "criterion2": {
+  "script": "~/.veai/temp/mkarch/3/tml13/resample.py",
+  "jobs": {
+   "d_mid-edge": "main, seeds 1-2, 19 variants",
+   "a2-21": "main, seed 1, 19 variants"
+  },
+  "records_compared": 57,
+  "beyond_1e-6": 0,
+  "max_rel_port": 3.892206152527736e-10,
+  "max_rel_former_code": 2.413283839095395e-10,
+  "max_rel_ACC_log_port": 2.60931018612357e-11,
+  "flags_equal": true
+ },
+ "model_parity": "tests/bench_pkg/test_continual_drift.py::test_models_match_former",
+ "platform": "macOS arm64, torch 2.13.0, 1 thread"
+}
