@@ -1,0 +1,83 @@
+"""Exact refinement of a minimal-spline edge to a nested grid.
+
+On [a, b] the basis of ``MinimalSplineBasis(nodes, gen)`` spans the space of C^1 functions that are
+piecewise in span(phi) on the intervals of ``nodes`` (dimension n + 2). If the new nodes contain
+the old ones and the generating space is the same, the old space is a subspace of the new one
+(calibration relations of Dem'yanovich: Mat. Model. 18(10), 2006, Thm. 4), so every edge
+g = sum_j c_j omega_j has an exact representation on the new grid. ``refine`` finds it by least
+squares on points of every new interval and checks the residual; a non-nested grid is rejected
+before any computation, and a residual above the tolerance raises (it means the spaces are not
+nested, e.g. a shape parameter moved between building the two bases).
+"""
+from __future__ import annotations
+
+from typing import Tuple, Union
+
+import torch
+from torch import Tensor
+
+from minimal_kan.basis import MinimalSplineBasis
+from minimal_kan.basis.grid import uniform
+
+__all__ = ["refine", "refined_basis", "is_nested", "REFINE_TOL"]
+
+_DT = torch.float64
+REFINE_TOL = 1e-10      # max |g_new - g_old| / max(1, max |g_old|) on the sample points
+_NODE_TOL = 1e-12       # relative to b - a, for "old node is a new node"
+_PTS_PER_INTERVAL = 6
+
+
+def _as_nodes(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> Tensor:
+    if isinstance(new_grid, int):
+        return uniform(int(new_grid), basis.a, basis.b)
+    return torch.as_tensor(new_grid, dtype=_DT)
+
+
+def is_nested(old: Tensor, new: Tensor) -> bool:
+    """True if ``new`` has the same end points as ``old`` and contains every node of ``old``."""
+    span = float(old[-1] - old[0])
+    tol = _NODE_TOL * max(span, 1.0)
+    if abs(float(new[0] - old[0])) > tol or abs(float(new[-1] - old[-1])) > tol:
+        return False
+    d = (old[:, None] - new[None, :]).abs().min(dim=1).values
+    return bool((d <= tol).all())
+
+
+def refined_basis(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> MinimalSplineBasis:
+    """Basis with the same generating space on the nested grid ``new_grid`` (nodes or uniform n)."""
+    new = _as_nodes(basis, new_grid)
+    if not is_nested(basis.x, new):
+        raise ValueError("the new grid is not nested: it must have the same end points and "
+                         "contain every node of the old grid")
+    return MinimalSplineBasis(new, basis.gen)
+
+
+@torch.no_grad()
+def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor],
+           return_basis: bool = False) -> Union[Tensor, Tuple[Tensor, MinimalSplineBasis]]:
+    """Coefficients of the same edge(s) on the nested grid ``new_grid``.
+
+    coef     -- (..., n_basis) coefficients on ``basis`` (any leading batch shape);
+    new_grid -- nodes of the new grid (float64, strictly increasing) or the number of intervals
+                of a uniform grid on [a, b];
+    returns  -- coef_new (..., n_new + 2); with return_basis=True also the new basis.
+    Raises ValueError for a non-nested grid or a residual above ``REFINE_TOL``.
+    """
+    coef = torch.as_tensor(coef, dtype=_DT)
+    if coef.shape[-1] != basis.n_basis:
+        raise ValueError(f"coef has {coef.shape[-1]} columns, the basis has {basis.n_basis}")
+    nb = refined_basis(basis, new_grid)
+    x = nb.x
+    s = (torch.arange(_PTS_PER_INTERVAL, dtype=_DT) + 0.5) / _PTS_PER_INTERVAL
+    t = torch.cat([(x[:-1, None] + (x[1:] - x[:-1])[:, None] * s[None, :]).reshape(-1), x])
+    flat = coef.reshape(-1, basis.n_basis)                      # (B, n_old + 2)
+    old_vals = basis.dense(t) @ flat.T                          # (m, B)
+    W = nb.dense(t)                                             # (m, n_new + 2)
+    sol = torch.linalg.lstsq(W, old_vals, driver="gelsd").solution
+    resid = float((W @ sol - old_vals).abs().max())
+    scale = max(1.0, float(old_vals.abs().max()))
+    if resid > REFINE_TOL * scale:
+        raise ValueError(f"refinement is not exact (residual {resid:.2e}): the generating space "
+                         "or the grid is not nested")
+    out = sol.T.reshape(*coef.shape[:-1], nb.n_basis)
+    return (out, nb) if return_basis else out
