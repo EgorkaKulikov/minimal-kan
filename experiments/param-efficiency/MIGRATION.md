@@ -49,3 +49,12 @@ Until then `results/` holds the analysis of the stored published rows (criterion
 ## Not changed
 `../paper-ml/T-ML-12/` (scripts, raw, tables, PROVENANCE) and `tools/reproduce_paper.py` are untouched; they
 are removed in phase 5. Raw rows stay in place (`task_params.legacy_raw`).
+
+## Author's decision (2026-11-11)
+
+For fourier, fourier_per and rbf the migration criterion is "same outcomes and verdicts" instead of
+rel. 1e-6 on rmse: at the differing nodes the least-squares designs are rank-deficient (cond2 up to ~1e16),
+so rmse is determined only up to rounding noise of the design columns (torch vs numpy, 1e-16..1e-14).
+Measured effect: 0/24 hypothesis outcomes, 0/288 ratio signs, 0 censoring changes; P_eps medians max rel 3.8e-8.
+The same rule applies to rank-deficient designs in every other migrated experiment: such cells are compared
+by outcomes and verdicts and listed in that experiment's MIGRATION.md with their cond2.
