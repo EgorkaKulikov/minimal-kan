@@ -1,0 +1,19 @@
+# Former experiments EC3 + EC3x + EX3 (= EC3y) of experiments/kan2 (scripts run_ec3.py, ec3_common.py, ec3_io.py,
+# ec3_nets.py, ec3_sep_extended.py, summarize_ec3.py, ex3_extended.py, ex3_ext_lib.py, ex3_rule.py; batches
+# rerun_ec.sh ec3 / ec3x, rerun_ex.sh ex3).  Stored records and edge arrays (.npz) read in place until phase 5.
+name: target-structure-in-edges
+aliases: [EC3, EC3x, EX3, EC3y]
+description: structure of the targets sep = f g, sepE = e^{-(f+g)}, comp = sin(f+g) (f = sin 2x, g = e^{-4t}) in the
+  trained first-layer edges of [2,2,1] / [2,4,1] KANs; first layer spec theta*, detuned +-5 %, B, controls CB3 /
+  CHEB / RBF / oracle; distance D to the decomposition spaces {A, Q, P} (H-EC3a, H-EC3b), sep extended structures
+  (EC3x, A-32) and extended exact-representation measure D^ext (EX3, H-EC3y)
+task: edge-structure
+task_params:
+  legacy_raw: ["../kan2/raw/EC3-*.json", "../kan2/raw/EC3x-*.json"]
+methods: [{name: "ec3:spec"}, {name: "ec3:spec+0.05"}, {name: "ec3:spec-0.05"}, {name: "ec3:B"}, {name: "ec3:CB3"},
+          {name: "ec3:CHEB"}, {name: "ec3:RBF"}, {name: "ec3:oracle"}, {name: "ec3:spec-i"}]
+targets: ["ec3:add", "ec3:sep", "ec3:sepE", "ec3:comp"]
+# data: ES5 draw (seed 12345, 2000 points, 101x101 test grid); init: seeds 1-10 (deterministic cells: 0)
+seeds: {data: [12345], init: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+# Adam 3000 full-batch steps lr 1e-3, then exactly 25 LBFGS step calls (strong Wolfe); no early stop
+metrics: [ec3-E]

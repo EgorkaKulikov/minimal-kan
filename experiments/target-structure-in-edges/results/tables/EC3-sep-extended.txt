@@ -1,0 +1,39 @@
+# EC3 sep extended structures (A-32, post hoc, outside hypotheses); no training
+sep/221 records: 40; non-scalar fields: [('D_by_S', 'dict', 1), ('D_floor_by_S', 'dict', 1), ('interval2', 'list', 2)]
+edge functions stored in JSON: no; EC3 checkpoints: ['EC3x-sep_221_B.npz', 'EC3x-sep_221_spec+0.05.npz', 'EC3x-sep_221_spec-0.05.npz', 'EC3x-sep_221_spec.npz']
+=> JSON EC3-*: edges not stored; seed-1 validator numbers below; all seeds: EC3x-*.npz section at the end
+calibration d: (0.5+2f) to span{1,f} 8.96e-16; (1+0.3g+0.7/g) to span{1,g,1/g} 1.51e-15; 1/g to span{1,g} 0.762
+seed 1 only (one seed); per variant: min over nodes (as in plan D) / max over nodes
+  theta*: D_x min 3.07e-05 max 3.25e-05; D_t[1,g] min 2.22e-01 max 3.48e-01; D_t^ext[1,g,1/g] not computed
+    plan D (JSON, seed 1) 0.2220
+  delta=+0.05: D_x min 3.59e-04 max 4.18e-04; D_t[1,g] min 2.14e-01 max 3.29e-01; D_t^ext[1,g,1/g] min 5.37e-04 max 8.82e-04; D(Q_K)=max_p min_q 5.37e-04
+    plan D (JSON, seed 1) 0.2139
+  delta=-0.05: not computed by validator
+  B: D_x min 3.37e-03 max 4.16e-03; D_t[1,g] min 2.13e-01 max 3.27e-01; D_t^ext[1,g,1/g] min 2.34e-03 max 4.44e-03; D(Q_K)=max_p min_q 3.37e-03
+    plan D (JSON, seed 1) 0.2131
+D_floor over all EC3 records: n=372 distinct=[0.0029328]
+oor_frac max over seeds (cells with max>0):
+  comp_221_CHEB: 0.0009835
+  init: 0.0386
+  sepE_221_B: 0.01188
+  sepE_221_CB3: 0.001639
+  sepE_221_CHEB: 0.02385
+  sepE_221_RBF: 0.005737
+  sepE_221_oracle: 0.1876
+  sepE_221_spec-0.05: 0.01647
+  sep_221_CHEB: 0.795
+  sep_221_RBF: 0.1577
+EC3x post hoc rerun (A-32, all seeds), sep [2,2,1], 201 uniform points per input; per seed: min over live edges (as plan D); median [Q1, Q3] over seeds
+  calibration on 201 points: (0.5+2f) to span{1,f} 6.69e-16; (1+0.3g+0.7/g) to span{1,g,1/g} 1.58e-15
+  theta*: records 10 (success 9, edges missing 0)
+    D_x[1,f] 2.37e-04 [9.86e-05, 6.69e-04] (n=10); D_t[1,g] 1.02e-01 [5.15e-02, 1.86e-01] (n=10); D_t^ext[1,g,1/g] 1.07e-03 [5.04e-04, 5.15e-03] (n=10)
+    D^ext=max(D_x, D_t^ext) 1.35e-03 [5.04e-04, 5.15e-03] (n=10); plan D 1.02e-01 [5.14e-02, 1.85e-01] (n=10); E 4.30e-04 [1.77e-04, 6.92e-04] (n=10)
+  delta=+0.05: records 10 (success 7, edges missing 0)
+    D_x[1,f] 5.06e-04 [3.93e-04, 8.88e-04] (n=10); D_t[1,g] 7.91e-02 [6.43e-02, 1.51e-01] (n=10); D_t^ext[1,g,1/g] 2.86e-03 [1.01e-03, 6.71e-03] (n=10)
+    D^ext=max(D_x, D_t^ext) 2.86e-03 [1.14e-03, 6.71e-03] (n=10); plan D 7.88e-02 [6.42e-02, 1.51e-01] (n=10); E 6.22e-04 [3.96e-04, 9.46e-04] (n=10)
+  delta=-0.05: records 10 (success 9, edges missing 0)
+    D_x[1,f] 5.57e-04 [3.46e-04, 1.16e-03] (n=10); D_t[1,g] 7.88e-02 [6.57e-02, 1.51e-01] (n=10); D_t^ext[1,g,1/g] 3.56e-03 [1.05e-03, 1.03e-02] (n=10)
+    D^ext=max(D_x, D_t^ext) 3.56e-03 [1.45e-03, 1.03e-02] (n=10); plan D 7.85e-02 [6.56e-02, 1.50e-01] (n=10); E 7.13e-04 [5.40e-04, 8.50e-04] (n=10)
+  B: records 10 (success 0, edges missing 0)
+    D_x[1,f] 3.45e-03 [3.33e-03, 3.73e-03] (n=10); D_t[1,g] 1.07e-01 [4.70e-02, 2.00e-01] (n=10); D_t^ext[1,g,1/g] 2.37e-03 [1.81e-03, 6.06e-03] (n=10)
+    D^ext=max(D_x, D_t^ext) 4.00e-03 [3.33e-03, 6.06e-03] (n=10); plan D 1.06e-01 [4.66e-02, 2.00e-01] (n=10); E 3.15e-03 [3.14e-03, 3.20e-03] (n=10)

@@ -1,0 +1,204 @@
+# EX3 extended measure (EX3 run); 201 pts/input; theta_D=0.01, main filter E<=1e-3 (A-46), E<=0.01 descriptive
+## (i) exact members (max d over 5 random combos) and (ii) informativeness (min d over aliens)
+sepE A   x: exact 2e-15 OK; alien min 0.535 (cosx) -> admitted
+sepE A   t: exact 2e-14 OK; alien min 0.212 (e-2t) -> admitted
+sepE Q   x: exact 5e-15 OK; alien min 0.583 (cosx) -> admitted
+sepE Q   t: exact 2e-14 OK; alien min 0.108 (e-2t) -> admitted
+sepE QKt x: exact 7e-16 OK; alien min 0.583 (cosx) -> admitted
+sepE QKt t: exact 7e-15 OK; alien min 0.078 (e-2t) -> admitted
+sepE QKx x: exact 1e-15 OK; alien min 0.550 (cosx) -> admitted
+sepE QKx t: exact 6e-15 OK; alien min 0.108 (e-2t) -> admitted
+comp A   x: exact 7e-16 OK; alien min 0.535 (cosx) -> admitted
+comp A   t: exact 4e-15 OK; alien min 0.212 (e-2t) -> admitted
+comp P   x: exact 2e-15 OK; alien min 0.521 (cosx) -> admitted
+comp P   t: exact 1e-14 OK; alien min 0.095 (e-2t) -> admitted
+comp PK  x: exact 6e-15 OK; alien min 0.521 (cosx) -> admitted
+## (i') synthetic exact representations: D(family), D^ext_all over admitted families
+sepE A: D 7.7e-16; D^ext_all 9.1e-16
+sepE QKt: D 1.9e-15; D^ext_all 2.5e-15
+sepE QKx: D 3.4e-15; D^ext_all 3.4e-15
+comp A: D 3.6e-16; D^ext_all 7.7e-16
+comp P: D 1.5e-15; D^ext_all 1.4e-14
+comp PK: D 2.0e-15; D^ext_all 1.2e-14
+calibration: exact max 1.6e-14, synthetic D max 3.4e-15 (<1e-12): OK
+## per seed (16 json): E, D_json (2001), D_plan201, D_S, D^ext, S*, D^ext_all, ratio (iii) [var seed]
+comp 221 E=3.61e-03 D_json=2.51e-01 D_plan201=2.54e-01 | A 2.5e-01 P 2.7e-01 PK 2.7e-01 | D^ext 2.5e-01 S*=A D^ext_all 3.1e-01 ratio 1 [B s1]
+comp 221 E=2.41e-03 D_json=5.20e-02 D_plan201=5.23e-02 | A 5.2e-02 P 3.8e-02 PK 3.8e-02 | D^ext 3.8e-02 S*=PK (t not checked) D^ext_all 5.2e-02 ratio 14 [B s2]
+comp 221 E=2.44e-03 D_json=3.66e-02 D_plan201=3.68e-02 | A 3.7e-02 P 2.2e-02 PK 2.1e-02 | D^ext 2.1e-02 S*=PK (t not checked) D^ext_all 4.3e-02 ratio 24 [B s3]
+comp 221 E=2.39e-03 D_json=4.27e-02 D_plan201=4.30e-02 | A 4.3e-02 P 2.4e-02 PK 2.3e-02 | D^ext 2.3e-02 S*=PK (t not checked) D^ext_all 4.3e-02 ratio 22 [B s4]
+comp 221 E=2.41e-03 D_json=3.93e-02 D_plan201=3.95e-02 | A 4.0e-02 P 2.0e-02 PK 1.9e-02 | D^ext 1.9e-02 S*=PK (t not checked) D^ext_all 4.0e-02 ratio 27 [B s5]
+comp 221 E=2.57e-03 D_json=8.42e-03 D_plan201=8.44e-03 | A 8.4e-03 P 4.2e-02 PK 4.2e-02 | D^ext 8.4e-03 S*=A D^ext_all 1.6e-02 ratio 25 [B s6]
+comp 221 E=2.41e-03 D_json=4.60e-02 D_plan201=4.64e-02 | A 4.6e-02 P 2.4e-02 PK 2.3e-02 | D^ext 2.3e-02 S*=PK (t not checked) D^ext_all 4.6e-02 ratio 22 [B s7]
+comp 221 E=2.55e-03 D_json=1.30e-02 D_plan201=1.31e-02 | A 1.3e-02 P 3.5e-02 PK 3.5e-02 | D^ext 1.3e-02 S*=A D^ext_all 1.9e-02 ratio 16 [B s8]
+comp 221 E=2.36e-03 D_json=1.70e-02 D_plan201=1.70e-02 | A 1.7e-02 P 1.4e-02 PK 1.4e-02 | D^ext 1.4e-02 S*=PK (t not checked) D^ext_all 3.7e-02 ratio 37 [B s9]
+comp 221 E=2.41e-03 D_json=4.03e-02 D_plan201=4.04e-02 | A 4.0e-02 P 1.7e-02 PK 1.7e-02 | D^ext 1.7e-02 S*=PK (t not checked) D^ext_all 4.0e-02 ratio 31 [B s10]
+comp 221 E=2.42e-03 D_json=1.90e-01 D_plan201=1.91e-01 | A 1.9e-01 P 1.8e-01 PK 1.8e-01 | D^ext 1.8e-01 S*=PK (t not checked) D^ext_all 2.3e-01 ratio 3 [spec+0.05 s1]
+comp 221 E=8.23e-04 D_json=1.98e-02 D_plan201=1.96e-02 | A 2.0e-02 P 4.1e-02 PK 4.1e-02 | D^ext 2.0e-02 S*=A D^ext_all 2.1e-02 ratio 11 [spec+0.05 s2]
+comp 221 E=1.26e-03 D_json=2.10e-02 D_plan201=2.12e-02 | A 2.1e-02 P 4.2e-02 PK 4.2e-02 | D^ext 2.1e-02 S*=A D^ext_all 3.0e-02 ratio 10 [spec+0.05 s3]
+comp 221 E=1.21e-03 D_json=2.12e-02 D_plan201=2.11e-02 | A 2.1e-02 P 3.6e-02 PK 3.6e-02 | D^ext 2.1e-02 S*=A D^ext_all 2.1e-02 ratio 10 [spec+0.05 s4]
+comp 221 E=1.55e-03 D_json=3.18e-02 D_plan201=3.19e-02 | A 3.2e-02 P 3.1e-02 PK 3.1e-02 | D^ext 3.1e-02 S*=PK (t not checked) D^ext_all 3.6e-02 ratio 17 [spec+0.05 s5]
+comp 221 E=1.56e-03 D_json=1.37e-02 D_plan201=1.38e-02 | A 1.4e-02 P 4.2e-02 PK 4.2e-02 | D^ext 1.4e-02 S*=A D^ext_all 1.8e-02 ratio 15 [spec+0.05 s6]
+comp 221 E=1.14e-03 D_json=1.51e-02 D_plan201=1.57e-02 | A 1.6e-02 P 4.4e-02 PK 4.3e-02 | D^ext 1.6e-02 S*=A D^ext_all 1.6e-02 ratio 13 [spec+0.05 s7]
+comp 221 E=1.52e-03 D_json=3.51e-02 D_plan201=3.52e-02 | A 3.5e-02 P 3.3e-02 PK 3.3e-02 | D^ext 3.3e-02 S*=PK (t not checked) D^ext_all 3.7e-02 ratio 16 [spec+0.05 s8]
+comp 221 E=1.89e-03 D_json=5.50e-02 D_plan201=5.53e-02 | A 5.5e-02 P 4.4e-02 PK 4.3e-02 | D^ext 4.3e-02 S*=PK (t not checked) D^ext_all 5.5e-02 ratio 12 [spec+0.05 s9]
+comp 221 E=1.10e-03 D_json=6.67e-03 D_plan201=6.84e-03 | A 6.8e-03 P 4.5e-02 PK 4.5e-02 | D^ext 6.8e-03 S*=A D^ext_all 1.1e-02 ratio 31 [spec+0.05 s10]
+comp 221 E=2.39e-03 D_json=1.92e-01 D_plan201=1.94e-01 | A 1.9e-01 P 1.8e-01 PK 1.8e-01 | D^ext 1.8e-01 S*=PK (t not checked) D^ext_all 2.6e-01 ratio 3 [spec-0.05 s1]
+comp 221 E=1.03e-03 D_json=1.41e-02 D_plan201=1.43e-02 | A 1.4e-02 P 3.3e-02 PK 3.3e-02 | D^ext 1.4e-02 S*=A D^ext_all 1.8e-02 ratio 15 [spec-0.05 s2]
+comp 221 E=1.29e-03 D_json=2.88e-02 D_plan201=2.90e-02 | A 2.9e-02 P 3.0e-02 PK 3.0e-02 | D^ext 2.9e-02 S*=A D^ext_all 3.8e-02 ratio 7 [spec-0.05 s3]
+comp 221 E=1.17e-03 D_json=1.43e-02 D_plan201=1.43e-02 | A 1.4e-02 P 4.3e-02 PK 4.3e-02 | D^ext 1.4e-02 S*=A D^ext_all 1.6e-02 ratio 15 [spec-0.05 s4]
+comp 221 E=1.48e-03 D_json=3.32e-02 D_plan201=3.33e-02 | A 3.3e-02 P 2.6e-02 PK 2.6e-02 | D^ext 2.6e-02 S*=PK (t not checked) D^ext_all 3.5e-02 ratio 20 [spec-0.05 s5]
+comp 221 E=1.49e-03 D_json=2.93e-02 D_plan201=2.93e-02 | A 2.9e-02 P 2.3e-02 PK 2.3e-02 | D^ext 2.3e-02 S*=PK (t not checked) D^ext_all 2.9e-02 ratio 23 [spec-0.05 s6]
+comp 221 E=9.41e-04 D_json=8.15e-03 D_plan201=8.17e-03 | A 8.2e-03 P 3.9e-02 PK 3.9e-02 | D^ext 8.2e-03 S*=A D^ext_all 1.2e-02 ratio 26 [spec-0.05 s7]
+comp 221 E=1.52e-03 D_json=2.15e-02 D_plan201=2.16e-02 | A 2.2e-02 P 4.0e-02 PK 4.0e-02 | D^ext 2.2e-02 S*=A D^ext_all 2.8e-02 ratio 10 [spec-0.05 s8]
+comp 221 E=1.74e-03 D_json=4.77e-02 D_plan201=4.83e-02 | A 4.8e-02 P 3.6e-02 PK 3.6e-02 | D^ext 3.6e-02 S*=PK (t not checked) D^ext_all 4.8e-02 ratio 15 [spec-0.05 s9]
+comp 221 E=8.32e-04 D_json=2.85e-02 D_plan201=2.86e-02 | A 2.9e-02 P 3.2e-02 PK 3.2e-02 | D^ext 2.9e-02 S*=A D^ext_all 3.2e-02 ratio 7 [spec-0.05 s10]
+comp 221 E=2.40e-03 D_json=1.92e-01 D_plan201=1.94e-01 | A 1.9e-01 P 2.1e-01 PK 2.1e-01 | D^ext 1.9e-01 S*=A D^ext_all 2.1e-01 ratio 1 [spec s1]
+comp 221 E=6.24e-04 D_json=6.84e-03 D_plan201=7.07e-03 | A 7.1e-03 P 4.2e-02 PK 4.2e-02 | D^ext 7.1e-03 S*=A D^ext_all 7.1e-03 ratio 30 [spec s2]
+comp 221 E=1.25e-03 D_json=2.01e-02 D_plan201=2.09e-02 | A 2.1e-02 P 3.6e-02 PK 3.6e-02 | D^ext 2.1e-02 S*=A D^ext_all 2.7e-02 ratio 10 [spec s3]
+comp 221 E=1.15e-03 D_json=9.44e-03 D_plan201=9.46e-03 | A 9.5e-03 P 4.2e-02 PK 4.2e-02 | D^ext 9.5e-03 S*=A D^ext_all 9.5e-03 ratio 22 [spec s4]
+comp 221 E=1.51e-03 D_json=3.12e-02 D_plan201=3.12e-02 | A 3.1e-02 P 4.3e-02 PK 4.3e-02 | D^ext 3.1e-02 S*=A D^ext_all 3.8e-02 ratio 7 [spec s5]
+comp 221 E=1.51e-03 D_json=2.83e-02 D_plan201=2.84e-02 | A 2.8e-02 P 2.7e-02 PK 2.7e-02 | D^ext 2.7e-02 S*=PK (t not checked) D^ext_all 3.0e-02 ratio 19 [spec s6]
+comp 221 E=8.64e-04 D_json=1.17e-02 D_plan201=1.20e-02 | A 1.2e-02 P 4.1e-02 PK 4.1e-02 | D^ext 1.2e-02 S*=A D^ext_all 1.5e-02 ratio 18 [spec s7]
+comp 221 E=1.48e-03 D_json=3.49e-02 D_plan201=3.51e-02 | A 3.5e-02 P 3.1e-02 PK 3.1e-02 | D^ext 3.1e-02 S*=PK (t not checked) D^ext_all 3.7e-02 ratio 17 [spec s8]
+comp 221 E=1.79e-03 D_json=4.46e-02 D_plan201=4.48e-02 | A 4.5e-02 P 3.3e-02 PK 3.1e-02 | D^ext 3.1e-02 S*=PK (t not checked) D^ext_all 4.5e-02 ratio 17 [spec s9]
+comp 221 E=7.56e-04 D_json=2.09e-02 D_plan201=2.10e-02 | A 2.1e-02 P 3.3e-02 PK 3.2e-02 | D^ext 2.1e-02 S*=A D^ext_all 2.5e-02 ratio 10 [spec s10]
+comp 241 E=1.88e-03 D_json=5.83e-02 D_plan201=5.85e-02 | A 9.2e-02 P 5.8e-02 PK 5.8e-02 | D^ext 5.8e-02 S*=PK (t not checked) D^ext_all 1.6e-01 ratio 9 [B s1]
+comp 241 E=1.06e-03 D_json=4.20e-02 D_plan201=4.21e-02 | A 4.2e-02 P 5.3e-02 PK 5.3e-02 | D^ext 4.2e-02 S*=A D^ext_all 8.9e-02 ratio 5 [B s2]
+comp 241 E=1.37e-03 D_json=2.87e-02 D_plan201=2.91e-02 | A 7.7e-02 P 6.0e-02 PK 2.9e-02 | D^ext 2.9e-02 S*=PK (t not checked) D^ext_all 4.2e-01 ratio 18 [B s3]
+comp 241 E=1.71e-03 D_json=7.96e-02 D_plan201=8.29e-02 | A 1.0e-01 P 8.3e-02 PK 8.0e-02 | D^ext 8.0e-02 S*=PK (t not checked) D^ext_all 1.9e-01 ratio 6 [B s4]
+comp 241 E=1.90e-03 D_json=4.13e-02 D_plan201=4.16e-02 | A 1.3e-01 P 4.3e-02 PK 4.2e-02 | D^ext 4.2e-02 S*=PK (t not checked) D^ext_all 1.5e-01 ratio 13 [B s5]
+comp 241 E=1.69e-03 D_json=8.10e-02 D_plan201=8.11e-02 | A 1.2e-01 P 8.1e-02 PK 8.1e-02 | D^ext 8.1e-02 S*=PK (t not checked) D^ext_all 2.5e-01 ratio 6 [B s6]
+comp 241 E=1.85e-03 D_json=8.96e-02 D_plan201=8.98e-02 | A 1.3e-01 P 9.0e-02 PK 9.0e-02 | D^ext 9.0e-02 S*=PK (t not checked) D^ext_all 2.3e-01 ratio 6 [B s7]
+comp 241 E=2.19e-03 D_json=1.12e-01 D_plan201=1.12e-01 | A 1.1e-01 P 1.2e-01 PK 1.2e-01 | D^ext 1.1e-01 S*=A D^ext_all 2.9e-01 ratio 2 [B s8]
+comp 241 E=1.59e-03 D_json=2.11e-02 D_plan201=2.14e-02 | A 8.8e-02 P 2.1e-02 PK 2.1e-02 | D^ext 2.1e-02 S*=PK (t not checked) D^ext_all 2.7e-01 ratio 25 [B s9]
+comp 241 E=1.94e-03 D_json=7.98e-02 D_plan201=7.98e-02 | A 9.0e-02 P 8.0e-02 PK 8.0e-02 | D^ext 8.0e-02 S*=PK (t not checked) D^ext_all 1.8e-01 ratio 7 [B s10]
+comp 241 E=7.05e-04 D_json=2.30e-02 D_plan201=2.31e-02 | A 3.2e-02 P 2.3e-02 PK 2.2e-02 | D^ext 2.2e-02 S*=PK (t not checked) D^ext_all 1.7e-01 ratio 23 [spec+0.05 s1]
+comp 241 E=7.43e-04 D_json=2.24e-02 D_plan201=2.24e-02 | A 6.0e-02 P 2.2e-02 PK 2.2e-02 | D^ext 2.2e-02 S*=PK (t not checked) D^ext_all 8.1e-02 ratio 23 [spec+0.05 s2]
+comp 241 E=1.15e-03 D_json=2.39e-02 D_plan201=2.46e-02 | A 8.6e-02 P 2.5e-02 PK 2.4e-02 | D^ext 2.4e-02 S*=PK (t not checked) D^ext_all 1.7e-01 ratio 21 [spec+0.05 s3]
+comp 241 E=7.73e-04 D_json=2.77e-02 D_plan201=2.80e-02 | A 2.8e-02 P 4.2e-02 PK 4.2e-02 | D^ext 2.8e-02 S*=A D^ext_all 7.5e-02 ratio 8 [spec+0.05 s4]
+comp 241 E=9.56e-04 D_json=2.95e-02 D_plan201=2.96e-02 | A 5.9e-02 P 3.0e-02 PK 3.0e-02 | D^ext 3.0e-02 S*=PK (t not checked) D^ext_all 1.4e-01 ratio 18 [spec+0.05 s5]
+comp 241 E=9.96e-04 D_json=4.54e-02 D_plan201=4.56e-02 | A 7.1e-02 P 4.6e-02 PK 4.4e-02 | D^ext 4.4e-02 S*=PK (t not checked) D^ext_all 4.7e-01 ratio 12 [spec+0.05 s6]
+comp 241 E=1.23e-03 D_json=1.13e-01 D_plan201=1.14e-01 | A 1.7e-01 P 1.1e-01 PK 1.1e-01 | D^ext 1.1e-01 S*=PK (t not checked) D^ext_all 3.1e-01 ratio 5 [spec+0.05 s7]
+comp 241 E=1.15e-03 D_json=1.77e-02 D_plan201=1.85e-02 | A 6.6e-02 P 2.7e-02 PK 1.8e-02 | D^ext 1.8e-02 S*=PK (t not checked) D^ext_all 2.7e-01 ratio 28 [spec+0.05 s8]
+comp 241 E=7.57e-04 D_json=5.47e-02 D_plan201=5.48e-02 | A 5.5e-02 P 7.1e-02 PK 7.1e-02 | D^ext 5.5e-02 S*=A D^ext_all 2.0e-01 ratio 4 [spec+0.05 s9]
+comp 241 E=1.05e-03 D_json=4.77e-02 D_plan201=4.77e-02 | A 9.6e-02 P 4.8e-02 PK 4.8e-02 | D^ext 4.8e-02 S*=PK (t not checked) D^ext_all 1.4e-01 ratio 11 [spec+0.05 s10]
+comp 241 E=7.62e-04 D_json=1.85e-02 D_plan201=1.86e-02 | A 4.4e-02 P 1.9e-02 PK 1.8e-02 | D^ext 1.8e-02 S*=PK (t not checked) D^ext_all 1.6e-01 ratio 29 [spec-0.05 s1]
+comp 241 E=7.32e-04 D_json=1.26e-02 D_plan201=1.27e-02 | A 6.3e-02 P 1.3e-02 PK 1.2e-02 | D^ext 1.2e-02 S*=PK (t not checked) D^ext_all 8.2e-02 ratio 42 [spec-0.05 s2]
+comp 241 E=1.17e-03 D_json=1.97e-02 D_plan201=2.00e-02 | A 7.8e-02 P 2.0e-02 PK 2.0e-02 | D^ext 2.0e-02 S*=PK (t not checked) D^ext_all 1.5e-01 ratio 26 [spec-0.05 s3]
+comp 241 E=7.02e-04 D_json=2.80e-02 D_plan201=2.80e-02 | A 2.8e-02 P 5.5e-02 PK 5.2e-02 | D^ext 2.8e-02 S*=A D^ext_all 6.0e-02 ratio 8 [spec-0.05 s4]
+comp 241 E=1.18e-03 D_json=5.89e-02 D_plan201=5.89e-02 | A 5.9e-02 P 7.1e-02 PK 7.1e-02 | D^ext 5.9e-02 S*=A D^ext_all 1.1e-01 ratio 4 [spec-0.05 s5]
+comp 241 E=1.07e-03 D_json=3.90e-02 D_plan201=3.93e-02 | A 6.1e-02 P 3.9e-02 PK 3.8e-02 | D^ext 3.8e-02 S*=PK (t not checked) D^ext_all 5.5e-01 ratio 14 [spec-0.05 s6]
+comp 241 E=9.61e-04 D_json=8.86e-02 D_plan201=8.86e-02 | A 1.7e-01 P 8.9e-02 PK 8.8e-02 | D^ext 8.8e-02 S*=PK (t not checked) D^ext_all 3.2e-01 ratio 6 [spec-0.05 s7]
+comp 241 E=1.04e-03 D_json=2.31e-02 D_plan201=2.33e-02 | A 4.9e-02 P 2.3e-02 PK 2.3e-02 | D^ext 2.3e-02 S*=PK (t not checked) D^ext_all 7.3e-02 ratio 23 [spec-0.05 s8]
+comp 241 E=7.26e-04 D_json=4.54e-02 D_plan201=4.55e-02 | A 4.6e-02 P 6.4e-02 PK 6.4e-02 | D^ext 4.6e-02 S*=A D^ext_all 2.0e-01 ratio 5 [spec-0.05 s9]
+comp 241 E=1.19e-03 D_json=6.34e-02 D_plan201=6.34e-02 | A 1.2e-01 P 6.3e-02 PK 6.3e-02 | D^ext 6.3e-02 S*=PK (t not checked) D^ext_all 1.5e-01 ratio 8 [spec-0.05 s10]
+comp 241 E=7.41e-04 D_json=1.94e-02 D_plan201=1.94e-02 | A 4.0e-02 P 1.9e-02 PK 1.9e-02 | D^ext 1.9e-02 S*=PK (t not checked) D^ext_all 1.6e-01 ratio 27 [spec s1]
+comp 241 E=7.74e-04 D_json=1.57e-02 D_plan201=1.57e-02 | A 5.8e-02 P 1.6e-02 PK 1.6e-02 | D^ext 1.6e-02 S*=PK (t not checked) D^ext_all 9.1e-02 ratio 33 [spec s2]
+comp 241 E=1.16e-03 D_json=2.06e-02 D_plan201=2.10e-02 | A 8.2e-02 P 2.1e-02 PK 2.1e-02 | D^ext 2.1e-02 S*=PK (t not checked) D^ext_all 1.5e-01 ratio 25 [spec s3]
+comp 241 E=6.87e-04 D_json=2.28e-02 D_plan201=2.28e-02 | A 2.3e-02 P 4.9e-02 PK 4.8e-02 | D^ext 2.3e-02 S*=A D^ext_all 6.3e-02 ratio 9 [spec s4]
+comp 241 E=9.45e-04 D_json=2.61e-02 D_plan201=2.63e-02 | A 6.1e-02 P 2.6e-02 PK 2.6e-02 | D^ext 2.6e-02 S*=PK (t not checked) D^ext_all 1.1e-01 ratio 20 [spec s5]
+comp 241 E=1.03e-03 D_json=4.37e-02 D_plan201=4.40e-02 | A 6.5e-02 P 4.4e-02 PK 4.3e-02 | D^ext 4.3e-02 S*=PK (t not checked) D^ext_all 4.9e-01 ratio 12 [spec s6]
+comp 241 E=1.03e-03 D_json=9.95e-02 D_plan201=9.95e-02 | A 1.7e-01 P 9.9e-02 PK 9.9e-02 | D^ext 9.9e-02 S*=PK (t not checked) D^ext_all 3.1e-01 ratio 5 [spec s7]
+comp 241 E=1.02e-03 D_json=1.88e-02 D_plan201=1.89e-02 | A 5.9e-02 P 2.1e-02 PK 1.9e-02 | D^ext 1.9e-02 S*=PK (t not checked) D^ext_all 1.1e-01 ratio 28 [spec s8]
+comp 241 E=7.22e-04 D_json=5.02e-02 D_plan201=5.03e-02 | A 5.0e-02 P 6.6e-02 PK 6.5e-02 | D^ext 5.0e-02 S*=A D^ext_all 2.0e-01 ratio 4 [spec s9]
+comp 241 E=1.04e-03 D_json=5.82e-02 D_plan201=5.82e-02 | A 1.0e-01 P 5.8e-02 PK 5.8e-02 | D^ext 5.8e-02 S*=PK (t not checked) D^ext_all 1.5e-01 ratio 9 [spec s10]
+sepE 221 E=1.48e-03 D_json=6.79e-02 D_plan201=6.82e-02 | A 6.8e-02 Q 1.8e-01 QKt 1.8e-01 QKx 1.1e-01 | D^ext 6.8e-02 S*=A D^ext_all 2.4e-01 ratio 3 [B s1]
+sepE 221 E=1.74e-03 D_json=7.43e-02 D_plan201=7.44e-02 | A 7.4e-02 Q 1.7e-01 QKt 1.7e-01 QKx 7.7e-02 | D^ext 7.4e-02 S*=A D^ext_all 1.4e-01 ratio 3 [B s2]
+sepE 221 E=2.08e-03 D_json=9.51e-02 D_plan201=9.55e-02 | A 9.6e-02 Q 1.5e-01 QKt 1.5e-01 QKx 1.0e-01 | D^ext 9.6e-02 S*=A D^ext_all 1.2e-01 ratio 2 [B s3]
+sepE 221 E=1.44e-03 D_json=5.48e-02 D_plan201=5.53e-02 | A 5.5e-02 Q 2.4e-01 QKt 2.4e-01 QKx 8.6e-02 | D^ext 5.5e-02 S*=A D^ext_all 1.4e-01 ratio 4 [B s4]
+sepE 221 E=1.36e-03 D_json=7.60e-02 D_plan201=7.63e-02 | A 7.6e-02 Q 1.7e-01 QKt 1.7e-01 QKx 1.1e-01 | D^ext 7.6e-02 S*=A D^ext_all 2.5e-01 ratio 3 [B s5]
+sepE 221 E=2.23e-03 D_json=4.73e-02 D_plan201=4.69e-02 | A 4.7e-02 Q 2.4e-01 QKt 2.4e-01 QKx 7.9e-02 | D^ext 4.7e-02 S*=A D^ext_all 3.4e-02 ratio 5 [B s6]
+sepE 221 E=1.44e-03 D_json=4.88e-02 D_plan201=4.90e-02 | A 4.9e-02 Q 2.0e-01 QKt 2.0e-01 QKx 1.1e-01 | D^ext 4.9e-02 S*=A D^ext_all 4.9e-02 ratio 4 [B s7]
+sepE 221 E=1.40e-03 D_json=8.10e-02 D_plan201=8.13e-02 | A 8.1e-02 Q 1.7e-01 QKt 1.7e-01 QKx 1.1e-01 | D^ext 8.1e-02 S*=A D^ext_all 2.5e-01 ratio 3 [B s8]
+sepE 221 E=1.63e-03 D_json=5.50e-02 D_plan201=5.56e-02 | A 5.6e-02 Q 2.4e-01 QKt 2.4e-01 QKx 7.2e-02 | D^ext 5.6e-02 S*=A D^ext_all 1.4e-01 ratio 4 [B s9]
+sepE 221 E=2.50e-03 D_json=5.57e-02 D_plan201=5.56e-02 | A 5.6e-02 Q 2.3e-01 QKt 2.3e-01 QKx 7.5e-02 | D^ext 5.6e-02 S*=A D^ext_all 1.4e-01 ratio 4 [B s10]
+sepE 221 E=2.04e-03 D_json=8.31e-02 D_plan201=8.38e-02 | A 8.4e-02 Q 2.3e-01 QKt 2.3e-01 QKx 3.7e-02 | D^ext 3.7e-02 S*=QKx D^ext_all 2.1e-01 ratio 3 [spec+0.05 s1]
+sepE 221 E=1.01e-03 D_json=1.43e-02 D_plan201=1.43e-02 | A 1.4e-02 Q 1.9e-01 QKt 1.9e-01 QKx 9.6e-02 | D^ext 1.4e-02 S*=A D^ext_all 4.4e-02 ratio 15 [spec+0.05 s2]
+sepE 221 E=1.65e-03 D_json=8.30e-02 D_plan201=8.34e-02 | A 1.4e-01 Q 8.3e-02 QKt 8.3e-02 QKx 2.3e-02 | D^ext 2.3e-02 S*=QKx D^ext_all 2.0e-01 ratio 5 [spec+0.05 s3]
+sepE 221 E=1.26e-03 D_json=1.05e-01 D_plan201=1.05e-01 | A 1.1e-01 Q 1.1e-01 QKt 1.1e-01 QKx 2.4e-02 | D^ext 2.4e-02 S*=QKx D^ext_all 1.8e-01 ratio 5 [spec+0.05 s4]
+sepE 221 E=1.14e-03 D_json=8.25e-02 D_plan201=8.30e-02 | A 8.3e-02 Q 1.1e-01 QKt 1.1e-01 QKx 3.8e-02 | D^ext 3.8e-02 S*=QKx D^ext_all 1.4e-01 ratio 3 [spec+0.05 s5]
+sepE 221 E=1.65e-03 D_json=1.41e-01 D_plan201=1.42e-01 | A 1.4e-01 Q 2.0e-01 QKt 2.0e-01 QKx 4.6e-02 | D^ext 4.6e-02 S*=QKx D^ext_all 8.5e-02 ratio 2 [spec+0.05 s6]
+sepE 221 E=1.10e-03 D_json=7.38e-02 D_plan201=7.40e-02 | A 7.4e-02 Q 1.2e-01 QKt 1.2e-01 QKx 4.1e-02 | D^ext 4.1e-02 S*=QKx D^ext_all 3.6e-02 ratio 3 [spec+0.05 s7]
+sepE 221 E=1.40e-03 D_json=8.14e-02 D_plan201=8.17e-02 | A 1.3e-01 Q 8.2e-02 QKt 8.2e-02 QKx 2.3e-02 | D^ext 2.3e-02 S*=QKx D^ext_all 2.4e-01 ratio 5 [spec+0.05 s8]
+sepE 221 E=1.59e-03 D_json=7.82e-02 D_plan201=7.86e-02 | A 1.4e-01 Q 7.9e-02 QKt 7.9e-02 QKx 2.1e-02 | D^ext 2.1e-02 S*=QKx D^ext_all 2.1e-01 ratio 5 [spec+0.05 s9]
+sepE 221 E=1.43e-03 D_json=7.61e-02 D_plan201=7.65e-02 | A 1.4e-01 Q 7.6e-02 QKt 7.6e-02 QKx 2.5e-02 | D^ext 2.5e-02 S*=QKx D^ext_all 1.1e-01 ratio 4 [spec+0.05 s10]
+sepE 221 E=2.10e-03 D_json=8.36e-02 D_plan201=8.44e-02 | A 8.4e-02 Q 2.3e-01 QKt 2.3e-01 QKx 3.7e-02 | D^ext 3.7e-02 S*=QKx D^ext_all 1.8e-01 ratio 3 [spec-0.05 s1]
+sepE 221 E=6.66e-04 D_json=2.09e-02 D_plan201=2.10e-02 | A 2.1e-02 Q 1.6e-01 QKt 1.6e-01 QKx 1.2e-01 | D^ext 2.1e-02 S*=A D^ext_all 8.0e-02 ratio 10 [spec-0.05 s2]
+sepE 221 E=1.79e-03 D_json=8.08e-02 D_plan201=8.12e-02 | A 1.4e-01 Q 8.1e-02 QKt 8.1e-02 QKx 2.0e-02 | D^ext 2.0e-02 S*=QKx D^ext_all 1.8e-01 ratio 5 [spec-0.05 s3]
+sepE 221 E=1.12e-03 D_json=9.14e-02 D_plan201=9.20e-02 | A 9.2e-02 Q 1.2e-01 QKt 1.2e-01 QKx 4.2e-02 | D^ext 4.2e-02 S*=QKx D^ext_all 1.7e-01 ratio 3 [spec-0.05 s4]
+sepE 221 E=1.19e-03 D_json=8.95e-02 D_plan201=9.01e-02 | A 9.0e-02 Q 1.1e-01 QKt 1.1e-01 QKx 3.5e-02 | D^ext 3.5e-02 S*=QKx D^ext_all 1.4e-01 ratio 3 [spec-0.05 s5]
+sepE 221 E=1.43e-03 D_json=2.99e-02 D_plan201=3.00e-02 | A 3.0e-02 Q 2.4e-01 QKt 2.4e-01 QKx 5.9e-02 | D^ext 3.0e-02 S*=A D^ext_all 5.9e-02 ratio 7 [spec-0.05 s6]
+sepE 221 E=1.22e-03 D_json=6.28e-02 D_plan201=6.29e-02 | A 6.3e-02 Q 1.5e-01 QKt 1.5e-01 QKx 4.8e-02 | D^ext 4.8e-02 S*=QKx D^ext_all 4.9e-02 ratio 2 [spec-0.05 s7]
+sepE 221 E=1.36e-03 D_json=8.37e-02 D_plan201=8.40e-02 | A 1.1e-01 Q 8.4e-02 QKt 8.4e-02 QKx 3.3e-02 | D^ext 3.3e-02 S*=QKx D^ext_all 2.0e-01 ratio 3 [spec-0.05 s8]
+sepE 221 E=1.74e-03 D_json=8.41e-02 D_plan201=8.45e-02 | A 1.4e-01 Q 8.5e-02 QKt 8.5e-02 QKx 1.8e-02 | D^ext 1.8e-02 S*=QKx D^ext_all 1.8e-01 ratio 6 [spec-0.05 s9]
+sepE 221 E=1.60e-03 D_json=8.56e-02 D_plan201=8.60e-02 | A 1.4e-01 Q 8.6e-02 QKt 8.6e-02 QKx 2.1e-02 | D^ext 2.1e-02 S*=QKx D^ext_all 8.7e-02 ratio 5 [spec-0.05 s10]
+sepE 221 E=2.04e-03 D_json=8.10e-02 D_plan201=8.19e-02 | A 8.2e-02 Q 2.2e-01 QKt 2.2e-01 QKx 4.0e-02 | D^ext 4.0e-02 S*=QKx D^ext_all 1.5e-01 ratio 3 [spec s1]
+sepE 221 E=8.01e-04 D_json=1.56e-02 D_plan201=1.56e-02 | A 1.6e-02 Q 1.7e-01 QKt 1.7e-01 QKx 1.1e-01 | D^ext 1.6e-02 S*=A D^ext_all 7.4e-02 ratio 14 [spec s2]
+sepE 221 E=1.70e-03 D_json=8.33e-02 D_plan201=8.37e-02 | A 1.4e-01 Q 8.4e-02 QKt 8.4e-02 QKx 2.3e-02 | D^ext 2.3e-02 S*=QKx D^ext_all 1.8e-01 ratio 5 [spec s3]
+sepE 221 E=1.37e-03 D_json=1.12e-01 D_plan201=1.13e-01 | A 1.1e-01 Q 1.2e-01 QKt 1.2e-01 QKx 2.3e-02 | D^ext 2.3e-02 S*=QKx D^ext_all 1.8e-01 ratio 5 [spec s4]
+sepE 221 E=1.14e-03 D_json=9.22e-02 D_plan201=9.28e-02 | A 9.3e-02 Q 1.1e-01 QKt 1.1e-01 QKx 3.3e-02 | D^ext 3.3e-02 S*=QKx D^ext_all 1.4e-01 ratio 3 [spec s5]
+sepE 221 E=1.64e-03 D_json=1.26e-01 D_plan201=1.27e-01 | A 1.3e-01 Q 2.3e-01 QKt 2.3e-01 QKx 4.8e-02 | D^ext 4.8e-02 S*=QKx D^ext_all 5.7e-02 ratio 2 [spec s6]
+sepE 221 E=1.17e-03 D_json=5.87e-02 D_plan201=5.87e-02 | A 5.9e-02 Q 1.5e-01 QKt 1.5e-01 QKx 5.5e-02 | D^ext 5.5e-02 S*=QKx D^ext_all 4.4e-02 ratio 2 [spec s7]
+sepE 221 E=1.32e-03 D_json=8.28e-02 D_plan201=8.31e-02 | A 1.1e-01 Q 8.3e-02 QKt 8.3e-02 QKx 3.1e-02 | D^ext 3.1e-02 S*=QKx D^ext_all 2.1e-01 ratio 4 [spec s8]
+sepE 221 E=1.64e-03 D_json=8.33e-02 D_plan201=8.37e-02 | A 1.4e-01 Q 8.4e-02 QKt 8.4e-02 QKx 2.0e-02 | D^ext 2.0e-02 S*=QKx D^ext_all 1.9e-01 ratio 5 [spec s9]
+sepE 221 E=1.61e-03 D_json=7.71e-02 D_plan201=7.75e-02 | A 1.6e-01 Q 7.8e-02 QKt 7.8e-02 QKx 4.0e-02 | D^ext 4.0e-02 S*=QKx D^ext_all 1.1e-01 ratio 3 [spec s10]
+sepE 241 E=1.06e-03 D_json=9.19e-02 D_plan201=9.25e-02 | A 9.2e-02 Q 1.5e-01 QKt 1.5e-01 QKx 3.0e-02 | D^ext 3.0e-02 S*=QKx D^ext_all 5.4e-01 ratio 4 [B s1]
+sepE 241 E=1.34e-03 D_json=1.17e-01 D_plan201=1.17e-01 | A 1.2e-01 Q 1.3e-01 QKt 1.3e-01 QKx 7.1e-02 | D^ext 7.1e-02 S*=QKx D^ext_all 5.0e-01 ratio 2 [B s2]
+sepE 241 E=1.06e-03 D_json=7.65e-02 D_plan201=7.66e-02 | A 1.7e-01 Q 7.7e-02 QKt 7.7e-02 QKx 3.4e-02 | D^ext 3.4e-02 S*=QKx D^ext_all 4.3e-01 ratio 3 [B s3]
+sepE 241 E=8.92e-04 D_json=4.32e-02 D_plan201=4.33e-02 | A 2.0e-01 Q 4.3e-02 QKt 4.3e-02 QKx 3.4e-02 | D^ext 3.4e-02 S*=QKx D^ext_all 9.3e-01 ratio 3 [B s4]
+sepE 241 E=1.43e-03 D_json=1.15e-01 D_plan201=1.16e-01 | A 1.3e-01 Q 1.2e-01 QKt 1.2e-01 QKx 5.5e-02 | D^ext 5.5e-02 S*=QKx D^ext_all 4.1e-01 ratio 2 [B s5]
+sepE 241 E=1.38e-03 D_json=8.44e-02 D_plan201=8.56e-02 | A 2.0e-01 Q 8.6e-02 QKt 8.6e-02 QKx 7.3e-02 | D^ext 7.3e-02 S*=QKx D^ext_all 6.5e-01 ratio 1 [B s6]
+sepE 241 E=1.24e-03 D_json=1.27e-01 D_plan201=1.27e-01 | A 1.3e-01 Q 1.5e-01 QKt 1.5e-01 QKx 1.2e-01 | D^ext 1.2e-01 S*=QKx D^ext_all 2.7e-01 ratio 1 [B s7]
+sepE 241 E=1.56e-03 D_json=4.68e-02 D_plan201=4.68e-02 | A 1.1e-01 Q 4.7e-02 QKt 4.7e-02 QKx 4.3e-02 | D^ext 4.3e-02 S*=QKx D^ext_all 8.1e-01 ratio 3 [B s8]
+sepE 241 E=1.04e-03 D_json=7.01e-02 D_plan201=7.02e-02 | A 2.4e-01 Q 7.0e-02 QKt 7.0e-02 QKx 6.6e-02 | D^ext 6.6e-02 S*=QKx D^ext_all 5.9e-01 ratio 2 [B s9]
+sepE 241 E=1.42e-03 D_json=1.31e-01 D_plan201=1.31e-01 | A 2.8e-01 Q 1.3e-01 QKt 1.3e-01 QKx 1.3e-01 | D^ext 1.3e-01 S*=QKx D^ext_all 5.0e-01 ratio 1 [B s10]
+sepE 241 E=8.88e-04 D_json=7.56e-02 D_plan201=7.56e-02 | A 2.0e-01 Q 7.6e-02 QKt 7.6e-02 QKx 5.9e-02 | D^ext 5.9e-02 S*=QKx D^ext_all 6.6e-01 ratio 2 [spec+0.05 s1]
+sepE 241 E=1.30e-03 D_json=6.20e-02 D_plan201=6.22e-02 | A 1.8e-01 Q 6.2e-02 QKt 6.2e-02 QKx 4.6e-02 | D^ext 4.6e-02 S*=QKx D^ext_all 4.5e-01 ratio 2 [spec+0.05 s2]
+sepE 241 E=1.17e-03 D_json=3.70e-02 D_plan201=3.74e-02 | A 1.6e-01 Q 3.7e-02 QKt 3.3e-02 QKx 3.7e-02 | D^ext 3.3e-02 S*=QKt D^ext_all 6.0e-01 ratio 2 [spec+0.05 s3]
+sepE 241 E=1.09e-03 D_json=5.58e-02 D_plan201=5.59e-02 | A 1.9e-01 Q 5.6e-02 QKt 5.6e-02 QKx 2.1e-02 | D^ext 2.1e-02 S*=QKx D^ext_all 5.4e-01 ratio 5 [spec+0.05 s4]
+sepE 241 E=1.09e-03 D_json=9.27e-02 D_plan201=9.38e-02 | A 1.4e-01 Q 9.4e-02 QKt 9.4e-02 QKx 4.7e-02 | D^ext 4.7e-02 S*=QKx D^ext_all 2.1e-01 ratio 2 [spec+0.05 s5]
+sepE 241 E=1.72e-03 D_json=1.31e-01 D_plan201=1.32e-01 | A 1.3e-01 Q 1.6e-01 QKt 1.6e-01 QKx 1.0e-01 | D^ext 1.0e-01 S*=QKx D^ext_all 5.8e-01 ratio 1 [spec+0.05 s6]
+sepE 241 E=1.19e-03 D_json=7.18e-02 D_plan201=7.22e-02 | A 1.6e-01 Q 7.2e-02 QKt 7.2e-02 QKx 6.1e-02 | D^ext 6.1e-02 S*=QKx D^ext_all 2.5e-01 ratio 2 [spec+0.05 s7]
+sepE 241 E=1.21e-03 D_json=3.60e-02 D_plan201=3.62e-02 | A 9.9e-02 Q 3.6e-02 QKt 3.6e-02 QKx 3.5e-02 | D^ext 3.5e-02 S*=QKx D^ext_all 8.0e-01 ratio 3 [spec+0.05 s8]
+sepE 241 E=9.91e-04 D_json=6.67e-02 D_plan201=6.68e-02 | A 2.9e-01 Q 6.7e-02 QKt 6.7e-02 QKx 5.9e-02 | D^ext 5.9e-02 S*=QKx D^ext_all 3.4e-01 ratio 2 [spec+0.05 s9]
+sepE 241 E=1.12e-03 D_json=8.90e-02 D_plan201=8.93e-02 | A 2.1e-01 Q 8.9e-02 QKt 8.9e-02 QKx 4.6e-02 | D^ext 4.6e-02 S*=QKx D^ext_all 1.5e-01 ratio 2 [spec+0.05 s10]
+sepE 241 E=8.16e-04 D_json=9.13e-02 D_plan201=9.14e-02 | A 1.6e-01 Q 9.1e-02 QKt 9.1e-02 QKx 4.4e-02 | D^ext 4.4e-02 S*=QKx D^ext_all 7.9e-01 ratio 2 [spec-0.05 s1]
+sepE 241 E=1.01e-03 D_json=5.03e-02 D_plan201=5.05e-02 | A 1.9e-01 Q 5.0e-02 QKt 5.0e-02 QKx 4.6e-02 | D^ext 4.6e-02 S*=QKx D^ext_all 5.7e-01 ratio 2 [spec-0.05 s2]
+sepE 241 E=1.13e-03 D_json=4.09e-02 D_plan201=4.07e-02 | A 1.7e-01 Q 4.1e-02 QKt 3.1e-02 QKx 4.1e-02 | D^ext 3.1e-02 S*=QKt D^ext_all 4.6e-01 ratio 3 [spec-0.05 s3]
+sepE 241 E=1.13e-03 D_json=4.82e-02 D_plan201=4.84e-02 | A 2.0e-01 Q 4.8e-02 QKt 4.8e-02 QKx 2.1e-02 | D^ext 2.1e-02 S*=QKx D^ext_all 5.0e-01 ratio 5 [spec-0.05 s4]
+sepE 241 E=1.18e-03 D_json=1.07e-01 D_plan201=1.08e-01 | A 1.3e-01 Q 1.1e-01 QKt 1.1e-01 QKx 4.3e-02 | D^ext 4.3e-02 S*=QKx D^ext_all 2.1e-01 ratio 3 [spec-0.05 s5]
+sepE 241 E=1.90e-03 D_json=1.29e-01 D_plan201=1.30e-01 | A 1.3e-01 Q 1.6e-01 QKt 1.6e-01 QKx 8.9e-02 | D^ext 8.9e-02 S*=QKx D^ext_all 5.5e-01 ratio 1 [spec-0.05 s6]
+sepE 241 E=1.20e-03 D_json=9.23e-02 D_plan201=9.32e-02 | A 9.3e-02 Q 9.3e-02 QKt 9.3e-02 QKx 4.8e-02 | D^ext 4.8e-02 S*=QKx D^ext_all 2.4e-01 ratio 2 [spec-0.05 s7]
+sepE 241 E=1.10e-03 D_json=5.99e-02 D_plan201=5.99e-02 | A 1.2e-01 Q 6.0e-02 QKt 6.0e-02 QKx 6.0e-02 | D^ext 6.0e-02 S*=QKx D^ext_all 8.3e-01 ratio 2 [spec-0.05 s8]
+sepE 241 E=9.96e-04 D_json=5.54e-02 D_plan201=5.54e-02 | A 2.1e-01 Q 5.5e-02 QKt 5.5e-02 QKx 5.5e-02 | D^ext 5.5e-02 S*=QKx D^ext_all 3.3e-01 ratio 2 [spec-0.05 s9]
+sepE 241 E=9.74e-04 D_json=1.42e-01 D_plan201=1.44e-01 | A 2.7e-01 Q 1.4e-01 QKt 1.4e-01 QKx 6.5e-02 | D^ext 6.5e-02 S*=QKx D^ext_all 1.7e-01 ratio 2 [spec-0.05 s10]
+sepE 241 E=8.67e-04 D_json=8.25e-02 D_plan201=8.26e-02 | A 1.8e-01 Q 8.3e-02 QKt 8.3e-02 QKx 5.3e-02 | D^ext 5.3e-02 S*=QKx D^ext_all 7.3e-01 ratio 2 [spec s1]
+sepE 241 E=9.55e-04 D_json=4.82e-02 D_plan201=4.84e-02 | A 2.0e-01 Q 4.8e-02 QKt 4.8e-02 QKx 4.2e-02 | D^ext 4.2e-02 S*=QKx D^ext_all 3.3e-01 ratio 3 [spec s2]
+sepE 241 E=1.25e-03 D_json=3.87e-02 D_plan201=3.91e-02 | A 1.7e-01 Q 3.9e-02 QKt 3.8e-02 QKx 3.9e-02 | D^ext 3.8e-02 S*=QKt D^ext_all 6.8e-01 ratio 2 [spec s3]
+sepE 241 E=1.15e-03 D_json=4.85e-02 D_plan201=4.86e-02 | A 1.9e-01 Q 4.9e-02 QKt 4.9e-02 QKx 2.3e-02 | D^ext 2.3e-02 S*=QKx D^ext_all 5.1e-01 ratio 5 [spec s4]
+sepE 241 E=1.07e-03 D_json=1.14e-01 D_plan201=1.15e-01 | A 1.2e-01 Q 1.2e-01 QKt 1.2e-01 QKx 5.1e-02 | D^ext 5.1e-02 S*=QKx D^ext_all 2.1e-01 ratio 2 [spec s5]
+sepE 241 E=1.81e-03 D_json=1.26e-01 D_plan201=1.27e-01 | A 1.3e-01 Q 1.5e-01 QKt 1.5e-01 QKx 9.0e-02 | D^ext 9.0e-02 S*=QKx D^ext_all 5.4e-01 ratio 1 [spec s6]
+sepE 241 E=1.24e-03 D_json=9.86e-02 D_plan201=9.93e-02 | A 1.4e-01 Q 9.9e-02 QKt 9.9e-02 QKx 4.6e-02 | D^ext 4.6e-02 S*=QKx D^ext_all 2.0e-01 ratio 2 [spec s7]
+sepE 241 E=1.13e-03 D_json=5.12e-02 D_plan201=5.13e-02 | A 1.3e-01 Q 5.1e-02 QKt 5.1e-02 QKx 5.1e-02 | D^ext 5.1e-02 S*=QKx D^ext_all 8.2e-01 ratio 2 [spec s8]
+sepE 241 E=9.69e-04 D_json=5.43e-02 D_plan201=5.39e-02 | A 2.7e-01 Q 5.4e-02 QKt 5.1e-02 QKx 5.4e-02 | D^ext 5.1e-02 S*=QKt D^ext_all 3.8e-01 ratio 2 [spec s9]
+sepE 241 E=1.05e-03 D_json=1.38e-01 D_plan201=1.39e-01 | A 2.2e-01 Q 1.4e-01 QKt 1.4e-01 QKx 5.3e-02 | D^ext 5.3e-02 S*=QKx D^ext_all 1.2e-01 ratio 2 [spec s10]
+edges missing 0; E vs EC3-*.json: equal 160, differ 0, no EC3 seed 0; D_plan201 vs D_json max rel 4.5e-02; D^ext>D_plan201: 0
+## cells (main E<=1e-3, A-46; E<=1e-2 descriptive): median [Q1,Q3] D^ext, D_json; S*; (iii); status (p6)
+comp/221/B: n 10, E<=1e-3: ok 0; -> descriptive (B); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.04e-02 [1.48e-02, 2.34e-02]; D 3.98e-02 [2.19e-02, 4.52e-02]; S* {'A': 3, 'PK': 7}; ratio 10.4 => descriptive (B)
+comp/221/spec: n 10, E<=1e-3: ok 3; D^ext 1.20e-02 [9.53e-03, 1.65e-02]; D 1.17e-02 [9.28e-03, 1.63e-02]; S* {'A': 3}; ratio 17.7 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.41e-02 [1.42e-02, 3.12e-02]; D 2.46e-02 [1.38e-02, 3.40e-02]; S* {'A': 7, 'PK': 3}; ratio 8.8 => not testable (<5 successful)
+comp/221/spec+0.05: n 10, E<=1e-3: ok 1; D^ext 1.96e-02 [1.96e-02, 1.96e-02]; D 1.98e-02 [1.98e-02, 1.98e-02]; S* {'A': 1}; ratio 10.8 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.11e-02 [1.67e-02, 3.25e-02]; D 2.11e-02 [1.63e-02, 3.42e-02]; S* {'A': 6, 'PK': 4}; ratio 10.0 => not testable (<5 successful)
+comp/221/spec-0.05: n 10, E<=1e-3: ok 2; D^ext 1.84e-02 [1.33e-02, 2.35e-02]; D 1.83e-02 [1.32e-02, 2.34e-02]; S* {'A': 2}; ratio 11.5 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.47e-02 [1.61e-02, 2.89e-02]; D 2.86e-02 [1.61e-02, 3.22e-02]; S* {'A': 6, 'PK': 4}; ratio 8.6 => not testable (<5 successful)
+comp/241/B: n 10, E<=1e-3: ok 0; -> descriptive (B); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 6.87e-02 [4.17e-02, 8.08e-02]; D 6.90e-02 [4.15e-02, 8.07e-02]; S* {'A': 2, 'PK': 8}; ratio 3.1 => descriptive (B)
+comp/241/spec: n 10, E<=1e-3: ok 5; D^ext 2.28e-02 [1.92e-02, 2.63e-02]; D 2.28e-02 [1.94e-02, 2.61e-02]; S* {'A': 2, 'PK': 3}; ratio 9.3 -> REFUTES; E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.46e-02 [1.96e-02, 4.85e-02]; D 2.44e-02 [1.97e-02, 4.86e-02]; S* {'A': 2, 'PK': 8}; ratio 8.6 => REFUTES
+comp/241/spec+0.05: n 10, E<=1e-3: ok 6; D^ext 2.88e-02 [2.38e-02, 4.06e-02]; D 2.86e-02 [2.42e-02, 4.14e-02]; S* {'A': 2, 'PK': 4}; ratio 7.4 -> REFUTES; E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.88e-02 [2.29e-02, 4.68e-02]; D 2.86e-02 [2.32e-02, 4.71e-02]; S* {'A': 2, 'PK': 8}; ratio 7.4 => REFUTES
+comp/241/spec-0.05: n 10, E<=1e-3: ok 5; D^ext 2.80e-02 [1.83e-02, 4.55e-02]; D 2.80e-02 [1.85e-02, 4.54e-02]; S* {'A': 2, 'PK': 3}; ratio 7.6 -> REFUTES; E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 3.32e-02 [2.06e-02, 5.56e-02]; D 3.35e-02 [2.05e-02, 5.55e-02]; S* {'A': 3, 'PK': 7}; ratio 6.4 => REFUTES
+sepE/221/B: n 10, E<=1e-3: ok 0; -> descriptive (B); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 6.19e-02 [5.54e-02, 7.58e-02]; D 6.18e-02 [5.49e-02, 7.56e-02]; S* {'A': 10}; ratio 3.4 => descriptive (B)
+sepE/221/spec: n 10, E<=1e-3: ok 1; D^ext 1.56e-02 [1.56e-02, 1.56e-02]; D 1.56e-02 [1.56e-02, 1.56e-02]; S* {'A': 1}; ratio 13.6 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 3.19e-02 [2.29e-02, 4.00e-02]; D 8.31e-02 [7.81e-02, 9.00e-02]; S* {'A': 1, 'QKx': 9}; ratio 3.4 => not testable (<5 successful)
+sepE/221/spec+0.05: n 10, E<=1e-3: ok 0; -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 2.43e-02 [2.27e-02, 3.74e-02]; D 8.20e-02 [7.66e-02, 8.31e-02]; S* {'A': 1, 'QKx': 9}; ratio 4.4 => not testable (<5 successful)
+sepE/221/spec-0.05: n 10, E<=1e-3: ok 1; D^ext 2.10e-02 [2.10e-02, 2.10e-02]; D 2.09e-02 [2.09e-02, 2.09e-02]; S* {'A': 1}; ratio 10.1 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 3.15e-02 [2.10e-02, 3.64e-02]; D 8.36e-02 [6.73e-02, 8.52e-02]; S* {'A': 2, 'QKx': 8}; ratio 3.4 => not testable (<5 successful)
+sepE/241/B: n 10, E<=1e-3: ok 1; D^ext 3.39e-02 [3.39e-02, 3.39e-02]; D 4.32e-02 [4.32e-02, 4.32e-02]; S* {'QKx': 1}; ratio 3.2 -> descriptive (B); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 6.02e-02 [3.62e-02, 7.21e-02]; D 8.81e-02 [7.17e-02, 1.16e-01]; S* {'QKx': 10}; ratio 1.8 => descriptive (B)
+sepE/241/spec: n 10, E<=1e-3: ok 3; D^ext 5.07e-02 [4.63e-02, 5.20e-02]; D 5.43e-02 [5.13e-02, 6.84e-02]; S* {'QKt': 1, 'QKx': 2}; ratio 1.5 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 5.09e-02 [4.31e-02, 5.27e-02]; D 6.84e-02 [4.92e-02, 1.10e-01]; S* {'QKt': 2, 'QKx': 8}; ratio 1.5 => not testable (<5 successful)
+sepE/241/spec+0.05: n 10, E<=1e-3: ok 2; D^ext 5.88e-02 [5.87e-02, 5.89e-02]; D 7.12e-02 [6.89e-02, 7.34e-02]; S* {'QKx': 2}; ratio 1.8 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 4.68e-02 [3.75e-02, 5.89e-02]; D 6.92e-02 [5.73e-02, 8.57e-02]; S* {'QKt': 1, 'QKx': 9}; ratio 1.7 => not testable (<5 successful)
+sepE/241/spec-0.05: n 10, E<=1e-3: ok 3; D^ext 5.54e-02 [4.96e-02, 6.03e-02]; D 9.13e-02 [7.34e-02, 1.17e-01]; S* {'QKx': 3}; ratio 1.9 -> not testable (<5 successful); E<=1e-2 (descriptive: filter noise level indistinguishable from theta_D (A-46); numbers only, A-47 n3): ok 10; D^ext 4.68e-02 [4.30e-02, 5.86e-02]; D 7.56e-02 [5.16e-02, 1.03e-01]; S* {'QKt': 1, 'QKx': 9}; ratio 1.7 => not testable (<5 successful)
+H-EC3y: REFUTED (A-43 b, A-46: testable cells 3 of 16; untestable ['comp/221/spec', 'comp/221/spec+0.05', 'comp/221/spec-0.05', 'sepE/221/spec', 'sepE/221/spec+0.05', 'sepE/221/spec-0.05', 'sepE/241/spec', 'sepE/241/spec+0.05', 'sepE/241/spec-0.05'])
+A-43/A-46: (a) between thresholds -> not determined; (b) confirm: all testable support, >=2; refute: any; (c) aliens: min over S*; (d) D2^ext not computed; A-46: main verdict on E<=1e-3, E<=1e-2 descriptive
