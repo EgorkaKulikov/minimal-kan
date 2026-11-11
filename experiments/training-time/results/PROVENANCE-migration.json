@@ -1,0 +1,28 @@
+{
+ "experiment": "training-time",
+ "alias": "E14",
+ "date": "2026-11-11",
+ "code_commit_suite": "68c8784",
+ "status": "migrated (criterion 1 only: timing experiment)",
+ "criterion1": {
+  "stored_runs": {
+   "c61f005": "archive/experiments/raw/E14-timing.json.c61f005.superseded",
+   "rerun2-tdef": "experiments/paper-ml/E14/raw/rerun2-E14-tdef/E14-timing.json (= raw/E14-timing.json, cmp)",
+   "rerun2-t1": "experiments/paper-ml/E14/raw/rerun2-E14-t1/E14-timing.json"
+  },
+  "m1_summaries_recomputed_vs_stored_rtol0": {"c61f005": 0, "rerun2-tdef": 0, "rerun2-t1": 0},
+  "m2_m3_carried_rtol0": {"c61f005": 0, "rerun2-tdef": 0, "rerun2-t1": 0},
+  "table_run": "c61f005",
+  "tables_byte_identical_after_line1": ["table-e14-timing.tex"],
+  "table_from_rerun2": "differs in every time column (the stored table predates rerun2; unchanged since c61f005)"
+ },
+ "nontime_check": {
+  "script": "~/.veai/temp/mkarch/3/timing/resample.py c61f005 (16 cells, ~20 min, load 19-21)",
+  "n_coef": "identical",
+  "m2_epochs_hits_unreachable": "identical (10/10)",
+  "m2_best_rmse_reaching_cells": "rtol <= 1e-6 (6/6)",
+  "m2_best_rmse_capped_cells": "rule 3g: rel 3.7e-6 .. 1.56e-3; perturbation 2^-50 in the former code 3.7e-5 .. 1.25e-3",
+  "ceiling_e0": "rel <= 4.3e-13 above 1e-12; two machine-level cells (3a)"
+ },
+ "times_compared": false
+}

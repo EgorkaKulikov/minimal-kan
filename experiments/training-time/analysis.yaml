@@ -1,0 +1,9 @@
+# Built-in analysis of E14 (minimal_kan_bench.suites.timing_e._e14_analysis): per run, the former summaries
+# (M1 t / warm / eta / vs_ctrl / sign test recomputed from the stored replicate times; M2 and M3 as stored),
+# the ranges quoted in the text (eta medians, sign-test counts and p, Chebyshev speed-up to tolerance) and the
+# sign-test verdict against the built-in control B_ctrl; tables tab:e14-timing and tab:e14-tolerance
+# (file table-e14-timing.tex) from the run ``table_run``.
+kind: e14-timing
+alpha: 0.05
+table_run: c61f005                         # the run the stored former table was made from (see MIGRATION.md)
+rmse_digits: log                           # best RMSE rounded via the 4-digit log value, as the former table

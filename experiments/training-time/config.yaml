@@ -1,0 +1,44 @@
+# Wall-clock cost of training a minimal-spline KAN edge against B, Chebyshev and a built-in control: M1 time of
+# one training epoch (fwd + bwd + Adam step), M2 time and epochs to the tolerances 1e-3 / 1e-5 / 1e-7, M3 basis
+# build time.  Former experiment E14 (experiments/paper-ml/E14/scripts/run_e14_timing.py).  Machine-dependent:
+# only criterion 1 (analysis of the stored runs) is a migration criterion; times are never compared on resample.
+#
+# Stored runs (former raw files, read in place until the raw data move in phase 5):
+#   c61f005     -- the first run (commit c61f005, 6 threads); the stored tables tab:e14-timing / tab:e14-tolerance
+#                  were made from it (archive/experiments/raw/E14-timing.json.c61f005.superseded)
+#   rerun2-tdef -- rerun2, default threads (6); byte-identical to paper-ml/E14/raw/E14-timing.json; quoted in
+#                  the manuscript (sec6-r2-global.tex, supp-body.tex)
+#   rerun2-t1   -- rerun2, OMP/MKL/VECLIB_NUM_THREADS=1 (pre-declared primary in the rerun2 driver)
+name: training-time
+aliases: [E14]
+description: one-layer KAN 1 -> 1 with n + 2 coefficients per edge (B, T_4, H_{3,3}, Chebyshev, control B),
+  float64, CPU, full batch, Adam lr 1e-2; time per epoch at n = 10, 20, 40 (40 replicates x 100 epochs after
+  20 warm-up epochs, family order rotated per replicate), time to tolerance at n = 20 on sin 8x and on a
+  quadratic, basis build time
+task: timing
+task_params:
+  runs:
+    c61f005: ../../archive/experiments/raw/E14-timing.json.c61f005.superseded
+    rerun2-tdef: ../paper-ml/E14/raw/rerun2-E14-tdef/E14-timing.json
+    rerun2-t1: ../paper-ml/E14/raw/rerun2-E14-t1/E14-timing.json
+  n_values: [10, 20, 40]
+  replicates: 40
+  epoch_block: 100
+  warmup_epochs: 20
+  n_tol: 20
+  eps_levels: [1.0e-3, 1.0e-5, 1.0e-7]
+  max_epochs: 60000
+  check_every: 50
+  build_repeats: 30
+  lr: 1.0e-2
+  gamma: 4.0                               # T_gamma of the former run (GAMMA_BASIS)
+  kappa: 3.0                               # H_{kappa,kappa} of the former run (KAPPA_BASIS)
+methods:
+  - {name: e14-m1, label: M1}
+  - {name: e14-m2, label: M2}
+  - {name: e14-m3, label: M3}
+targets: ["e14:harm1d", "e14:poly1d", "e14:build"]
+seeds:
+  data: [20240101]
+  init: [1]
+metrics: [n_params]
