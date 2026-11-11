@@ -108,3 +108,17 @@ add a remark. tab:e15-scale (conditioning) is unaffected either way.
 Text consequence (for ML-CORRECTIONS.md): every statement that the working range of T / H is bounded at
 gamma*h ~ 5.8 / kappa*h ~ 4.1 by the C^1 tolerance, that eps_PU ~1e-15, and the p != q residual values, refer to
 the former implementation; the conditioning results (tab:e15-scale, cond columns) stand.
+
+## Decision (2026-11-11)
+
+The new library is the reference. The published range/stability/shift results measure the rounding of the former
+`core` chain formulas, not the spaces: against mpmath (50 digits) H at kappa*h = 8 has error 2.1e-6 in the former
+evaluation and 1.8e-14 in `minimal_kan.basis`; the C1 tolerance that bounded the working range measured that rounding.
+`results/` keeps the analysis of the stored run (criterion 1, byte-identical tables) as the record of the published run;
+the recomputed analysis on `minimal_kan.basis` is the correct one for any new statement.
+Unchanged: tab:e15-scale (conditioning in the shape parameter), cond Gamma / cond A, "window near pi all ok",
+"the shift is not admissible at p != q".
+Text consequence (deferred to the single ML-manuscript pass): the working-range limits gamma*h ~ 5.8 / kappa*h ~ 4.1,
+eps_PU ~ 1e-15 and the p != q shift residuals belong to the former evaluation; with the new library T and H show no
+failure up to 12 at both tolerances and eps_PU, eps_phi ~ 1e-16 — tab:e15-range, tab:e15-stability (last two columns)
+and tab:e15-shift are to be regenerated from the new library and the related statements revised.
