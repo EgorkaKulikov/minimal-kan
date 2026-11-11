@@ -9,7 +9,7 @@ port only writes what is specific to its experiment.  The rules themselves (crit
 Public functions:
     legacy_raw(path_or_glob, root=None)          -> list of records / parsed JSON objects
     compare_tables(new_dir, old_dir, names=None) -> list of differing tables (``% GENERATED`` skipped)
-    sensitivity_check(run_old, run_new, jobs, perturb=2**-50, key=...) -> dict with rows and verdict
+    sensitivity_check(run_old, run_new, jobs, perturbs=DEFAULT_PERTURBS, margin=10) -> dict, verdict
     classify_diffs(report, below=1e-12, rank_deficient=(), training_fields=(), stable_frames=()) -> dict
     write_migration_md(path, **sections)         -> str (the text written)
 """
@@ -25,7 +25,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 from .compare import rel_diff
 
 __all__ = ["legacy_raw", "compare_tables", "sensitivity_check", "classify_diffs", "write_migration_md",
-           "GENERATED_PREFIX", "TRAINING_FIELDS"]
+           "GENERATED_PREFIX", "TRAINING_FIELDS", "DEFAULT_PERTURBS"]
 
 GENERATED_PREFIX = "% GENERATED"
 
@@ -95,38 +95,63 @@ def compare_tables(new_dir: str, old_dir: str, names: Optional[Iterable[str]] = 
 
 
 # --------------------------------------------------------------------------- rule 3g: sensitivity
+#: default perturbations of the former code's initial weights (rule 3g): three scales, both signs
+DEFAULT_PERTURBS = (2.0 ** -52, -2.0 ** -52, 2.0 ** -50, -2.0 ** -50, 2.0 ** -48, -2.0 ** -48)
+
+
 def sensitivity_check(run_old: Callable[[Any, float], float], run_new: Callable[[Any], float],
-                      jobs: Sequence[Any], perturb: float = 2.0 ** -50,
+                      jobs: Sequence[Any], perturb: Optional[float] = None,
                       stored: Optional[Callable[[Any], float]] = None,
-                      key: Callable[[Any], str] = str) -> Dict[str, Any]:
-    """Skeleton of the trajectory-sensitivity check (rule 3g).
+                      key: Callable[[Any], str] = str,
+                      perturbs: Optional[Sequence[float]] = None,
+                      margin: float = 10.0) -> Dict[str, Any]:
+    """Trajectory-sensitivity check (rule 3g) over SEVERAL perturbations.
 
     ``run_old(job, eps)`` runs the FORMER code with the initial weights multiplied by ``(1 + eps)``
     (``eps = 0``: unperturbed); ``run_new(job)`` runs the port; ``stored(job)`` (optional) returns the
-    stored value.  For each job the relative shifts old-vs-stored, old*(1+eps)-vs-old and new-vs-old are
-    tabulated.  Verdict per brief:
+    stored value.  Each job is run under every perturbation of ``perturbs`` (default
+    ``DEFAULT_PERTURBS``: 2^-52, 2^-50, 2^-48 with both signs; an explicit ``perturb`` is added to the
+    set).  One perturbation alone is not enough: a single eps can land on a small shift by chance while
+    its neighbours move the value by O(1) (seen on T-ML-10), so the check uses the MAXIMUM shift.
+
+    For each job the relative shifts old-vs-stored, old*(1+eps)-vs-old (every eps, and their maximum)
+    and new-vs-old are tabulated.  Verdict:
       * ``former code not reproduced`` — the unperturbed former code does not give the stored value
         (rel > 1e-12): the check is invalid, fix the replay of the former code first;
-      * ``chaotic`` — every job's port shift is within 10x of the perturbation shift (or below 1e-12):
-        the difference is rounding growth along the trajectory, compare by verdicts;
-      * ``port defect`` — some job moves far more under the port than under the perturbation.
+      * ``chaotic`` — for every job the port shift is below 1e-12 or at most ``margin`` times the
+        maximum perturbation shift: the difference is rounding growth along the trajectory;
+      * ``port defect`` — some job moves more under the port than ``margin`` times the largest shift
+        any perturbation produces.
     """
+    eps_set: List[float] = list(DEFAULT_PERTURBS if perturbs is None else perturbs)
+    if perturb is not None and perturb not in eps_set:
+        eps_set.append(perturb)
+    if not eps_set:
+        raise ValueError("sensitivity_check needs at least one perturbation")
     rows, bad, unreproduced = [], [], []
     for j in jobs:
         o0 = float(run_old(j, 0.0))
-        op = float(run_old(j, perturb))
+        shifts: Dict[float, float] = {}
+        values: Dict[float, float] = {}
+        for e in eps_set:
+            values[e] = float(run_old(j, e))
+            shifts[e] = rel_diff(values[e], o0)
+        e_max = max(eps_set, key=lambda e: shifts[e])
         nw = float(run_new(j))
         st = float(stored(j)) if stored is not None else None
         r_rep = rel_diff(o0, st) if st is not None else 0.0
-        r_pert, r_port = rel_diff(op, o0), rel_diff(nw, o0)
-        rows.append({"job": key(j), "stored": st, "old": o0, "old_perturbed": op, "new": nw,
-                     "rel_old_vs_stored": r_rep, "rel_perturbation": r_pert, "rel_port": r_port})
+        r_pert, r_port = shifts[e_max], rel_diff(nw, o0)
+        rows.append({"job": key(j), "stored": st, "old": o0, "old_perturbed": values[e_max],
+                     "eps_max": e_max, "new": nw, "rel_old_vs_stored": r_rep,
+                     "rel_perturbation": r_pert, "rel_perturbation_min": min(shifts.values()),
+                     "rel_perturbations": {repr(e): shifts[e] for e in eps_set}, "rel_port": r_port})
         if r_rep > 1e-12:
             unreproduced.append(key(j))
-        if r_port > 1e-12 and r_port > 10.0 * max(r_pert, 1e-16):
+        if r_port > 1e-12 and r_port > margin * max(r_pert, 1e-16):
             bad.append(key(j))
     verdict = ("former code not reproduced" if unreproduced else "port defect" if bad else "chaotic")
-    return {"rows": rows, "verdict": verdict, "perturb": perturb, "unreproduced": unreproduced,
+    return {"rows": rows, "verdict": verdict, "perturb": perturb if perturb is not None else 2.0 ** -50,
+            "perturbs": eps_set, "margin": margin, "unreproduced": unreproduced,
             "beyond_perturbation": bad}
 
 
@@ -213,9 +238,14 @@ def write_migration_md(path: str, *, experiment: str, alias: str, source: str,
     parts.append("\n## Rules applied\n")
     parts.append("".join(f"- {r}\n" for r in rules) if rules else "none\n")
     if sensitivity:
-        parts.append(f"\n## Sensitivity check (rule 3g, perturbation {sensitivity.get('perturb', 2**-50):.3g})\n")
+        eps = sensitivity.get("perturbs") or [sensitivity.get("perturb", 2.0 ** -50)]
+        parts.append("\n## Sensitivity check (rule 3g)\n")
+        parts.append(f"Former code with initial weights x(1+eps), eps in {{{', '.join(f'{e:.3g}' for e in eps)}}}; "
+                     f"chaotic if the port shift is at most {sensitivity.get('margin', 10.0):g}x the maximum "
+                     "shift over all eps.\n\n")
         parts.append(_table(sensitivity.get("rows", []),
-                            ("job", "stored", "old", "old_perturbed", "new", "rel_perturbation", "rel_port")))
+                            ("job", "stored", "old", "new", "rel_perturbation_min", "rel_perturbation",
+                             "rel_port")))
         parts.append(f"\nVerdict: **{sensitivity.get('verdict')}**.\n")
     parts.append("\n## Decision\n" + (decision.strip() or "none") + "\n")
     parts.append("\n## Text consequence\n" + (text_consequence.strip() or "none") + "\n")

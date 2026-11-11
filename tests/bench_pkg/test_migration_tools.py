@@ -4,8 +4,8 @@ import json
 import pytest
 
 from minimal_kan_bench.compare import compare_records
-from minimal_kan_bench.migration import (TRAINING_FIELDS, classify_diffs, compare_tables, legacy_raw,
-                                         sensitivity_check, write_migration_md)
+from minimal_kan_bench.migration import (DEFAULT_PERTURBS, TRAINING_FIELDS, classify_diffs, compare_tables,
+                                         legacy_raw, sensitivity_check, write_migration_md)
 
 
 def test_legacy_raw_json_jsonl_glob(tmp_path):
@@ -67,6 +67,38 @@ def test_sensitivity_check_verdicts():
     unrep = sensitivity_check(lambda j, e: stored[j] * 1.01, lambda j: stored[j], [1], stored=stored.get)
     assert unrep["verdict"] == "former code not reproduced"
 
+
+
+def test_sensitivity_check_uses_max_over_perturbations():
+    # T-ML-10-like: 2^-50 happens to move the former code by ~1e-15, its neighbours by 0.5;
+    # the port moves it by 0.3 -> rounding growth, NOT a port defect
+    def run_old(j, e):
+        if e == 0.0:
+            return 1.0
+        return 1.0 + (1e-15 if abs(e) == 2.0 ** -50 else 0.5)
+    sens = sensitivity_check(run_old, lambda j: 1.3, ["t10"])
+    assert sens["verdict"] == "chaotic"
+    row = sens["rows"][0]
+    assert row["rel_perturbation"] >= 0.3 and row["rel_perturbation_min"] < 1e-14
+    assert len(row["rel_perturbations"]) == 6 and sens["perturbs"] == list(DEFAULT_PERTURBS)
+    # the former single-perturbation verdict would have been a false port defect
+    single = sensitivity_check(run_old, lambda j: 1.3, ["t10"], perturbs=[2.0 ** -50])
+    assert single["verdict"] == "port defect"
+
+
+def test_sensitivity_check_real_defect_all_perturbations_small():
+    # every perturbation moves the former code by <= 1e-14, the port by 0.1 -> port defect
+    sens = sensitivity_check(lambda j, e: 1.0 + 4.0 * abs(e), lambda j: 1.1, ["a", "b"])
+    assert sens["verdict"] == "port defect" and sens["beyond_perturbation"] == ["a", "b"]
+    assert max(sens["rows"][0]["rel_perturbations"].values()) < 1e-13
+
+
+def test_sensitivity_check_margin_and_explicit_perturb():
+    run_old = lambda j, e: 1.0 + (1e-3 if e else 0.0)  # noqa: E731
+    assert sensitivity_check(run_old, lambda j: 1.0 + 5e-3, [1])["verdict"] == "chaotic"  # 5x <= 10x
+    assert sensitivity_check(run_old, lambda j: 1.0 + 5e-3, [1], margin=2.0)["verdict"] == "port defect"
+    s = sensitivity_check(run_old, lambda j: 1.0, [1], perturb=1e-9)
+    assert 1e-9 in s["perturbs"] and len(s["perturbs"]) == 7
 
 def test_write_migration_md(tmp_path):
     sens = sensitivity_check(lambda j, e: 1.0 + e, lambda j: 1.0, ["j1"])
