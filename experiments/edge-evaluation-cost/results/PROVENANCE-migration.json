@@ -1,0 +1,22 @@
+{
+ "experiment": "edge-evaluation-cost",
+ "alias": "T-ML-12c",
+ "date": "2026-11-11",
+ "code_commit_suite": "9fe89ba",
+ "status": "migrated (criterion 1 only: timing experiment)",
+ "criterion1": {
+  "stored_run": "experiments/paper-ml/T-ML-12c/raw/time12c.jsonl (3712 rows, protocol p4)",
+  "plan_inputs": ["experiments/param-efficiency/results/analysis.json", "experiments/paper-ml/T-ML-12/raw/L/full.jsonl"],
+  "plan_equal_to_former_plan_p3": true,
+  "analysis_vs_former_analyse12c_json_rtol0": 0,
+  "tables_byte_identical_after_line1": ["tml12c_cost.tex", "tml12c_curves.tex"],
+  "figure_pdf_regenerated": false
+ },
+ "nontime_check": {
+  "script": "~/.veai/temp/mkarch/3/timing/t12c/sample.py (80 blocks of 1:f64, reps 1, ~2 min)",
+  "layers_field_diffs_rtol0": 0,
+  "n_params_mismatches": "0/274",
+  "max_rel_output_new_vs_former": "4.9e-14 (all but bspl3_effkan); bspl3_effkan 4e-5, former code vs itself also 4e-5"
+ },
+ "times_compared": false
+}

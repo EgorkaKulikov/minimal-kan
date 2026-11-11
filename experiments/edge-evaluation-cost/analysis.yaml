@@ -1,0 +1,8 @@
+# Built-in analysis of T-ML-12c (minimal_kan_bench.suites.timing_e._t12c_analysis), protocol p2 §5 + p3/p4:
+# per-layer minimum of wall time from the block of each cell; HC-train (fwd+bwd) and HC-inf (fwd) against the
+# cheapest global base reaching eps_H, Holm on two; sensitivity cpu_min / median; noise rule (> 20 % noisy
+# class-C blocks); descriptive other tolerance; crossover K* with the noisy curve nodes.  Tables:
+# tml12c_cost.tex (tab:cost, tab:cost-cells), tml12c_curves.tex (fig:cost caption; the PDF is not redrawn).
+kind: t12c-cost
+threads: 1
+prec: f64
