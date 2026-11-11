@@ -39,6 +39,9 @@ def test_write_provenance_into_tmp(tmp_path):
 
 
 def test_repro_stamp_json_into_tmp(tmp_path):
+    # repro_stamp records the git state and exits with code 2 outside a git checkout (by design)
+    if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=ROOT, capture_output=True).returncode != 0:
+        pytest.skip("not a git checkout")
     out = tmp_path / "stamp.json"
     _run(["tools/repro_stamp.py", "--repo", ROOT, "--json", "--quiet", "--out", str(out)])
     stamp = json.loads(out.read_text(encoding="utf-8"))
