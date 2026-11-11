@@ -104,7 +104,7 @@ class ShapeEstimationTask(Task):
         part, tgt = fac["part"], get("target", cell.target)
         node: Dict[str, Any] = {}
         if part == "grad":
-            m = grad_path(fam, fac["n"], (4.0 if fam == "T" else 3.0) * 2.0 / fac["n"])
+            m = grad_path(fam, fac["n"], 4.0 if fam == "T" else 3.0)        # former gamma = 4 / kappa = 3
         elif part == "q1":
             r = F.two_stage(tgt, fam, fac["n"], SEED0 + fac["seed"])
             node["reasons"] = r["rejected"]

@@ -66,11 +66,12 @@ def joint(target, fam: str, n: int, start_gh: float, seed: int, epochs: int = 30
             "edge": edge, "n_params": model.kan.n_trainable()}
 
 
-def grad_path(fam: str, n: int, value: float, eps: float = 1e-6) -> Dict[str, float]:
+def grad_path(fam: str, n: int, lam: float, eps: float = 1e-6) -> Dict[str, float]:
+    """lam = physical gamma (T) or kappa (H) of the start point."""
     h = (B - A) / n
 
     def build(delta: float = 0.0):
-        gen = make_reparam(fam, value, h, RNG)
+        gen = make_reparam(fam, lam, h, RNG)
         if delta:
             with torch.no_grad():
                 gen.bounded.theta += delta
