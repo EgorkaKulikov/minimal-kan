@@ -1,6 +1,7 @@
 """Approximation experiments E0 / E5 / E5b / E16: least squares on minimal-spline edges, no training.
 
-Ported so far: E0 (``experiments/lsq-accuracy-ceiling``), the least-squares ceiling of one edge.
+Ported so far: E0 (``experiments/lsq-accuracy-ceiling``), the least-squares ceiling of one edge, and E5
+(``experiments/multidim-ceiling``: task ``md-ceiling`` in ``_md_task``, analysis kind ``md-ceiling``).
 
 Task ``lsq-ceiling``: one cell = (method, target, n) or, for the shape-parameter scan, (method, target, n,
 ratio); each cell is a sequential task with the single step 0, so that stored records of the former format
@@ -25,6 +26,9 @@ from ...registry import REGISTRY, get, register
 from ...tasks.base import Cell, Task
 from . import analysis as _analysis
 from . import tables as _tables
+from . import md_analysis as _md_analysis
+from . import md_tables as _md_tables
+from . import _md_task  # noqa: F401  (registers the task md-ceiling and its methods)
 from ._fit import cubic_reference, fit_design, fit_ms, gated_basis
 from ._targets import make_targets
 
@@ -35,6 +39,7 @@ register("method", "lsq-ms", doc="[lsq-ceiling] least squares on a minimal-splin
 register("method", "lsq-ms-scan", doc="[lsq-ceiling] minimal-spline T edge, gamma = gamma0 x ratio")("lsq-ms-scan")
 register("method", "lsq-bspline-cubic", doc="[lsq-ceiling] cubic B-spline edge, G = n - 1")("lsq-bspline-cubic")
 register_analysis("lsq-ceiling", _analysis.analyse, _tables.render)
+register_analysis("md-ceiling", _md_analysis.analyse, _md_tables.render)
 
 NS_DEFAULT = (5, 10, 20, 40, 80)
 

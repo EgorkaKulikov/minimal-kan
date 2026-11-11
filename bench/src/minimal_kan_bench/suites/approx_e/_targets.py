@@ -119,8 +119,7 @@ class _Spec(NamedTuple):
     formula: str
 
 
-# 1-D targets of E0 (former TARGETS_1D, table order). Multivariate targets (E5, E5b, E16) are registered
-# together with the 'e56' probe set when those experiments are ported.
+# 1-D targets of E0 (former TARGETS_1D, table order).
 SPECS_1D: Dict[str, _Spec] = {
     "poly1d": _Spec(1, _poly, "1 + 0.5u - 0.8u^2, u = 2x - 1"),
     "harm1d": _Spec(1, _harm, "sin(8x)"),
@@ -134,19 +133,63 @@ SPECS_1D: Dict[str, _Spec] = {
 }
 
 
+# Multivariate targets of E5 (former TARGETS_MD of common_e56, table order): structure and structural match
+# level of every family (former ``core.targets``: 'exact' | 'approx' | 'none'), normalised by the 'e56' probe.
+SPECS_MD: Dict[str, _Spec] = {
+    "add2d_harm": _Spec(2, _add_harm, "sin(8x1) + cos(8x2)"),
+    "add2d_poly": _Spec(2, _add_poly, "u1^2 - 0.7u2^2 + 0.4u1"),
+    "add2d_mixed": _Spec(2, _add_mixed, "sin(8x1) + sh(3u2)"),
+    "add4d_harm": _Spec(4, _add4d, "sum_i sin/cos(8x_i), i=1..4"),
+    "sep2d_harm": _Spec(2, _sep_harm, "sin(8x1) * cos(8x2)"),
+    "sep2d_exp": _Spec(2, _sep_exp, "sh(3u1) * ch(3u2)"),
+    "comp2d_harm": _Spec(2, _comp_harm, "sin(8(x1+x2)/2)"),
+    "comp2d_exp": _Spec(2, _comp_exp, "sh(3(u1+u2)/2)"),
+}
+_N, _E, _A = "none", "exact", "approx"
+META_MD: Dict[str, tuple] = {          # name -> (structure, matched {B, T, H})
+    "add2d_harm": ("additive", {"B": _N, "T": _E, "H": _N}),
+    "add2d_poly": ("additive", {"B": _E, "T": _N, "H": _N}),
+    "add2d_mixed": ("additive", {"B": _N, "T": _N, "H": _N}),
+    "add4d_harm": ("additive", {"B": _N, "T": _E, "H": _N}),
+    "sep2d_harm": ("separable", {"B": _N, "T": _A, "H": _N}),
+    "sep2d_exp": ("separable", {"B": _N, "T": _N, "H": _A}),
+    "comp2d_harm": ("compositional", {"B": _N, "T": _A, "H": _N}),
+    "comp2d_exp": ("compositional", {"B": _N, "T": _N, "H": _A}),
+}
+
+
+def _probe(d: int, norm: str, n_probe: int, seed: int = 991) -> Tensor:
+    """Probe points of the normalisation (see the module docstring)."""
+    if norm == "e0":
+        if d != 1:
+            raise ValueError("the 'e0' probe set is one-dimensional")
+        return ((torch.linspace(-1.0, 1.0, n_probe, dtype=_DT) + 1.0) / 2.0).unsqueeze(-1)
+    if norm != "e56":
+        raise ValueError(f"unknown probe set {norm!r} (e0, e56)")
+    if d == 1:
+        return torch.linspace(0.0, 1.0, n_probe, dtype=_DT).unsqueeze(-1)
+    if d == 2:
+        g = torch.linspace(0.0, 1.0, 601, dtype=_DT)
+        X, Y = torch.meshgrid(g, g, indexing="ij")
+        return torch.stack([X.reshape(-1), Y.reshape(-1)], dim=-1)
+    gen = torch.Generator().manual_seed(seed)
+    x = torch.rand(400_000, d, generator=gen, dtype=_DT)
+    corners = torch.tensor([[float(b) for b in f"{i:0{d}b}"] for i in range(2 ** d)], dtype=_DT)
+    return torch.cat([x, corners], dim=0)
+
+
 class ETarget:
     """Target of the group on [0, 1]^d, divided by its sup on the probe set of ``norm`` (former
-    ``common.NormalizedTarget``: division, not multiplication by the reciprocal, for bitwise equality)."""
+    ``common.NormalizedTarget`` / ``common_e56.NormalizedTarget``: division, not multiplication by the
+    reciprocal, for bitwise equality).  ``structure`` and ``matched`` are set for the multivariate targets."""
 
-    def __init__(self, name: str, spec: _Spec, norm: str = "e0", n_probe: int = 20001):
-        if norm != "e0" or spec.d != 1:
-            raise ValueError(f"{name}: only the 'e0' probe set of 1-D targets is implemented (E0)")
-        u = torch.linspace(-1.0, 1.0, n_probe, dtype=_DT)
-        x = (u + 1.0) / 2.0
-        self.scale: float = float(spec.fn(x.unsqueeze(-1)).abs().max())
+    def __init__(self, name: str, spec: _Spec, norm: str = "e0", n_probe: int = 20001,
+                 structure: str = "univariate", matched: Dict[str, str] = None):
+        self.scale: float = float(spec.fn(_probe(spec.d, norm, n_probe)).abs().max())
         if not self.scale > 0:
             raise ValueError(f"{name}: zero amplitude")
         self.name, self.d, self.formula, self.norm = name, spec.d, spec.formula, norm
+        self.structure, self.matched = structure, dict(matched or {})
         self._fn = spec.fn
 
     def __call__(self, x: Tensor) -> Tensor:
@@ -158,5 +201,9 @@ class ETarget:
 
 
 def make_targets() -> Dict[str, ETarget]:
-    """Registered name ('e:<former name>') -> target."""
-    return {f"e:{k}": ETarget(k, s) for k, s in SPECS_1D.items()}
+    """Registered name ('e:<former name>') -> target: 1-D targets of E0 ('e0'), multivariate of E5 ('e56')."""
+    out = {f"e:{k}": ETarget(k, s) for k, s in SPECS_1D.items()}
+    for k, s in SPECS_MD.items():
+        st, m = META_MD[k]
+        out[f"e:{k}"] = ETarget(k, s, norm="e56", structure=st, matched=m)
+    return out
