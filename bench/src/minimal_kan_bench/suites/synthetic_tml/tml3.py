@@ -21,6 +21,7 @@ Batches of the task ``synthetic-jobs`` (protocol ``tml3``; stored raw = the form
   L3-equiv       42 jobs = the width-5 rows of L2 (ladder 3 = L2 on w = 5)  raw/p6-pilot-L3-equiv-from-L2.jsonl
   L3-scaled      42 jobs planned, 4 stored (run stopped)             raw/p6-pilot-L3-scaled.jsonl
   L1-variant-a   84 jobs planned, 44 stored, init 'random' (variant (a), code before random-scaled)
+  r3-pilot       14 jobs of the superseded r3 setup (n = 10 everywhere, Adam 5000)  raw/pilot.jsonl
 """
 from __future__ import annotations
 
@@ -449,6 +450,74 @@ def batch_jobs(batch: str, targets: Sequence[str] = PILOT_TARGETS) -> List[Dict[
     return jobs
 
 
+# -- r3 pilot (former run_tml3_edges.py --mode pilot; superseded by r6, kept as stored raw) ----------------
+R3_EPOCHS, R3_EXT = 5000, 10000
+
+
+def r3_plan(mode: str = "pilot") -> List[Dict[str, object]]:
+    if mode == "pilot":
+        tgs, ws, seeds = ("sep2d_harm3",), ((2, 2, 1),), (1, 2)
+    else:
+        tgs, ws, seeds = tuple(TARGETS), ((2, 2, 1), (2, 5, 1)), tuple(range(1, 11))
+    return [{"id": f"{tg}|{'-'.join(map(str, w))}|{v}|{s}", "target": tg, "widths": list(w),
+             "variant": v, "seed": s} for tg in tgs for w in ws for v in VARIANTS for s in seeds]
+
+
+def _r3_train(model, data, seed: int, cap: int, extend_to: Optional[int], check_every: int,
+              tols: Sequence[float]) -> Dict[str, object]:
+    """Training of the r3 pilot (the former gk_harness.train_tol of commit 5e4e261, verbatim): Adam lr 1e-2,
+    full batch, no stop rule, REPORTED POINT = LAST EPOCH (the min-train checkpoint came later, a703981);
+    ``epochs_to`` = first check with TEST RMSE <= tol (diagnostic only: it selects nothing)."""
+    x_tr, y_tr, x_te, y_te = data
+    model.reset_parameters(torch.Generator().manual_seed(seed))
+    opt = torch.optim.Adam(model.parameters(), lr=1e-2)
+    last = extend_to if (extend_to and extend_to > cap) else cap
+    ep_to = {f"{t:g}": None for t in tols}
+    ep_ext = {f"{t:g}": None for t in tols}
+    diverged, stopped_at, rmse_cap = False, last, None
+    t0 = time.perf_counter()
+    for ep in range(1, last + 1):
+        opt.zero_grad(set_to_none=True)
+        loss = ((model(x_tr).squeeze(-1) - y_tr) ** 2).mean()
+        loss.backward()
+        opt.step()
+        if ep % check_every == 0 or ep == last:
+            e = _rmse(model, x_te, y_te)
+            if not math.isfinite(e):
+                diverged, stopped_at = True, ep
+                break
+            for t in tols:
+                k = f"{t:g}"
+                if e <= t:
+                    if ep <= cap and ep_to[k] is None:
+                        ep_to[k] = ep
+                    elif ep > cap and ep_to[k] is None and ep_ext[k] is None:
+                        ep_ext[k] = ep
+            if ep == cap:
+                rmse_cap = e
+    return {"seed": seed, "epochs_to": ep_to, "epochs_to_ext": ep_ext, "stopped_at": stopped_at,
+            "cap": cap, "extend_to": extend_to, "diverged": diverged, "seconds": time.perf_counter() - t0,
+            "rmse_test": _rmse(model, x_te, y_te), "rmse_train": _rmse(model, x_tr, y_tr),
+            "rmse_test_at_cap": rmse_cap}
+
+
+def r3_worker(job: Dict[str, Any]) -> Dict[str, object]:
+    """n = 10 on all edges, 5000 epochs (+ doubling to 10000 on seeds 1-2), edges at the last epoch."""
+    from . import model_for
+    own, fam, s_star = TARGETS[job["target"]]
+    v = job["variant"]
+    shape = s_star if v == fam else None
+    data = data_tuple(target(job["target"]))
+    m = model_for(v, list(job["widths"]), 10, shape)
+    ext = R3_EXT if job["seed"] in (1, 2) else None
+    out = _r3_train(m, data, job["seed"], R3_EPOCHS, ext, 250, (1e-2, 1e-4))
+    with torch.no_grad():
+        G = m.layer_edge_functions(0, TP)
+    e = edge_record(G, own)
+    out.update({"edges": e["edges"], "pi": e["pi"], "n_significant": e["n_significant"], "shape": shape,
+                "learned_1e-2": out["rmse_test"] <= 1e-2})
+    return out
+
 # -- protocol of the task synthetic-jobs -------------------------------------------------------------------
 @protocol
 class TML3(Protocol):
@@ -465,12 +534,16 @@ class TML3(Protocol):
                      v, tg, 0) for tg in tgs for v in VARIANTS]
         for b in BATCHES:
             out += [_node(b, j) for j in batch_jobs(b, tgs)]
+        if "r3-pilot" in (tp.get("legacy_raw") or {}) or tp.get("r3_pilot"):
+            out += [_node("r3-pilot", j) for j in r3_plan("pilot")]
         return out
 
     def run(self, node, tp):
         job = node["job"]
         if job.get("part") == "floor":
             return floor_rmse(job["target"], job["variant"])
+        if node["batch"] == "r3-pilot":
+            return r3_worker(job)
         _, _, _, fix, keys, _ = BATCHES[node["batch"]]
         return worker(job, lbfgs_fix=fix, keys=keys)
 
@@ -484,7 +557,7 @@ class TML3(Protocol):
                 job = {"id": f"floor|{r['target']}|{r['variant']}", "target": r["target"],
                        "variant": r["variant"], "part": "floor"}
                 out.append((_node("floor", job, r["variant"], r["target"], 0), r))
-        for b in BATCHES:
+        for b in tuple(BATCHES) + ("r3-pilot",):
             if b in raw:
                 for row in _read_jsonl(_path(root, raw[b])):
                     out.append((_node(b, row["job"]), row.get("result") or {}))
