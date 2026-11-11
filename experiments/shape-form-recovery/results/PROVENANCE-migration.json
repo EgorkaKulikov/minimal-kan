@@ -1,0 +1,1 @@
+{"experiment": "shape-form-recovery", "alias": ["ES2", "ES4", "ES24", "xcheck-vika"], "former_raw": "experiments/kan2/raw/{ES2-*.json, ES4-{f1,f2,ET}.json, xcheck-vika.txt}", "former_tables": "experiments/kan2/raw/{ES24-summary-A22.txt, ES24-boundary-A22.txt, ES24-extra-A22.txt, xcheck-vika.txt}", "migrated_from_commit": "fa95e6c", "suite": "minimal_kan_bench.suites.shape_e"}

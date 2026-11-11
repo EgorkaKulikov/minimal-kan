@@ -1,0 +1,17 @@
+# Former experiments ES2 + ES4 (+ A-37 cross-check xcheck_vika) of experiments/kan2 (scripts run_es2.py,
+# run_es4.py, es24_common.py, es4_lib.py, es2_stlsq.py, stlsq_dict.py, stlsq_select.py, search_theta.py,
+# summarize_es24.py, es24_boundary_stats.py, es24_extra_stats.py, xcheck_vika.py, xcheck_vika_p2.py;
+# batch rerun_es24.sh). Deterministic given the data seed, no training; stored runs read in place until phase 5.
+name: shape-form-recovery
+aliases: [ES2, ES4, ES24, xcheck-vika]
+description: recovery of the analytic form and of the shape parameter from noisy data (ES2, own STLSQ baseline), shape-parameter regimes in collocation (ES4), identifiability of lambda from the collocation residual only (A-37 xcheck)
+task: shape-recovery
+task_params:
+  parts: [ES2, ES4, xcheck]
+  legacy_es2: "../kan2/raw/ES2-*.json"
+  legacy_es4: [../kan2/raw/ES4-f1.json, ../kan2/raw/ES4-f2.json, ../kan2/raw/ES4-ET.json]
+  legacy_xcheck: ../kan2/raw/xcheck-vika.txt
+methods: [{name: "shape:recover"}]
+targets: ["es4:f1"]
+seeds: {data: [1, 2, 3, 4, 5], init: [0]}
+metrics: [shape-rec]
