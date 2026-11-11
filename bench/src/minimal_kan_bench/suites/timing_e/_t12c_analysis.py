@@ -1,0 +1,134 @@
+"""Analysis kind ``t12c-cost`` (former T-ML-12c ``analyse12c.py``): HC-train / HC-inf (Holm on two) at
+eps_H in the main mode (1 thread, float64), the declared sensitivity statistics, the noise rule, the
+descriptive other tolerance and the crossover K*.  Rows are the former raw rows of the ``t12c-time``
+records in file order (``line``); the plan comes from the ``t12c-plan`` record.
+
+analysis.yaml keys: ``kind: t12c-cost``; ``threads`` (1), ``prec`` (f64) of the main mode.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List
+
+from . import _t12c_stats as S
+from ._t12c_plan import GLOBAL
+
+
+def _rows(records) -> List[Dict[str, Any]]:
+    rows = [a for r in records if r.get("method_name") == "t12c-time" and r.get("status") == "ok"
+            for a in r["metrics"]["attempts"]]
+    return sorted(rows, key=lambda a: a.get("line", 0)) if all("line" in a for a in rows) else rows
+
+
+def load_times_p3(rows, threads=1, prec="f64", stat="min"):
+    cell, curve = {}, {}
+    for r in rows:
+        if (r.get("protocol") not in ("p3", "p4") or r.get("threads") != threads or r.get("prec") != prec
+                or not r.get("valid") or not r.get("final")):
+            continue
+        key = (r["method"], r.get("family"), r["K"], r["d_in"])
+        val = (r[f"fwd_{stat}"], r[f"fb_{stat}"])
+        if r["kind"] == "cell":
+            cell.setdefault((r["target"], r["eps"]), {})[key] = val
+        else:
+            curve[key] = val
+    return cell, curve
+
+
+def hc_verdicts(times, cells, fam_of, eps_H, block_times):
+    hyp = {name: {"rows": S.analyse(times, cells, fam_of, eps_H, w, block_times)}
+           for name, w in (("HC-train", 1), ("HC-inf", 0))}
+    vs = {k: S.verdict(v["rows"], 0.05) for k, v in hyp.items()}
+    order = sorted(vs, key=lambda k: vs[k]["p"] if vs[k]["p"] is not None else 1.0)
+    for i, k in enumerate(order):
+        hyp[k]["verdict"] = S.verdict(hyp[k]["rows"], 0.05 / (2 - i))
+    return hyp
+
+
+def noise_share(rows, plan_blocks, eps=None, threads=1, prec="f64"):
+    planned = [(b["target"], b["eps"]) for b in plan_blocks
+               if b["kind"] == "cell" and (b["target"] or "").startswith("c_") and (eps is None or b["eps"] == eps)]
+    status = {}
+    for r in rows:
+        if (r.get("protocol") not in ("p3", "p4") or r.get("threads") != threads or r.get("prec") != prec
+                or r.get("kind") != "cell" or not r.get("final")):
+            continue
+        status[(r["target"], r["eps"])] = bool(r.get("noisy"))
+    noisy = [k for k in planned if status.get(k) is True]
+    missing = [k for k in planned if k not in status]
+    share = len(noisy) / len(planned) if planned else 0.0
+    return {"eps": eps, "classC_cell_blocks": len(planned), "noisy": len(noisy), "missing": len(missing),
+            "share": share, "threshold": S.NOISE_SHARE_MAX, "triggered": share > S.NOISE_SHARE_MAX,
+            "noisy_blocks": [list(k) for k in noisy], "missing_blocks": [list(k) for k in missing]}
+
+
+def apply_noise_rule(hyp, ns):
+    if ns["triggered"]:
+        for k in hyp:
+            v = hyp[k]["verdict"]
+            v["descriptive_outcome"] = v["outcome"]
+            v["outcome"] = "not tested due to load"
+    return hyp
+
+
+def crossover(times, base, d=1):
+    for K in sorted({k for (m, f, k, dd) in times if m == "phi_hat" and f == "T" and dd == d}):
+        a = times.get(("phi_hat", "T", K, d))
+        b = S.cost(times, base, K, d, None, 1)
+        if a and b and a[1] < b:
+            return K
+    return None
+
+
+def crossover_report(times, plan_blocks, d=1):
+    planned = sorted({b["K"] for b in plan_blocks if b["kind"] == "curve" and b["d_in"] == d})
+    timed = {k for (m, f, k, dd) in times if m == "phi_hat" and f == "T" and dd == d}
+    dropped = [K for K in planned if K not in timed]
+    out = {}
+    for b in GLOBAL:
+        if b == "fourier_per":
+            continue
+        ks = crossover(times, b, d)
+        below = [K for K in dropped if ks is not None and K < ks]
+        out[b] = {"K_star": ks, "dropped_K_below": below, "K_star_is_upper_bound": bool(below)}
+    return {"d_in": d, "dropped_K": dropped, "bases": out}
+
+
+def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, Any]:
+    th, pr = int(spec.get("threads", 1)), str(spec.get("prec", "f64"))
+    plan = next(r["metrics"] for r in records if r.get("method_name") == "t12c-plan" and r.get("status") == "ok")
+    rows = _rows(records)
+    plan_blocks = plan["blocks"]
+    cells = {(c["target"], c["method"], c["eps"]): c for c in plan["cells"]}
+    fam_of = {(k.rsplit("|", 1)[0], int(k.rsplit("|", 1)[1])): v for k, v in plan["fam_of"].items()}
+    targets_c = {t for (t, m, e) in cells if t.startswith("c_")}
+    no_glob = sum(1 for t in targets_c if not any(cells.get((t, b, 1e-5), {}).get("node") for b in GLOBAL))
+    eps_H = 1e-3 if no_glob >= 6 else 1e-5
+    ns = noise_share(rows, plan_blocks, eps=eps_H, threads=th, prec=pr)
+    res: Dict[str, Any] = {"protocol": "p4", "statistic": "min", "eps_H": eps_H, "n_classC": len(targets_c),
+                           "no_global_at_1e-5": no_glob, "noise": ns, "hypotheses": {}, "sensitivity": {}}
+    for stat in S.STATS:
+        block_times, times = load_times_p3(rows, th, pr, stat)
+        hyp = apply_noise_rule(hc_verdicts(times, cells, fam_of, eps_H, block_times), ns)
+        if stat == "min":
+            res["hypotheses"] = hyp
+            other = 1e-5 if eps_H == 1e-3 else 1e-3
+            res["descriptive_other_eps"] = {k: S.verdict(S.analyse(times, cells, fam_of, other, w, block_times),
+                                                         0.05) for k, w in (("train", 1), ("inf", 0))}
+            res["crossover"] = crossover_report(times, plan_blocks)
+            ks = {b: v["K_star"] for b, v in res["crossover"]["bases"].items()}
+            res["P_over_Kstar"] = {r["target"]: {b: (r["phi_K"] / ks[b] if ks.get(b) else None) for b in ks}
+                                   for r in hyp["HC-train"]["rows"] if r.get("phi_K")}
+        else:
+            res["sensitivity"][stat] = {k: {x: hyp[k]["verdict"].get(x) for x in
+                                            ("outcome", "n", "plus", "median_r", "ci95", "p")} for k in hyp}
+    res["sensitivity_differs"] = {k: sorted(s for s in res["sensitivity"]
+                                            if res["sensitivity"][s][k]["outcome"]
+                                            != res["hypotheses"][k]["verdict"]["outcome"])
+                                  for k in res["hypotheses"]}
+    res["thresholds"] = {str(n): {"single": S.threshold(n, 0.05), "holm1": S.threshold(n, 0.025)}
+                         for n in range(7, 13)}
+    res["kind"] = "t12c-cost"
+    res["summary"] = [f"{k}: {v['verdict']['outcome']} ({v['verdict']['plus']}/{v['verdict']['minus']}, "
+                      f"median r {v['verdict']['median_r']:.3g}) at eps_H {eps_H:g}"
+                      for k, v in res["hypotheses"].items() if v["verdict"].get("median_r") is not None]
+    return res

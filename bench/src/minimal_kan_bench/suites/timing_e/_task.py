@@ -2,7 +2,7 @@
 evaluation cost) organised as *blocks*.
 
 A block is one kind of measurement of one experiment (E14: ``e14-m1`` time per epoch, ``e14-m2`` time and
-epochs to a tolerance, ``e14-m3`` basis build time; T-ML-12c can add its own blocks).  The method name of a
+epochs to a tolerance, ``e14-m3`` basis build time; T-ML-12c: ``t12c-plan``, ``t12c-time``).  The method name of a
 config entry selects the block; every block enumerates its cells, runs one cell as one sequential step 0
 and reads the stored records of the former format.  Factor ``run`` names the measurement run: a stored
 run (former raw file, ``task_params.runs``) or a new one (path null).  Times are never compared by
@@ -109,8 +109,9 @@ class TimingTask(Task):
         for run, rel in self.runs().items():
             if not rel:
                 continue
-            with open(self.path(rel), encoding="utf-8") as fh:
-                raw = json.load(fh)
+            with open(self.path(rel), encoding="utf-8") as fh:   # .jsonl: list of rows (T-ML-12c)
+                raw = ([json.loads(ln) for ln in fh if ln.strip()] if rel.endswith(".jsonl")
+                       else json.load(fh))
             for m in self.config.methods:
                 for cell, metrics, node in BLOCKS[m.name].stored(self, m.key, run, raw):
                     if cell.key not in planned:
