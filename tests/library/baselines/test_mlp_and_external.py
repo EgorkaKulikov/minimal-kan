@@ -6,8 +6,9 @@ import pytest
 import torch
 
 import minimal_kan.baselines as NB
-from minimal_kan.bench.grant_bench import edges_own as OLD_EO
-from minimal_kan.kan2 import competitor_nets as OLD_KN
+import _legacy  # noqa: F401  (sys.path to the frozen former implementations)
+from mk_legacy import gb_edges_own as OLD_EO
+from mk_legacy import kan2_competitor_nets as OLD_KN
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _old import t13core
@@ -63,7 +64,7 @@ def test_param_count_helpers():
 def test_external_wrappers_build_and_run():
     pytest.importorskip("efficient_kan")
     pytest.importorskip("kan")
-    from minimal_kan.bench.grant_bench import edges_ext as OLD_EXT
+    from mk_legacy import gb_edges_ext as OLD_EXT
     prev = torch.get_default_dtype()
     torch.set_default_dtype(DT)
     try:

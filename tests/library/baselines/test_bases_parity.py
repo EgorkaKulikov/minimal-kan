@@ -5,10 +5,11 @@ import pytest
 import torch
 
 import minimal_kan.baselines as NB
-from minimal_kan.bench import baseline_kan as OLD_BK
-from minimal_kan.bench.grant_bench import sparse_bspline as OLD_SB
-from minimal_kan.core import competing_bases as OLD_CB
-from minimal_kan.kan2 import competitors as OLD_K2
+import _legacy  # noqa: F401  (sys.path to the frozen former implementations)
+from mk_legacy import bench_baseline_kan as OLD_BK
+from mk_legacy import gb_sparse_bspline as OLD_SB
+from mk_legacy import core_competing_bases as OLD_CB
+from mk_legacy import kan2_competitors as OLD_K2
 
 DT = torch.float64
 TOL = 1e-12

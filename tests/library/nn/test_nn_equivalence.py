@@ -3,7 +3,10 @@ import pytest
 import torch
 
 import minimal_kan.nn as N
+import _legacy  # noqa: F401  (sys.path to the frozen former implementations)
 from minimal_kan import kan2
+from mk_legacy import kan2_layers as K2L
+from mk_legacy import kan2_edge_spec as K2E
 from minimal_kan.basis import LocalHyp, LocalTrig, Poly
 from minimal_kan.core import BasisConfig, MinimalSplineKAN, MinimalSplineKANLayer
 from minimal_kan.core.init_schemes import InitConfig as CoreInit
@@ -87,7 +90,7 @@ def _kan2_variant(residual):
 @pytest.mark.parametrize("residual", [False, True])
 @pytest.mark.parametrize("param", ["coef", "nodal"])
 def test_kan2_layer(gen, residual, param):
-    old = kan2.KANLayer2(3, 2, kan2.EdgeSpec(gen, n=7, param=param), residual=residual)
+    old = K2L.KANLayer2(3, 2, K2E.EdgeSpec(gen, n=7, param=param), residual=residual)
     new = N.KANLayer(3, 2, N.EdgeSpec(gen, n=7, param=param), **_kan2_variant(residual))
     old.reset_parameters(_g(5))
     new.reset_parameters(_g(5))
@@ -100,11 +103,11 @@ def test_kan2_layer(gen, residual, param):
 
 def test_kan2_layer_edge_matrix_and_init_from_function():
     gT, gB = kan2.Trig(1.5), kan2.Poly()
-    M_old = [[kan2.EdgeSpec(gT, n=6), kan2.EdgeSpec(gB, n=5, param="nodal")],
-             [kan2.EdgeSpec(gB, n=5, param="nodal"), kan2.EdgeSpec(gT, n=6)]]
+    M_old = [[K2E.EdgeSpec(gT, n=6), K2E.EdgeSpec(gB, n=5, param="nodal")],
+             [K2E.EdgeSpec(gB, n=5, param="nodal"), K2E.EdgeSpec(gT, n=6)]]
     M_new = [[N.EdgeSpec(gT, n=6), N.EdgeSpec(gB, n=5, param="nodal")],
              [N.EdgeSpec(gB, n=5, param="nodal"), N.EdgeSpec(gT, n=6)]]
-    old = kan2.KANLayer2(2, 2, M_old, residual=True)
+    old = K2L.KANLayer2(2, 2, M_old, residual=True)
     new = N.KANLayer(2, 2, M_new, **_kan2_variant(True))
     old.reset_parameters(_g(6))
     new.reset_parameters(_g(6))
@@ -119,7 +122,7 @@ def test_kan2_layer_edge_matrix_and_init_from_function():
 
 def test_kan2_model():
     gen = kan2.Trig(2.0)
-    old = kan2.KAN2([2, 4, 1], kan2.EdgeSpec(gen, n=6), residual=[True, False])
+    old = K2L.KAN2([2, 4, 1], K2E.EdgeSpec(gen, n=6), residual=[True, False])
     new = N.KAN([2, 4, 1], N.EdgeSpec(gen, n=6), base=["silu", None], base_clamp=False,
                 base_init="normal", init=N.InitConfig("coef", 0.1, layout="group"))
     old.reset_parameters(_g(8))
