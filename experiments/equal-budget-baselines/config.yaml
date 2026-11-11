@@ -1,0 +1,49 @@
+# Equal-budget baselines (T-ML-10): the minimal-spline KAN phi-hat against B, pykan, efficient-kan, RBF-KAN,
+# ChebyKAN, Fourier-KAN and MLP at equal number of trainable parameters P, each method with its own K = 16
+# selection grid.  Former experiment T-ML-10 (experiments/paper-ml/T-ML-10/scripts/run_pilot.py,
+# check_n5_rbf.py, analyse_pilot.py).  Only the PILOT and check N5 were run; the full run (stages select /
+# refit / double / lr of the former run_full.py, protocol T-ML-10.md + p2/p3/p5/p6/p7) has no stored data and is
+# not planned by this config (see PROTOCOL.md).  The stored rows are read in place from the former raw files
+# until the raw data move in phase 5.
+name: equal-budget-baselines
+aliases: [T-ML-10]
+description: T-ML-10 pilot -- ranking check of the configuration selection at 2000 vs 10000 epochs (8 methods x 16
+  configurations x selection seeds 101-103 on a1 and comp2d_harm at P = 100), sequential epoch timings, and check
+  N5 (RBF-KAN with / without the FastKAN LayerNorm on [2, 5, 1], seeds 1-10)
+task: equal-budget
+task_params:
+  threads: 1
+  pilot:                                     # former run_pilot.py (code state of commit afa269c)
+    cells: [[a1, 100], [comp2d_harm, 100]]
+    seeds: [101, 102, 103]
+    epochs: [2000, 10000]
+    lr: 1.0e-2
+  timing: {epochs: 300, seed: 101}           # former run_pilot.py --timings (configuration 0 of each method)
+  n5:                                        # former check_n5_rbf.py, r7 arms (code state of commit a9be61b)
+    target: comp2d_harm
+    P: 100
+    seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    epochs: [2000, 10000]
+    lr: 1.0e-2
+  legacy_raw:
+    pilot: ../paper-ml/T-ML-10/raw/pilot.jsonl
+    timing: ../paper-ml/T-ML-10/raw/pilot_timings.json
+    n5: ../paper-ml/T-ML-10/raw/n5_rbf.jsonl
+# Method label = former method name; the configuration grids and the size parameter (matched to P within 5 %)
+# are those of the former grant_bench.methods / budget (suite baselines_e, _models.py).
+methods:
+  - {name: t10-phi_hat, label: phi_hat}
+  - {name: t10-B, label: B}
+  - {name: t10-pykan, label: pykan}
+  - {name: t10-effkan, label: effkan}
+  - {name: t10-rbf, label: rbf}
+  - {name: t10-cheb, label: cheb}
+  - {name: t10-fourier, label: fourier}
+  - {name: t10-mlp, label: mlp}
+targets: ["t10:a1", "t10:comp2d_harm"]
+seeds:
+  data: [20260920]                           # former DATA_SEED: one draw, 800 train / 200 val / 2000 test
+  init: [101, 102, 103]                      # pilot selection seeds (N5: seeds 1-10, timings: 101)
+# Adam lr 1e-2, full batch, float64.  Pilot: RMSE of the state after 2000 / 10000 epochs; N5: report point =
+# minimal training loss (slices best-up-to 2000 / 10000).  Validation data rank configurations, test data unused.
+metrics: [rmse_val]                        # nominal: the reported slices are in the record (rmse_val_2000, rmse_val_10000)

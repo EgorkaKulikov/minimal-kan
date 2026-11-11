@@ -1,0 +1,6 @@
+# Built-in analysis of the T-ML-10 pilot (minimal_kan_bench.suites.baselines_e.analysis): pilot_summary = former
+# raw/pilot_summary.json (status counts, divergences, ranking criterion of T-ML-10-p3 with tolerance 10 %, the
+# sequential timings, median pool s/epoch), n5_summary = former raw/n5_rbf_summary.json; tables pilot-ranking.md
+# (the Markdown printed by analyse_pilot.py) and n5-rbf.md.
+kind: equal-budget-pilot
+ranking_tol: 1.10
