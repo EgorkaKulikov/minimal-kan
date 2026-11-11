@@ -1,0 +1,5 @@
+# Analysis of T-ML-6 as published (former analyse_tml6.py, ported to the suite synthetic_tml, protocol tml6):
+# H6(a) verification in V_phi, H6(b) 24 detuned cells T vs B (sign test), H6(c) runge / mixed (equivalence band
+# [0.8, 1.25]); part S and the gate; LSQ ceiling and noise floor.  Tables tab_tml6_H6b.tex, tab_tml6_H6c.tex.
+# Supp L = 2: descriptive summary (former T-ML-6-supp-summarise.py), table supp-summary.md.
+kind: tml6

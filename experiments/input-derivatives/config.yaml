@@ -1,0 +1,40 @@
+# Derivatives of a trained edge with respect to its input (and of the basis with respect to its shape).
+# Declared protocol: PROTOCOL.md (T-ML-6 r3 + README-p5/p6, frozen before the full run of 2026-10-21).
+# This config reproduces the published runs: part S + gate d/dt, LSQ ceiling, part D (1680 jobs), supp L = 2
+# (280 jobs); their rows are read in place from the former directory (task_params.legacy_raw) until the raw data
+# move in phase 5.  Job plan, ids and training = former run_tml6_deriv.py / run_tml6_supp.py (task synthetic-jobs).
+name: input-derivatives
+aliases: [T-ML-6]
+description: e' = ||g' - f'||_2 / ||f'||_inf of trained minimal-spline edges (B, T, H, EP, ET) and controls
+  (Chebyshev, cubic B) on 12 targets, n in {5, 10, 20, 40}; d omega / ds against mpmath; supp L = 2
+task: synthetic-jobs
+task_params:
+  protocol: tml6
+  # Training stops at TRAINING RMSE <= 1e-12 (metric "train"), as in the published run: its code is commit
+  # 06732b3 (an edit of run_tml6_deriv.py made 1.5 min before the start, uncommitted at the start; former
+  # PROVENANCE.md / PROVENANCE-full.diff).  The committed aeea296 recorded in full-meta.json stopped on TEST.
+  legacy_raw:
+    full-S: ../paper-ml/T-ML-6/raw/full-S.json
+    full-meta: ../paper-ml/T-ML-6/raw/full-meta.json
+    full-lsq: ../paper-ml/T-ML-6/raw/full-lsq.json
+    full: ../paper-ml/T-ML-6/raw/full.jsonl
+    supp: ../paper-ml/T-ML-6/raw/supp-L2.jsonl
+# Variants of the job plan (label = former variant name, reference shapes of the former harness).
+methods:
+  - {name: minimal-kan, label: B, params: {family: B}}
+  - {name: minimal-kan, label: T, params: {family: T, gamma: 3.0}}
+  - {name: minimal-kan, label: H, params: {family: H, kappa: 3.0}}
+  - {name: minimal-kan, label: EP, params: {family: EP, p: 1.0, q: 3.0}}
+  - {name: minimal-kan, label: ET, params: {family: ET, mu: 1.0, gamma: 1.4}}
+  - {name: chebyshev-kan, label: cheb}         # n + 2 functions per edge
+  - {name: bspline-kan, label: cubicB}         # cubic, grid n -> n + 3 coefficients per edge
+  - {name: tml-lsq, label: lsq}                # deterministic records: part S + gate, LSQ ceiling
+targets: [f_T, f_H, f_EP, f_ET, runge, mixed]   # + six detunings f_T<+-d> and comp2d_harm from the plan
+seeds:
+  data: [20261001]                          # one data draw (1000 train / 2000 test), as published
+  init: {range: [1, 11]}                    # seeds 1-5 (part D), 1-10 (supp); 1-2 also run the doubling to 40000
+budget: {steps: 20000, extend_to: 40000, lr: 1.0e-2, check_every: 50}
+stop:
+  metric: train
+  tol: 1.0e-12
+metrics: [rmse_test, rmse_train]          # + e_prime (derivative error) in every training record
