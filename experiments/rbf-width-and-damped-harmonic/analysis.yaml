@@ -5,6 +5,6 @@
 #   timing_raw -- stored EX2t step times (t_tol column; migration check of EX2t is in suite timing_e);
 #   ex3_json   -- stored EX3 result (section "EX3" of the file; migrated in experiments/target-structure-in-edges).
 kind: kan2-ex
-ec1_legacy: experiments/kan2/raw/EC1-all.json
-timing_raw: experiments/kan2/raw/EX2-timing.json
-ex3_json: experiments/kan2/raw/EX3-extended.json
+ec1_legacy: experiments/coefficients-to-tolerance/results/raw/EC1-all.json
+timing_raw: experiments/kan2-step-time/results/raw/EX2-timing.json
+ex3_json: experiments/rbf-width-and-damped-harmonic/results/raw/EX3-extended.json

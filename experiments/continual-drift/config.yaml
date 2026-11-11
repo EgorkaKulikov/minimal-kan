@@ -11,8 +11,8 @@ description: continual learning on four drifting-input tasks -- minimal-spline K
 task: continual
 task_params:
   lr: 1.0e-2                                   # pilot choice (raw/pilot_lr.json), used by the full run
-  legacy_raw: ../paper-ml/T-ML-13/raw/full_*.jsonl
-  legacy_state: ../paper-ml/T-ML-13/raw/full_*_state.json
+  legacy_raw: results/raw/full_*.jsonl
+  legacy_state: results/raw/full_*_state.json
   threads: 1
 # Methods = arms of the former driver (label = arm); the edge space of an arm is selected per cell
 # (10 + 6 scheme of T-ML-12, MLP: depth x activation), not fixed here.

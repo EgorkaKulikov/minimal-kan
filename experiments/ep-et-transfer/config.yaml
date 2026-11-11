@@ -17,10 +17,10 @@ task_params:
   # (PROTOCOL.md, "Future runs").
   legacy_stop_on_test: true
   legacy_raw:
-    full: ../paper-ml/T-ML-8/raw/full.jsonl
-    full-lsq: ../paper-ml/T-ML-8/raw/full-lsq.json
-    controls: ../paper-ml/T-ML-8/raw/controls.jsonl
-    controls-lsq: ../paper-ml/T-ML-8/raw/controls-lsq.json
+    full: results/raw/full.jsonl
+    full-lsq: results/raw/full-lsq.json
+    controls: results/raw/controls.jsonl
+    controls-lsq: results/raw/controls-lsq.json
 # Variants of the job plan (label = former variant name); n and the shape s of each job come from the plan
 # (job dict in every record), the params below give the family and the reference shape s*.
 methods:

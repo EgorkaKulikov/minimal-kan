@@ -23,9 +23,9 @@ task_params:
   scan: {target: mix2, ns: [10, 20, 40, 80, 160, 320], grid: {step: 0.25, count: 24}, second_ns: [10, 20]}
   spread: {target: mix2, configs: [hetero, uni-H], n: 20}
   legacy_raw:
-    hetero: ../paper-ml/E12/raw/E12-hetero.json
-    revision: ../paper-ml/E12/raw/E12-revision.json
-    scan: ../paper-ml/E12/raw/E12-scan-all-n.json
+    hetero: results/raw/E12-hetero.json
+    revision: results/raw/E12-revision.json
+    scan: results/raw/E12-scan-all-n.json
 methods:
   - {name: he-edges, label: edges}
   - {name: he-stability, label: stability}

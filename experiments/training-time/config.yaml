@@ -19,8 +19,8 @@ task: timing
 task_params:
   runs:
     c61f005: ../../archive/experiments/raw/E14-timing.json.c61f005.superseded
-    rerun2-tdef: ../paper-ml/E14/raw/rerun2-E14-tdef/E14-timing.json
-    rerun2-t1: ../paper-ml/E14/raw/rerun2-E14-t1/E14-timing.json
+    rerun2-tdef: results/raw/rerun2-E14-tdef/E14-timing.json
+    rerun2-t1: results/raw/rerun2-E14-t1/E14-timing.json
   n_values: [10, 20, 40]
   replicates: 40
   epoch_block: 100

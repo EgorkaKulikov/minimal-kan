@@ -8,10 +8,10 @@ aliases: [EX1, EX2, EC5, EC4, EX]
 description: EX1 -- coefficients per edge to a tolerance (EC1 protocol, direct LSQ) for a Gaussian RBF whose width c is chosen per level on a validation grid (noisy validation per data seed on the theta-hat_n cells) against the frozen EC1 special sides; EX2 = EC5 -- damped harmonic ET(1,5) on [0,4], [1,1] network with 12 coefficients per edge, error, N_tol, time to accuracy (stored step times) and formula readability, 11 variants x 10 seeds; EC4 -- single outcome per class
 task: kan2-ex
 task_params:
-  legacy_ex1: ../kan2/raw/EX1-all.json
-  legacy_lsq: ../kan2/raw/EX2-lsq.json
-  legacy_ex2: ["../kan2/raw/EX2-EX2_train_s1-4.json", "../kan2/raw/EX2-EX2_train_s5-7.json", "../kan2/raw/EX2-EX2_train_s8-10.json"]
-  ec1_legacy: ../kan2/raw/EC1-all.json
+  legacy_ex1: results/raw/EX1-all.json
+  legacy_lsq: results/raw/EX2-lsq.json
+  legacy_ex2: ["results/raw/EX2-EX2_train_s1-4.json", "results/raw/EX2-EX2_train_s5-7.json", "results/raw/EX2-EX2_train_s8-10.json"]
+  ec1_legacy: ../coefficients-to-tolerance/results/raw/EC1-all.json
 methods: [{name: "ex1:RBFw"}, {name: "ex2:lsq"}, {name: "ex2:B"}, {name: "ex2:CB3"}, {name: "ex2:CHEB"}, {name: "ex2:RBF"},
           {name: "ex2:RBFw"}, {name: "ex2:spec+0.05"}, {name: "ex2:spec-0.05"}, {name: "ex2:spec_hat_n"},
           {name: "ex2:FOURIER"}, {name: "ex2:mlp"}, {name: "ex2:spec"}]

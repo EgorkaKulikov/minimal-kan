@@ -6,8 +6,8 @@ aliases: [EC2]
 description: EC2 training stability and steps to tolerance -- [1,1] (f2 eps=0.01, ET(1,5), EP(2,7); 3 seeds) and [2,R,1] (ES5 P1 k=2, P2 m=2; 10 seeds) networks with B, nodal (QI theta / interp), special (theta*, theta-hat) and competitor edges (cubic B, Chebyshev, RBF, Fourier, MLP); Adam 3000 + LBFGS 25 calls, E_test every 50 Adam steps
 task: kan2-ec2
 task_params:
-  legacy_raw: ["../kan2/raw/EC2-*_*.json"]
-  ec1_raw: "../kan2/raw"
+  legacy_raw: ["results/raw/EC2-*_*.json"]
+  ec1_raw: "results/raw"
 methods: [{name: "ec2:B"}, {name: "ec2:theta"}, {name: "ec2:interp"}, {name: "ec2:spec"}, {name: "ec2:spec_hat"},
           {name: "ec2:CB3"}, {name: "ec2:CHEB"}, {name: "ec2:RBF"}, {name: "ec2:FOURIER"}, {name: "ec2:mlp"}]
 targets: ["ec2:f2e2", "ec2:ET15", "ec2:EP27", "ec2:P1k2", "ec2:P2m2"]

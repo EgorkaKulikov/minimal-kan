@@ -14,13 +14,13 @@ task_params:
   protocol: tml3
   targets: [sep2d_harm3, comp2d_harm, sep2d_et]      # pilot targets of T-ML-3 r6 (T-ML-3-rest: the other three)
   legacy_raw:
-    floor: ../paper-ml/T-ML-3/raw/p6-floor.json
-    L1-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L1-scaled.jsonl
-    L2-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L2-scaled.jsonl
-    L3-equiv: ../paper-ml/T-ML-3/raw/p6-pilot-L3-equiv-from-L2.jsonl
-    L3-scaled: ../paper-ml/T-ML-3/raw/p6-pilot-L3-scaled.jsonl
-    L1-variant-a: ../paper-ml/T-ML-3/raw/p6-pilot-L1-variant-a/p6-pilot-L1.jsonl
-    r3-pilot: ../paper-ml/T-ML-3/raw/pilot.jsonl
+    floor: results/raw/p6-floor.json
+    L1-scaled: results/raw/p6-pilot-L1-scaled.jsonl
+    L2-scaled: results/raw/p6-pilot-L2-scaled.jsonl
+    L3-equiv: results/raw/p6-pilot-L3-equiv-from-L2.jsonl
+    L3-scaled: results/raw/p6-pilot-L3-scaled.jsonl
+    L1-variant-a: results/raw/p6-pilot-L1-variant-a/p6-pilot-L1.jsonl
+    r3-pilot: results/raw/pilot.jsonl
 # First-layer variants (label = former variant name; shape = s* on the target of its own family, otherwise
 # the reference shape).  Second layer: always quadratic B (minimal spline, family B), n2 = 20 on [-3, 3].
 methods:

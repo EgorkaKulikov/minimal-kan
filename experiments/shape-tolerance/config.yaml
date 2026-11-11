@@ -33,11 +33,11 @@ task_params:
     targets: [poly1d, harm1d, exp1d, mixed1d]
   train: {seeds: [1, 2, 3], n_train: 1000, n_test: 2000}
   legacy_raw:
-    shape: ../paper-ml/E4/raw/e4-shape.json
-    tolerance: ../paper-ml/E4/raw/e4-tolerance.json
-    tolerance_lower: ../paper-ml/E4/raw/e4-tolerance-lower.json
-    two_regimes: ../paper-ml/E4/raw/e4-two-regimes.json
-    init: ../paper-ml/E4/raw/e4b-init.json
+    shape: results/raw/e4-shape.json
+    tolerance: results/raw/e4-tolerance.json
+    tolerance_lower: results/raw/e4-tolerance-lower.json
+    two_regimes: results/raw/e4-two-regimes.json
+    init: results/raw/e4b-init.json
 methods:
   - {name: e4-edge, label: B, params: {family: B}}
   - {name: e4-edge, label: T, params: {family: T, matched: 4.0}}

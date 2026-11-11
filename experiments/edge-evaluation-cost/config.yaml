@@ -16,10 +16,10 @@ description: per-edge evaluation cost (inference, training step) at the paramete
 task: timing
 task_params:
   runs:
-    p4: ../paper-ml/T-ML-12c/raw/time12c.jsonl
+    p4: results/raw/time12c.jsonl
   param_efficiency:
     analysis: ../param-efficiency/results/analysis.json
-    raw: ../paper-ml/T-ML-12/raw/L/full.jsonl
+    raw: ../param-efficiency/results/raw/L/full.jsonl
   modes: ["1:f64", "4:f64", "1:f32"]       # stored modes (4:f32 never started)
   reps: 30
   t0: 0.1                                  # minimal duration of one timing sample, s (p4 M1)

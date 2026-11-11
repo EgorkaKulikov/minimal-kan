@@ -10,8 +10,8 @@ description: one edge on [-1, 1], n = 5, 10, 20; parts a (K >= N), a-rankdef (A-
   b (direct regularised solves + GD controls), c (K = N/2); targets f1 = sin 2t, f2 = e^t sin 5t, f3 = tanh 20(t-.3)
 task: qi-nodal
 task_params:
-  legacy_raw: ["../kan2/raw/EQ1-a-n*.json", "../kan2/raw/EQ1-a-rankdef.json", "../kan2/raw/EQ1-b.json",
-               "../kan2/raw/EQ1-c-n*.json"]
+  legacy_raw: ["results/raw/EQ1-a-n*.json", "results/raw/EQ1-a-rankdef.json", "results/raw/EQ1-b.json",
+               "results/raw/EQ1-c-n*.json"]
   b_controls: true
 methods:
   - {name: qi-edge, label: qi-edge}

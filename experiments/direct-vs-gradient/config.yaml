@@ -32,8 +32,8 @@ task_params:
               stream_seed: 20240101, n_points: 64}
   residual: {target: harm, edge: T4, ns: [10, 20, 40]}
   legacy_raw:
-    direct: ../paper-ml/E13/raw/E13-direct.json
-    matched: ../paper-ml/E13/raw/E13-matched.json
+    direct: results/raw/E13-direct.json
+    matched: results/raw/E13-matched.json
 methods:
   - {name: e13-direct, label: direct}
   - {name: e13-grad, label: grad}

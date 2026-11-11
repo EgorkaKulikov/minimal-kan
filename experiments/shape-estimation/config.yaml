@@ -22,8 +22,8 @@ task_params:
   e10_epochs: [500, 1000, 2000, 4000]      # part B (stored rows only)
   layer_ks: []                             # part D, empty in the stored run (GRANT_Y1_ONLY)
   legacy_raw:
-    shape: ../paper-ml/E8/raw/E8-shape.json
-    fixups: ../paper-ml/E8/raw/E810-fixups.json
+    shape: results/raw/E8-shape.json
+    fixups: results/raw/E810-fixups.json
 methods:
   - {name: e8-shape, label: B, params: {family: B}}
   - {name: e8-shape, label: T, params: {family: T}}

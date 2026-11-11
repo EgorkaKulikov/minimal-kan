@@ -9,7 +9,7 @@ description: structure of the targets sep = f g, sepE = e^{-(f+g)}, comp = sin(f
   (EC3x, A-32) and extended exact-representation measure D^ext (EX3, H-EC3y)
 task: edge-structure
 task_params:
-  legacy_raw: ["../kan2/raw/EC3-*.json", "../kan2/raw/EC3x-*.json"]
+  legacy_raw: ["results/raw/EC3-*.json", "results/raw/EC3x-*.json"]
 methods: [{name: "ec3:spec"}, {name: "ec3:spec+0.05"}, {name: "ec3:spec-0.05"}, {name: "ec3:B"}, {name: "ec3:CB3"},
           {name: "ec3:CHEB"}, {name: "ec3:RBF"}, {name: "ec3:oracle"}, {name: "ec3:spec-i"}]
 targets: ["ec3:add", "ec3:sep", "ec3:sepE", "ec3:comp"]

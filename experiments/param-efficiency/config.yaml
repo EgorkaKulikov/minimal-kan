@@ -12,7 +12,7 @@ task_params:
   final_seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   selection_seeds: [101, 102, 103]
   region_errors: true                      # addendum T-ML-12L-p1 (errors away from a kink / peak)
-  legacy_raw: ../paper-ml/T-ML-12/raw/L/full.jsonl
+  legacy_raw: results/raw/L/full.jsonl
 methods:
   - {name: lsq-ms-select, label: phi_hat}
   - {name: lsq-ms-B, label: B}

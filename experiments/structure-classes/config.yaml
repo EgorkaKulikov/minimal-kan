@@ -20,8 +20,8 @@ task_params:
   n_train: 1200
   n_test: 3000
   sigma_c: 0.1
-  legacy_structure: ../paper-ml/E16/raw/E16-structure.json
-  legacy_l2: ../paper-ml/E16/raw/E16-l2-seeds.json
+  legacy_structure: results/raw/E16-structure.json
+  legacy_l2: results/raw/E16-l2-seeds.json
 methods:
   - {name: md-ms, label: B, params: {family: B}}
   - {name: md-ms, label: "T(g=4)*", params: {family: T, gamma: 4.0}}

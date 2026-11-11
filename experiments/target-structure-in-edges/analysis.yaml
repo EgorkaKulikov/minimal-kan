@@ -3,4 +3,4 @@ kind: edge-structure
 # Scientific Agents papers/new-kan2/experiments/raw/logs) listed 37 EC3 parts, all rc=0
 former_log: {parts: 37, rc_nonzero: []}
 # seed-1 validator probe texts read by the former ec3_sep_extended.py (relative to the repository root)
-validator_dir: experiments/kan2/raw/ec3-val
+validator_dir: experiments/target-structure-in-edges/results/raw/ec3-val

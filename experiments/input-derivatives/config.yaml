@@ -14,11 +14,11 @@ task_params:
   # 06732b3 (an edit of run_tml6_deriv.py made 1.5 min before the start, uncommitted at the start; former
   # PROVENANCE.md / PROVENANCE-full.diff).  The committed aeea296 recorded in full-meta.json stopped on TEST.
   legacy_raw:
-    full-S: ../paper-ml/T-ML-6/raw/full-S.json
-    full-meta: ../paper-ml/T-ML-6/raw/full-meta.json
-    full-lsq: ../paper-ml/T-ML-6/raw/full-lsq.json
-    full: ../paper-ml/T-ML-6/raw/full.jsonl
-    supp: ../paper-ml/T-ML-6/raw/supp-L2.jsonl
+    full-S: results/raw/full-S.json
+    full-meta: results/raw/full-meta.json
+    full-lsq: results/raw/full-lsq.json
+    full: results/raw/full.jsonl
+    supp: results/raw/supp-L2.jsonl
 # Variants of the job plan (label = former variant name, reference shapes of the former harness).
 methods:
   - {name: minimal-kan, label: B, params: {family: B}}

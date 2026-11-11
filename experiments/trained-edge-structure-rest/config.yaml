@@ -14,8 +14,8 @@ task_params:
   targets: [sep2d_harm, sep2d_exp, comp2d_exp]
   batches: [floor, L2-scaled]                        # the only stages run for these targets (run_rest.sh)
   legacy_raw:
-    floor: ../paper-ml/T-ML-3-rest/raw/p6-floor.json
-    L2-scaled: ../paper-ml/T-ML-3-rest/raw/p6-pilot-L2-scaled.jsonl
+    floor: results/raw/p6-floor.json
+    L2-scaled: results/raw/p6-pilot-L2-scaled.jsonl
 # First-layer variants (label = former variant name; shape = s* on the target of its own family -- T gamma 4 on
 # sep2d_harm, H kappa 3 on sep2d_exp / comp2d_exp -- otherwise the reference shape).  Second layer: always
 # quadratic B (minimal spline, family B), n2 = 20 on [-3, 3].

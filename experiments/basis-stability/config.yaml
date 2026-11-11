@@ -13,8 +13,8 @@ description: stability indicators of the quadratic minimal-spline bases B, T_gam
   the dimensionless shape parameter; no fitting, no training
 task: basis-stability
 task_params:
-  legacy_stability: ../paper-ml/E15/raw/E15-stability.json
-  legacy_scale: ../paper-ml/E15/raw/E15-scale.json
+  legacy_stability: results/raw/E15-stability.json
+  legacy_scale: results/raw/E15-scale.json
 methods:
   # frame 'classical' = (1, sin gt, cos gt) / (1, sinh kt, cosh kt), the frames of the published run;
   # 'local' = the library default (LocalTrig / LocalHyp, same spaces, well conditioned) -- see MIGRATION.md

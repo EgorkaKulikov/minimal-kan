@@ -6,7 +6,7 @@ aliases: [EC1]
 description: number of coefficients per edge to reach a tolerance tau (direct LSQ, 16 geometric levels 4..256, dense n at the boundary) for special generators with exact, detuned and data-estimated shape vs quadratic B, cubic B, Chebyshev, Gaussian RBF, Fourier
 task: kan2-ec1
 task_params:
-  legacy: ../kan2/raw/EC1-all.json
+  legacy: results/raw/EC1-all.json
 methods: [{name: "ec1:B"}, {name: "ec1:spec"}, {name: "ec1:spec+0.05"}, {name: "ec1:spec-0.05"}, {name: "ec1:spec_hat"}, {name: "ec1:spec_hat_n"}, {name: "ec1:CB3"}, {name: "ec1:CHEB"}, {name: "ec1:RBF"}, {name: "ec1:FOURIER"}]
 targets: ["ec1:f2:0.01", "ec1:f2:0.001", "ec1:ET:0.5,3", "ec1:ET:1,5", "ec1:EP:2,7", "ec1:TE:20", "ec1:es3b", "ec1:es3a:0.01", "ec1:es3c", "ec1:es3d"]
 seeds: {data: [0], init: [0]}

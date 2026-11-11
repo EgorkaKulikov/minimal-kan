@@ -26,7 +26,7 @@ task_params:
     n_test: 3000
     sigma_c: 0.1
   legacy_identity: results/legacy-identity-oldcode.json
-  legacy_depth: ../paper-ml/E5b/raw/E5b-depth.json
+  legacy_depth: results/raw/E5b-depth.json
 methods:
   - {name: md-ms, label: B, params: {family: B}}
   - {name: md-ms, label: "T(g=2)", params: {family: T, gamma: 2.0}}

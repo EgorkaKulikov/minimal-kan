@@ -12,12 +12,12 @@ description: time of one Adam step (block of 50) and one LBFGS step call, 1 thre
 task: timing
 task_params:
   runs:
-    ec2t-f2e2: ../kan2/raw/EC2t-f2e2.json
-    ec2t-ET15: ../kan2/raw/EC2t-ET15.json
-    ec2t-EP27: ../kan2/raw/EC2t-EP27.json
-    ec2t-P1k2: ../kan2/raw/EC2t-P1k2.json
-    ec2t-P2m2: ../kan2/raw/EC2t-P2m2.json
-    ex2t: ../kan2/raw/EX2-timing.json
+    ec2t-f2e2: results/raw/EC2t-f2e2.json
+    ec2t-ET15: results/raw/EC2t-ET15.json
+    ec2t-EP27: results/raw/EC2t-EP27.json
+    ec2t-P1k2: results/raw/EC2t-P1k2.json
+    ec2t-P2m2: results/raw/EC2t-P2m2.json
+    ex2t: results/raw/EX2-timing.json
   warmup: 3
   repeats: 20
   adam_block: 50

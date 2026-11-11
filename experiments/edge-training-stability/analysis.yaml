@@ -1,4 +1,4 @@
 # Port of summarize_ec2.py: results/tables/EC2-summary.txt (byte-identical to the former raw/EC2-summary.txt),
 # verdicts H-EC2a (timing; read from the stored EC2t files, not recomputed) and H-EC2b (nodal vs coef).
 kind: kan2-ec2
-timing_raw: experiments/kan2/raw/EC2t-*.json
+timing_raw: experiments/kan2-step-time/results/raw/EC2t-*.json

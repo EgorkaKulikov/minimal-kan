@@ -6,7 +6,7 @@ aliases: [ES5]
 description: ES5 model PDEs P1-P4 (heat, Helmholtz, boundary layer, Stokes layer) with separable exact solutions; [2, 2R, 1] network with special first-layer edges (Trig / TExp / ExpTrig) vs B-edges, cubic B-spline KAN, MLP; Adam 3000 + LBFGS 25 calls, budget x2 check
 task: pde-separable
 task_params:
-  legacy_raw: ["../kan2/raw/ES5-P*.json", "../kan2/raw/ES5-deterministic.json"]
+  legacy_raw: ["results/raw/ES5-P*.json", "results/raw/ES5-deterministic.json"]
 methods: [{name: "pde:spec"}, {name: "pde:B"}, {name: "pde:cub"}, {name: "pde:mlp"}, {name: "pde:spec-i"},
           {name: "pde:B-i"}, {name: "pde:A1"}, {name: "pde:spec-i0"}, {name: "pde:B-i0"}, {name: "pde:A1d"}]
 targets: ["es5:P1", "es5:P2", "es5:P3", "es5:P4"]

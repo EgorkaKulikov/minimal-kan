@@ -26,9 +26,9 @@ task_params:
     epochs: [2000, 10000]
     lr: 1.0e-2
   legacy_raw:
-    pilot: ../paper-ml/T-ML-10/raw/pilot.jsonl
-    timing: ../paper-ml/T-ML-10/raw/pilot_timings.json
-    n5: ../paper-ml/T-ML-10/raw/n5_rbf.jsonl
+    pilot: results/raw/pilot.jsonl
+    timing: results/raw/pilot_timings.json
+    n5: results/raw/n5_rbf.jsonl
 # Method label = former method name; the configuration grids and the size parameter (matched to P within 5 %)
 # are those of the former grant_bench.methods / budget (suite baselines_e, _models.py).
 methods:

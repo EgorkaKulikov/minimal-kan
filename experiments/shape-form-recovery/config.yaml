@@ -8,9 +8,9 @@ description: recovery of the analytic form and of the shape parameter from noisy
 task: shape-recovery
 task_params:
   parts: [ES2, ES4, xcheck]
-  legacy_es2: "../kan2/raw/ES2-*.json"
-  legacy_es4: [../kan2/raw/ES4-f1.json, ../kan2/raw/ES4-f2.json, ../kan2/raw/ES4-ET.json]
-  legacy_xcheck: ../kan2/raw/xcheck-vika.txt
+  legacy_es2: "results/raw/ES2-*.json"
+  legacy_es4: [results/raw/ES4-f1.json, results/raw/ES4-f2.json, results/raw/ES4-ET.json]
+  legacy_xcheck: results/raw/xcheck-vika.txt
 methods: [{name: "shape:recover"}, {name: "shape:regimes"}, {name: "shape:xcheck"}]
 targets: ["es4:f1"]
 seeds: {data: [1, 2, 3, 4, 5], init: [0]}
