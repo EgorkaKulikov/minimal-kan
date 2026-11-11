@@ -17,9 +17,12 @@ GENS = [('B', None), ('T', 2.0), ('T', 6.0), ('H', 2.0), ('H', 8.0), ('HPQ', (1.
 CASES = [(kind, n) for kind in ('uniform', 'random') for n in (5, 12, 40)]
 STORED = {(r['grid'], r['n'], r['gen']): r
           for r in json.loads((DATA / 'q0_basis_selftest.json').read_text())['records']}
-# Thresholds: worst stored values are pu 3.3e-13, rep 2.2e-13, c1jump 1.6e-12 (H8, random n=5),
-# endzero 6.4e-17, bspline_err 1.2e-15.
-TOL = dict(pu=1e-12, rep=1e-12, c1jump=1e-11, endzero=1e-15, bspline_err=1e-14)
+# Thresholds: worst stored values (macOS arm64) are pu 3.3e-13, rep 2.2e-13, c1jump 1.6e-12
+# (H8, random n=5), endzero 6.4e-17, bspline_err 1.2e-15. These are rounding-level quantities;
+# the C^1 jump of H8 is amplified by cosh(8h) and depends on the platform libm (glibc gives
+# 5.3e-11 for H8 random n=5), so its bound is 1e-10. Agreement with the stored values themselves
+# is checked only on the reference platform (test_matches_stored_run).
+TOL = dict(pu=1e-12, rep=1e-12, c1jump=1e-10, endzero=1e-15, bspline_err=1e-14)
 
 
 def bspline_exact(x, j, t):
@@ -72,10 +75,20 @@ def selftest(kind, n, gk, gp):
 @pytest.mark.parametrize('gk,gp', GENS)
 def test_reference_basis_identities(kind, n, gk, gp):
     got = selftest(kind, n, gk, gp)
-    ref = STORED[(kind, n, f'{gk}{gp}')]
     for key, tol in TOL.items():
         if got[key] is None:
             continue
         assert got[key] <= tol, (key, got[key])
-        # same computation as the stored run: agreement to rounding level
+
+
+@pytest.mark.reference_platform
+@pytest.mark.parametrize('kind,n', CASES)
+@pytest.mark.parametrize('gk,gp', GENS)
+def test_matches_stored_run(kind, n, gk, gp):
+    # same computation as the stored run (macOS arm64): agreement to rounding level
+    got = selftest(kind, n, gk, gp)
+    ref = STORED[(kind, n, f'{gk}{gp}')]
+    for key in TOL:
+        if got[key] is None:
+            continue
         assert abs(got[key] - ref[key]) <= max(1e-13, 1e-3 * ref[key]), (key, got[key], ref[key])
