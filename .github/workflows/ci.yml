@@ -18,8 +18,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,bench]"
+          pip install -e bench
       - name: Lint (definite errors only)
-        run: ruff check src tests tools examples
+        run: ruff check src tests tools examples bench
       - name: Tests
         # Tests that need data outside the repository skip themselves when it is absent.
         run: pytest -q -m "not slow"
