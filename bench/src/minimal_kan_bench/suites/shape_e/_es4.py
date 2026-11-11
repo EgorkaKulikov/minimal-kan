@@ -14,9 +14,9 @@ import torch
 
 from minimal_kan.fit import lsq
 
-from ..ode_e import _common as C
-from ..ode_e._cell import solve as _solve
-from ..ode_e._exact import WD, ZETA, es1_exact, problem
+from ...common import ode as C
+from ...common.ode import solve as _solve
+from ...common.ode_exact import WD, ZETA, es1_exact, problem
 from . import _core as E
 
 N_TE, N_ET, N_EST, W_BC = 32, 16, 4, 10.0

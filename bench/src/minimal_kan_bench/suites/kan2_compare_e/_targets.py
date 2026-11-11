@@ -14,8 +14,8 @@ import torch
 
 from minimal_kan.basis import ExpPair, ExpTrig, TExp
 
-from ..ode_e._common import test_grid
-from ..ode_e._exact import es1_exact
+from ...common.ode import test_grid
+from ...common.ode_exact import es1_exact
 
 DT = torch.float64
 FAM = {"ET": ExpTrig, "EP": ExpPair, "TE": TExp}

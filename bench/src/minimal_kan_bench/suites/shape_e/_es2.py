@@ -12,7 +12,7 @@ import time
 from minimal_kan.basis import grid as grids
 
 from . import _core as E
-from . import _stlsq as S
+from ...common import stlsq as S
 
 TH = {"ET": [(.5, 3.), (1., 5.), (.25, 8.)], "EP": [(2., 7.), (5., 30.)], "TE": [(3.,), (20.,)]}
 AB = {"ET": (0., 4.), "EP": (0., 1.), "TE": (0., 1.)}

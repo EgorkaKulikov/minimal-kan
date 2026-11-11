@@ -6,8 +6,8 @@ vs the same network with B-edges (Poly), cubic B-spline KAN and an MLP of equal 
 (S6-a exact representation, A1 additive LSQ) -- hypotheses H-ES5.1-3 of the frozen plan ES5.
 Task ``pde-separable``: one cell = (method pde:<variant>, target es5:<P>, param, budget); a sequential
 task with the single step 0 so that stored records of the former format (``task_params.legacy_raw``,
-read in place) take part in ``mkbench analyse`` / ``mkbench resample``.  Modules ``_problems`` and
-``_models`` are importable by later suites (EC2, EC3 use the same problems and nets).
+read in place) take part in ``mkbench analyse`` / ``mkbench resample``.  Problems, nets and training
+live in ``minimal_kan_bench.common`` (``pde_problems``, ``pde_models``, ``pde_train``), shared with EC2, EC3, EX2.
 """
 from __future__ import annotations
 
@@ -84,10 +84,10 @@ class PdeSeparableTask(Task):
         return [0]
 
     def run_step(self, cell: Cell, seed: int, step: Any, scale: float = 1.0) -> Dict[str, Any]:
-        from . import _models as M
+        from ...common import pde_models as M
         from ._det import run_det
-        from ._problems import Problem
-        from ._train import run_one
+        from ...common.pde_problems import Problem
+        from ...common.pde_train import run_one
         t0 = time.perf_counter()
         fac = dict(cell.factors)
         var, task = cell.method.split(":", 1)[1], cell.target.split(":", 1)[1]

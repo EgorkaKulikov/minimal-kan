@@ -1,6 +1,4 @@
-"""Copy of suite shape_e/_stlsq.py (a suite imports no other suite), used by EX2 interpretability
-(former run_ex2 -> ex2_common.interp -> es2_stlsq).
-ES2 baseline: own numpy STLSQ (sequential thresholded ridge LSQ, as in SINDy; not pysindy).
+"""Own numpy STLSQ (ES2 baseline; also EX2 interpretability) (sequential thresholded ridge LSQ, as in SINDy; not pysindy).
 
 Former experiments/kan2/scripts/es2_stlsq.py + stlsq_dict.py (A-23) + stlsq_select.py (A-22), same
 numerics. Experiment-side baseline (not a KAN edge basis, hence not in minimal_kan.baselines).
@@ -15,7 +13,7 @@ import numpy as np
 
 from minimal_kan.fit import lsq
 
-from ..ec1 import _base as E
+from . import shape_search as E   # GRID (dictionary axes), REF (refinement)
 
 ALPHA, LMAX = 0.05, 6
 NTAU, TLO, TOL, ITER = 13, 1e-4, 1.05, 20
@@ -27,7 +25,6 @@ TRUE = {"ET": lambda t: [("p", 0, 0), ("c", t[0], t[1]), ("s", t[0], t[1])],
         "EP": lambda t: [("p", 0, 0), ("e", t[0], 0), ("e", t[1], 0)],
         "TE": lambda t: [("p", 0, 0), ("p", 1, 0), ("e", t[0], 0)]}
 RT = 1e-9
-REF = ((0.25, 11), (0.05, 11))   # former es24_common.REF: theta_i*(1+w*linspace(-1,1,m))
 
 
 # ------------------------------------------------------------------ dictionaries (A-23)
@@ -149,7 +146,7 @@ def stlsq_variant(Tg, parts, oracle):
     act, xi, xn, thr, e, und, info = stlsq(spec0(fam, th, oracle), fit, val)
     for stage in ("coarse", "refined"):
         if stage == "refined":
-            for w, m in REF:
+            for w, m in E.REF:
                 sp = refine(act, xn, w, m)
                 act, xi, xn, thr, e, und, info = stlsq(add_true(sp, fam, th) if oracle else sp, fit, val)
         top = sorted(zip(act, xi), key=lambda z: -abs(z[1]))[:8]

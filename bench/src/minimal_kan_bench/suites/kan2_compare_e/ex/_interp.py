@@ -8,7 +8,7 @@ from minimal_kan.fit import lsq
 
 from ..ec1 import _base as E
 from ..ec1 import _cell as G
-from . import _stlsq as ST
+from ....common import stlsq as ST
 
 RT = 1e-3
 GRID_ET = E.GRID["ET"]

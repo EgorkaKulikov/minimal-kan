@@ -12,7 +12,7 @@ import torch
 from minimal_kan.basis import MinimalSplineBasis, Poly, grid
 from minimal_kan.fit import lsq
 
-from ..pde_e._problems import DT, N_TEST, N_TR, SEED_DATA
+from ...common.pde_problems import DT, N_TEST, N_TR, SEED_DATA
 
 DOM, GAM, LAM = ((0.0, math.pi), (0.0, 1.0)), 2.0, 4.0
 NPT, DEAD, N_INT, OK_E = 2001, 1e-8, 8, 1e-3        # n=8 intervals per edge; dead edge: RMS < 1e-8

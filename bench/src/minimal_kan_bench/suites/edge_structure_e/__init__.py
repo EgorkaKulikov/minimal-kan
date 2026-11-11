@@ -7,7 +7,7 @@ reruns with stored edges (EC3x, A-32) and the extended exact-representation meas
 reruns (EX3, H-EC3y).  Task ``edge-structure``: one cell = (method ec3:<variant>, target ec3:<target>,
 arch, run in {EC3, EC3x, EX3}); sequential with the single step 0 so that stored records of the former
 format (``task_params.legacy_raw``, read in place; edge arrays from the former .npz) take part in
-``mkbench analyse`` / ``mkbench resample``.  Nets and training: suite pde_e (``_models``, ``_train``).
+``mkbench analyse`` / ``mkbench resample``.  Nets and training: ``minimal_kan_bench.common`` (``pde_models``, ``pde_train``).
 """
 from __future__ import annotations
 

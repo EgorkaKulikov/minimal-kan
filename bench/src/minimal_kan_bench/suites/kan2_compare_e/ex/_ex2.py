@@ -21,9 +21,9 @@ from minimal_kan.baselines.mlp import MLP, mlp_width_for_budget
 from minimal_kan.basis import grid as grids
 from minimal_kan.fit import lsq
 
-from ...pde_e import _models as M
-from ...pde_e import _train as T5
-from ...pde_e._problems import DT, N_TR, SEED_DATA
+from ....common import pde_models as M
+from ....common import pde_train as T5
+from ....common.pde_problems import DT, N_TR, SEED_DATA
 from .. import _nets as N
 from .. import _train as TR
 from ..ec1 import _base as E

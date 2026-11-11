@@ -14,6 +14,11 @@ import numpy as np
 from scipy.optimize import minimize, minimize_scalar
 
 NSTART, XATOL, FATOL, MAXIT = 5, 1e-10, 1e-14, 400
+# A-21 log-grid of the shape parameter per family (ES2/ES4, EC1, EX1/EX2), and the STLSQ dictionary refinement
+GRID = {"ET": (np.geomspace(.1, 3, 12), np.geomspace(1, 12, 16)),   # 192 candidates
+        "EP": (np.geomspace(.5, 60, 16),) * 2,                       # q>=1.15p: 120
+        "TE": (np.geomspace(.5, 5000, 41),)}                         # 41
+REF = ((0.25, 11), (0.05, 11))   # STLSQ dictionary refinement: theta_i*(1+w*linspace(-1,1,m))
 CFG = dict(method="loggrid+local", nstart=NSTART, starts="best discrete local minima of grid", box="grid range",
            xatol=XATOL, fatol_rel=FATOL, maxiter=MAXIT,
            local={"1d": "minimize_scalar bounded between neighbour nodes",

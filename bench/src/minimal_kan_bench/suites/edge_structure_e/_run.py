@@ -8,7 +8,7 @@ import time
 import numpy as np
 import torch
 
-from ..pde_e import _train as T
+from ...common import pde_train as T
 from . import _common as C
 from . import _nets as N
 

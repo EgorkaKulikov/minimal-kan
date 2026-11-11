@@ -1,7 +1,7 @@
 """Setup and training with checkpoints of the kan2 network comparisons (former experiments/kan2/scripts
 ec2_common.py setup/err/tau and run_ec2.py train/run_seed).
 
-Adam 3000 full-batch steps (lr 1e-3) + exactly 25 LBFGS step calls (ES5 protocol, pde_e._train constants);
+Adam 3000 full-batch steps (lr 1e-3) + exactly 25 LBFGS step calls (ES5 protocol, common.pde_train constants);
 E_test checkpoints every 50 Adam steps and after every LBFGS call; S_tol = first checkpoint with E <= tau
 (s_adam, k_lbfgs). Step times (t_train, t_wall) are recorded but never compared (timing goes to timing_e).
 """
@@ -15,9 +15,9 @@ import time
 import numpy as np
 import torch
 
-from ..pde_e import _models as M
-from ..pde_e import _train as T5
-from ..pde_e._problems import DT, N_TR, SEED_DATA, Problem
+from ...common import pde_models as M
+from ...common import pde_train as T5
+from ...common.pde_problems import DT, N_TR, SEED_DATA, Problem
 from . import _nets as N
 from . import _targets as G
 

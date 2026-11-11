@@ -3,7 +3,7 @@ n=8 intervals per edge (10 coefficients); [2,1] joint LSQ; [2,R,1] first layer s
 CB3 n=7 | CHEB deg 9 | RBF m=10 (equal N_par per edge), second layer B on a common interval; 'oracle':
 spec theta*, second layer TE(1) (sepE) | T(1) (comp); 'spec-i': S6-a start with (f; g), calibration (i).
 
-The quadratic layers are ``pde_e._models.kan_layer`` (= former ``KANLayer2``); the competitor first layer
+The quadratic layers are ``common.pde_models.kan_layer`` (= former ``KANLayer2``); the competitor first layer
 is ``baselines.EdgeKANLayer`` with per-input bases (= former ``BasisKANLayer``)."""
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from minimal_kan.basis import Poly, TExp, Trig
 from minimal_kan.fit import lsq
 from minimal_kan.nn import EdgeSpec
 
-from ..pde_e import _models as M
-from ..pde_e._problems import DT
-from ..pde_e._train import INIT_STD
+from ...common import pde_models as M
+from ...common.pde_problems import DT
+from ...common.pde_train import INIT_STD
 from . import _common as C
 
 VARS = {"spec": ("spec", 0.0), "spec+0.05": ("spec", 0.05), "spec-0.05": ("spec", -0.05),
@@ -31,7 +31,7 @@ COMP = {"CB3": lambda lo, hi: M.cubic(C.N_INT - 1, lo, hi),
 
 
 class PB:
-    """ES5-like problem object for pde_e._models: no reflection, R = width/2 S6-a pairs."""
+    """ES5-like problem object for common.pde_models: no reflection, R = width/2 S6-a pairs."""
 
     def __init__(self, tg, w, delta=0.0, comps=None):
         self.task, self.par, self.dom, self.refl = "EC3-" + tg, w, C.DOM, (False, False)
@@ -69,7 +69,7 @@ def rand_init(net, seed, scale=1.0):
 @torch.no_grad()
 def interval(tg, w, X):
     """Common second-layer interval: image on X of the S6-a start (spec theta*) of the exact structure
-    Q (sep, sepE) or A (comp), +20 % each side (as pde_e._models.interval2)."""
+    Q (sep, sepE) or A (comp), +20 % each side (as common.pde_models.interval2)."""
     S = {s[0]: s for s in C.structures(tg, w)}["Q" if tg in ("sep", "sepE") else "A"]
     R = max(1, w // 2)
     net, _ = build(tg, w, "spec-i", 0, X, -1.0, 1.0, ([S[1][0][0]] * R, [S[1][1][0]] * R))

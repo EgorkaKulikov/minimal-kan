@@ -11,7 +11,7 @@ import torch
 
 from minimal_kan.baselines.layers import EdgeKANLayer
 
-from . import _models as M
+from . import pde_models as M
 
 VARIANTS = {"spec": ("A3-spec", "rand"), "spec-i": ("A3-spec", "i"), "B": ("A3-B", "rand"),
             "B-i": ("A3-B", "i"), "cub": ("KAN-cub", "rand"), "mlp": ("MLP", "rand"),

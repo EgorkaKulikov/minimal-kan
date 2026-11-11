@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import time
 
-from . import _models as M
-from ._problems import Problem
-from ._train import metrics
+from ...common import pde_models as M
+from ...common.pde_problems import Problem
+from ...common.pde_train import metrics
 
 BUILDS = {"A3-spec": ("i", lambda pb, X, lo, hi: M.s6a(pb, True, X, lo, hi)),
           "A3-B": ("i", lambda pb, X, lo, hi: M.s6a(pb, False, X, lo, hi)),

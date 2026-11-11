@@ -18,7 +18,7 @@ from minimal_kan.basis import Poly
 from minimal_kan.fit import lsq
 from minimal_kan.nn import EdgeSpec, InitConfig, KANLayer
 
-from ._problems import DT
+from .pde_problems import DT
 
 N1 = N2 = 6        # intervals of quadratic edges (8 coefficients)
 N_CUB = 5          # intervals of cubic edges (8 coefficients)

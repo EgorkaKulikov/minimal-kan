@@ -15,7 +15,7 @@ from minimal_kan.basis import grid as grids
 from minimal_kan.fit import lsq
 
 from . import _base as E
-from ._exact import es1_exact, problem
+from ....common.ode_exact import es1_exact, problem
 
 NMAX, AUX = 256, (64, 128)        # AUX: C, p for forced_unreached (p4 §5); not in N_tol
 LEVELS = sorted({int(math.floor(v + 1e-9)) for v in np.geomspace(4, NMAX, 16)})

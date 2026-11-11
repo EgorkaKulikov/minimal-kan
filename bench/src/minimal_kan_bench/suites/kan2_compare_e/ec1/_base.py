@@ -1,6 +1,6 @@
 """ES1-ES4 helpers used by EC1 (former experiments/kan2/scripts/es_common.py, es24_common.py: only the parts
-run_ec1.py touches -- B and H bases, test grid, ES2 targets, A-21 theta search). Copied, not imported: a suite
-imports no other suite (``_exact.py`` = ode_e/_exact.py, ``_search.py`` = shape_e/_search.py, verbatim)."""
+run_ec1.py touches -- B and H bases, test grid, ES2 targets, A-21 theta search). The search and its grid are
+``minimal_kan_bench.common.shape_search``; closed-form ODE solutions are ``common.ode_exact``."""
 from __future__ import annotations
 
 import numpy as np
@@ -8,12 +8,10 @@ import torch
 
 from minimal_kan.basis import ExpPair, ExpTrig, Hyp, MinimalSplineBasis, Poly, TExp
 
-from . import _search as ST
+from ....common import shape_search as ST
+from ....common.shape_search import GRID  # noqa: F401  (A-21 grid)
 
 DT, CF = torch.float64, np.array([0.3, 1.0, 0.5])
-GRID = {"ET": (np.geomspace(.1, 3, 12), np.geomspace(1, 12, 16)),   # 192 candidates
-        "EP": (np.geomspace(.5, 60, 16),) * 2,                       # q>=1.15p: 120
-        "TE": (np.geomspace(.5, 5000, 41),)}                         # 41
 FAM = {"ET": ExpTrig, "EP": ExpPair, "TE": TExp}
 
 

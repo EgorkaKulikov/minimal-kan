@@ -10,14 +10,11 @@ import torch
 from minimal_kan.basis import ExpPair, ExpTrig, MinimalSplineBasis, TExp
 from minimal_kan.fit import lsq
 
-from ..ode_e import _common as C          # shared ODE helpers of suite ode_e (np_, grid, basis, colloc)
-from . import _search as ST
+from ...common import ode as C            # shared ODE helpers (np_, grid, basis, colloc)
+from ...common import shape_search as ST
+from ...common.shape_search import GRID  # A-21 grid
 
 DT, CF, SEEDS = torch.float64, np.array([0.3, 1.0, 0.5]), [1, 2, 3, 4, 5]
-GRID = {"ET": (np.geomspace(.1, 3, 12), np.geomspace(1, 12, 16)),   # 192 candidates
-        "EP": (np.geomspace(.5, 60, 16),) * 2,                       # q>=1.15p: 120
-        "TE": (np.geomspace(.5, 5000, 41),)}                         # 41
-REF = ((0.25, 11), (0.05, 11))   # STLSQ dictionary refinement: theta_i*(1+w*linspace(-1,1,m))
 FAM = {"ET": ExpTrig, "EP": ExpPair, "TE": TExp}
 
 

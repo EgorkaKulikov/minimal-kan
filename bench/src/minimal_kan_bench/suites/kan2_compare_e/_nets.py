@@ -4,7 +4,7 @@ minimal_kan.baselines: [1,1] one edge (n = 10, 12 coefficients) and [2,R,1] as E
 Variants: B (Poly, coef), nodal theta / interp (Poly, param='nodal'), spec (theta*) / spec_hat (theta-hat,
 [1,1] only), competitors CB3, CHEB, RBF, FOURIER (both layers at [2,R,1]), MLP (ES5, [2,R,1] only).
 Init ml-13: coef/nodal share c in the B coefficient space (nodal v = values of the same coef edge at the QI
-points); all other variants N(0, 0.1^2) from one generator per seed (pde_e._train.rand_init, the former
+points); all other variants N(0, 0.1^2) from one generator per seed (common.pde_train.rand_init, the former
 es5-style draw over the trainable parameters in order).
 """
 from __future__ import annotations
@@ -18,8 +18,8 @@ from minimal_kan.baselines import factories as F
 from minimal_kan.basis import Poly
 from minimal_kan.nn import EdgeSpec, KANLayer
 
-from ..pde_e import _models as M
-from ..pde_e import _train as T5
+from ...common import pde_models as M
+from ...common import pde_train as T5
 from . import _targets as G
 
 FAIL, FLOOR = 0.5, 1e-13       # A-17 failure threshold; ml-8 resolution of the max/min spread

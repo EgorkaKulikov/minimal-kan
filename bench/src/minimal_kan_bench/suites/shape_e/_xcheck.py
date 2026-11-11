@@ -14,7 +14,7 @@ import numpy as np
 from minimal_kan.basis import MinimalSplineBasis, TExp
 from minimal_kan.fit import lsq
 
-from ..ode_e import _common as C
+from ...common import ode as C
 from . import _core as E
 from . import _es4 as L
 
