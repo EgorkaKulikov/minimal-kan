@@ -24,7 +24,9 @@ from minimal_kan_bench.tasks.base import get_task
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "{EXPERIMENT}")
 OLD = os.path.join(ROOT, "experiments", "paper-ml", "{ALIAS}")       # former directory, read in place
-RTOL_ANALYSIS = 0.0                                                    # 1e-12 if cond2 / SVD is recomputed
+# 0.0 only if the analysis merely copies stored numbers; any recomputed mean/log/SVD/cond differs
+# across platforms at rel ~1e-14 (CI is Linux x86) -> 1e-12.
+RTOL_ANALYSIS = 1e-12                                                    # 1e-12 if cond2 / SVD is recomputed
 QUICK_CELLS = ({QUICK_CELLS})                                          # cheap cell keys for the quick resample
 
 
