@@ -28,7 +28,9 @@ from minimal_kan_bench.tasks.base import get_task
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "continual-drift")
 OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-13")
-RTOL_ANALYSIS = 0.0
+# The analysis recomputes aggregates (means, logs) from the stored runs: equal to the last bits only on the
+# same platform (CI on Linux x86 differs at rel ~1e-14).
+RTOL_ANALYSIS = 1e-12
 QUICK = (("R-edge", "phi_hat", "naive", 1), ("R-edge", "cheb", "naive", 1))
 
 
@@ -82,7 +84,8 @@ def test_analysis_reproduces_stored(tmp_path):
     stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
     assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
     former = json.load(open(os.path.join(OLD, "raw", "analysis_t13.json")))
-    assert {k: v for k, v in res.items() if k not in ("kind", "experiment")} == former
+    assert compare_json(former, {k: v for k, v in res.items() if k not in ("kind", "experiment")},
+                        rtol=RTOL_ANALYSIS) == []
     assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
     assert legacy_raw(os.path.join(OLD, "raw", "full_*.jsonl"))
 
