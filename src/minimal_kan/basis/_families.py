@@ -46,6 +46,7 @@ class Hyp(GeneratingFunction):
     """
 
     family = "H"
+    SHAPE_GRAD_MIN_LH = 1e-4     # trainable: use LocalHyp (p == q) at smaller q*h
 
     def __init__(self, p: float, q: float, trainable: bool = False, dtype=torch.float64):
         super().__init__()
@@ -157,6 +158,7 @@ class ExpPair(GeneratingFunction):
 
     family = "EP"
     shift_invariant = True
+    SHAPE_GRAD_MIN_LH = 1e-4
 
     def __init__(self, p: float, q: float, trainable: bool = False):
         super().__init__()
@@ -297,6 +299,7 @@ class ExpTrig(GeneratingFunction):
 
     family = "ET"
     shift_invariant = True
+    SHAPE_GRAD_MIN_LH = 1e-4     # trainable: use DampedTrig / LocalTrig at smaller lambda*h
 
     def __init__(self, alpha: float, beta: float, trainable: bool = False):
         super().__init__()

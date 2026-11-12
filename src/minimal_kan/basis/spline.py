@@ -71,10 +71,23 @@ class MinimalSplineBasis(nn.Module):
         self._total_count = 0.0
         self._clip_warned = False
         self._static = not generating.is_trainable()
+        self._warn_shape_grad(generating)
         if self._static:
             cl, cr = self._build_cache()
             self.register_buffer("_cl", cl.detach())
             self.register_buffer("_cr", cr.detach())
+
+    def _warn_shape_grad(self, gen: GeneratingFunction) -> None:
+        lim = gen.SHAPE_GRAD_MIN_LH
+        sc = gen.scale()
+        if lim is None or self._static or sc is None:
+            return
+        lh = float(sc.detach()) * float((self.x[1:] - self.x[:-1]).min())
+        if lh < lim:
+            warnings.warn(
+                f"{type(gen).__name__} (trainable): lambda*h = {lh:.3g} < {lim:g}; the shape derivative is "
+                "taken through global kernels and loses accuracy here. Use LocalTrig / LocalHyp / "
+                "DampedTrig / ExpRates (well conditioned at small lambda*h).", RuntimeWarning, stacklevel=3)
 
     @classmethod
     def uniform(cls, n: int, a: float, b: float, generating: GeneratingFunction,

@@ -131,6 +131,19 @@ def local_frame_phi(g: Tensor, t: Tensor, deriv: int, hyp: bool) -> Tensor:
     return torch.stack([one, r, w], dim=-1)
 
 
+def trig_kernel_stable(g: Tensor, w: Tensor, d: int) -> Tensor:
+    """Kernel of T_gamma: 2 sin^2(gw/2)/g^2, sin(gw)/g, cos(gw) for d = 0, 1, 2; values are the closed
+    forms, autograd derivatives for |g w| < 0.5 are those of the Taylor series (no cancellation)."""
+    x = g * w
+    if d == 2:
+        return torch.cos(x)
+    small = x.abs() < _SERIES_X
+    xs2 = torch.where(small, x, torch.zeros_like(x)) ** 2
+    if d == 1:
+        return _grad_via_series(torch.sin(x) / g, w * _series(xs2, _F1_TRIG), small)
+    return _grad_via_series(2.0 * torch.sin(0.5 * x) ** 2 / (g * g), w * w * _series(xs2, _F2_TRIG), small)
+
+
 class _LocalFrame(GeneratingFunction):
     """Common code of LocalTrig / LocalHyp."""
 

@@ -82,6 +82,10 @@ class GeneratingFunction(nn.Module):
         sign, low = b
         return sign, (math.log(low) if low > 0 else -math.inf)
 
+    # Trainable families whose shape derivative is taken by autograd through global closed-form kernels
+    # set the smallest lambda*h at which it is accurate; below it MinimalSplineBasis warns (review NU-06).
+    SHAPE_GRAD_MIN_LH: Optional[float] = None
+
     def step_check(self, h_max: float) -> Optional[str]:
         """Reason why the chain is degenerate at the largest step h_max, None if fine.
 
@@ -179,12 +183,10 @@ class Trig(GeneratingFunction):
                 _stack(z, -g * g * s, -g * g * c)][deriv]
 
     def _k(self, w, d):
-        g = self.gamma
-        if d == 0:
-            return 2.0 * torch.sin(0.5 * g * w) ** 2 / (g * g)
-        if d == 1:
-            return torch.sin(g * w) / g
-        return torch.cos(g * w)
+        # Values are the closed forms (bitwise); for |g w| < 0.5 their autograd derivatives (in g and w)
+        # come from the Taylor series, as in LocalTrig: d/dg of sin(gw)/g cancels like eps/(g w)^2.
+        from ._local import trig_kernel_stable
+        return trig_kernel_stable(self.gamma, w, d)
 
     def kernels(self, l, r, u, v, deriv):
         return self._k(u, deriv), self._k(v, deriv)
