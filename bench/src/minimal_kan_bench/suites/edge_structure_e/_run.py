@@ -49,20 +49,6 @@ def D2(net, w, tg, s_star, Xte):
     return best
 
 
-def calib_synth():
-    """(i) code check: max D over a c + b of exact components (P: 1.7 sin f - 1.2 cos f + 0.3)."""
-    m = 0.0
-    for tg in ("add", "sep", "sepE", "comp"):
-        for w in (1, 2, 4):
-            for _, comp, _ in C.structures(tg, w):
-                for p, cs in comp.items():
-                    t = C.pts(p)
-                    cols = [c(t).numpy() for c in cs]
-                    y = 0.3 + sum(k * c for k, c in zip((1.7, -1.2), cols))
-                    m = max(m, C.dist(y, cols))
-    return m
-
-
 def one(tg, arch, var, seed, Xtr, Xte, lohi, edges=False, scale=1.0):
     """One record of the former raw format (plus ``_edges`` array when ``edges``)."""
     w, ts = ARCH[arch], time.time()

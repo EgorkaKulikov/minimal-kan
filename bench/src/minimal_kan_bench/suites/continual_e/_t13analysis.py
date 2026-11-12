@@ -206,7 +206,7 @@ def analyse_cells(cells_in: Dict[str, Dict], tag: str = "full") -> Dict:
 
     # N2 retain rule (descriptive), main stage medians of BWT_log / F, hypothesis cells
     retain = n2_retain(cells, used, stage, seeds)
-    desc = descriptive(cells, stage, seeds)
+    desc = descriptive(cells)
     opposite = opposite_251(per_cell)
     res = {"tag": tag, "missing_cells": missing, "hyp_cells_used": used, "rule12": r12,
            "stage_used": stage, "per_cell": per_cell, "H1": H1, "H1_lok": H1lok, "H2": H2,
@@ -240,7 +240,7 @@ def n2_retain(cells, used, stage, seeds) -> Dict:
     return out
 
 
-def descriptive(cells, stage, seeds) -> Dict:
+def descriptive(cells) -> Dict:
     d = {"cells": {}, "lambda_edge": {}, "buffer_choice": {}, "K_eff": {}, "diverged": {}}
     for c, cell in cells.items():
         if cell is None:

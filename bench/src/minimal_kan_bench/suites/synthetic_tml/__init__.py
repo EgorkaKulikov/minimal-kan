@@ -346,7 +346,7 @@ def tml8_rq2(job, legacy_stop_on_test: bool) -> Dict[str, Any]:
             "G": rb["rmse_test"] / max(r["rmse_test"], 1e-300), "seconds": r["seconds"] + rb["seconds"]}
 
 
-def tml8_plan(mode: str = "full") -> List[Dict[str, Any]]:
+def tml8_plan() -> List[Dict[str, Any]]:
     """Plan of the full T-ML-8 run (490 jobs)."""
     jobs: List[Dict[str, Any]] = []
     S, fams, seeds = TML8_S_STAR, ("EP", "ET"), (1, 2, 3, 4, 5)
@@ -455,7 +455,7 @@ class TML8(Protocol):
     BATCHES = ("full", "controls")
 
     def nodes(self, tp):
-        out = [_node("full", j) for j in tml8_plan("full")]
+        out = [_node("full", j) for j in tml8_plan()]
         out.append(_node("full-lsq", {"part": "lsq", "fams": ["EP", "ET"]}, "lsq", "-", 0, "lsq"))
         out += [_node("controls", j) for j in tml8_plan_controls()]
         out.append(_node("controls-lsq", {"part": "lsq-controls", "fams": ["EP", "ET"]}, "lsq", "-", 0,

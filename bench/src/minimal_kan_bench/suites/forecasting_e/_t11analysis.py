@@ -16,7 +16,6 @@ HORIZONS = (96, 192, 336, 720)
 CELLS = [(d, h) for d in DATASETS for h in HORIZONS]
 ARMS = ("A", "B", "C", "D")
 OUR_BASES = ("DLinear",)  # T-ML-11-p8d: the only baseline rerun under the same conditions
-BASES = ("DLinear", "PatchTST", "iTransformer", "TimeKAN")  # kept for gates() (pilot)
 RERUN_H96 = ("iTransformer", "TimeKAN")  # p8d: ETTh1 x H96 rerun, supplementary only
 TEST_WINDOWS = {("ETTh1", 96): 2785, ("ETTm1", 720): 10801}  # T-ML-11-p5
 BUDGET, STOP = 95.0, 143.0  # CPU-h, T-ML-11-p6
@@ -78,20 +77,6 @@ def ok(r):
     return r.get("returncode") == 0 and r.get("mse") is not None and not r.get("nan")
 
 
-def cell_medians(rows, metric="mse", lradj="type1", epochs=10):
-    """{(dataset, H, method): median over seeds}, plus seed counts."""
-    acc = defaultdict(list)
-    for r in rows:
-        if ok(r) and r.get("lradj") == lradj and r.get("epochs") == epochs:
-            acc[(r["dataset"], r["horizon"], r["method"])].append(r[metric])
-    return ({k: st.median(v) for k, v in acc.items()},
-            {k: len(v) for k, v in acc.items()})
-
-
-def word_key(o):
-    return {"win": "win", "loss": "loss"}.get(o, "eqne")
-
-
 OUTCOMES = ("win", "loss", "equivalence", "not established")
 # Exhaustive map (p2 table + p9 row): every (A vs B, A vs C) outcome pair -> a declared wording key.
 # A pair without a declared row raises (no silent substitution; T-ML-11-p9, validation M1).
@@ -119,60 +104,6 @@ def wording(oAB, oAC):
     if key is None or key not in WORDING:
         raise UndeclaredOutcome(f"no declared wording for A vs B = {oAB!r}, A vs C = {oAC!r} (T-ML-11-p2/p9)")
     return WORDING[key]
-
-
-def gates(rows, cpu_h_measured=None, n_full_runs=None):
-    out = {}
-    main = [r for r in rows if r.get("lradj") == "type1"]
-    n = len(main)
-    bad = [r for r in main if r.get("returncode") != 0 or r.get("nan")]
-    out["nan_or_failed_share"] = (len(bad) / n) if n else None
-    out["gate_nan"] = (len(bad) / n <= 0.10) if n else None
-    # seed patch: spread over seeds > 0 for every (cell, method) with >= 2 seeds
-    by = defaultdict(list)
-    for r in main:
-        if ok(r):
-            by[(r["dataset"], r["horizon"], r["method"])].append(r["mse"])
-    spread = {f"{k[0]}|{k[1]}|{k[2]}": (max(v) - min(v)) for k, v in by.items() if len(v) >= 2}
-    out["seed_spread_zero"] = sorted(k for k, s in spread.items() if s == 0)
-    out["gate_seed"] = not out["seed_spread_zero"] if spread else None
-    # equal test windows per cell
-    win = defaultdict(set)
-    for r in main:
-        if ok(r) and r.get("n_test") is not None:
-            win[(r["dataset"], r["horizon"])].add((r["method"], r["n_test"]))
-    mism = {}
-    for c, s in win.items():
-        vals = {nt for _, nt in s}
-        exp = TEST_WINDOWS.get(c)
-        if len(vals) > 1 or (exp is not None and vals != {exp}):
-            mism[f"{c[0]}|{c[1]}"] = sorted(s)
-    out["test_window_mismatch"] = mism
-    out["gate_windows"] = not mism
-    # TimeKAN admission (T-ML-11-p5): smoke passes and windows match
-    tk = [r for r in main if r.get("method") == "TimeKAN"]
-    out["timekan_admitted"] = bool(tk) and all(ok(r) for r in tk) and all(
-        r.get("n_test") == TEST_WINDOWS.get((r["dataset"], r["horizon"]), r.get("n_test")) for r in tk)
-    # time -> budget
-    if cpu_h_measured is not None:
-        out["budget_cpu_h"] = cpu_h_measured
-        out["gate_budget"] = cpu_h_measured <= 1.5 * BUDGET
-        out["over_stop"] = cpu_h_measured > STOP
-    # length check (cosine, 10 vs 20 epochs): > 1 % lower median MSE_val at 20 in any cell -> supp
-    v10, v20 = defaultdict(list), defaultdict(list)
-    for r in rows:
-        if r.get("lradj") == "cosine" and ok(r) and r.get("vali_min") is not None:
-            (v10 if r["epochs"] == 10 else v20)[(r["dataset"], r["horizon"], r["method"])].append(r["vali_min"])
-    trig = []
-    for k in v10:
-        if k in v20:
-            a, b = st.median(v10[k]), st.median(v20[k])
-            if b < a * 0.99:
-                trig.append(f"{k[0]}|{k[1]}|{k[2]}")
-    out["length_check_triggers_supp"] = sorted(trig)
-    out["supp_block"] = bool(trig)
-    return out
-
 
 
 def quartiles(v):
