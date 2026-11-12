@@ -11,9 +11,6 @@
   marked ``reference_platform`` by its name (CI deselects it).
 """
 import json
-import os
-import shutil
-import sys
 import warnings
 
 import numpy as np
@@ -25,9 +22,11 @@ from minimal_kan_bench.compare import compare_json, rel_diff
 from minimal_kan_bench.migration import compare_tables, legacy_raw
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "continual-drift")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-13")
+from ._exp_copy import analyse_copy, exp_dir, raw, reference, stored_analysis, tables
+from ._golden import load
+
+NAME = "continual-drift"
+EXP = exp_dir(NAME)
 # The analysis recomputes aggregates (means, logs) from the stored runs: equal to the last bits only on the
 # same platform (CI on Linux x86 differs at rel ~1e-14).
 RTOL_ANALYSIS = 1e-12
@@ -52,45 +51,39 @@ def test_config():
 
 
 def test_models_match_former():
-    sys.path.insert(0, OLD)
-    try:
-        import t13select as OS
-    finally:
-        sys.path.remove(OLD)
+    # former side: golden fixture of t13select.model_factory (data/golden/make_golden_models.py)
+    A, V = load("tml13_models")
     from minimal_kan_bench.suites.continual_e import _select as NS
     for cell, w, K in (("a1-251", [2, 5, 1], 12), ("s_mid-edge", [1, 1], 25)):
-        st = json.load(open(os.path.join(OLD, "raw", f"full_{cell}_state.json")))
+        st = json.load(open(raw(NAME, f"full_{cell}_state.json")))
+        assert sorted(st["spaces_used"]) == V[f"{cell}/arms"]
+        x = A[f"{cell}/x"]
+        assert torch.equal(x, torch.as_tensor(np.random.default_rng(0).uniform(-1.3, 1.3, size=(300, w[0]))))
         for arm, cfg in st["spaces_used"].items():
             meth = "phi_hat" if arm == "ms_oracle" else arm
             torch.manual_seed(3)
-            mo = OS.model_factory(meth, cfg, w, K)()
-            torch.manual_seed(3)
             mn = NS.model_factory(meth, cfg, w, K)()
-            for a, b in zip(mo.parameters(), mn.parameters()):
+            ps = list(mn.parameters())
+            assert len(ps) == V[f"{cell}/{arm}/n_params"], (cell, arm)
+            for i, b in enumerate(ps):
+                a = A[f"{cell}/{arm}/p{i}"]
                 assert a.shape == b.shape and torch.allclose(a, b, rtol=1e-13, atol=0.0), (cell, arm)
-            x = torch.as_tensor(np.random.default_rng(0).uniform(-1.3, 1.3, size=(300, w[0])))
+            yo = A[f"{cell}/{arm}/y"]
             with torch.no_grad():
-                yo, yn = mo(x), mn(x)
+                yn = mn(x)
             assert float((yo - yn).abs().max() / yo.abs().max()) <= 1e-13, (cell, arm)
             if cfg["kind"] in ("cheb", "fourier", "rbf", "mlp"):
                 assert torch.equal(yo, yn), (cell, arm)
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg_p = out / "config.yaml"
-    txt = cfg_p.read_text().replace("../paper-ml/T-ML-13/", OLD + "/")
-    cfg_p.write_text(txt)
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS, atol=ATOL_ANALYSIS) == []
-    former = json.load(open(os.path.join(OLD, "raw", "analysis_t13.json")))
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS, atol=ATOL_ANALYSIS) == []
+    former = json.load(open(reference(NAME, "analysis_t13.json")))
     assert compare_json(former, {k: v for k, v in res.items() if k not in ("kind", "experiment")},
                         rtol=RTOL_ANALYSIS, atol=ATOL_ANALYSIS) == []
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
-    assert legacy_raw(os.path.join(OLD, "raw", "full_*.jsonl"))
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
+    assert legacy_raw(raw(NAME, "full_*.jsonl"))
 
 
 def test_quick_resample_matches():

@@ -16,14 +16,13 @@ from minimal_kan_bench import load_config
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_records
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import raw, reference
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "trained-edge-structure-rest")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-3-rest")
-RAW = os.path.join(OLD, "raw", "p6-pilot-L2-scaled.jsonl")
+NAME = "trained-edge-structure-rest"
+RAW = raw(NAME, "p6-pilot-L2-scaled.jsonl")
 CHEAP = ("floor:floor|sep2d_harm|H", "floor:floor|comp2d_exp|cubicB", "floor:floor|sep2d_exp|ET")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored T-ML-3-rest raw rows not present")
-
 
 @pytest.fixture(scope="module")
 def task():
@@ -48,7 +47,7 @@ def test_mkbench_analyse_reproduces_published(tmp_path):
     from minimal_kan_bench import cli
     res = json.loads(json.dumps(cli._analyse_to(EXP, str(tmp_path)), default=float))
     assert res["kind"] == "tml3-admission-rest"
-    stored = json.load(open(os.path.join(OLD, "raw", "admission-rest.json")))
+    stored = json.load(open(reference(NAME, "admission-rest.json")))
     assert json.dumps(stored) == json.dumps(res["admission"])
     assert not any(t["admitted"] for t in res["admission"]["targets"].values())
     assert (tmp_path / "tables" / "admission.md").is_file()

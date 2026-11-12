@@ -1,0 +1,3 @@
+# former outputs kept as criterion-1 references (phase 5 S2); sha256 equal to the source at copy time
+1bc35b80f8cd7a7247e83d95c43a623d56db685f69b16798a2a775a972991306  pilot_summary.json  <- experiments/paper-ml/T-ML-10/raw/pilot_summary.json
+9c16516de1b0f06e14134a5a6ec782ad5c95de7530c56d9268f91f1e070ffc5c  n5_rbf_summary.json  <- experiments/paper-ml/T-ML-10/raw/n5_rbf_summary.json

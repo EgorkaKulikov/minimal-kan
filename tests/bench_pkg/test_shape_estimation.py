@@ -18,9 +18,11 @@ from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_reco
 from minimal_kan_bench.migration import classify_diffs, compare_tables, legacy_raw
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "shape-estimation")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E8")         # former directory, read in place
+NAME = "shape-estimation"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 1e-12
 QUICK_CELLS = ("T|e8:sin(2)|part=q1,n=10,seed=11", "H|e8:sinh(3)|part=q1,n=10,seed=12",
                "B|e8:kink|part=cgrid,n=20,n_eval=2001", "T|e8:none|part=grad,n=20",
@@ -42,21 +44,14 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg_path = out / "config.yaml"
-    txt = cfg_path.read_text(encoding="utf-8").replace("../paper-ml/E8/raw/", os.path.join(OLD, "raw") + "/")
-    cfg_path.write_text(txt, encoding="utf-8")
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS) == []
     for name in ("E8-shape.json", "E810-fixups.json"):
-        former = json.load(open(os.path.join(OLD, "raw", name)))
+        former = json.load(open(raw(NAME, name)))
         for key, val in former.items():
             assert compare_json(val, res[key], rtol=RTOL_ANALYSIS) == [], (name, key)
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
-    assert legacy_raw(os.path.join(OLD, "raw", "E8*.json"))
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
+    assert legacy_raw(raw(NAME, "E8*.json"))
 
 
 def test_quick_resample_matches():

@@ -1,0 +1,105 @@
+{
+ "note": "phase 5 S2: former outputs used by the tests copied into experiments/<name>/results/reference (and the superseded E13 run c61f005 into direct-vs-gradient/results/raw/c61f005); sha256 equal",
+ "files": [
+  {
+   "from": "experiments/paper-ml/T-ML-13/raw/analysis_t13.json",
+   "to": "experiments/continual-drift/results/reference/analysis_t13.json",
+   "sha256": "ddbe1bfa2bef45e6ca0346ba4c36fb333377d7490047c62ebfd50f4420e25ad9"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-12c/raw/analyse12c.json",
+   "to": "experiments/edge-evaluation-cost/results/reference/analyse12c.json",
+   "sha256": "53b44867553a149053410cb1c9b33aaf1ba72ce562bb5e0543fcde5c978b4eef"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-11/raw/full-analysis.json",
+   "to": "experiments/forecasting-calendar-edges/results/reference/full-analysis.json",
+   "sha256": "1ecbcaeb2eb5df77f0356d09253982d86c53ae6cd233598de07b5ff05e92a6ab"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-8/raw/analysis.json",
+   "to": "experiments/ep-et-transfer/results/reference/analysis.json",
+   "sha256": "319e59087ece7d24270a797f657cba4ad14a21868cac78419a5269f33c1bb7ed"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-6/raw/analysis.json",
+   "to": "experiments/input-derivatives/results/reference/analysis.json",
+   "sha256": "2465539afe147cdf27637d3e6f7d5dffe454f322bc17ccdb3ee99942311e8f15"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-6/raw/supp-summary.md",
+   "to": "experiments/input-derivatives/results/reference/supp-summary.md",
+   "sha256": "63fcad7e9f73d8825c4f278c040abad8ff8bd45cafff8fd715242bd007ac6206"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-12/raw/L/full-analysis.json",
+   "to": "experiments/param-efficiency/results/reference/full-analysis.json",
+   "sha256": "cf11ca722966f942138b54995bd7095110e4199597c9e0420b1c9a3117d830fd"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-3/raw/ladder-analysis.json",
+   "to": "experiments/trained-edge-structure/results/reference/ladder-analysis.json",
+   "sha256": "42d0487927388c7b4c29e9299ab2d310a030d8e8aa8e5e9f3b5e58908bd64ac9"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-3-rest/raw/admission-rest.json",
+   "to": "experiments/trained-edge-structure-rest/results/reference/admission-rest.json",
+   "sha256": "a32fad47c48e7f28ab8b7eb5d6b3f04df6324c2aaf0396578e4714cd6d198c6e"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-10/raw/pilot_summary.json",
+   "to": "experiments/equal-budget-baselines/results/reference/pilot_summary.json",
+   "sha256": "1bc35b80f8cd7a7247e83d95c43a623d56db685f69b16798a2a775a972991306"
+  },
+  {
+   "from": "experiments/paper-ml/T-ML-10/raw/n5_rbf_summary.json",
+   "to": "experiments/equal-budget-baselines/results/reference/n5_rbf_summary.json",
+   "sha256": "9c16516de1b0f06e14134a5a6ec782ad5c95de7530c56d9268f91f1e070ffc5c"
+  },
+  {
+   "from": "experiments/paper-ml/E5b/raw/E5b-identity.txt",
+   "to": "experiments/identity-cost-depth/results/reference/E5b-identity.txt",
+   "sha256": "9a88b6d37c1617082cdea469ae46ac4524d3df1096ec39b512a60bca67fb44f6"
+  },
+  {
+   "from": "experiments/paper-ml/E5b/raw/E5b-depth.txt",
+   "to": "experiments/identity-cost-depth/results/reference/E5b-depth.txt",
+   "sha256": "e4dad15de7ffa43256b5652dede4c37f8d78b52f6f7acf123bb395165f88eae2"
+  },
+  {
+   "from": "experiments/kan2/raw/EC2-summary.txt",
+   "to": "experiments/kan2-step-time/results/reference/EC2-summary.txt",
+   "sha256": "99e6aec307d3bba54ed73eda4e2008896b8457bcca6ad37a1da9c2c4cac84859"
+  },
+  {
+   "from": "experiments/kan2/raw/EX-summary.txt",
+   "to": "experiments/kan2-step-time/results/reference/EX-summary.txt",
+   "sha256": "c6b8198d4d8b62238f5def1110f9c6f95ea13b3748fd786e2151a1432a2b7561"
+  },
+  {
+   "from": "experiments/kan2/raw/EX-summary.txt",
+   "to": "experiments/target-structure-in-edges/results/reference/EX-summary.txt",
+   "sha256": "c6b8198d4d8b62238f5def1110f9c6f95ea13b3748fd786e2151a1432a2b7561"
+  },
+  {
+   "from": "experiments/paper-ml/E14/raw/E14-timing.json",
+   "to": "experiments/training-time/results/reference/E14-timing.json",
+   "sha256": "304400e15cff4de721966f9d38ffa8c531c25053afd515c92606172bf31f4326"
+  },
+  {
+   "from": "experiments/paper-ml/E13/tables/table-e13-direct.tex",
+   "to": "experiments/direct-vs-gradient/results/reference/table-e13-direct.tex",
+   "sha256": "a8003ed9a3f129794d99349206d58fa58e4731fde7b384e6b41e12407e60d2c2"
+  },
+  {
+   "from": "archive/experiments/raw/E13-direct.json.c61f005.superseded",
+   "to": "experiments/direct-vs-gradient/results/raw/c61f005/E13-direct.json",
+   "sha256": "9cf18b43060d0f05214ee23c375d09293da3761f2843638fdae4cd3c4c6b08bf"
+  },
+  {
+   "from": "archive/experiments/raw/E13-matched.json.c61f005.superseded",
+   "to": "experiments/direct-vs-gradient/results/raw/c61f005/E13-matched.json",
+   "sha256": "3977178bf54c0cb0368bb08d96113605a3c59982cc8b7068f397cfd13e561ffd"
+  }
+ ]
+}

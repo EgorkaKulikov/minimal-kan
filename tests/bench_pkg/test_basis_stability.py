@@ -8,8 +8,6 @@
   4-5 carries the former rounding ~1e-11 of the basis values).
 """
 import json
-import os
-import shutil
 
 import pytest
 
@@ -19,15 +17,13 @@ from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.suites.approx_e import _bs_blocks as BB
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "basis-stability")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E15")
-RAW_ST = os.path.join(OLD, "raw", "E15-stability.json")
-RAW_SC = os.path.join(OLD, "raw", "E15-scale.json")
-TABLES = ("table-e15-stability.tex", "table-e15-shift.tex", "table-e15-scale.tex", "table-e15-range.tex")
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
 
-pytestmark = pytest.mark.skipif(not (os.path.isfile(RAW_ST) and os.path.isfile(RAW_SC)),
-                                reason="stored E15 rows not present")
+NAME = "basis-stability"
+EXP = exp_dir(NAME)
+RAW_ST = raw(NAME, "E15-stability.json")
+RAW_SC = raw(NAME, "E15-scale.json")
+TABLES = ("table-e15-stability.tex", "table-e15-shift.tex", "table-e15-scale.tex", "table-e15-range.tex")
 
 
 def test_config_valid_and_alias():
@@ -40,20 +36,14 @@ def test_config_valid_and_alias():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E15/raw/E15-stability.json", RAW_ST)
-                    .replace("../paper-ml/E15/raw/E15-scale.json", RAW_SC))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     st, sc = json.load(open(RAW_ST)), json.load(open(RAW_SC))
     assert list(res["stability"]) == list(st) and list(res["scale"]) == list(sc)
     assert compare_json(st, res["stability"], rtol=0.0) == []
     assert compare_json(sc, res["scale"], rtol=0.0) == []
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read()
+        assert new == body(f"{tables(NAME)}/{t}")
 
 
 @pytest.mark.parametrize("block,rows", [("families", range(25)), ("scale", range(0, 18, 4)),

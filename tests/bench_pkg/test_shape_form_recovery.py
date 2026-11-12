@@ -18,9 +18,11 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.migration import classify_diffs, compare_tables
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, raw, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "shape-form-recovery")
-RAW = os.path.join(ROOT, "experiments", "kan2", "raw")
+NAME = "shape-form-recovery"
 TEXTS = ["ES24-summary-A22.txt", "ES24-boundary-A22.txt", "ES24-extra-A22.txt"]
 QUICK = ["shape:recover|es2:TE:3.0|n=4,K=50,sigma=0.01", "shape:recover|es2:TE:20.0|n=8,K=50,sigma=0.0",
          "shape:regimes|es4:f1|eps=0.01,grid=uniform", "shape:xcheck|xcheck:B|n=8,sch=q2,norm=unit,lr=10.0"]
@@ -44,17 +46,12 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cp = out / "config.yaml"
-    cp.write_text(cp.read_text().replace("../kan2/raw/", RAW + "/"))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
     assert compare_json(stored, res, rtol=1e-12) == []
     tab = out / "results" / "tables"
-    assert compare_tables(str(tab), RAW, TEXTS) == []
-    old = [re.sub(r" t=[0-9.]+s$", "", ln) for ln in open(os.path.join(RAW, "xcheck-vika.txt")).read().splitlines()]
+    assert compare_tables(str(tab), tables(NAME), TEXTS, suffixes=(".txt",)) == []
+    old = [re.sub(r" t=[0-9.]+s$", "", ln) for ln in open(raw(NAME, "xcheck-vika.txt")).read().splitlines()]
     assert (tab / "xcheck-vika.txt").read_text().splitlines() == old
     assert res["ES2"]["H-ES2_s2b"] == "REF" and res["ES2"]["H-ES2_dir"] == "REF"
     assert res["ES4"]["H-ES4"] == {"i": True, "ii": False, "iii": False, "iv": False}

@@ -19,16 +19,14 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.runner import run_sweep
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "heterogeneous-edges")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E12")
-RAW = {k: os.path.join(OLD, "raw", f) for k, f in
+NAME = "heterogeneous-edges"
+EXP = exp_dir(NAME)
+RAW = {k: raw(NAME, f) for k, f in
        (("hetero", "E12-hetero.json"), ("revision", "E12-revision.json"), ("scan", "E12-scan-all-n.json"))}
 TABLES = ("table-e12-hetero.tex", "table-e12-scan.tex", "table-e12-select.tex")
-
-pytestmark = pytest.mark.skipif(not all(os.path.isfile(p) for p in RAW.values()),
-                                reason="stored E12 raw not present")
-
 
 def test_config_valid_and_alias():
     cfg = load_config(EXP)
@@ -43,22 +41,14 @@ def test_config_valid_and_alias():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    txt = cfgp.read_text()
-    for k, p in RAW.items():
-        txt = txt.replace(f"../paper-ml/E12/raw/{os.path.basename(p)}", p)
-    cfgp.write_text(txt)
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     for k in ("hetero", "revision"):
         stored = {a: b for a, b in json.load(open(RAW[k])).items() if a != "meta"}
         assert compare_json(stored, {a: res[a] for a in stored}, rtol=0.0) == []
     assert compare_json(json.load(open(RAW["scan"])), res["scan_all_n"], rtol=0.0) == []
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read()
+        assert new == body(f"{tables(NAME)}/{t}")
 
 
 def test_quick_resample_matches():

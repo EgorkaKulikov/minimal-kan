@@ -20,14 +20,12 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_records
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import body, exp_dir, raw, reference, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "input-derivatives")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-6")
-RAW = os.path.join(OLD, "raw", "full.jsonl")
+NAME = "input-derivatives"
+EXP = str(exp_dir(NAME))
 CHEAP = ("full:f_EP|cheb|10|3", "full:runge|cubicB|5|4")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored T-ML-6 raw rows not present")
-
 
 @pytest.fixture(scope="module")
 def task():
@@ -53,14 +51,13 @@ def test_mkbench_analyse_reproduces_published(tmp_path):
     from minimal_kan_bench import cli
     res = json.loads(json.dumps(cli._analyse_to(EXP, str(tmp_path)), default=float))
     assert res["kind"] == "tml6"
-    stored = json.load(open(os.path.join(OLD, "raw", "analysis.json")))
+    stored = json.load(open(reference(NAME, "analysis.json")))
     assert compare_json(stored, res["analysis"], rtol=0.0) == []
     for t in ("tab_tml6_H6b.tex", "tab_tml6_H6c.tex"):
         new = open(tmp_path / "tables" / t).read().split("\n", 1)
-        old = open(os.path.join(OLD, "tables", t)).read().split("\n", 1)
-        assert new[0].startswith("% GENERATED") and new[1] == old[1]
+        assert new[0].startswith("% GENERATED") and new[1] == body(f"{tables(NAME)}/{t}")
     rows = [ln for ln in open(tmp_path / "tables" / "supp-summary.md").read().splitlines() if ln.startswith("| ")]
-    kept = [ln for ln in open(os.path.join(OLD, "raw", "supp-summary.md")).read().splitlines()
+    kept = [ln for ln in open(reference(NAME, "supp-summary.md")).read().splitlines()
             if ln.startswith("| ")]
     assert rows == kept and len(rows) == 54
     assert mkbench(["verify", EXP]) == 0

@@ -1,0 +1,3 @@
+# former outputs kept as criterion-1 references (phase 5 S2); sha256 equal to the source at copy time
+9a88b6d37c1617082cdea469ae46ac4524d3df1096ec39b512a60bca67fb44f6  E5b-identity.txt  <- experiments/paper-ml/E5b/raw/E5b-identity.txt
+e4dad15de7ffa43256b5652dede4c37f8d78b52f6f7acf123bb395165f88eae2  E5b-depth.txt  <- experiments/paper-ml/E5b/raw/E5b-depth.txt

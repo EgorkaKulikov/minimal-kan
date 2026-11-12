@@ -1,0 +1,83 @@
+== integrity
+parts 45 (plan 45), timing parts 5 (plan 5), defective none
+seeds 1-3 [1,1], 1-10 [2,R,1]; non-finite E 0; budget Adam 3000 + LBFGS 25 in every record
+failures (A-17: E>=0.5 or non-finite): 0/261 records
+git HEAD ['dd34f5b']; timing others_after ['[]']; timing torch threads [1]
+== f2e2 [1,1] tau=0.00204
+var npar fail E_med spread S_tol(reached; med A/L) t_tol_med,s | Adam step ms med[q1,q3] /B | LBFGS eval ms /B
+B 12 0/3 0.0642 1 0/3 unreachable - | 0.337[0.322,0.388] 1.00 | 0.45[0.436,0.572] 1.00
+CB3 12 0/3 0.0483 1 0/3 unreachable - | 0.321[0.297,0.346] 0.95 | 0.512[0.474,0.551] 1.14
+CHEB 12 0/3 0.0295 1 0/3 unreachable - | 0.45[0.428,0.482] 1.34 | 0.554[0.527,0.692] 1.23
+FOURIER 13 0/3 0.0972 1 0/3 unreachable - | 0.325[0.303,0.348] 0.96 | 0.372[0.36,0.427] 0.83
+RBF 12 0/3 0.0796 1 0/3 unreachable - | 0.25[0.239,0.278] 0.74 | 0.402[0.384,0.464] 0.89
+interp 12 0/3 0.0642 1 0/3 unreachable - | 0.342[0.332,0.37] 1.02 | 0.439[0.424,0.547] 0.98
+spec* 12 0/3 0.000807 1 3/3 A3000/L1 1.95 | 0.65[0.624,0.702] 1.93 | 0.833[0.738,0.91] 1.85
+spec_hat 12 0/3 0.000807 1 3/3 A3000/L1 1.89 | 0.63[0.615,0.718] 1.87 | 0.748[0.705,1] 1.66
+theta 21 0/3 0.0642 1 0/3 unreachable - | 0.345[0.323,0.449] 1.03 | 0.453[0.418,0.66] 1.01
+== ET15 [1,1] tau=0.0369
+var npar fail E_med spread S_tol(reached; med A/L) t_tol_med,s | Adam step ms med[q1,q3] /B | LBFGS eval ms /B
+B 12 0/3 0.0443 1 0/3 unreachable - | 0.35[0.295,0.407] 1.00 | 0.466[0.413,0.568] 1.00
+CB3 12 0/3 0.0436 1 0/3 unreachable - | 0.381[0.325,0.469] 1.09 | 0.481[0.425,0.58] 1.03
+CHEB 12 0/3 0.0186 1 3/3 A700/L0 0.32 | 0.457[0.406,0.555] 1.31 | 0.529[0.48,0.728] 1.13
+FOURIER 13 0/3 0.216 1 0/3 unreachable - | 0.347[0.302,0.459] 0.99 | 0.387[0.347,0.492] 0.83
+RBF 12 0/3 0.0272 1 3/3 A2700/L0 0.775 | 0.287[0.256,0.339] 0.82 | 0.443[0.402,0.539] 0.95
+interp 12 0/3 0.0443 1 0/3 unreachable - | 0.352[0.306,0.418] 1.01 | 0.394[0.368,0.712] 0.85
+spec* 12 0/3 4.86e-16 2.2e+03 3/3 A3000/L1 2.71 | 0.902[0.859,1.12] 2.58 | 1.03[0.924,1.3] 2.22
+spec_hat* 12 0/3 3.65e-15 2.2e+03 3/3 A3000/L1 2.84 | 0.946[0.862,1.16] 2.70 | 1.1[0.953,1.46] 2.35
+theta 21 0/3 0.0443 1 0/3 unreachable - | 0.328[0.301,0.507] 0.94 | 0.449[0.383,0.536] 0.96
+== EP27 [1,1] tau=9.34e-08
+var npar fail E_med spread S_tol(reached; med A/L) t_tol_med,s | Adam step ms med[q1,q3] /B | LBFGS eval ms /B
+B 12 0/3 0.000265 1 0/3 unreachable - | 0.327[0.32,0.341] 1.00 | 0.449[0.432,0.479] 1.00
+CB3 12 0/3 3.37e-05 1.01 0/3 unreachable - | 0.342[0.313,0.35] 1.05 | 0.516[0.493,0.573] 1.15
+CHEB 12 0/3 4.74e-08 1 3/3 A3000/L2 1.34 | 0.446[0.437,0.468] 1.36 | 0.558[0.532,0.577] 1.24
+FOURIER 13 0/3 0.138 1 0/3 unreachable - | 0.315[0.3,0.321] 0.96 | 0.364[0.36,0.38] 0.81
+RBF 12 0/3 0.0221 1 0/3 unreachable - | 0.251[0.242,0.261] 0.77 | 0.413[0.393,0.445] 0.92
+interp 12 0/3 0.000265 1 0/3 unreachable - | 0.33[0.323,0.342] 1.01 | 0.436[0.419,0.522] 0.97
+spec* 12 0/3 1.3e-16 1.63e+03 3/3 A3000/L2 2.93 | 0.977[0.965,1.02] 2.99 | 1.14[1.02,1.2] 2.53
+spec_hat* 12 0/3 1.37e-15 1.63e+03 3/3 A3000/L2 2.95 | 0.982[0.963,0.999] 3.00 | 1.07[1.03,1.15] 2.39
+theta 21 0/3 0.000265 1 0/3 unreachable - | 0.334[0.326,0.35] 1.02 | 0.442[0.429,0.53] 0.99
+== P1k2 [2,R,1] tau=0.000558
+var npar fail E_med spread S_tol(reached; med A/L) t_tol_med,s | Adam step ms med[q1,q3] /B | LBFGS eval ms /B
+B 48 0/10 0.00745 104 0/10 unreachable - | 1.41[1.39,1.45] 1.00 | 2.15[2.12,2.23] 1.00
+CB3 48 0/10 0.00256 2.34 0/10 unreachable - | 1.27[1.23,1.38] 0.90 | 2.04[1.96,2.15] 0.95
+CHEB 48 0/10 0.00229 314 0/10 unreachable - | 1.36[1.34,1.44] 0.97 | 2.05[1.98,2.14] 0.95
+FOURIER 42 0/10 0.285 1.78 0/10 unreachable - | 1.03[0.996,1.14] 0.73 | 1.72[1.69,1.78] 0.80
+RBF 48 0/10 0.0111 51.6 0/10 unreachable - | 0.789[0.769,0.875] 0.56 | 1.55[1.48,1.66] 0.72
+interp 48 0/10 0.00758 54.6 0/10 unreachable - | 1.44[1.41,1.53] 1.02 | 2.18[2.12,2.27] 1.01
+mlp 51 0/10 0.00871 2.42 0/10 unreachable - | 0.548[0.528,0.573] 0.39 | 1.22[1.18,1.3] 0.56
+spec* 48 0/10 0.000419 4.65e+03 6/10 A3000/L6 5.53 | 1.73[1.69,1.8] 1.23 | 2.32[2.19,2.62] 1.08
+theta 78 0/10 0.00759 1.02 0/10 unreachable - | 1.46[1.39,1.52] 1.04 | 2.15[2.07,2.36] 1.00
+== P2m2 [2,R,1] tau=0.00888
+var npar fail E_med spread S_tol(reached; med A/L) t_tol_med,s | Adam step ms med[q1,q3] /B | LBFGS eval ms /B
+B 48 0/10 0.0103 1.12 0/10 unreachable - | 1.3[1.29,1.32] 1.00 | 2.18[2.14,2.24] 1.00
+CB3 48 0/10 0.0388 21 3/10 A3000/L3 4.14 | 1.33[1.3,1.37] 1.03 | 2.14[2.05,2.2] 0.98
+CHEB 48 0/10 0.0314 101 5/10 A3000/L4 4.78 | 1.52[1.49,1.55] 1.17 | 2.42[2.29,2.46] 1.11
+FOURIER 42 0/10 0.00264 622 7/10 A3000/L1 3.26 | 1.07[1.05,1.09] 0.83 | 1.82[1.75,1.9] 0.83
+RBF 48 0/10 0.0287 2.08 0/10 unreachable - | 0.811[0.798,0.856] 0.62 | 1.65[1.58,1.73] 0.76
+interp 48 0/10 0.0122 23.6 0/10 unreachable - | 1.32[1.29,1.34] 1.02 | 2.02[1.98,2.21] 0.93
+mlp 51 0/10 0.0372 1.7 0/10 unreachable - | 0.577[0.569,0.582] 0.44 | 1.43[1.38,1.47] 0.66
+spec* 48 0/10 0.00444 9.41e+10 7/10 A3000/L2 4.71 | 1.54[1.51,1.57] 1.18 | 2.4[2.29,2.52] 1.10
+theta 78 0/10 0.0105 2.98 0/10 unreachable - | 1.3[1.29,1.33] 1.00 | 2.15[2.06,2.23] 0.99
+(* = control: theta* oracle, theta-hat on ET/EP; spread = max/max(min,1e-13))
+== H-EC2a: spec/B Adam-step median ratio <=1.10 in every [2,R,1] cell
+P1k2 ratio_adam 1.228 ratio_lbfgs_eval 1.076
+P2m2 ratio_adam 1.183 ratio_lbfgs_eval 1.100
+H-EC2a: REFUTED
+== H-EC2b: nodal (theta, interp) vs coef (B), [2,R,1]; A-4 on medians E_B/E_nodal; sign test by seed
+P1k2 theta: fail 0/10 vs B 0/10 -> uninformative; med 0.00759 vs B 0.00745, ratio 0.982 -> PARITY; nodal<B 3, >B 7, p=0.344
+P1k2 interp: fail 0/10 vs B 0/10 -> uninformative; med 0.00758 vs B 0.00745, ratio 0.983 -> PARITY; nodal<B 2, >B 8, p=0.109
+P2m2 theta: fail 0/10 vs B 0/10 -> uninformative; med 0.0105 vs B 0.0103, ratio 0.982 -> PARITY; nodal<B 2, >B 8, p=0.109
+P2m2 interp: fail 0/10 vs B 0/10 -> uninformative; med 0.0122 vs B 0.0103, ratio 0.843 -> PARITY; nodal<B 0, >B 10, p=0.00195
+== controls (no verdicts)
+P1k2 tau-control: spec reaches tau 6/10, B 0/10 (plan forecast spec>=5, B<=4)
+P2m2 tau-control: spec reaches tau 7/10, B 0/10 (plan forecast spec>=5, B<=4)
+f2e2 theta-hat ['99.8']; tau_src {'B': '0.0634', 'CB3': '0.0476', 'CHEB': '0.0288', 'RBF': '0.0792', 'spec_hat': '0.00102'}
+ET15 theta-hat ['1', '5']; tau_src {'B': '0.0441', 'CB3': '0.0432', 'CHEB': '0.0185', 'RBF': '0.0267'}
+EP27 theta-hat ['2', '7']; tau_src {'B': '0.000263', 'CB3': '3.35e-05', 'CHEB': '4.67e-08', 'RBF': '0.0217'}
+== cells where tau unreachable
+f2e2 reached by ['spec', 'spec_hat']; by non-control ['spec_hat']
+ET15 reached by ['CHEB', 'RBF', 'spec', 'spec_hat']; by non-control ['CHEB', 'RBF']
+EP27 reached by ['CHEB', 'spec', 'spec_hat']; by non-control ['CHEB']
+P1k2 reached by ['spec']; by non-control none
+P2m2 reached by ['CB3', 'CHEB', 'FOURIER', 'spec']; by non-control ['CB3', 'CHEB', 'FOURIER']
+== theta-nodal params: [1,1] 21 vs dim 12; [2,R,1] 78 vs dim 48

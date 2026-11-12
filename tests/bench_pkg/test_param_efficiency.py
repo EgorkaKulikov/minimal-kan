@@ -26,16 +26,15 @@ from minimal_kan_bench.lsq import sweep as ML
 from minimal_kan_bench.lsq import tables as TB
 from minimal_kan_bench.lsq import targets as NT
 
+from ._exp_copy import raw, reference, tables
+
 from ._golden import load
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "param-efficiency")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12")
-RAW = os.path.join(OLD, "raw", "L", "full.jsonl")
+NAME = "param-efficiency"
+RAW = raw(NAME, "L", "full.jsonl")
 TABLES = ("tml12_hb.tex", "tml12_hg.tex", "tml12_superseded.tex")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored T-ML-12 raw rows not present")
-
 
 def _rows():
     return [json.loads(ln) for ln in open(RAW)]
@@ -87,7 +86,7 @@ def test_edge_columns_agree_with_former(kind, shape):
 
 
 def test_analysis_reproduces_stored_json():
-    stored = json.load(open(os.path.join(OLD, "raw", "L", "full-analysis.json")))
+    stored = json.load(open(reference(NAME, "full-analysis.json")))
     # the analysis recomputes condition numbers from the stored cells: equal to the last bit only on the same BLAS
     assert compare_json(stored, AN.analyse(_rows()), rtol=1e-12) == []
 
@@ -98,7 +97,7 @@ def test_mkbench_analyse_reproduces_published_tables(tmp_path, monkeypatch):
     assert res["kind"] == "lsq-sweep" and res["n_nodes"] == 1870
     for name in TABLES:
         new = open(tmp_path / "tables" / name).read().split("\n", 1)
-        old = open(os.path.join(OLD, "tables", name)).read().split("\n", 1)
+        old = open(f"{tables(NAME)}/{name}").read().split("\n", 1)
         assert new[0] == TB.HEADER.rstrip("\n") and new[1] == old[1], name
     assert mkbench(["verify", EXP]) == 0
 

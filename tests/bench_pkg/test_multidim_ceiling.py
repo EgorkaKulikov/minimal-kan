@@ -19,17 +19,15 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
 
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
 from ._golden import load
 from minimal_kan_bench.tasks.base import get_task
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "multidim-ceiling")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E5")
-RAW = os.path.join(OLD, "raw", "E5-multidim.json")
+NAME = "multidim-ceiling"
+EXP = exp_dir(NAME)
+RAW = raw(NAME, "E5-multidim.json")
 TABLES = ("table-E5-ceiling.tex", "table-E5-gain.tex")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored E5 cells not present")
-
 
 def test_config_valid_and_alias():
     cfg = load_config(EXP)
@@ -54,18 +52,13 @@ def test_targets_equal_former_normalised_targets():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E5/raw/E5-multidim.json", RAW))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     stored = json.load(open(RAW))
     assert list(res["results"]) == list(stored)
     assert compare_json(stored, res["results"], rtol=0.0) == []
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read()
+        assert new == body(f"{tables(NAME)}/{t}")
 
 
 def _fresh(cell, seed):

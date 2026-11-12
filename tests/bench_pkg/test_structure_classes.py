@@ -18,18 +18,17 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
 
-from ._golden import load
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "structure-classes")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E16")
-RAW = os.path.join(OLD, "raw", "E16-structure.json")
-RAW_L2 = os.path.join(OLD, "raw", "E16-l2-seeds.json")
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
+from ._golden import load
+
+NAME = "structure-classes"
+EXP = exp_dir(NAME)
+RAW = raw(NAME, "E16-structure.json")
+RAW_L2 = raw(NAME, "E16-l2-seeds.json")
 TABLES = ("table-e16-structure.tex", "table-e16-mixed.tex", "table-e16-l2.tex")
 
-pytestmark = pytest.mark.skipif(not (os.path.isfile(RAW) and os.path.isfile(RAW_L2)),
-                                reason="stored E16 cells not present")
 
 
 def test_config_valid_and_alias():
@@ -56,20 +55,14 @@ def test_targets_equal_former_normalised_targets():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E16/raw/E16-structure.json", RAW)
-                    .replace("../paper-ml/E16/raw/E16-l2-seeds.json", RAW_L2))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     st, l2 = json.load(open(RAW))["data"], json.load(open(RAW_L2))["data"]
     assert list(res["structure"]) == list(st) and list(res["l2_seeds"]) == list(l2)
     assert compare_json(st, res["structure"], rtol=0.0) == []
     assert compare_json(l2, res["l2_seeds"], rtol=0.0) == []
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read()
+        assert new == body(f"{tables(NAME)}/{t}")
 
 
 def _fresh(cell, seed):

@@ -14,17 +14,17 @@ import json
 import os
 import shutil
 
-import yaml
-
 from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_records
 from minimal_kan_bench.migration import compare_tables, legacy_raw
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, reference, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "edge-evaluation-cost")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-12c")
+NAME = "edge-evaluation-cost"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 1e-12
 QUICK_CELLS = ("time|t12c:cells|run=p4,threads=1,prec=f64,block=0",
                "time|t12c:curves|run=p4,threads=1,prec=f64,block=48")
@@ -32,13 +32,6 @@ QUICK_CELLS = ("time|t12c:cells|run=p4,threads=1,prec=f64,block=0",
 
 def _task():
     return get_task(load_config(EXP))
-
-
-def _abs_paths(cfg):
-    tp = cfg["task_params"]
-    tp["runs"] = {k: os.path.normpath(os.path.join(EXP, v)) for k, v in tp["runs"].items()}
-    tp["param_efficiency"] = {k: os.path.normpath(os.path.join(EXP, v)) for k, v in tp["param_efficiency"].items()}
-    return cfg
 
 
 def test_config():
@@ -49,21 +42,15 @@ def test_config():
     stored = task.stored_records()
     assert {r["cell"] for r in stored} <= planned
     rows = [a for r in stored if r["method_name"] == "t12c-time" for a in r["metrics"]["attempts"]]
-    assert len(rows) == len(legacy_raw(os.path.join(OLD, "raw", "time12c.jsonl"))) == 3712
+    assert len(rows) == len(legacy_raw(raw(NAME, "time12c.jsonl"))) == 3712
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg = _abs_paths(yaml.safe_load(open(out / "config.yaml", encoding="utf-8")))
-    (out / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
-    former = json.load(open(os.path.join(OLD, "raw", "analyse12c.json")))
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS) == []
+    former = json.load(open(reference(NAME, "analyse12c.json")))
     assert compare_json(former, res, rtol=RTOL_ANALYSIS, ignore=DEFAULT_IGNORE + (r"^kind$", r"^summary$")) == []
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
     assert res["hypotheses"]["HC-train"]["verdict"]["outcome"] == "win"
     assert res["hypotheses"]["HC-inf"]["verdict"]["outcome"] == "win"
 

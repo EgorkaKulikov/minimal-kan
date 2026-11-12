@@ -18,13 +18,12 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "identity-cost-depth")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E5b")
-RAW = os.path.join(OLD, "raw", "E5b-depth.json")
-TABLE = os.path.join(ROOT, "experiments", "paper-ml", "E5", "tables", "table-E5b-identity.tex")
+from ._exp_copy import analyse_copy, body, exp_dir, raw, reference, tables
 
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored E5b cells not present")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+NAME = "identity-cost-depth"
+EXP = exp_dir(NAME)
+RAW = raw(NAME, "E5b-depth.json")
 
 
 def test_config_valid_and_alias():
@@ -38,18 +37,13 @@ def test_config_valid_and_alias():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("analysis.json", "tables"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E5b/raw/E5b-depth.json", RAW))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     stored = json.load(open(RAW))
     assert list(res["depth"]) == list(stored)
     assert compare_json(stored, res["depth"], rtol=0.0) == []
     new = (out / "results" / "tables" / "table-E5b-identity.tex").read_text().split("\n", 1)[1]
-    assert new == open(TABLE).read()
-    ident, txt = res["identity"], open(os.path.join(OLD, "raw", "E5b-identity.txt")).read()
+    assert new == body(f"{tables(NAME)}/table-E5b-identity.tex")
+    ident, txt = res["identity"], open(reference(NAME, "E5b-identity.txt")).read()
     for g, x in ident["order_h"]["T"].items():
         assert f"gamma={g:<5}  порядок = {x:.3f}" in txt
     for n, x in ident["exponent_gamma"].items():
@@ -57,7 +51,7 @@ def test_analyse_reproduces_stored(tmp_path):
     c = ident["C"]
     assert f"C: min={c['min']:.4f}  max={c['max']:.4f}  среднее={c['mean']:.4f}  разброс={c['spread_pct']:.1f}%" in txt
     trends = {"decreasing": "убывает", "increasing": "растёт", "const": "≈const"}
-    dtxt = open(os.path.join(OLD, "raw", "E5b-depth.txt")).read()
+    dtxt = open(reference(NAME, "E5b-depth.txt")).read()
     for k, per in res["gain"].items():
         t, mode = k.split("|")
         for lab, g in per.items():

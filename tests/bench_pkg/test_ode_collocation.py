@@ -12,8 +12,9 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.migration import classify_diffs, compare_tables
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OLD = os.path.join(ROOT, "experiments", "kan2")
 EXPS = {"ode-boundary-layer": ("ES1", 1248), "ode-closed-form": ("ES3", 184)}
 QUICK = 12
 
@@ -35,16 +36,10 @@ def test_config(name):
 
 @pytest.mark.parametrize("name", sorted(EXPS))
 def test_analysis_reproduces_stored(tmp_path, name):
-    out = tmp_path / "exp"
-    shutil.copytree(_exp(name), out, ignore=shutil.ignore_patterns("results"))
-    cp = out / "config.yaml"
-    cp.write_text(cp.read_text().replace("../kan2/raw/", os.path.join(OLD, "raw") + "/"))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(_exp(name), "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=1e-12) == []
+    out, res = analyse_copy(name, tmp_path)
+    assert compare_json(stored_analysis(name), res, rtol=1e-12) == []
     names = os.listdir(out / "results" / "tables")
-    assert names and compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables"), names) == []
+    assert names and compare_tables(str(out / "results" / "tables"), tables(name), names) == []
 
 
 @pytest.mark.parametrize("name", sorted(EXPS))

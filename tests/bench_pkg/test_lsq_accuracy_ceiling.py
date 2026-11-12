@@ -19,16 +19,14 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
 
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
 from ._golden import load
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "lsq-accuracy-ceiling")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E0")
-RAW = os.path.join(OLD, "raw", "E0-matrix.json")
+NAME = "lsq-accuracy-ceiling"
+EXP = exp_dir(NAME)
+RAW = raw(NAME, "E0-matrix.json")
 TABLES = ("table-E0-matrix.tex", "table-E0-diagonal.tex", "table-E0-gamma-window.tex")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored E0 cells not present")
-
 
 def test_config_valid_and_alias():
     cfg = load_config(EXP)
@@ -50,18 +48,12 @@ def test_targets_equal_former_normalised_targets():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    import shutil
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E0/raw/E0-matrix.json", RAW))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     stored = json.load(open(RAW))
     assert compare_json(stored, {k: res[k] for k in stored}, rtol=0.0) == []
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read()
+        assert new == body(f"{tables(NAME)}/{t}")
 
 
 def test_quick_resample_matches(tmp_path):

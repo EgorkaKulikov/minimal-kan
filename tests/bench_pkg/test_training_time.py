@@ -22,9 +22,11 @@ from minimal_kan_bench.migration import classify_diffs, compare_tables, legacy_r
 from minimal_kan_bench.suites.timing_e._e14_analysis import stored_summary_diffs
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, reference, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "training-time")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E14")       # former directory, read in place
+NAME = "training-time"
 RTOL_ANALYSIS = 0.0
 # cheap M2 cells of the rerun2-tdef run (the c61f005 file stores no ceiling fields); M2 values do not depend
 # on the run (identical in the three stored files)
@@ -48,23 +50,19 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
+    out, res = analyse_copy(NAME, tmp_path)
     cfg = yaml.safe_load(open(out / "config.yaml", encoding="utf-8"))
     cfg["task_params"]["runs"] = {k: os.path.normpath(os.path.join(EXP, v))
                                   for k, v in cfg["task_params"]["runs"].items()}
-    (out / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
     stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
     assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
     for run, path in cfg["task_params"]["runs"].items():
         raw = legacy_raw(path)[0]                      # the former raw is read in place
         assert stored_summary_diffs(res, raw, run) == []
         assert compare_json(raw["m3"], res["runs"][run]["m3"], rtol=0.0, ignore=()) == []
     # the tdef run is the root copy of the former raw directory
-    assert legacy_raw(os.path.join(OLD, "raw", "E14-timing.json")) == \
+    assert legacy_raw(reference(NAME, "E14-timing.json")) == \
         legacy_raw(cfg["task_params"]["runs"]["rerun2-tdef"])
 
 

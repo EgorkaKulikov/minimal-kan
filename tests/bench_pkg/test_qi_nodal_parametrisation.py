@@ -17,9 +17,11 @@ from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_reco
 from minimal_kan_bench.migration import classify_diffs, legacy_raw
 from minimal_kan_bench.tasks.base import Cell, get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "qi-nodal-parametrisation")
-OLD = os.path.join(ROOT, "experiments", "kan2", "raw")      # former raw, read in place
+NAME = "qi-nodal-parametrisation"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 1e-12
 
 
@@ -37,18 +39,13 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg = (out / "config.yaml").read_text().replace("../kan2/raw/", OLD + "/")
-    (out / "config.yaml").write_text(cfg)
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
+    out, res = analyse_copy(NAME, tmp_path)
+    stored = stored_analysis(NAME)
     res["experiment"] = stored["experiment"]
     assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
     new = (out / "results" / "tables" / "EQ1-summary.txt").read_text()
-    assert new == open(os.path.join(OLD, "EQ1-summary.txt")).read()
-    assert legacy_raw(os.path.join(OLD, "EQ1-a-rankdef.json"))
+    assert new == open(f"{tables(NAME)}/EQ1-summary.txt").read()
+    assert legacy_raw(raw(NAME, "EQ1-a-rankdef.json"))
 
 
 def test_quick_resample_matches():

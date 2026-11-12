@@ -22,9 +22,11 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, reference, stored_analysis
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "kan2-step-time")
-OLD = os.path.join(ROOT, "experiments", "kan2", "raw")
+NAME = "kan2-step-time"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 1e-12
 
 
@@ -46,25 +48,17 @@ def test_config():
 
 
 def _analyse(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg = yaml.safe_load(open(out / "config.yaml", encoding="utf-8"))
-    cfg["task_params"]["runs"] = {k: os.path.normpath(os.path.join(EXP, v))
-                                  for k, v in cfg["task_params"]["runs"].items()}
-    (out / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
-    assert mkbench(["analyse", str(out)]) == 0
-    return out
+    return analyse_copy(NAME, tmp_path)[0]
 
 
 def test_analysis_reproduces_stored(tmp_path):
     out = _analyse(tmp_path)
     res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS, atol=1e-14) == []
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS, atol=1e-14) == []
     assert res["EC2t"]["H-EC2a"]["verdict"] == "REFUTED"
     assert res["EX2t"]["t_tol_counts"] == {"LOSS": 9, "PARITY": 3}
     # EC2-summary.txt: time columns of every variant line and the H-EC2a block, byte for byte
-    former = open(os.path.join(OLD, "EC2-summary.txt"), encoding="utf-8").read()
+    former = open(reference(NAME, "EC2-summary.txt"), encoding="utf-8").read()
     new = (out / "results" / "tables" / "EC2t-columns.txt").read_text(encoding="utf-8")
     fl, cfg, n = former.splitlines(), None, 0
     rows = {}
@@ -88,7 +82,7 @@ def test_analysis_reproduces_stored(tmp_path):
     assert blk in former
     assert "timing parts 5 (plan 5)" in former
     # EX-summary.txt: the t_tol column of EX2
-    exs = open(os.path.join(OLD, "EX-summary.txt"), encoding="utf-8").read()
+    exs = open(reference(NAME, "EX-summary.txt"), encoding="utf-8").read()
     ex = json.load(open(out / "results" / "analysis.json"))["EX2t"]
     assert ex["line_tau"] + "\n" in exs
     assert "| %s |" % ex["t_tol_counts"] in exs

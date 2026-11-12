@@ -2,7 +2,8 @@
 
 * the config is valid and resolves by its alias; the cells cover every stored unit;
 * ``mkbench analyse`` on the stored units reproduces the stored E13-direct.json / E13-matched.json exactly and,
-  on the raw the table was made from (c61f005, archived copy), the published table byte for byte (after the
+  on the raw the table was made from (superseded run c61f005, results/raw/c61f005), the published table
+  (results/reference/table-e13-direct.tex) byte for byte (after the
   ``% GENERATED`` line); on the current (rerun2) raw only the timing column differs;
 * a quick resample (direct solves, linearity, base term, short training runs) agrees with the stored values
   within rel 1e-6 above the rounding level 1e-12 (timings and cond2 of the rank-deficient designs not compared).
@@ -19,24 +20,23 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.runner import run_sweep
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "direct-vs-gradient")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E13")
-RAW = {"direct": os.path.join(OLD, "raw", "E13-direct.json"), "matched": os.path.join(OLD, "raw", "E13-matched.json")}
-ARCH = {"direct": os.path.join(ROOT, "archive", "experiments", "raw", "E13-direct.json.c61f005.superseded"),
-        "matched": os.path.join(ROOT, "archive", "experiments", "raw", "E13-matched.json.c61f005.superseded")}
-TABLE = os.path.join(OLD, "tables", "table-e13-direct.tex")
+from ._exp_copy import copy_experiment, exp_dir, raw, reference
 
-pytestmark = pytest.mark.skipif(not all(os.path.isfile(p) for p in RAW.values()), reason="stored E13 raw not present")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+NAME = "direct-vs-gradient"
+EXP = exp_dir(NAME)
+RAW = {"direct": "results/raw/E13-direct.json", "matched": "results/raw/E13-matched.json"}
+C61 = {"direct": "results/raw/c61f005/E13-direct.json", "matched": "results/raw/c61f005/E13-matched.json"}
+TABLE = reference(NAME, "table-e13-direct.tex")
 
 
 def _analyse(tmp_path, raw):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
+    out = copy_experiment(NAME, tmp_path)
     cfgp = out / "config.yaml"
     txt = cfgp.read_text()
     for k in ("direct", "matched"):
-        txt = txt.replace(f"../paper-ml/E13/raw/E13-{k}.json", raw[k])
+        assert txt.count(RAW[k]) == 1
+        txt = txt.replace(RAW[k], raw[k])
     cfgp.write_text(txt)
     assert mkbench(["analyse", str(out)]) == 0
     res = json.load(open(out / "results" / "analysis.json"))
@@ -58,8 +58,8 @@ def test_config_valid_and_alias():
 
 def test_analyse_reproduces_stored(tmp_path):
     res, tab = _analyse(tmp_path, RAW)
-    assert compare_json(json.load(open(RAW["direct"])), res["E13_direct"], rtol=0.0, ignore=()) == []
-    assert compare_json(json.load(open(RAW["matched"])), res["E13_matched"], rtol=0.0, ignore=()) == []
+    assert compare_json(json.load(open(raw(NAME, "E13-direct.json"))), res["E13_direct"], rtol=0.0, ignore=()) == []
+    assert compare_json(json.load(open(raw(NAME, "E13-matched.json"))), res["E13_matched"], rtol=0.0, ignore=()) == []
     assert all(res["verdicts"][f"H_{h}_supported"] for h in "ABCD")
     old = open(TABLE).read().splitlines()
     new = tab.splitlines()
@@ -68,9 +68,8 @@ def test_analyse_reproduces_stored(tmp_path):
     assert all(a.rsplit("&", 1)[0] == b.rsplit("&", 1)[0] for a, b in zip(old, new))
 
 
-@pytest.mark.skipif(not all(os.path.isfile(p) for p in ARCH.values()), reason="archived c61f005 raw not present")
 def test_table_byte_identical_on_its_raw(tmp_path):
-    _, tab = _analyse(tmp_path, ARCH)
+    _, tab = _analyse(tmp_path, C61)
     assert tab == open(TABLE).read()
 
 

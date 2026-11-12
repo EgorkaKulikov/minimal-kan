@@ -17,15 +17,13 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_records
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import exp_dir, raw, reference, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "ep-et-transfer")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-8")
-RAW = os.path.join(OLD, "raw", "full.jsonl")
+NAME = "ep-et-transfer"
+EXP = str(exp_dir(NAME))
 CHEAP = ("full:K3|f_EP|cheb|20|3|None|EP", "controls:K2|f_EP|cheb|20|5|0.02|EP",
          "controls:CTRL|mixed|cheb|20|3|None|ET")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored T-ML-8 raw rows not present")
-
 
 @pytest.fixture(scope="module")
 def task():
@@ -51,10 +49,10 @@ def test_mkbench_analyse_reproduces_published(tmp_path):
     from minimal_kan_bench import cli
     res = json.loads(json.dumps(cli._analyse_to(EXP, str(tmp_path)), default=float))
     assert res["kind"] == "tml8"
-    stored = json.load(open(os.path.join(OLD, "raw", "analysis.json")))
+    stored = json.load(open(reference(NAME, "analysis.json")))
     assert compare_json(stored, res["analysis"], rtol=0.0) == []
     new = open(tmp_path / "tables" / "tab_tml8.tex").read().split("\n", 1)
-    kept = open(os.path.join(EXP, "results", "tables", "tab_tml8.tex")).read().split("\n", 1)
+    kept = open(f"{tables(NAME)}/tab_tml8.tex").read().split("\n", 1)
     assert new[0].startswith("% GENERATED") and new[1] == kept[1]
     assert mkbench(["verify", EXP]) == 0
 
@@ -80,7 +78,7 @@ def test_lsq_controls_and_wide_ep_candidate():
     below 1e-12, refused by the library check, built by the former core) work as in the published run."""
     warnings.simplefilter("ignore")
     from minimal_kan_bench.suites import synthetic_tml as S
-    full_lsq = json.load(open(os.path.join(OLD, "raw", "full-lsq.json")))["lsq"]["K3"]["EP"]
+    full_lsq = json.load(open(raw(NAME, "full-lsq.json")))["lsq"]["K3"]["EP"]
     for v in ("cheb", "B"):
         new = S.tml8_lsq_err(S.target("f_EP"), v, 10)
         assert abs(new - full_lsq[v]["10"]) <= 1e-6 * full_lsq[v]["10"]

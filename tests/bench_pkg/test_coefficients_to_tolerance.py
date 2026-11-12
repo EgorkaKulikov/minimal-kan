@@ -18,9 +18,11 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.migration import classify_diffs, compare_tables
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "coefficients-to-tolerance")
-RAW = os.path.join(ROOT, "experiments", "kan2", "raw")
+NAME = "coefficients-to-tolerance"
+EXP = exp_dir(NAME)
 QUICK = ["ec1:spec+0.05|ec1:ET:0.5,3", "ec1:B|ec1:ET:0.5,3", "ec1:spec_hat|ec1:TE:20"]
 REFUTING = [["ET:0.5,3", "spec+0.05", "B", "E@0.0001"], ["EP:2,7", "spec_hat_n", "B", "E@0.0001"]]
 
@@ -41,18 +43,13 @@ def test_config():
 def test_analysis_reproduces_stored(tmp_path):
     from minimal_kan_bench.suites.kan2_compare_e.ec1 import _cell as G
     from minimal_kan_bench.suites.kan2_compare_e.ec1 import _pair as PR
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cp = out / "config.yaml"
-    cp.write_text(cp.read_text().replace("../kan2/raw/", RAW + "/"))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=1e-12) == []
-    assert compare_tables(str(out / "results" / "tables"), RAW, ["EC1-summary.txt"]) == []
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=1e-12) == []
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME), ["EC1-summary.txt"],
+                          suffixes=(".txt",)) == []
     assert res["H-EC1"]["verdict"] == "REFUTED" and res["H-EC1"]["refuting_cells"] == REFUTING
     assert res["fragile_cell"]["dense"] == [23, 45] and res["fragile_cell"]["outcome"] == "A-4"
-    d = json.load(open(os.path.join(RAW, "EC1-all.json")))
+    d = json.load(open(raw(NAME, "EC1-all.json")))
     for p in d["pairs"]:
         s = json.loads(json.dumps(PR.summarize(p["records"], G.KIND[p["par"]], G.target(p["target"])), default=float))
         assert compare_json(p["summary"], s, rtol=1e-12) == [], (p["target"], p["par"])

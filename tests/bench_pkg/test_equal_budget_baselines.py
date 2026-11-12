@@ -22,18 +22,15 @@ from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.migration import classify_diffs, legacy_raw
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, reference, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "equal-budget-baselines")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-10")
-RAW = os.path.join(OLD, "raw")
+NAME = "equal-budget-baselines"
+EXP = exp_dir(NAME)
 QUICK = (("mlp|t10:a1|part=pilot,P=100,cfg=6", 102), ("cheb|t10:a1|part=pilot,P=100,cfg=0", 101),
          ("rbf|t10:comp2d_harm|part=n5,P=100,cfg=5,ln=0", 4))
 COMPARED = ("rmse_train_0", "rmse_train_2000", "rmse_val_2000", "rmse_train_10000", "rmse_val_10000",
             "size", "P_act", "P_model", "diverged", "epochs_done", "nonfinite_at", "job_status")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(os.path.join(RAW, "pilot.jsonl")),
-                                reason="stored T-ML-10 rows not present")
-
 
 def _task():
     return get_task(load_config(EXP))
@@ -53,7 +50,7 @@ def test_parameter_matching_equals_former():
     from minimal_kan_bench.suites.baselines_e import _models as M
     torch.set_default_dtype(torch.float64)
     built = 0
-    for r in legacy_raw([os.path.join(RAW, "pilot.jsonl"), os.path.join(RAW, "n5_rbf.jsonl")]):
+    for r in legacy_raw([raw(NAME, "pilot.jsonl"), raw(NAME, "n5_rbf.jsonl")]):
         w = M.ARCH[r["target"]]
         m = M.match_params(r["method"], r["cfg"], w, r["P"], layernorm=bool(r.get("rbf_layernorm", False)))
         if r["status"] != "ok":
@@ -68,22 +65,14 @@ def test_parameter_matching_equals_former():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg = yaml.safe_load(open(out / "config.yaml"))
-    cfg["task_params"]["legacy_raw"] = {k: os.path.normpath(os.path.join(EXP, v))
-                                        for k, v in cfg["task_params"]["legacy_raw"].items()}
-    (out / "config.yaml").write_text(yaml.safe_dump(cfg))
-    assert mkbench(["--root", str(tmp_path), "analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    assert compare_json(json.load(open(os.path.join(RAW, "pilot_summary.json"))), res["pilot_summary"], rtol=0) == []
-    assert compare_json(json.load(open(os.path.join(RAW, "n5_rbf_summary.json"))), res["n5_summary"], rtol=0) == []
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(json.load(open(reference(NAME, "pilot_summary.json"))), res["pilot_summary"], rtol=0) == []
+    assert compare_json(json.load(open(reference(NAME, "n5_rbf_summary.json"))), res["n5_summary"], rtol=0) == []
+    stored = stored_analysis(NAME)
     res.pop("experiment"), stored.pop("experiment")
     assert compare_json(stored, res, rtol=0) == []
     for name in ("pilot-ranking.md", "n5-rbf.md"):
-        assert (out / "results" / "tables" / name).read_text() == open(
-            os.path.join(EXP, "results", "tables", name)).read()
+        assert (out / "results" / "tables" / name).read_text() == open(f"{tables(NAME)}/{name}").read()
 
 
 def test_quick_resample_matches():

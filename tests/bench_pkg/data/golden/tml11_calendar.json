@@ -1,0 +1,32 @@
+{
+ "generated_at_commit": "3088bab006d77f562590a1f6cb863635310ed3f7",
+ "numpy": "2.5.2",
+ "source": "src/minimal_kan/bench/calendar_kan.CalendarKAN",
+ "torch": "2.13.0",
+ "values": {
+  "h/A/has_cal": true,
+  "h/A/n_names": 4,
+  "h/A/n_par": 122496,
+  "h/B/has_cal": true,
+  "h/B/n_names": 4,
+  "h/B/n_par": 122496,
+  "h/C/has_cal": false,
+  "h/C/n_names": 4,
+  "h/C/n_par": 119808,
+  "h/D/has_cal": true,
+  "h/D/n_names": 4,
+  "h/D/n_par": 121632,
+  "t/A/has_cal": true,
+  "t/A/n_names": 5,
+  "t/A/n_par": 123168,
+  "t/B/has_cal": true,
+  "t/B/n_names": 5,
+  "t/B/n_par": 123168,
+  "t/C/has_cal": false,
+  "t/C/n_names": 5,
+  "t/C/n_par": 119808,
+  "t/D/has_cal": true,
+  "t/D/n_names": 5,
+  "t/D/n_par": 122304
+ }
+}

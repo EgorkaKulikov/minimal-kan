@@ -12,8 +12,6 @@
 """
 import json
 import os
-import shutil
-import sys
 import warnings
 
 import pytest
@@ -25,9 +23,11 @@ from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_reco
 from minimal_kan_bench.migration import classify_diffs, compare_tables, legacy_raw
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "forecasting-calendar-edges")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-11")
+from ._exp_copy import ROOT, analyse_copy, exp_dir, raw, reference, stored_analysis, tables
+from ._golden import load
+
+NAME = "forecasting-calendar-edges"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 0.0
 QUICK_CELLS = ("C|ETTh1|horizon=96,lradj=type1,epochs=10",)
 
@@ -47,19 +47,12 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfg_p = out / "config.yaml"
-    text = cfg_p.read_text().replace("../paper-ml/T-ML-11/raw/full.jsonl", os.path.join(OLD, "raw", "full.jsonl"))
-    cfg_p.write_text(text)
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS) == []
-    former = json.load(open(os.path.join(OLD, "raw", "full-analysis.json")))
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS) == []
+    former = json.load(open(reference(NAME, "full-analysis.json")))
     assert {k: v for k, v in res.items() if k not in ("kind", "experiment", "cell_stats")} == former
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "tables")) == []
-    assert legacy_raw(os.path.join(OLD, "raw", "full.jsonl"))
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
+    assert legacy_raw(raw(NAME, "full.jsonl"))
 
 
 def _grid(layer, tensors):
@@ -72,32 +65,27 @@ def _grid(layer, tensors):
 @pytest.mark.parametrize("freq", ["h", "t"])
 @pytest.mark.parametrize("arm", ["A", "B", "C", "D"])
 def test_model_matches_former_core_model(freq, arm):
+    # former side: golden fixture of the former CalendarKAN (data/golden/make_golden_models.py)
     warnings.simplefilter("ignore")
-    sys.path.insert(0, os.path.join(ROOT, "src", "minimal_kan", "bench"))   # former module (parity only)
-    try:
-        from calendar_kan import CalendarKAN as Former
-    finally:
-        sys.path.pop(0)
+    A, V = load("tml11_calendar")
+    k = f"{freq}/{arm}"
     from minimal_kan_bench.suites.forecasting_e.model import CalendarKAN
     torch.manual_seed(1)
-    old = Former(96, 96, freq, arm, 48)
-    torch.manual_seed(1)
     new = CalendarKAN(96, 96, freq, arm, 48)
-    n_par = [sum(p.numel() for p in m.parameters() if p.requires_grad) for m in (old, new)]
-    assert n_par[0] == n_par[1]
-    assert torch.equal(old.lag.coef, new.lag.coefficients())
-    assert torch.equal(old.lag.w_base, new.lag.w_base)
+    assert sum(p.numel() for p in new.parameters() if p.requires_grad) == V[f"{k}/n_par"]
+    assert len(new.names) == V[f"{k}/n_names"] and (new.cal is not None) == V[f"{k}/has_cal"]
+    assert torch.equal(A[f"{k}/lag_coef"], new.lag.coefficients())
+    assert torch.equal(A[f"{k}/lag_w_base"], new.lag.w_base)
     g = torch.Generator().manual_seed(5)
     x = torch.randn(16, 96, 7, generator=g) * 2
-    xm = torch.rand(16, 144, len(old.names), generator=g) - 0.5
-    yo, yn = old(x, None, None, xm), new(x, None, None, xm)
-    assert torch.allclose(yo, yn, rtol=0, atol=1e-6)            # float32 output of a float64 layer
-    yo.pow(2).mean().backward()
+    xm = torch.rand(16, 144, len(new.names), generator=g) - 0.5
+    yn = new(x, None, None, xm)
+    assert torch.allclose(A[f"{k}/y"], yn, rtol=0, atol=1e-6)            # float32 output of a float64 layer
     yn.pow(2).mean().backward()
-    assert torch.allclose(old.lag.coef.grad, _grid(new.lag, [p.grad for p in new.lag.params]),
+    assert torch.allclose(A[f"{k}/lag_coef_grad"], _grid(new.lag, [p.grad for p in new.lag.params]),
                           rtol=0, atol=1e-15)
-    if old.cal is not None:
-        assert torch.allclose(old.cal.coef.grad, _grid(new.cal, [p.grad for p in new.cal.params]),
+    if new.cal is not None:
+        assert torch.allclose(A[f"{k}/cal_coef_grad"], _grid(new.cal, [p.grad for p in new.cal.params]),
                               rtol=0, atol=1e-15)
 
 

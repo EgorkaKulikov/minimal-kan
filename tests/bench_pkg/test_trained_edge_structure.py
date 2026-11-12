@@ -16,14 +16,13 @@ from minimal_kan_bench import load_config
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_records
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import raw, reference
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXP = os.path.join(ROOT, "experiments", "trained-edge-structure")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "T-ML-3")
-RAW = os.path.join(OLD, "raw", "p6-pilot-L2-scaled.jsonl")
+NAME = "trained-edge-structure"
+RAW = raw(NAME, "p6-pilot-L2-scaled.jsonl")
 CHEAP = ("floor:floor|sep2d_et|ET", "floor:floor|comp2d_harm|cubicB", "r3-pilot:sep2d_harm3|2-2-1|cheb|1")
-
-pytestmark = pytest.mark.skipif(not os.path.isfile(RAW), reason="stored T-ML-3 raw rows not present")
-
 
 @pytest.fixture(scope="module")
 def task():
@@ -48,7 +47,7 @@ def test_mkbench_analyse_reproduces_published(tmp_path):
     from minimal_kan_bench import cli
     res = json.loads(json.dumps(cli._analyse_to(EXP, str(tmp_path)), default=float))
     assert res["kind"] == "tml3-ladder"
-    stored = json.load(open(os.path.join(OLD, "raw", "ladder-analysis.json")))
+    stored = json.load(open(reference(NAME, "ladder-analysis.json")))
     assert json.dumps(stored) == json.dumps(res["analysis"])
     assert all(not t["admitted"] for s in res["analysis"].values() for t in s.values())
     assert (tmp_path / "tables" / "ladder.md").is_file()
@@ -72,7 +71,7 @@ def test_resample_cheap_jobs(task):
 
 def test_initial_point_equals_stored():
     from minimal_kan_bench.suites.synthetic_tml import data_tuple, target, tml3 as P
-    rows = [json.loads(ln) for ln in open(os.path.join(OLD, "raw", "p6-pilot-L1-scaled.jsonl")) if ln.strip()]
+    rows = [json.loads(ln) for ln in open(raw(NAME, "p6-pilot-L1-scaled.jsonl")) if ln.strip()]
     for r in rows[::7]:
         j, res = r["job"], r["result"]
         own, fam, s = P.TARGETS[j["target"]]

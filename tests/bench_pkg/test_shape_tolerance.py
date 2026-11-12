@@ -19,19 +19,18 @@ from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json
 from minimal_kan_bench.registry import get
 
-from ._golden import load
 from minimal_kan_bench.tasks.base import get_task
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "shape-tolerance")
-OLD = os.path.join(ROOT, "experiments", "paper-ml", "E4")
+from ._exp_copy import analyse_copy, body, exp_dir, raw, tables
+from ._golden import load
+
+NAME = "shape-tolerance"
+EXP = exp_dir(NAME)
 RAW = {"shape": "e4-shape.json", "tolerance": "e4-tolerance.json", "tolerance_lower": "e4-tolerance-lower.json",
        "two_regimes": "e4-two-regimes.json", "init": "e4b-init.json"}
 TABLES = ("table-e4-detune.tex", "table-e4-width.tex", "table-e4-tolerance.tex", "table-e4-two-regimes.tex",
           "table-e4b-init.tex")
 
-pytestmark = pytest.mark.skipif(not all(os.path.isfile(os.path.join(OLD, "raw", f)) for f in RAW.values()),
-                                reason="stored E4 cells not present")
 
 
 def test_config_valid_and_alias():
@@ -53,17 +52,12 @@ def test_targets_equal_former_normalised_targets():
 
 
 def test_analyse_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cfgp = out / "config.yaml"
-    cfgp.write_text(cfgp.read_text().replace("../paper-ml/E4/raw/", os.path.join(OLD, "raw") + "/"))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
+    out, res = analyse_copy(NAME, tmp_path)
     for key, f in RAW.items():
-        assert compare_json(json.load(open(os.path.join(OLD, "raw", f))), res[key], rtol=0.0, ignore=()) == [], key
+        assert compare_json(json.load(open(raw(NAME, f))), res[key], rtol=0.0, ignore=()) == [], key
     for t in TABLES:
         new = (out / "results" / "tables" / t).read_text().split("\n", 1)[1]
-        assert new == open(os.path.join(OLD, "tables", t)).read(), t
+        assert new == body(f"{tables(NAME)}/{t}"), t
 
 
 def _fresh(cell):

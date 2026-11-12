@@ -10,9 +10,11 @@ from minimal_kan_bench.compare import compare_json, compare_records
 from minimal_kan_bench.migration import TRAINING_FIELDS, classify_diffs, compare_tables
 from minimal_kan_bench.tasks.base import get_task
 
+from ._exp_copy import analyse_copy, exp_dir, raw, stored_analysis, tables
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-EXP = os.path.join(ROOT, "experiments", "pde-separable-sums")
-OLD = os.path.join(ROOT, "experiments", "kan2")
+NAME = "pde-separable-sums"
+EXP = exp_dir(NAME)
 RTOL_ANALYSIS = 1e-12          # medians are copies, paired ratios are recomputed
 # deterministic (no training) cells: S6-a exact representation and A1 additive LSQ
 QUICK_CELLS = ("pde:spec-i0|es5:P2|param=1,budget=none", "pde:A1d|es5:P2|param=1,budget=none",
@@ -33,15 +35,9 @@ def test_config():
 
 
 def test_analysis_reproduces_stored(tmp_path):
-    out = tmp_path / "exp"
-    shutil.copytree(EXP, out, ignore=shutil.ignore_patterns("results"))
-    cp = out / "config.yaml"
-    cp.write_text(cp.read_text().replace("../kan2/raw/", os.path.join(OLD, "raw") + "/"))
-    assert mkbench(["analyse", str(out)]) == 0
-    res = json.load(open(out / "results" / "analysis.json"))
-    stored = json.load(open(os.path.join(EXP, "results", "analysis.json")))
-    assert compare_json(stored, res, rtol=RTOL_ANALYSIS, atol=1e-14) == []
-    assert compare_tables(str(out / "results" / "tables"), os.path.join(OLD, "raw"), ["ES5-summary.txt"],
+    out, res = analyse_copy(NAME, tmp_path)
+    assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS, atol=1e-14) == []
+    assert compare_tables(str(out / "results" / "tables"), tables(NAME), ["ES5-summary.txt"],
                           suffixes=(".txt",)) == []
     assert res["H-ES5.1"]["verdict"] == "CONFIRMED" and res["H-ES5.3"]["verdict"] == "CONFIRMED"
     h2 = res["H-ES5.2"]
