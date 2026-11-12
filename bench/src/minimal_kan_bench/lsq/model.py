@@ -73,13 +73,3 @@ def errors(fitres: Fit, X: np.ndarray, y: np.ndarray) -> dict:
     rmse = float(np.sqrt(np.mean(r * r)))
     return {"rmse": rmse, "max": float(np.max(np.abs(r))),
             "rel_rmse": rmse / max(float(np.sqrt(np.mean(y * y))), 1e-300)}
-
-
-def time_forward(fitres: Fit, X: np.ndarray, repeats: int = 5) -> float:
-    """Median wall time (s) of one forward pass on X."""
-    ts = []
-    for _ in range(repeats):
-        t0 = time.perf_counter()
-        fitres.predict(X)
-        ts.append(time.perf_counter() - t0)
-    return float(np.median(ts))

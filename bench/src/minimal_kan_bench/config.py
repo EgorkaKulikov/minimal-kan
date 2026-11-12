@@ -299,8 +299,3 @@ def load_config(source: Union[str, os.PathLike, Dict[str, Any]],
     with open(path, encoding="utf-8") as fh:
         obj = yaml.safe_load(fh)
     return config_from_dict(obj, root=os.path.dirname(os.path.abspath(path)), validate=validate)
-
-
-def dump_config(cfg: ExperimentConfig) -> str:
-    import yaml
-    return yaml.safe_dump(cfg.to_dict(), sort_keys=False, allow_unicode=True)

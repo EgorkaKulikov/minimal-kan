@@ -18,7 +18,7 @@ The minimal-spline columns come from ``minimal_kan.basis`` (kernel formulas).
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
 import numpy as np
@@ -76,10 +76,6 @@ class EdgeSpec:
 
 def spec(kind: str, K: int, a: float = -1.0, b: float = 1.0, **shape) -> EdgeSpec:
     return EdgeSpec(kind=kind, K=int(K), a=a, b=b, shape=_shape(shape))
-
-
-def with_K(s: EdgeSpec, K: int) -> EdgeSpec:
-    return replace(s, K=int(K))
 
 
 def generating(s: EdgeSpec) -> MB.GeneratingFunction:

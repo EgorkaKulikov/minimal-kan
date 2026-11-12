@@ -48,7 +48,7 @@ def sweep_state(nodes, dim):
     return ML.sweep_state([n["P_budget"] for n in nodes], hist, dim)
 
 
-def curves(nodes, eps, cond_key, dim):
+def curves(nodes, dim):
     """Per final seed: list of (P_budget, E or None) and the 'complete' flag for peps12.p_eps.
     r12 (M-A): a complete or stopped sweep is passed as is (a stopped sweep held eps = 1e-5 at its
     last three nodes for every seed, so the remaining grid is treated as holding); a partial sweep
@@ -106,21 +106,6 @@ def fail_noncensored(cells):
     ks = [k for k, c in cells.items()
           if math.isfinite(c["median"]) and c["has_fail"] > 0]
     return {"n": len(ks), "cells": ks}
-
-
-def node_times(by, p_min_per_edge=768):
-    """r12 (m5): wall seconds of one node (selection + final refits) at P/dim >= 768, per method
-    and architecture: {"method|[d,1]": {P: {"median", "max", "n"}}}."""
-    acc = defaultdict(lambda: defaultdict(list))
-    for (t, m), nodes in by.items():
-        dim = 2 if nodes[0]["cls"] == "additive" else 1
-        for n in nodes:
-            if n["P_budget"] // dim >= p_min_per_edge and "seconds" in n:
-                acc[f"{m}|[{dim},1]"][n["P_budget"]].append(n["seconds"])
-    out = {}
-    for k, v in acc.items():
-        out[k] = {P: {"median": sorted(x)[len(x) // 2], "max": max(x), "n": len(x)} for P, x in v.items()}
-    return out
 
 
 HOLM_FAMILY = len(EPS)          # r12 (m1): fixed before the pilot, per base
@@ -339,7 +324,7 @@ def analyse(rows, hypotheses_flag: bool = True):
                 nodes = by[(t, m)]
                 dim = 2 if nodes[0]["cls"] == "additive" else 1
                 for eps in EPS:
-                    cv = curves(nodes, eps, cond_key, dim)
+                    cv = curves(nodes, dim)
                     pe = [PE.p_eps(c, eps, comp) for c, comp in cv.values()]
                     med = PE.median([x.value for x in pe])
                     res["cells"][f"{cond_key}|{t}|{m}|{eps:g}"] = {

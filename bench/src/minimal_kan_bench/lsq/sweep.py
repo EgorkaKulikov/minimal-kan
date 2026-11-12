@@ -83,10 +83,10 @@ def fit(cfgs: Sequence[Dict], K: int, X: np.ndarray, y: np.ndarray, cond: bool =
         return f, None, None
     r = Ad.shape[1] - sum(1 for s in specs if A.has_const(s))
     c2 = float(sv[0] / sv[r - 1]) if r >= 1 and sv[r - 1] > 0 else math.inf
-    return f, c2, _cond_nz(specs, X, r)
+    return f, c2, _cond_nz(specs, X)
 
 
-def _cond_nz(specs, X, r_full) -> float:
+def _cond_nz(specs, X) -> float:
     """cond2 after dropping columns identically zero on the training sample (a domain margin can
     put whole basis functions outside the data: such columns do not enter the fit at all)."""
     blocks, nconst = [], 0
@@ -114,7 +114,7 @@ def _val(cfgs, K, data) -> float:
     return float(np.median(errs))
 
 
-def _stage(method, cands, cur, i, K, data, log):
+def _stage(cands, cur, i, K, data, log):
     best = None
     for c in cands:
         if not C.admissible(c, K):
@@ -145,10 +145,10 @@ def select(method: str, name: str, P: int, seeds: Sequence[int] = SEL_SEEDS) -> 
     log: List[Dict] = []
     s1 = C.stage1(method)
     if tgt.dim == 1:
-        b1 = _stage(method, s1, [s1[0]], 0, K, data, log)
+        b1 = _stage(s1, [s1[0]], 0, K, data, log)
         if b1 is None:
             return None
-        b2 = _stage(method, C.stage2(method, b1[1]), [b1[1]], 0, K, data, log)
+        b2 = _stage(C.stage2(method, b1[1]), [b1[1]], 0, K, data, log)
         best = min([b1] + ([b2] if b2 else []), key=lambda x: x[0])
         chosen = [best[1]]
         crit = best[0]
@@ -164,8 +164,8 @@ def select(method: str, name: str, P: int, seeds: Sequence[int] = SEL_SEEDS) -> 
             return None
         chosen, crit = [common[1]] * tgt.dim, common[0]
         for i in range(tgt.dim):
-            b1 = _stage(method, s1, chosen, i, K, data, log)
-            b2 = _stage(method, C.stage2(method, b1[1]), chosen, i, K, data, log) if b1 else None
+            b1 = _stage(s1, chosen, i, K, data, log)
+            b2 = _stage(C.stage2(method, b1[1]), chosen, i, K, data, log) if b1 else None
             for b in (b1, b2):
                 if b and b[0] < crit:
                     crit = b[0]

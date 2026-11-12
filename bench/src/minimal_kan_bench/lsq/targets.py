@@ -216,21 +216,6 @@ def r9_names(cls: Optional[str] = None) -> List[str]:
     return [n for n in _R9 if cls is None or REGISTRY[n].cls == cls]
 
 
-def check_lattice(names_: Optional[List[str]] = None) -> List[Tuple[str, float, float, str]]:
-    """(name, phi_hat distance, Fourier proximity, nearest point) for r9 targets.
-
-    Raises ValueError if a target is within 5 % of the phi_hat selection lattice (finding B1).
-    """
-    out = []
-    for n in names_ or _R9:
-        sig = getattr(REGISTRY[n], "sig", [])
-        d, where = _L.phi_hat_distance(sig)
-        if d < _L.MIN_REL_DIST:
-            raise ValueError(f"target {n} is {d:.3%} from the selection lattice: {where}")
-        out.append((n, d, _L.fourier_proximity(sig), where))
-    return out
-
-
 def sample(name: str, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
     """n uniform points in [-1, 1]^d (numpy default_rng(seed)) and target values."""
     t = get(name)
