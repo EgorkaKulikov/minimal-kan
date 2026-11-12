@@ -14,8 +14,10 @@ import math
 from collections import defaultdict
 
 from .. import stats as ST
+from ..analysis import register_analysis
 from . import peps as PE
 from . import sweep as ML
+from . import tables as _tables
 
 __all__ = ["analyse", "group", "load", "BASES", "EPS", "LOCAL_BASES", "GLOBAL_BASES"]
 
@@ -25,7 +27,9 @@ EPS = (1e-3, 1e-5)
 
 
 def load(path):
-    return group([json.loads(l) for l in open(path)])
+    """Node rows of a JSONL file (``runner.read_records``: closed file, blank lines skipped)."""
+    from ..runner import read_records
+    return group(read_records(path))
 
 
 def group(rows):
@@ -369,7 +373,7 @@ def analyse(rows, hypotheses_flag: bool = True):
     if hypotheses_flag:
         res["hypotheses"] = hypotheses(res["ratios"], res["cheb_testable"])
         res["hypotheses_p14"] = hypotheses_p14(res["ratios"], res["cheb_testable"])
-    return json.loads(json.dumps(res, default=float))
+    return json.loads(json.dumps(res, default=float))   # JSON normal form (tuples -> lists, numpy -> float)
 
 
 def analyse_records(records, spec=None):
@@ -391,3 +395,6 @@ def analyse_records(records, spec=None):
             summary.append(f"H12-G {b}({eps}): n={x['n']} pos={x['pos']} neg={x['neg']} outcome={x['outcome']}")
     res["summary"] = summary
     return res
+
+
+register_analysis("lsq-sweep", analyse_records, _tables.render)

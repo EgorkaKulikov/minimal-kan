@@ -121,21 +121,19 @@ class LsqSweepTask(Task):
         sec = time.perf_counter() - t0
         node["seconds"] = sec
         rmse = _median_rmse(node.get("final", [])) if node["status"] == "ok" else None
-        return {"node": json.loads(json.dumps(node, default=float)), "metrics": {"rmse_test": rmse},
+        node = json.loads(json.dumps(node, default=float))   # JSON normal form, as written to raw
+        return {"node": node, "metrics": {"rmse_test": rmse},
                 "timing": {"seconds": sec}}
 
     def stored_records(self) -> List[Dict[str, Any]]:
         p = self.config.task_params.get("legacy_raw")
         if not p:
             return []
+        from ..runner import read_records
         path = p if os.path.isabs(p) else os.path.join(self.config.root or os.getcwd(), p)
-        out = []
-        with open(path, encoding="utf-8") as fh:
-            for ln in fh:
-                ln = ln.strip()
-                if ln:
-                    out.append(node_to_record(json.loads(ln), self.config.name))
-        return out
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"task_params.legacy_raw: {path}")
+        return [node_to_record(row, self.config.name) for row in read_records(path)]
 
     def resample_summary(self, pairs):
         """Same chosen configuration, same eps indicators (rmse <= 1e-3 / 1e-5 per final seed), max rel

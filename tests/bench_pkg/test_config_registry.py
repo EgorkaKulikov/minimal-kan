@@ -56,11 +56,9 @@ def test_registry_contents_and_aliases():
         R.register("metric", "rmse_test")(lambda m, d: 0.0)
 
 
-def test_stub_tasks_raise():
-    from minimal_kan_bench.tasks.base import Cell
-    stubs = [e.name for e in R.REGISTRY.entries("task") if "[interface only]" in e.doc]
-    if not stubs:   # forecasting, ode, timing, continual: all implemented by suites
-        pytest.skip("no interface-only task types left")
-    c = load_config(_cfg(task=stubs[0]), validate=False)
-    with pytest.raises(NotImplementedError, match="phase 3"):
-        R.get("task", stubs[0])(c).run_cell(Cell("mlp", "f_T"), 1)
+def test_no_interface_only_tasks():
+    """Every registered task type is implemented (the former interface stubs are removed)."""
+    import importlib.util
+    R.names("task")
+    assert importlib.util.find_spec("minimal_kan_bench.tasks.stubs") is None
+    assert not [e.name for e in R.REGISTRY.entries("task") if "[interface only]" in e.doc]

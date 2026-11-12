@@ -126,22 +126,19 @@ def register_analysis(kind: str, analyse, tables=None) -> None:
 
 
 def _builtin_analysis(kind: str):
-    if kind == "lsq-sweep":
-        from .lsq.analysis import analyse_records as fn
-        return fn
     from .registry import _load_builtins
     _load_builtins()
     if kind in ANALYSIS_KINDS:
         return ANALYSIS_KINDS[kind][0]
-    raise ValueError(f"analysis: unknown kind {kind!r} (known: lsq-sweep, {', '.join(sorted(ANALYSIS_KINDS))}; "
+    raise ValueError(f"analysis: unknown kind {kind!r} (known: {', '.join(sorted(ANALYSIS_KINDS))}; "
                      "or omit 'kind')")
 
 
 def extra_tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
     """Tables of a built-in analysis kind: {file name: text} (written into results/tables/)."""
-    if res.get("kind") == "lsq-sweep":
-        from .lsq.tables import render
-        return render(res, spec)
+    if res.get("kind") and res.get("kind") not in ANALYSIS_KINDS:
+        from .registry import _load_builtins
+        _load_builtins()
     entry = ANALYSIS_KINDS.get(res.get("kind"))
     if entry is not None and entry[1] is not None:
         return entry[1](res, spec)

@@ -133,7 +133,8 @@ def _load_builtins() -> None:
 
     from . import methods, metrics, targets  # noqa: F401
     from .lsq import targets as _lsq_targets  # noqa: F401  (registers the T-ML-12 targets)
+    from .lsq import analysis as _lsq_analysis  # noqa: F401  (registers the analysis kind lsq-sweep)
     from . import suites
     for mod in sorted(m.name for m in pkgutil.iter_modules(suites.__path__)):
         importlib.import_module(f"{suites.__name__}.{mod}")
-    from . import tasks  # noqa: F401  (built-in task types; stubs skip names a suite registered)
+    from . import tasks  # noqa: F401  (generic task types: regression, lsq-sweep)
