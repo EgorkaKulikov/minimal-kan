@@ -1,10 +1,10 @@
 # Sensitivity of one minimal-spline edge to its shape parameter: detuning scan (E0 least squares, E1 training),
-# boundaries of the working range in gamma*h, dependence on gamma*h only (L8), tolerance of the detuning that
-# keeps the gain over the polynomial baseline B (and its lower edge), the two-regime law of the gain in n, and the
-# ablation of the initialisation scheme and of the class of the initial function g_0 (E4b).
-# Former experiment E4 (experiments/paper-ml/E4/scripts/run_e4_shape.py, run_e4_tolerance.py,
-# run_e4_tolerance_lower.py, run_e4_two_regimes.py, run_e4b_init.py; raw c61f005, 2026-09-30). The stored cells are
-# read in place from the former raw files (task_params.legacy_raw) until the raw data move in phase 5.
+# boundaries of the working range in gamma*h, dependence on gamma*h only (L8), tolerance of the detuning that keeps
+# the gain over the polynomial baseline B (and its lower edge), the two-regime law of the gain in n, and the
+# ablation of the initialisation scheme and of the class of the initial function g_0 (E4b). Former experiment E4
+# (experiments/paper-ml/E4/scripts/run_e4_shape.py, run_e4_tolerance.py, run_e4_tolerance_lower.py,
+# run_e4_two_regimes.py, run_e4b_init.py; raw c61f005, 2026-09-30). The stored cells are stored in results/raw
+# (task_params.legacy_raw).
 name: shape-tolerance
 aliases: [E4]
 description: one edge [1, 1] on [-1, 1], families B / T (gamma* = 4, target sin 8x) / H (kappa* = 3, target sh 3u),

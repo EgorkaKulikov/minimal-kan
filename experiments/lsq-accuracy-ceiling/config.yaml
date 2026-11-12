@@ -1,8 +1,7 @@
 # Least-squares accuracy ceiling of one edge: best approximation error of the minimal-spline bases B, T_gamma,
-# H_kappa (and a cubic B-spline reference of equal budget) on 1-D targets, no training.
-# Former experiment E0 (experiments/paper-ml/E0/scripts/run_E0.py). This config reproduces the published run;
-# its 405 matrix cells and 48 scan cells are read in place from the former raw file (task_params.legacy_raw)
-# until the raw data move in phase 5.
+# H_kappa (and a cubic B-spline reference of equal budget) on 1-D targets, no training. Former experiment E0
+# (experiments/paper-ml/E0/scripts/run_E0.py). This config reproduces the published run; its 405 matrix cells and 48
+# scan cells are stored in results/raw (task_params.legacy_raw).
 name: lsq-accuracy-ceiling
 aliases: [E0]
 description: approximation ceiling without training -- direct least squares of one edge on [-1, 1]

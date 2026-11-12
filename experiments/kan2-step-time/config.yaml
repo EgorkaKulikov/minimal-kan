@@ -1,9 +1,9 @@
-# Step time of the kan2 network comparisons: former timing parts EC2-t (experiments/kan2/scripts/ec2_timing.py,
-# raw EC2t-<cfg>.json) and EX2-t (ex2_timing.py, raw EX2-timing.json).  Machine-dependent: only criterion 1
-# (analysis of the stored runs) is a migration criterion; a re-measurement is not ported (the blocks refuse to
-# run), times are never compared.  Stored runs are read in place until the raw data move in phase 5.
-# The training parts (EC2 -> edge-training-stability; EX2 -> kan2_compare_e) are separate experiments; their
-# stored training records are read by the analysis only for the non-time inputs of t_tol (analysis.yaml).
+# Step time of the kan2 network comparisons: former timing parts EC2-t (experiments/kan2/scripts/ec2_timing.py, raw
+# EC2t-<cfg>.json) and EX2-t (ex2_timing.py, raw EX2-timing.json). Machine-dependent: only criterion 1 (analysis of
+# the stored runs) is a migration criterion; a re-measurement is not ported (the blocks refuse to run), times are
+# never compared. Stored runs are stored in results/raw. The training parts (EC2 -> edge-training-stability; EX2 ->
+# kan2_compare_e) are separate experiments; their stored training records are read by the analysis only for the
+# non-time inputs of t_tol (analysis.yaml).
 name: kan2-step-time
 aliases: [EC2t, EX2t]
 description: time of one Adam step (block of 50) and one LBFGS step call, 1 thread, 3 warm-up rounds, 20

@@ -1,9 +1,9 @@
-# Structure of sep / comp targets in the trained first-layer edges of a [2, w, 1] KAN (T-ML-3) -- admission
-# ladder of the r6 pilot.  Declared protocol: PROTOCOL.md (T-ML-3 r3 + p5 + p6 + p6b + p7).  This config
-# reproduces the published pilot runs: E_floor (21 rows), ladder L1 / L2 / L3 (random-scaled init, variant (b)),
-# the variant-(a) L1 control (partial, 44 of 84 jobs), the partial direct L3 run (4 of 42) and the superseded r3
-# pilot; their rows are read in place from the former directory (task_params.legacy_raw) until the raw data move
-# in phase 5.  Job plan, ids and training = former tml3_p6.py / run_tml3_edges.py (task synthetic-jobs).
+# Structure of sep / comp targets in the trained first-layer edges of a [2, w, 1] KAN (T-ML-3) -- admission ladder
+# of the r6 pilot. Declared protocol: PROTOCOL.md (T-ML-3 r3 + p5 + p6 + p6b + p7). This config reproduces the
+# published pilot runs: E_floor (21 rows), ladder L1 / L2 / L3 (random-scaled init, variant (b)), the variant-(a) L1
+# control (partial, 44 of 84 jobs), the partial direct L3 run (4 of 42) and the superseded r3 pilot; their rows are
+# stored in results/raw (task_params.legacy_raw). Job plan, ids and training = former tml3_p6.py / run_tml3_edges.py
+# (task synthetic-jobs).
 name: trained-edge-structure
 aliases: [T-ML-3]
 description: affine distance of trained first-layer edges to the target components (pi) and admission of the

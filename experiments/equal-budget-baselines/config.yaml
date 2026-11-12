@@ -1,10 +1,9 @@
 # Equal-budget baselines (T-ML-10): the minimal-spline KAN phi-hat against B, pykan, efficient-kan, RBF-KAN,
-# ChebyKAN, Fourier-KAN and MLP at equal number of trainable parameters P, each method with its own K = 16
-# selection grid.  Former experiment T-ML-10 (experiments/paper-ml/T-ML-10/scripts/run_pilot.py,
-# check_n5_rbf.py, analyse_pilot.py).  Only the PILOT and check N5 were run; the full run (stages select /
-# refit / double / lr of the former run_full.py, protocol T-ML-10.md + p2/p3/p5/p6/p7) has no stored data and is
-# not planned by this config (see PROTOCOL.md).  The stored rows are read in place from the former raw files
-# until the raw data move in phase 5.
+# ChebyKAN, Fourier-KAN and MLP at equal number of trainable parameters P, each method with its own K = 16 selection
+# grid. Former experiment T-ML-10 (experiments/paper-ml/T-ML-10/scripts/run_pilot.py, check_n5_rbf.py,
+# analyse_pilot.py). Only the PILOT and check N5 were run; the full run (stages select / refit / double / lr of the
+# former run_full.py, protocol T-ML-10.md + p2/p3/p5/p6/p7) has no stored data and is not planned by this config
+# (see PROTOCOL.md). The stored rows are stored in results/raw.
 name: equal-budget-baselines
 aliases: [T-ML-10]
 description: T-ML-10 pilot -- ranking check of the configuration selection at 2000 vs 10000 epochs (8 methods x 16

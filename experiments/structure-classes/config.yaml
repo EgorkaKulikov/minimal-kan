@@ -1,10 +1,9 @@
 # Structural classes of targets (completeness of the taxonomy of the grant application): polynomial, harmonic,
 # exponential and mixed components; additive, separable and compositional structure. L = 1 least-squares ceiling
 # without training, Adam training at L = 1 (all targets) and L = 2 (targets whose structure one layer cannot
-# represent), and the L = 2 re-run on 10 seeds (former defect D-16-1).
-# Former experiment E16 (experiments/paper-ml/E16/scripts/run_e16_structure.py, run_e16_l2_seeds.py, re-run
-# rerun2 2026-10-23). The stored cells are read in place from the former raw files until the raw data move in
-# phase 5.
+# represent), and the L = 2 re-run on 10 seeds (former defect D-16-1). Former experiment E16
+# (experiments/paper-ml/E16/scripts/run_e16_structure.py, run_e16_l2_seeds.py, re-run rerun2 2026-10-23). The stored
+# cells are stored in results/raw.
 name: structure-classes
 aliases: [E16]
 description: structural classes of targets at n = 10 -- L = 1 least-squares ceiling of a KAN [d, 1] (as in E5),

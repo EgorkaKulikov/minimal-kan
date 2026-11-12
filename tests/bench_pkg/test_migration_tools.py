@@ -103,7 +103,7 @@ def test_sensitivity_check_margin_and_explicit_perturb():
 def test_write_migration_md(tmp_path):
     sens = sensitivity_check(lambda j, e: 1.0 + e, lambda j: 1.0, ["j1"])
     text = write_migration_md(
-        str(tmp_path / "MIGRATION.md"), experiment="demo", alias="E99", source="experiments/paper-ml/E99",
+        str(tmp_path / "MIGRATION.md"), experiment="demo", alias="E99", source="experiments/former/E99",
         criterion1="analysis.json equals the stored one at rtol 0.",
         criterion2_rows=[{"part": "lsq", "records": 10, "beyond": 0, "max_rel": 1e-13}],
         rules=["3a: 2 values below 1e-12"], sensitivity=sens, decision="Accepted.",

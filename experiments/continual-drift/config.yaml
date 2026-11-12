@@ -1,9 +1,9 @@
-# Continual learning on drifting inputs (former T-ML-13; protocol T-ML-13-p2 + -p3, frozen before any run).
-# Four tasks whose input interval drifts across [-1, 1]; KANs whose edges all share one space (minimal splines
-# phi_hat selected per cell, ms-oracle, quadratic B, cubic B, Chebyshev, periodic Fourier, RBF) and an MLP with
-# the KAN's parameter count, trained naive / with a replay buffer / with EWC (Adam + cosine, 1500 steps per task,
-# lr 1e-2 chosen in the pilot).  The published run (raw/full_*.jsonl + full_*_state.json, 19 cells) is read in
-# place from the former directory (task_params.legacy_raw / legacy_state) until the raw data move in phase 5.
+# Continual learning on drifting inputs (former T-ML-13; protocol T-ML-13-p2 + -p3, frozen before any run). Four
+# tasks whose input interval drifts across [-1, 1]; KANs whose edges all share one space (minimal splines phi_hat
+# selected per cell, ms-oracle, quadratic B, cubic B, Chebyshev, periodic Fourier, RBF) and an MLP with the KAN's
+# parameter count, trained naive / with a replay buffer / with EWC (Adam + cosine, 1500 steps per task, lr 1e-2
+# chosen in the pilot). The published run (raw/full_*.jsonl + full_*_state.json, 19 cells) is stored in results/raw
+# (task_params.legacy_raw / legacy_state).
 name: continual-drift
 aliases: [T-ML-13]
 description: continual learning on four drifting-input tasks -- minimal-spline KAN vs B-spline, Chebyshev, Fourier,

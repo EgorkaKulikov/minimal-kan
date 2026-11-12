@@ -1,10 +1,9 @@
-# Cost of the identity g(t) = t for non-polynomial generating spaces (inner KAN edges must pass values on):
-# part 1 least-squares projection of g(t) = t without training (decay in n, growth in the shape parameter);
-# part 2 depth L = 1..4 as a factor of trained KANs, with and without the SiLU residual term.
-# Former experiment E5b (experiments/paper-ml/E5b/scripts/run_e5b_identity.py, run_e5b_depth.py, re-run rerun2
-# 2026-10-23). Part 1 stored no JSON: its reference values are those of the former code
-# (results/legacy-identity-oldcode.json, equal to every printed value of E5b-identity.txt); part 2 is read in
-# place from the former raw file (task_params.legacy_depth) until the raw data move in phase 5.
+# Cost of the identity g(t) = t for non-polynomial generating spaces (inner KAN edges must pass values on): part 1
+# least-squares projection of g(t) = t without training (decay in n, growth in the shape parameter); part 2 depth L
+# = 1..4 as a factor of trained KANs, with and without the SiLU residual term. Former experiment E5b
+# (experiments/paper-ml/E5b/scripts/run_e5b_identity.py, run_e5b_depth.py, re-run rerun2 2026-10-23). Part 1 stored
+# no JSON: its reference values are those of the former code (results/legacy-identity-oldcode.json, equal to every
+# printed value of E5b-identity.txt); part 2 is stored in results/raw (task_params.legacy_depth).
 name: identity-cost-depth
 aliases: [E5b]
 description: relative L2 error of the least-squares projection of g(t) = t on minimal-spline spaces (T, H, B,

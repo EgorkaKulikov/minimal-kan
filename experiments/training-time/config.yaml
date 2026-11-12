@@ -1,9 +1,9 @@
-# Wall-clock cost of training a minimal-spline KAN edge against B, Chebyshev and a built-in control: M1 time of
-# one training epoch (fwd + bwd + Adam step), M2 time and epochs to the tolerances 1e-3 / 1e-5 / 1e-7, M3 basis
-# build time.  Former experiment E14 (experiments/paper-ml/E14/scripts/run_e14_timing.py).  Machine-dependent:
-# only criterion 1 (analysis of the stored runs) is a migration criterion; times are never compared on resample.
+# Wall-clock cost of training a minimal-spline KAN edge against B, Chebyshev and a built-in control: M1 time of one
+# training epoch (fwd + bwd + Adam step), M2 time and epochs to the tolerances 1e-3 / 1e-5 / 1e-7, M3 basis build
+# time. Former experiment E14 (experiments/paper-ml/E14/scripts/run_e14_timing.py). Machine-dependent: only
+# criterion 1 (analysis of the stored runs) is a migration criterion; times are never compared on resample.
 #
-# Stored runs (former raw files, read in place until the raw data move in phase 5):
+# Stored runs (results/raw):
 #   c61f005     -- the first run (commit c61f005, 6 threads); the stored tables tab:e14-timing / tab:e14-tolerance
 #                  were made from it (archive/experiments/raw/E14-timing.json.c61f005.superseded)
 #   rerun2-tdef -- rerun2, default threads (6); byte-identical to paper-ml/E14/raw/E14-timing.json; quoted in

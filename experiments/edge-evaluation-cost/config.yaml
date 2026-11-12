@@ -1,13 +1,13 @@
-# Edge evaluation cost at a given accuracy: time of one edge layer (forward = inference, forward+backward =
-# training step; batch 4096, interleaved repetitions, noise rule) at the number of parameters P_eps each
-# edge needs for the test RMSE eps, minimal-spline edge vs the cheapest global edge (Chebyshev, Fourier,
-# RBF) that reaches eps, plus t(K) curves and the crossover K*.  Former experiment T-ML-12c (protocol
-# T-ML-12c-p2 with the p3/p4 amendments, experiments/paper-ml/T-ML-12c).  Machine-dependent: only
-# criterion 1 (analysis of the stored run) is a migration criterion; times are never compared on resample.
+# Edge evaluation cost at a given accuracy: time of one edge layer (forward = inference, forward+backward = training
+# step; batch 4096, interleaved repetitions, noise rule) at the number of parameters P_eps each edge needs for the
+# test RMSE eps, minimal-spline edge vs the cheapest global edge (Chebyshev, Fourier, RBF) that reaches eps, plus
+# t(K) curves and the crossover K*. Former experiment T-ML-12c (protocol T-ML-12c-p2 with the p3/p4 amendments,
+# experiments/paper-ml/T-ML-12c). Machine-dependent: only criterion 1 (analysis of the stored run) is a migration
+# criterion; times are never compared on resample.
 #
-# The plan (cells, P_eps, phi_hat families) comes from the stored analysis of experiments/param-efficiency
-# (T-ML-12) and its raw file; the stored run is the former time12c.jsonl (3712 rows, protocol p4, modes
-# 1:f64 complete, 4:f64 and 1:f32 incomplete), read in place until the raw data move in phase 5.
+# The plan (cells, P_eps, phi_hat families) comes from the stored analysis of experiments/param-efficiency (T-ML-12)
+# and its raw file; the stored run is the former time12c.jsonl (3712 rows, protocol p4, modes 1:f64 complete, 4:f64
+# and 1:f32 incomplete), stored in results/raw.
 name: edge-evaluation-cost
 aliases: [T-ML-12c]
 description: per-edge evaluation cost (inference, training step) at the parameter count needed for a given
