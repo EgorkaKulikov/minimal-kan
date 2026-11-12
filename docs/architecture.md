@@ -38,7 +38,9 @@ experiments/<name>/   (declarative: YAML only)
 * A suite imports `minimal_kan`, the bench core and `minimal_kan_bench.common`, never another suite and never
   `experiments/`. Code needed by two suites moves to `common`.
 * An experiment contains no code that the bench imports: it declares the task, methods, targets, seeds and
-  analysis by registered names. Its stored data are under its own `results/raw/`; a file used by several
+  analysis by registered names. Suites whose design is a fixed stored layout (`ode`, `shape-recovery`, the
+  former protocols with per-part seed sets) build that layout in code and restrict it to the methods, targets
+  and `seeds.init` of the config (`common.layout`); a config item the layout does not run is a `ConfigError`. Its stored data are under its own `results/raw/`; a file used by several
   experiments is stored once and referenced as `../<owner>/results/raw/...`.
 
 ## Registries and suites
@@ -65,6 +67,18 @@ The rules above are checked by tests, so a violation fails CI:
 | `tests/bench_pkg/test_suite_imports.py` | no suite imports another suite; `common` imports no suite |
 | `tests/bench_pkg/test_no_former_paths.py` | configs and experiment tests reference only `results/` of existing experiments |
 | `tests/test_no_removed_code.py`, `tests/library/test_no_former_imports.py` | no imports of removed modules, no paths into removed trees |
+| `tests/bench_pkg/test_review_v2_suites_internals.py` | private parts of `minimal_kan` are used only through `common/_lib_internals.py` |
+
+## What `mkbench verify --all` does and does not check
+
+`verify --all` re-runs the *analysis* of every experiment on its stored `results/raw` and compares numbers and
+verdicts with the stored `results/analysis.json`. It does not execute the computational code of the suites
+(training, collocation, least squares) and does not re-create raw data: a change in `minimal_kan` or in the
+`run_step` code of a suite leaves `verify --all` at 29/29. Those code paths are checked only by the
+re-training / resample tests and the golden fixtures, which are marked `reference_platform` and run only on the
+reference machine (macOS arm64, torch 2.13), not in CI. CI runs the platform-independent tests (properties of
+bases and layers, statistics, configs, guards) and `verify --all`. See
+[experiments.md](experiments.md#what-the-tests-check).
 
 ## Numerical conventions
 

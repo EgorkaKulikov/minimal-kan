@@ -100,7 +100,12 @@ mkbench resample <name> --cells 4 --seeds 1         # re-train a sample of store
 ```
 
 Every job is a pure function of (config, cell, seed): results do not depend on `--workers`. Timing
-metrics (`timing.*`) are machine-dependent and are not compared by `verify` / `resample`.
+metrics (`timing.*`) are machine-dependent: `resample` does not compare them, `verify` compares stored timing
+results only within a factor (`--timing-ratio`, default 3; `--no-check-timing` to skip).
+
+`verify` re-analyses the stored raw data; it does not run the code that produced them. A change in the
+library or in a suite's computation is not seen by `verify` (or `verify --all`): it is seen by the resample /
+golden tests, which run only on the reference platform (table below).
 
 ## Writing a new experiment
 
@@ -131,7 +136,7 @@ analysis kinds are registered with `minimal_kan_bench.analysis.register_analysis
 
 | Check | Where | Runs in CI |
 |---|---|---|
-| config is valid, plan covers the stored records | `tests/bench_pkg/test_<name>.py` | yes |
+| config is valid, plan covers the stored records; config methods / targets / seeds = the jobs that run | `tests/bench_pkg/test_<name>.py`, `test_review_v2_suites_layout.py` | yes |
 | analysis of the stored raw = `results/analysis.json` (numbers rtol 1e-12, verdicts exact) | same, and `mkbench verify --all` | yes |
 | rendered tables byte for byte | tests marked `reference_platform` | no |
 | re-training a sample of stored jobs (`test_quick_resample*`, `test_resample*`) | marked `reference_platform` automatically | no |
@@ -140,4 +145,7 @@ analysis kinds are registered with `minimal_kan_bench.analysis.register_analysis
 Rendered tables print rounding-level numbers to the last digit, and re-training amplifies the last-bit
 differences between BLAS / libm / torch builds. These checks hold only on the reference platform that
 produced the stored data (macOS arm64, torch 2.13, `requirements-paper.lock.txt`); CI runs everything else.
+Consequently CI (tests + `verify --all`) protects the analysis of the stored data and the platform-independent
+properties of the code, not the numbers a re-run of a suite would produce; run
+`pytest -m reference_platform` on the reference machine after changing computational code.
 See [reproduce.md](reproduce.md).
