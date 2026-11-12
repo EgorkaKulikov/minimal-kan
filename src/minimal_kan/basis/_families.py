@@ -282,6 +282,16 @@ class TExp(GeneratingFunction):
         return (1, 2 * math.log(lam) - lam * hi)
 
 
+def _undamped_step_check(name: str, alpha: float, beta: float, h_max: float, margin: float):
+    if abs(alpha) * h_max >= margin:
+        return None
+    bh = beta * h_max
+    if bh > 2.0 * math.pi - margin:
+        return (f"{name}: |alpha|*h_max = {abs(alpha) * h_max:.3g} (almost undamped) and beta*h_max = "
+                f"{bh:.6g} > 2*pi - {margin:g}; the basis is degenerate at beta*h = 2*pi*m")
+    return None
+
+
 class ExpTrig(GeneratingFunction):
     """ET: (1, e^{-at}cos bt, e^{-at}sin bt), a>=0, b>0. W = b(a^2+b^2)e^{-2at}."""
 
@@ -335,3 +345,10 @@ class ExpTrig(GeneratingFunction):
     def wronskian_log_bound(self, lo, hi):
         a, b = float(self.alpha.detach()), float(self.beta.detach())
         return (1, math.log(b * (a * a + b * b)) - 2 * a * hi)
+
+    GH_MARGIN = 0.05
+
+    def step_check(self, h_max):
+        """Undamped (alpha h_max < GH_MARGIN): the rule of ``Trig`` for beta, beta*h_max <= 2*pi - GH_MARGIN."""
+        return _undamped_step_check("ExpTrig", float(self.alpha.detach()), float(self.beta.detach()),
+                                    float(h_max), self.GH_MARGIN)

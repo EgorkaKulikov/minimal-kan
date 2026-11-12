@@ -53,6 +53,9 @@ __all__ = ["LocalTrig", "LocalHyp", "ExpRates", "DampedTrig", "local_frame_phi"]
 
 _SERIES_X = 0.5
 _NTERMS = 10
+# EP / ET: series kernels on intervals with lambda*h below this value (the plain forms lose
+# ~eps/(lambda h), i.e. <= 2e-14 above it); larger intervals keep the plain forms bitwise.
+_EXP_SERIES_H = 0.02
 
 
 def _series(x2: Tensor, coefs) -> Tensor:
@@ -219,6 +222,27 @@ class LocalHyp(_LocalFrame):
         return self.kappa
 
 
+def _phi1_dd(z1: Tensor, z2: Tensor) -> Tensor:
+    """Divided difference [z1, z2] phi_1, phi_1(z) = expm1(z)/z = sum_k z^k/(k+1)!, for small |z|.
+
+    = sum_{k>=1} h_{k-1}(z1, z2)/(k+1)!, h_k complete homogeneous (h_0 = 1, h_k = z2 h_{k-1} + z1^k).
+    """
+    hk, zk, acc = torch.ones_like(z1), torch.ones_like(z1), torch.zeros_like(z1)
+    for k in range(1, 2 * _NTERMS + 1):
+        acc = acc + hk * (1.0 / math.factorial(k + 1))
+        zk = zk * z1
+        hk = z2 * hk + zk
+    return acc
+
+
+def _phi1_complex(z: Tensor) -> Tensor:
+    """phi_1(z) = sum_k z^k/(k+1)! (complex z, small |z|)."""
+    acc = torch.zeros_like(z)
+    for k in range(2 * _NTERMS, -1, -1):
+        acc = acc * z + 1.0 / math.factorial(k + 1)
+    return acc
+
+
 def _param(module: nn.Module, name: str, val: float, dtype, trainable: bool) -> None:
     v = torch.as_tensor(float(val), dtype=dtype)
     if trainable:
@@ -228,7 +252,12 @@ def _param(module: nn.Module, name: str, val: float, dtype, trainable: bool) -> 
 
 
 class ExpRates(GeneratingFunction):
-    """EP: phi = (1, f1, f2) spanning {1, e^{l1 t}, e^{l2 t}}; W != 0 everywhere."""
+    """EP: phi = (1, f1, f2) spanning {1, e^{l1 t}, e^{l2 t}}; W = e^{(l1 + l2) t} != 0 everywhere.
+
+    Kernels: K = f2 (and f2') of the local coordinate. For max |l| h < 0.02 they are evaluated without
+    cancellation (f2 = w^2 [l1 w, l2 w] phi_1, f2' = e^{l1 w} expm1((l2 - l1) w)/(l2 - l1)); the plain
+    divided difference lost accuracy like eps/(lambda h) at small lambda*h (review NU-05).
+    """
 
     family = "EP"
     shift_invariant = True
@@ -285,9 +314,36 @@ class ExpRates(GeneratingFunction):
     def shape_params(self) -> Dict[str, Tensor]:
         return {"l1": self.l1, "l2": self.l2}
 
+    def _stable(self, w: Tensor, h: Tensor, d: int, generic: Tensor) -> Tensor:
+        if d == 2:
+            return generic
+        l1, l2 = self._lam(w)
+        small = torch.maximum(l1.abs(), l2.abs()) * h < _EXP_SERIES_H
+        ws = torch.where(small, w, torch.zeros_like(w))
+        if d == 0:
+            s = ws * ws * _phi1_dd(l1 * ws, l2 * ws)
+        else:
+            s = torch.exp(l1 * ws) * torch.expm1((l2 - l1) * ws) / (l2 - l1)
+        return torch.where(small, s, generic)
+
+    def kernels(self, l, r, u, v, deriv):
+        KL, KR = super().kernels(l, r, u, v, deriv)
+        sg = (-1.0) ** deriv
+        h = r - l
+        return self._stable(u, h, deriv, KL), self._stable(-v, h, deriv, KR * sg) * sg
+
+    def wronskian_log_bound(self, lo, hi):
+        s = float(self.l1.detach()) + float(self.l2.detach())
+        return (1, min(s * lo, s * hi))
+
 
 class DampedTrig(GeneratingFunction):
-    """ET: phi = (1, e^{-mu t}cos(gamma t) - 1, e^{-mu t} sin(gamma t)), gamma > 0."""
+    """ET: phi = (1, e^{-mu t}cos(gamma t) - 1, e^{-mu t} sin(gamma t)), gamma > 0.
+
+    W = gamma (mu^2 + gamma^2) e^{-2 mu t}. Kernels K = -gamma rho - mu sigma and K' for |r| h < 0.02
+    (r = -mu + i gamma) in the forms (mu^2 + gamma^2) w Im phi_1(r w) and (mu^2 + gamma^2) e^{-mu w}
+    sin(gamma w), without the O(w) cancellation (eps/(lambda h) at small lambda*h, review NU-05).
+    """
 
     family = "ET"
     shift_invariant = True
@@ -338,3 +394,36 @@ class DampedTrig(GeneratingFunction):
 
     def shape_params(self) -> Dict[str, Tensor]:
         return {"mu": self.mu, "gamma": self.gamma}
+
+    def _stable(self, w: Tensor, h: Tensor, d: int, generic: Tensor) -> Tensor:
+        if d == 2:
+            return generic
+        mu = self.mu.to(dtype=w.dtype, device=w.device)
+        g = self.gamma.to(dtype=w.dtype, device=w.device)
+        r2 = mu * mu + g * g
+        small = torch.sqrt(r2) * h < _EXP_SERIES_H
+        ws = torch.where(small, w, torch.zeros_like(w))
+        if d == 0:
+            z = torch.complex(-mu * ws, g * ws)
+            s = r2 * ws * torch.imag(_phi1_complex(z))
+        else:
+            s = r2 * torch.exp(-mu * ws) * torch.sin(g * ws)
+        return torch.where(small, s, generic)
+
+    def kernels(self, l, r, u, v, deriv):
+        KL, KR = super().kernels(l, r, u, v, deriv)
+        sg = (-1.0) ** deriv
+        h = r - l
+        return self._stable(u, h, deriv, KL), self._stable(-v, h, deriv, KR * sg) * sg
+
+    def wronskian_log_bound(self, lo, hi):
+        mu, g = float(self.mu.detach()), float(self.gamma.detach())
+        return (1, math.log(g * (mu * mu + g * g)) - 2.0 * max(mu * lo, mu * hi))
+
+    GH_MARGIN = 0.05
+
+    def step_check(self, h_max):
+        """Undamped (|mu| h_max < GH_MARGIN): the rule of ``Trig`` for gamma, gamma*h_max <= 2*pi - GH_MARGIN."""
+        from ._families import _undamped_step_check
+        return _undamped_step_check("DampedTrig", float(self.mu.detach()), float(self.gamma.detach()),
+                                    float(h_max), self.GH_MARGIN)

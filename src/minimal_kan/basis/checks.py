@@ -15,7 +15,12 @@ import numpy as np
 import torch
 from torch import Tensor
 
-__all__ = ["wronskian_values", "check_wronskian"]
+__all__ = ["wronskian_values", "check_wronskian", "chain_denominators"]
+
+# Relative chain denominator rho_k = |P_k Q'_{k+1} + P'_k Q_{k+1}| / (|P_k Q'_{k+1}| + |P'_k Q_{k+1}|):
+# below CHAIN_ERROR the basis is degenerate (resonance), below CHAIN_WARN nearly degenerate.
+CHAIN_ERROR = 1e-6
+CHAIN_WARN = 1e-3
 
 
 def wronskian_values(gen, t: Tensor) -> Tensor:
@@ -24,12 +29,34 @@ def wronskian_values(gen, t: Tensor) -> Tensor:
         return d1[..., 1] * d2[..., 2] - d1[..., 2] * d2[..., 1]
 
 
+def chain_denominators(gen, x_ext: Tensor) -> np.ndarray:
+    """rho_k for every pair of adjacent intervals of x_ext (nan: non-finite kernels; 1: both terms
+    underflow to 0, e.g. normalised kernels of exponential families at rate*h > 700 -- not a resonance).
+
+    W != 0 does not exclude a vanishing denominator of the chain: for T on a nonuniform grid
+    D_k ~ sin(g h_k / 2) sin(g h_{k+1} / 2) sin(g (h_k + h_{k+1}) / 2) vanishes at g (h_k + h_{k+1}) =
+    2 pi m although every g h_i < 2 pi; for ET with alpha = 0 at beta h = 2 pi m. Checked on every step.
+    """
+    with torch.no_grad():
+        l, r = x_ext[:-1], x_ext[1:]
+        h = r - l
+        P, Q = gen.kernels(l, r, h, h, 0)
+        dP, dQ = gen.kernels(l, r, h, h, 1)
+        a, b = P[:-1] * dQ[1:], dP[:-1] * Q[1:]
+        D, S = (a + b).abs(), a.abs() + b.abs()
+        rho = torch.where(S > 0, D / torch.where(S > 0, S, torch.ones_like(S)), torch.ones_like(S))
+        rho = torch.where(torch.isfinite(a) & torch.isfinite(b), rho, torch.full_like(S, float("nan")))
+    return rho.detach().numpy()
+
+
 def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
     """Проверить W на [x_ext[0], x_ext[-1]].
 
-    Возврат: {'method', 'sign', 'min_abs', 'max_abs', 'status'}; status in
+    Возврат: {'method', 'sign', 'min_abs', 'max_abs', 'status', 'chain_min'}; status in
     {'ok','warning','error'}. Дополнительно gen.step_check(h_max) -- вырожденность
-    цепочки при данном шаге (Trig: gamma*h = 2*pi*m); причина -- в 'step_check'.
+    цепочки при данном шаге (Trig: gamma*h = 2*pi*m); причина -- в 'step_check'; и
+    относительные знаменатели цепочки на КАЖДОЙ паре соседних шагов (`chain_denominators`):
+    min rho_k < CHAIN_ERROR (или nan) -- 'error', < CHAIN_WARN -- 'warning'.
     При strict и status=='error' -- ValueError.
     """
     lo, hi = float(x_ext[0]), float(x_ext[-1])
@@ -65,6 +92,19 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
     if reason is not None:
         rep["status"] = "error"
         rep["step_check"] = reason
+    if xs.numel() > 2:
+        rho = chain_denominators(gen, xs)
+        bad = ~np.isfinite(rho)
+        cmin = float(np.min(np.where(bad, 0.0, rho)))
+        rep["chain_min"] = cmin
+        if bool(bad.any()) or cmin < CHAIN_ERROR:
+            k = int(np.argmin(np.where(bad, -1.0, rho)))
+            rep["status"] = "error"
+            rep["chain_check"] = (f"chain denominator vanishes (rho = {cmin:.3g}) at the steps "
+                                  f"{float(xs[k + 1] - xs[k]):.6g}, {float(xs[k + 2] - xs[k + 1]):.6g}: "
+                                  "resonance, the basis is degenerate")
+        elif cmin < CHAIN_WARN and rep["status"] == "ok":
+            rep["status"] = "warning"
     if rep["status"] == "warning":
         warnings.warn(f"Wronskian nearly degenerate: {rep}", RuntimeWarning)
     if rep["status"] == "error" and strict:
