@@ -19,42 +19,49 @@ An edge of a KAN layer is `g(t) = sum_j c_j omega_j(t)` (plus an optional SiLU r
 
 ## Generating spaces
 
-| Family | `phi` | Shape parameter | Where |
+Classes of `minimal_kan.basis`:
+
+| Family | `phi` | Shape parameter | Class |
 |---|---|---|---|
-| B (P) | `(1, t, t^2)` — quadratic B-splines | — | core, kan2 (`Poly`) |
-| T | `(1, sin(gamma t), cos(gamma t))` | `gamma > 0` | core, kan2 (`Trig`) |
-| H | `(1, sinh(p t), cosh(q t))`, `q >= p > 0` | `p, q` (`kappa = p = q`) | core, kan2 (`Hyp`) |
-| EP | `(1, e^{l1 t}, e^{l2 t})` | `l1 != l2`, both nonzero | core, kan2 (`ExpPair`) |
-| ET | `(1, e^{-mu t} cos(gamma t), e^{-mu t} sin(gamma t))` | `mu`, `gamma > 0` | core, kan2 (`ExpTrig`) |
-| TExp | `(1, t, e^{-lambda t})` | `lambda` | kan2 |
-| Custom | user-defined `rho, sigma` with derivatives | — | kan2 (`Custom`) |
+| B (P) | `(1, t, t^2)` — quadratic B-splines | — | `Poly` |
+| T | `(1, sin(gamma t), cos(gamma t))` | `gamma > 0` | `Trig`, `LocalTrig` |
+| H | `(1, sinh(p t), cosh(q t))`, `q >= p > 0` | `p, q` (`kappa = p = q`) | `Hyp`, `LocalHyp` |
+| EP | `(1, e^{-p t}, e^{-q t})` or span`{1, e^{l1 t}, e^{l2 t}}` | `0 < p < q`; `l1 != l2`, both nonzero | `ExpPair`, `ExpRates` |
+| ET | `(1, e^{-mu t} cos(gamma t), e^{-mu t} sin(gamma t))` | `mu >= 0`, `gamma > 0` | `ExpTrig`, `DampedTrig` |
+| TE | `(1, t, e^{-lambda t})` | `lambda` | `TExp` |
+| Custom | user-defined `rho, sigma` with derivatives | — | `Custom` |
 
 The basis depends on the shape parameter only through the dimensionless product `lambda*h`
-(`gamma*h`, `kappa*h`, ...).
+(`gamma*h`, `kappa*h`, ...). `LocalTrig` and `LocalHyp` span the same spaces as `Trig` and `Hyp(kappa,
+kappa)` in the frames `(1, s(gu)/g, 2 s^2(gu/2)/g^2)` (`s = sin`, `sinh`), which stay accurate as
+`lambda*h -> 0`; `nn.make_generating` uses them for the families T and H.
 
 ## Admissible shape parameters
 
-`minimal_kan.core` (uniform grid; details in [library.md](library.md)):
+Every `MinimalSplineBasis` checks the Wronskian on the extended grid (analytically for the built-in
+families, numerically for `Custom`) and the degenerate steps of the chain; a rejected configuration raises
+`ValueError` (`check=False` skips the check).
 
-* T: the basis degenerates at `gamma*h = 2*pi*m`; at `gamma*h = pi*m` (odd `m`) the limit is regular
-  but the computation is 0/0 in floating point, and `run_gate` rejects it. The working range of
-  shape estimation is `gamma*h` in `[1e-2, 3]`. Default frames are well conditioned down to
-  `lambda*h = 1e-6`.
-* H with `p = q = kappa`: supported up to `kappa*h = 6` (`ValueError` above); `run_gate` rejects
-  from about 5.
-
-`minimal_kan.kan2` (arbitrary grids; details in [kan2.md](kan2.md)):
-
-* `Trig`: `gamma*h_max <= 2*pi - 0.05`; accuracy `<= 1e-12` against the mpmath reference for
-  `gamma*h` in `[1e-6, 2*pi - 0.1]`.
-* `Hyp`, `p = q`: accurate (`<= 1e-14`) up to `kappa*h = 100` (tested).
-* `Hyp`, `p < q`: accurate up to `q*h = 50` (tested), no overflow for `q*|x| > 700`.
+* T: the basis degenerates at `gamma*h = 2*pi*m`; `Trig` and `LocalTrig` accept `gamma*h_max <= 2*pi - 0.05`.
+  Accuracy against the mpmath reference `<= 1e-12` is tested for `Trig` at `gamma*h` = `1e-4`, `1`, `5` and for
+  `LocalTrig` at `1e-6`, `1e-2`, `3` (`tests/library/basis/test_basis_package.py`).
+* H, `p = q = kappa`: `Hyp` is tested at `kappa*h` = `1e-3`, `10`, `100`; `LocalHyp` is meant for small
+  `kappa*h` (tested at `1e-6` and `1`) and is rejected by the Wronskian check from about `kappa*h = 4`.
+* H, `p < q`: tested at `q*h` = `1e-3`, `5`, `50`.
+* EP, TE, ET: overflow-free kernels in local coordinates
+  ([algorithms/stable-chain-columns.md](algorithms/stable-chain-columns.md)); tested against mpmath in the same
+  module.
 
 ## Grid refinement
 
 For a fixed generating function and nested grids the spline spaces are nested: every minimal spline
 on a coarse grid is a minimal spline on a refined grid, with explicit calibration (refinement)
 relations for the coefficients (Yu. K. Dem'yanovich, *Matem. modelirovanie* 18(10), 2006, Theorem 4;
-arbitrary refinement: *Doklady RAN* 401(4), 2005, Theorem 5). `minimal_kan.core.KANLinear.refine`
-uses this: refining a uniform grid by an integer factor keeps every edge function exactly (residual
-at rounding level, `tests/core/test_kanlinear_refine.py`); a non-nested grid is rejected.
+arbitrary refinement: *Doklady RAN* 401(4), 2005, Theorem 5). `minimal_kan.fit.refine` (and
+`nn.KANLinear.refine`) use this: on a nested grid every edge function is kept exactly (residual at rounding
+level, `tests/library/fit/test_fit_refine_shape.py`); a non-nested grid or a different generating space is
+rejected.
+
+The computation of the basis, the quasi-interpolation operators and the layer:
+[algorithms/basis-algorithm.md](algorithms/basis-algorithm.md),
+[algorithms/stable-chain-columns.md](algorithms/stable-chain-columns.md).

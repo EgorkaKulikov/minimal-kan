@@ -1,16 +1,18 @@
-# Writing an experiment
+# Experiments
 
-The experiment base is the separate package `bench/` (`minimal_kan_bench`, command `mkbench`).
-It depends on the library (`minimal_kan.basis`, `nn`, `fit`, `baselines`); the library never imports
-it.  An experiment only **declares** what to run; the training loop, the rival methods, the statistics,
-the tables and the provenance are in `bench/` in one copy.  Experiments do not import each other and do
-not edit `sys.path`.
+The experiment base is the package `bench/` (`minimal_kan_bench`, command `mkbench`). It depends on the
+library (`minimal_kan.basis`, `nn`, `fit`, `baselines`); the library never imports it. An experiment only
+**declares** what to run; the training loop, the rival methods, the statistics, the tables and the
+provenance are in `bench/` in one copy ([architecture.md](architecture.md)). Experiments do not import
+each other and contain no code imported by the bench.
 
 ```
-pip install -e ".[dev,bench]"     # library
+pip install -e ".[dev,bench]"     # library and external baselines
 pip install -e bench              # experiment base, provides `mkbench`
-mkbench list                      # tasks, methods, targets, metrics, experiments
+mkbench list                      # tasks, methods, targets, metrics, experiments (with aliases)
 ```
+
+All experiments with their aliases and task types: [experiments/INDEX.md](../experiments/INDEX.md).
 
 ## Layout
 
@@ -18,17 +20,22 @@ mkbench list                      # tasks, methods, targets, metrics, experiment
 experiments/<name>/
   PROTOCOL.md      question, hypothesis, outcome rule, budget -- written BEFORE the run
   config.yaml      everything that parametrises the run
-  analysis.yaml    how raw records become a result (declarative)
-  analysis.py      optional: analyse(records, spec) -> dict, only if analysis.yaml is not enough
+  analysis.yaml    how raw records become a result (declarative; kind = a registered analysis)
+  MIGRATION.md     how the stored results were checked against the implementation that produced them
   results/
-    raw/runs.jsonl          one line per (cell, seed) job
+    raw/                    stored records: runs.jsonl of mkbench run, or the stored files of the original run
     raw/PROVENANCE-*.json   one per launch (commit, dirty flag, diff, versions, command, config)
-    analysis.json
-    tables/                 comparisons.md, comparisons.tex, cells.md
+    reference/              outputs that the analysis is compared with but does not produce (with SHA256)
+    analysis.json           written by mkbench analyse
+    tables/                 written by mkbench analyse
 ```
 
-Names describe the content (`param-efficiency`), former IDs go to `aliases` (`T-ML-12`);
-`mkbench run T-ML-12` resolves aliases.
+Names describe the content (`param-efficiency`); short identifiers used in papers are `aliases`
+(`T-ML-12`), and every command accepts them. A file used by several experiments is stored once, in the
+`results/raw/` of one owner, and referenced from the others as `../<owner>/results/raw/...`.
+
+`PROTOCOL.md`, `MIGRATION.md` and the `PROVENANCE-*.json` files are records: the paths and code they name
+are those of the run they describe and can be found in the git history (tag `pre-cleanup-2026-11`).
 
 ## PROTOCOL.md
 
@@ -88,15 +95,26 @@ reported with `min_wins` (power) and `prob_superiority`.
 mkbench run <name|alias|config.yaml> --workers 4    # resumes: finished (cell, seed) jobs are skipped
 mkbench analyse <name>                              # results/analysis.json + tables/
 mkbench verify <name>                               # re-analyse stored raw, compare (rtol 1e-6, verdicts exact)
+mkbench verify --all                                # every experiment: numbers and verdicts (rtol 1e-12, atol 1e-14)
 mkbench resample <name> --cells 4 --seeds 1         # re-train a sample of stored jobs, compare metrics
 ```
 
-Every job is a pure function of (config, cell, seed): results do not depend on `--workers`.  Timing
+Every job is a pure function of (config, cell, seed): results do not depend on `--workers`. Timing
 metrics (`timing.*`) are machine-dependent and are not compared by `verify` / `resample`.
 
-## Adding a method, target, metric or task
+## Writing a new experiment
 
-Register it in `bench/src/minimal_kan_bench/` with the decorator:
+1. Write `PROTOCOL.md` (question, hypothesis, cells, seeds, budget, outcome rule, refutation).
+2. Write `config.yaml` with registered names only. If the task type, a method, a target or a metric does
+   not exist, add it: generic pieces to the bench core, family-specific ones to a suite
+   (`bench/src/minimal_kan_bench/suites/<family>/`); code shared by two suites goes to
+   `minimal_kan_bench.common`.
+3. Write `analysis.yaml` (`kind:` a registered analysis; the generic one is shown above).
+4. `mkbench run`, then `mkbench analyse`; commit `results/`.
+5. Add `tests/bench_pkg/test_<name>.py`: the config resolves and covers the stored records; `mkbench analyse`
+   on the stored raw reproduces `results/analysis.json` (and the verdicts); a quick resample of a few cells.
+
+### Adding a method, target, metric or task
 
 ```python
 from minimal_kan_bench.registry import register
@@ -106,6 +124,20 @@ def _my_kan(widths, *, n=8, **params):          # -> torch.nn.Module, input (N, 
     ...
 ```
 
-Task types implement `tasks.base.Task` (`cells()`, `run_cell(cell, seed) -> {"metrics": ..., ...}`).
-`regression` is implemented; `forecasting`, `ode`, `timing` and `continual` are interfaces until their
-experiments move.
+Task types implement `tasks.base.Task` (`cells()`, `run_cell(cell, seed) -> {"metrics": ..., ...}`);
+analysis kinds are registered with `minimal_kan_bench.analysis.register_analysis(kind, analyse, tables)`.
+
+## What the tests check
+
+| Check | Where | Runs in CI |
+|---|---|---|
+| config is valid, plan covers the stored records | `tests/bench_pkg/test_<name>.py` | yes |
+| analysis of the stored raw = `results/analysis.json` (numbers rtol 1e-12, verdicts exact) | same, and `mkbench verify --all` | yes |
+| rendered tables byte for byte | tests marked `reference_platform` | no |
+| re-training a sample of stored jobs (`test_quick_resample*`, `test_resample*`) | marked `reference_platform` automatically | no |
+| comparison with golden fixtures of the library | marked `reference_platform` automatically (`tests/conftest.py`) | no |
+
+Rendered tables print rounding-level numbers to the last digit, and re-training amplifies the last-bit
+differences between BLAS / libm / torch builds. These checks hold only on the reference platform that
+produced the stored data (macOS arm64, torch 2.13, `requirements-paper.lock.txt`); CI runs everything else.
+See [reproduce.md](reproduce.md).
