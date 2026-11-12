@@ -13,7 +13,11 @@ mkbench verify lsq-accuracy-ceiling        # one experiment, also by alias: mkbe
 ```
 
 `verify` re-runs the analysis on `results/raw/` and compares it with `results/analysis.json`. This is what
-CI runs on every push. The rendered tables are skipped by `--all`: they print rounding-level numbers to the
+CI runs on every push. It checks the analysis code only: the library and the training code are not re-run
+by `verify`. In CI they are exercised by the smoke test `tests/bench_pkg/test_review_v2_ci_smoke_suites.py`
+(one small job per suite: a record is written, its numbers are finite, a rerun gives the same numbers; no
+comparison with the stored numbers) and by the property tests of the library; a comparison of re-trained
+cells with the stored runs is level 2 below (reference platform). The rendered tables are skipped by `--all`: they print rounding-level numbers to the
 last digit, which may differ between BLAS / libm builds.
 
 ## 2. Re-computation of a sample (reference platform, minutes)

@@ -3,9 +3,14 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    # weekly: the slow tests (training runs) that the push job deselects
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
 
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,23 +18,55 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            bench/pyproject.toml
       - name: Install (CPU torch)
+        # torch >= the version of the reference environment (requirements-paper.lock.txt), CPU build
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,bench]"
-          pip install -e bench
-      - name: Lint (definite errors only)
+          pip install -e ./bench
+      - name: Lint (definite errors, unused imports and variables)
         run: ruff check src tests tools examples bench
       - name: Tests
         # Tests that need data outside the repository skip themselves when it is absent.
-        # Comparisons with stored runs are exact only on the reference platform; see tests/bench_pkg/conftest.py.
+        # Comparisons with golden fixtures and stored runs are exact only on the reference platform; see
+        # tests/conftest.py and tests/bench_pkg/conftest.py. The computational code of every suite is
+        # exercised by tests/bench_pkg/test_review_v2_ci_smoke_suites.py (one small cell per suite: finite
+        # numbers, same result on a rerun; no comparison with stored numbers).
         run: pytest -q -m "not slow and not reference_platform"
       - name: Verify experiments (analysis of every experiment on its stored raw)
         # Re-runs the analysis of all experiments on results/raw and compares numbers and verdicts with
         # results/analysis.json (rtol 1e-12, atol 1e-14). Rendered tables are skipped: they print
         # rounding-level numbers to the last digit, which differ between BLAS / libm builds; byte-identical
         # tables are checked on the reference platform (tests marked reference_platform).
-        # All 29 experiments take a few seconds, so no sampling. forecasting-calendar-edges needs no
-        # TSLib here: its analysis reads only the stored runs.
+        # This checks the analysis code only: the library and the training code are not re-run here (the
+        # smoke test of the Tests step runs them on small cells; resampling against stored runs is
+        # reference-platform only). All 29 experiments take a few seconds, so no sampling.
+        # forecasting-calendar-edges needs no TSLib here: its analysis reads only the stored runs.
         run: mkbench verify --all
+
+  slow:
+    # weekly (and on demand): the slow tests; golden / stored-run comparisons stay reference-platform only
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            bench/pyproject.toml
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,bench]"
+          pip install -e ./bench
+      - name: Slow tests
+        run: pytest -q -m "slow and not reference_platform"
