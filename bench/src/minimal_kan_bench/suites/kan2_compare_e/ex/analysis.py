@@ -8,17 +8,15 @@ from __future__ import annotations
 
 import copy
 import json
-import os
 from collections import Counter
-from pathlib import Path
 from typing import Any, Dict, List
 
+from ....common.paths import resolve_repo_path
 from ..ec1 import _cell as G
 from ..ec1 import _pair as PR
 from . import _sumlib as SL
 from ._summary import summary_text
 
-REPO = Path(__file__).resolve().parents[6]
 VORDER = ["B", "CB3", "CHEB", "RBF", "RBFw", "spec+0.05", "spec-0.05", "spec_hat_n", "FOURIER", "mlp", "spec"]
 TARGETS = ["f2:0.01", "f2:0.001", "ET:0.5,3", "ET:1,5", "EP:2,7", "TE:20", "es3b", "es3a:0.01", "es3c", "es3d"]
 
@@ -27,7 +25,7 @@ def _load(spec, key):
     p = spec.get(key)
     if not p:
         return None
-    p = p if os.path.isabs(p) else str(REPO / p)
+    p = resolve_repo_path(p, spec)
     with open(p, encoding="utf-8") as fh:
         return json.load(fh)
 

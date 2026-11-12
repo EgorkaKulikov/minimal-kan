@@ -8,13 +8,12 @@ from __future__ import annotations
 import glob
 import json
 import os
-from pathlib import Path
 from typing import Any, Dict, List
 
+from ...common.paths import resolve_repo_path
 from ._nets import summary as part_summary
 from ._summary import summarise
 
-REPO = Path(__file__).resolve().parents[5]
 META = ("part", "cfg", "variant", "arch", "tau", "tau_src", "theta", "partial", "head_short")
 
 
@@ -43,7 +42,7 @@ def parts(records: List[Dict[str, Any]]) -> Dict[tuple, Dict[str, Any]]:
 
 def timing(spec: Dict[str, Any]) -> Dict[str, Any]:
     pat = spec["timing_raw"]
-    pat = pat if os.path.isabs(pat) else str(REPO / pat)
+    pat = resolve_repo_path(pat, spec)
     T = {}
     for f in sorted(glob.glob(pat)):
         if f.endswith(".stamp.json"):
@@ -51,6 +50,8 @@ def timing(spec: Dict[str, Any]) -> Dict[str, Any]:
         with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
         T[os.path.basename(f)[len("EC2t-"):-len(".json")]] = d
+    if not T:
+        raise FileNotFoundError(f"kan2-ec2: no stored EC2t timing file matches {pat!r} (timing_raw)")
     return T
 
 

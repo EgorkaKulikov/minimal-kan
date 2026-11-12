@@ -14,18 +14,16 @@ from __future__ import annotations
 
 import glob
 import json
-import os
-from pathlib import Path
 from typing import Any, Dict, List
 
+from ...common.paths import resolve_repo_path
 from ._kan2t_ec2 import analyse_ec2
 from ._kan2t_ex2 import analyse_ex2
 
-REPO = Path(__file__).resolve().parents[5]
 
 
-def _files(pat: str) -> List[str]:
-    pat = pat if os.path.isabs(pat) else str(REPO / pat)
+def _files(pat: str, spec: Dict[str, Any]) -> List[str]:
+    pat = resolve_repo_path(pat, spec)
     out = sorted(f for f in glob.glob(pat) if not f.endswith(".stamp.json"))
     if not out:
         raise FileNotFoundError(f"kan2-step-time: no stored file matches {pat!r}")
@@ -38,8 +36,8 @@ def _load(f: str) -> Dict[str, Any]:
 
 
 def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, Any]:
-    ec2_train = {(d["cfg"], d["variant"]): d for d in map(_load, _files(spec["ec2_train_raw"]))}
-    ex2_train = [r for f in _files(spec["ex2_train_raw"]) for r in _load(f)["records"]]
+    ec2_train = {(d["cfg"], d["variant"]): d for d in map(_load, _files(spec["ec2_train_raw"], spec))}
+    ex2_train = [r for f in _files(spec["ex2_train_raw"], spec) for r in _load(f)["records"]]
     ec2 = analyse_ec2(records, ec2_train)
     ex2 = analyse_ex2(records, ex2_train)
     res: Dict[str, Any] = {"kind": "kan2-step-time", "n_records": len(records),
