@@ -19,6 +19,7 @@ nonlinearly and is handled by ``minimal_kan.fit.shape``.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from typing import Callable, List, Optional, Sequence
 
@@ -47,7 +48,8 @@ class LsqResult:
     n       -- number of grid intervals;           n_basis -- n + 2;
     rmse    -- RMS error on the independent evaluation grid;  linf -- max error there;
     cond    -- condition number of the design matrix;  coef -- coefficients (n_basis,);
-    gate_ok -- False if the admissibility check rejected the basis (rmse, linf, cond are nan).
+    gate_ok -- False if the admissibility check rejected the basis (rmse, linf, cond are nan);
+    cond_error -- None, or the reason why cond could not be computed (cond is then inf).
     """
 
     config: str
@@ -59,6 +61,7 @@ class LsqResult:
     cond: float
     coef: Tensor
     gate_ok: bool
+    cond_error: Optional[str] = None
 
     def __str__(self) -> str:
         return (f"lsq: {self.config}  n_basis={self.n_basis:3d}  "
@@ -92,16 +95,19 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
         A = basis.dense(t_fit)
         y = f(t_fit)
         coef = torch.linalg.lstsq(A, y.unsqueeze(-1), driver="gelsd").solution.squeeze(-1)
+        cond_error = None
         try:
             cond = float(torch.linalg.cond(A))
-        except Exception:
-            cond = float("inf")
+        except (RuntimeError, ValueError) as exc:      # LinAlgError (SVD did not converge) and bad input
+            cond, cond_error = float("inf"), f"{type(exc).__name__}: {exc}"
+            warnings.warn(f"lsq_fit_function: cond(A) not computed ({cond_error}); cond = inf",
+                          RuntimeWarning, stacklevel=2)
         t_ev = torch.linspace(basis.a, basis.b, n_eval, dtype=_DT)
         resid = basis.dense(t_ev) @ coef - f(t_ev)
         rmse = float(torch.sqrt((resid ** 2).mean()))
         linf = float(resid.abs().max())
     return LsqResult(describe_basis(basis), basis.gen.family, basis.n, basis.n_basis,
-                     rmse, linf, cond, coef, True)
+                     rmse, linf, cond, coef, True, cond_error)
 
 
 def lsq_sweep(bases: Sequence, f: Callable[[Tensor], Tensor], **kw) -> List[LsqResult]:
