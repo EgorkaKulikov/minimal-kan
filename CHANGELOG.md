@@ -4,9 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-New architecture: one implementation of every component, an experiment base, one directory per
-experiment. Everything removed below is available at the tags `pre-cleanup-2026-11` (code) and
-`archive-2026-11` (`archive/`).
+## [2.0.0] - 2026-11-12
+
+New architecture: the library `minimal_kan` (`basis`, `nn`, `fit`, `baselines`, one implementation of every
+component), the experiment base `minimal_kan_bench` (`mkbench run|analyse|verify|resample`, suites over the
+shared code in `minimal_kan_bench.common`) and 29 experiments, one directory each in `experiments/<name>/`;
+CI runs `mkbench verify --all`. Breaking changes of the API are listed under "Removed". Earlier states are
+available at the tags `pre-arch-2026-11` (before this release), `pre-cleanup-2026-11` (last state with the
+removed code) and `archive-2026-11` (`archive/`).
 
 ### Library (`minimal_kan`)
 - Public API = four subpackages: `basis`, `nn`, `fit`, `baselines` (each with `__all__`, docs/api.md).
@@ -49,9 +54,7 @@ experiment. Everything removed below is available at the tags `pre-cleanup-2026-
   stored runs and golden fixtures are marked `reference_platform` and run on the reference platform only.
 - CI: ruff, tests without `slow` / `reference_platform`, `mkbench verify --all`.
 
-Fixes after the repository review of 2026-11-10.
-
-### Removed
+### Removed from the repository (review of 2026-11-10)
 - Run logs and the author's working protocols from the repository (protocols are not published;
   experiment `PROTOCOL.md` files quote the decisive wording). Both remain in the history up to the tag
   `pre-arch-2026-11`.

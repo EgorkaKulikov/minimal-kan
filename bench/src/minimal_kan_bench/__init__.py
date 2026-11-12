@@ -16,7 +16,7 @@ Modules:
 """
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 from .config import (BudgetSpec, ConfigError, ExperimentConfig, MethodSpec, SeedSpec,  # noqa: F401
                      StopSpec, load_config)

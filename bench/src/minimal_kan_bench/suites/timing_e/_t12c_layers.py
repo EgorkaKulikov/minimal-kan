@@ -1,15 +1,15 @@
-"""Edge layers timed by the edge-evaluation-cost study (former T-ML-12c ``compute12c.make``).
+"""Edge layers timed by the edge-evaluation-cost study (``make``: one constructor per timed layer kind).
 
 K = number of basis functions per edge (as in param-efficiency).  All layers have one output and no base
 branch; float64 unless the mode says float32.  Layers:
   phi_hat      fused sparse minimal-spline edge: basis
                ``minimal_kan.basis.MinimalSplineBasis`` (three nonzero values per input, evaluated in
                float64), contraction ``minimal_kan.baselines._local_fused``; n = max(3, K - 2) intervals
-  phi_hat_lib  library layer ``minimal_kan.nn.KANLayer`` on the same space (former core.kan_layer sparse)
+  phi_hat_lib  library layer ``minimal_kan.nn.KANLayer`` on the same space (sparse evaluation)
   bspl2_s/3_s  ``baselines.SparseBSplineLayer`` (fused, k + 1 nonzero values per input)
   bspl3_effkan ``efficient_kan.KANLinear`` (extra ``bench``)
   cheb_loop    ``baselines.cheb_layer`` (ChebyKAN, s = tanh(x), recurrence)
-  cheb_vec     ``baselines.cheb_vec_layer`` (cos(k arccos s), s = tanh(x) clamped; former ChebVecLayer)
+  cheb_vec     ``baselines.cheb_vec_layer`` (cos(k arccos s), s = tanh(x) clamped; vectorised evaluation)
   fourier      ``baselines.fourier_layer`` (G = (K - 1) // 2 harmonics, w0 = pi, plain init)
   rbf          ``baselines.rbf_layer`` (m = max(2, K) centres on [-1, 1], no base, no LayerNorm)
 """

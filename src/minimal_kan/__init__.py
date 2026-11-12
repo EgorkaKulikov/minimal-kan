@@ -17,7 +17,7 @@ from importlib.metadata import PackageNotFoundError, version as _version
 try:
     __version__ = _version("minimal-kan")
 except PackageNotFoundError:  # running from a source tree without installation
-    __version__ = "1.0.0"
+    __version__ = "2.0.0"
 
 from minimal_kan import baselines, basis, fit, nn  # noqa: E402  (public subpackages)
 
