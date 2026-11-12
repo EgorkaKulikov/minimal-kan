@@ -119,7 +119,7 @@ class MinimalSplineBasis(nn.Module):
     # -- clamping -----------------------------------------------------------
     def _clip(self, t: Tensor) -> Tensor:
         if _transformed():
-            return t.clamp(self.a, self.b)
+            return self._clamp(t)
         with torch.no_grad():
             outside = float(((t < self.a) | (t > self.b)).sum())
         self._clip_count += outside
@@ -132,7 +132,13 @@ class MinimalSplineBasis(nn.Module):
                 "and are clamped to the boundary (zero gradient there). Normalize the inputs; "
                 "clip_fraction() reports the running fraction. Warned once per basis "
                 "(reset_clip_stats() re-arms it).", RuntimeWarning, stacklevel=3)
-        return t.clamp(self.a, self.b)
+        return self._clamp(t)
+
+    def _clamp(self, t: Tensor) -> Tensor:
+        # gradient 1 on [a, b] including the ends, 0 outside, independently of how torch.clamp
+        # splits the gradient at ties (it differs between torch versions; review NU-07)
+        inside = (t >= self.a) & (t <= self.b)
+        return torch.where(inside, t, t.detach().clamp(self.a, self.b))
 
     def clip_fraction(self) -> float:
         """Running fraction of clamped inputs (0.0 before the first call)."""

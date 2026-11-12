@@ -233,9 +233,9 @@ class KANLayer(nn.Module):
         """b^{(d)} applied to z (..., n_in), clamped to the edge intervals if base_clamp."""
         if self.base_clamp:
             inside = (z >= self._lo) & (z <= self._hi)
-            # clamp passes the full gradient at z = lo, hi (minimum/maximum split it 1/2 : 1/2 at ties),
-            # so autograd equals derivative() at the ends of the interval (review NU-07)
-            z = torch.clamp(z, min=self._lo, max=self._hi)
+            # gradient 1 on [lo, hi] including the ends, 0 outside, independently of how torch.clamp
+            # splits the gradient at ties (it differs between torch versions; review NU-07)
+            z = torch.where(inside, z, torch.clamp(z.detach(), min=self._lo, max=self._hi))
         if d == 0:
             out = self.base_fun(z)
         elif isinstance(self.base_fun, nn.SiLU):
