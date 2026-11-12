@@ -50,8 +50,7 @@ def test_param_count_helpers():
         assert list(NB.mlp_width_for_budget(2, 1, 2, budget)) == V[f"width_kan2/{budget}"]
         w, _ = NB.mlp_width_for_budget(2, 1, 2, budget, max_width=399)
         assert w == V[f"width_t13/{budget}"]
-    with pytest.raises(ValueError):
-        NB.MLP([2, 1], "nope")
+    # hand values of mlp_width_for_budget and the rejection of an unknown activation: test_review_v2_ci_baselines (CI)
 
 
 def test_external_wrappers_build_and_run():
