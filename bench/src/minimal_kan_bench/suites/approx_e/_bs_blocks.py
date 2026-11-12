@@ -185,90 +185,119 @@ def _measure_gen(gen, n: int) -> Dict[str, Any]:
         return M.indicators_failed(f"{type(exc).__name__}: {exc}")
 
 
+def _b_families(s, frame):
+    f, n = s["family"], s["n"]
+    if f.startswith("Bspl"):
+        m = M.measure_bspline(n, 2 if f == "Bspl2" else 3)
+        r = {k: m[k] for k in ("pou_err", "min_val", "design_cond", "gram_cond", "repro_err")}
+        r.update(den_min=float("nan"), chain_min=float("nan"), c1_jump=float("nan"), gate_ok=1.0)
+    else:
+        r = _fam_row(M.measure(f, n, REF, frame=frame))
+    r.update(family=f, n=n, scale=None if f in ("B", "Bspl2", "Bspl3") else REF)
+    return r
+
+
+def _b_scale_scan(s, frame):
+    return {**_fam_row(M.measure(s["family"], s["n"], s["scale"], frame=frame)), **s}
+
+
+def _b_scale_invariance(s, frame):
+    m = M.measure(s["family"], s["n"], s["scale"], frame=frame)
+    return {**s, **{k: m[k] for k in ("den_min", "chain_min", "gram_cond")}}
+
+
+def _b_shift(s, frame):
+    k, n = s["kappa"], s["n"]
+    rec: Dict[str, Any] = dict(family="H", kappa=k, n=n, kh=k * (M.B_RIGHT - M.A_LEFT) / n)
+    for tag, g in zip(("noshift", "shift"), _shift_pair(k, n, frame)):
+        m = _measure_gen(g, n)
+        rec[f"pou_{tag}"], rec[f"repro_{tag}"], rec[f"gate_{tag}"] = m["pou_err"], m["repro_err"], m["ok"]
+    return rec
+
+
+def _b_substitution(s, frame):
+    p, q, n = s["p"], s["q"], s["n"]
+    td = M.dense_grid(n, per=20)
+    try:
+        b0 = M.make_basis(M.hyp_frame(p, q, invariant=False), n)
+        b1 = M.make_basis(M.hyp_frame(p, q, invariant=True), n)
+        with torch.no_grad():
+            W0, W1 = b0.dense(td), b1.dense(td)
+        dv = float((W0 - W1).abs().max())
+        pou1 = float((W1.sum(-1) - 1.0).abs().max())
+        rep1 = M.indicators(b1)["repro_err"]
+    except (FloatingPointError, ValueError, RuntimeError):
+        dv = pou1 = rep1 = float("nan")
+    return dict(p=p, q=q, n=n, basis_diff=dv, pou_shift=pou1, repro_shift=rep1, shift_legal=bool(dv < 1e-10))
+
+
+def _b_ranges(s, frame):
+    f = s["family"]
+    if f != "B":
+        return working_range(f, frame)
+    rows = []
+    for n in NS + [160, 320]:
+        m = M.measure("B", n)
+        rows.append(dict(n=n, gate_ok=m["ok"], repro_err=m["repro_err"], pou_err=m["pou_err"],
+                         gram_cond=m["gram_cond"], design_cond=m["design_cond"]))
+    return dict(family="B", note="параметра формы нет", rows=rows)
+
+
+def _b_scale(s, frame):
+    rec = {"scale": s["scale"], "n": s["n"]}
+    vals = {}
+    for f in ("B", "T", "H"):
+        m = M.measure(f, s["n"], s["scale"], frame=frame)
+        rec.update({f"gram_{f}": m["gram_cond"], f"design_{f}": m["design_cond"], f"repro_{f}": m["repro_err"],
+                    f"ok_{f}": m["ok"]})
+        vals[f] = m["gram_cond"]
+    fin = [v for v in vals.values() if v == v and math.isfinite(v)]
+    if len(fin) == 3:
+        rec.update(spread_pct=100.0 * (max(fin) - min(fin)) / min(fin), ratio_T_B=vals["T"] / vals["B"],
+                   ratio_H_B=vals["H"] / vals["B"])
+    else:
+        rec.update(spread_pct=float("nan"), ratio_T_B=float("nan"), ratio_H_B=float("nan"))
+    return rec
+
+
+def _b_repro_far(s, frame):
+    m = M.measure(s["family"], s["n"], s["scale"], frame=frame)
+    return {**s, "repro": m["repro_err"], "c1": m["c1_jump"], "pou": m["pou_err"]}
+
+
+def _b_pi_fine(s, frame):
+    rec = {"scale": round(s["scale"], 4)}
+    for n in (10, 20, 40):
+        m = M.measure("T", n, s["scale"], frame=frame)
+        rec.update({f"ok_{n}": m["ok"], f"c1_{n}": m["c1_jump"], f"repro_{n}": m["repro_err"]})
+    return rec
+
+
+def _b_pi_exact(s, frame):
+    m = M.measure("T", s["n"], s["scale"], frame=frame)
+    return {**s, "ok": m["ok"], "c1": m["c1_jump"], "repro": m["repro_err"], "pou": m["pou_err"],
+            "den_min": m["den_min"]}
+
+
+def _b_dimensions(s, frame):
+    from minimal_kan.baselines import BSplineBasis
+    n = s["n"]
+    return dict(n=n, minimal=n + 2, bspline_k2=BSplineBasis(n, 2).n_basis, bspline_k3=BSplineBasis(n, 3).n_basis)
+
+
+_BLOCKS = {
+    "families": _b_families, "scale_scan": _b_scale_scan, "scale_invariance": _b_scale_invariance,
+    "shift": _b_shift, "substitution": _b_substitution, "ranges": _b_ranges,
+    "mp_control": lambda s, frame: mp_row(s["kh"], s["n"]), "scale": _b_scale,
+    "thresholds": lambda s, frame: borders(s["family"], s["c1_tol"], frame), "repro_far": _b_repro_far,
+    "pi_fine": _b_pi_fine, "pi_exact": _b_pi_exact, "dimensions": _b_dimensions,
+}
+
+
 def compute(block: str, spec: Dict[str, Any], frame: str = "local") -> Dict[str, Any]:
     """One row of ``block`` (former raw shape; the former 'config', 'gate_repro', 'gate_reasons' are not
     recomputed)."""
-    s = dict(spec)
-    if block == "families":
-        f, n = s["family"], s["n"]
-        if f.startswith("Bspl"):
-            m = M.measure_bspline(n, 2 if f == "Bspl2" else 3)
-            r = {k: m[k] for k in ("pou_err", "min_val", "design_cond", "gram_cond", "repro_err")}
-            r.update(den_min=float("nan"), chain_min=float("nan"), c1_jump=float("nan"), gate_ok=1.0)
-        else:
-            r = _fam_row(M.measure(f, n, REF, frame=frame))
-        r.update(family=f, n=n, scale=None if f in ("B", "Bspl2", "Bspl3") else REF)
-        return r
-    if block == "scale_scan":
-        return {**_fam_row(M.measure(s["family"], s["n"], s["scale"], frame=frame)), **s}
-    if block == "scale_invariance":
-        m = M.measure(s["family"], s["n"], s["scale"], frame=frame)
-        return {**s, **{k: m[k] for k in ("den_min", "chain_min", "gram_cond")}}
-    if block == "shift":
-        k, n = s["kappa"], s["n"]
-        rec: Dict[str, Any] = dict(family="H", kappa=k, n=n, kh=k * (M.B_RIGHT - M.A_LEFT) / n)
-        for tag, g in zip(("noshift", "shift"), _shift_pair(k, n, frame)):
-            m = _measure_gen(g, n)
-            rec[f"pou_{tag}"], rec[f"repro_{tag}"], rec[f"gate_{tag}"] = m["pou_err"], m["repro_err"], m["ok"]
-        return rec
-    if block == "substitution":
-        p, q, n = s["p"], s["q"], s["n"]
-        td = M.dense_grid(n, per=20)
-        try:
-            b0 = M.make_basis(M.hyp_frame(p, q, invariant=False), n)
-            b1 = M.make_basis(M.hyp_frame(p, q, invariant=True), n)
-            with torch.no_grad():
-                W0, W1 = b0.dense(td), b1.dense(td)
-            dv = float((W0 - W1).abs().max())
-            pou1 = float((W1.sum(-1) - 1.0).abs().max())
-            rep1 = M.indicators(b1)["repro_err"]
-        except (FloatingPointError, ValueError, RuntimeError):
-            dv = pou1 = rep1 = float("nan")
-        return dict(p=p, q=q, n=n, basis_diff=dv, pou_shift=pou1, repro_shift=rep1, shift_legal=bool(dv < 1e-10))
-    if block == "ranges":
-        f = s["family"]
-        if f != "B":
-            return working_range(f, frame)
-        rows = []
-        for n in NS + [160, 320]:
-            m = M.measure("B", n)
-            rows.append(dict(n=n, gate_ok=m["ok"], repro_err=m["repro_err"], pou_err=m["pou_err"],
-                             gram_cond=m["gram_cond"], design_cond=m["design_cond"]))
-        return dict(family="B", note="параметра формы нет", rows=rows)
-    if block == "mp_control":
-        return mp_row(s["kh"], s["n"])
-    if block == "scale":
-        rec = {"scale": s["scale"], "n": s["n"]}
-        vals = {}
-        for f in ("B", "T", "H"):
-            m = M.measure(f, s["n"], s["scale"], frame=frame)
-            rec.update({f"gram_{f}": m["gram_cond"], f"design_{f}": m["design_cond"], f"repro_{f}": m["repro_err"],
-                        f"ok_{f}": m["ok"]})
-            vals[f] = m["gram_cond"]
-        fin = [v for v in vals.values() if v == v and math.isfinite(v)]
-        if len(fin) == 3:
-            rec.update(spread_pct=100.0 * (max(fin) - min(fin)) / min(fin), ratio_T_B=vals["T"] / vals["B"],
-                       ratio_H_B=vals["H"] / vals["B"])
-        else:
-            rec.update(spread_pct=float("nan"), ratio_T_B=float("nan"), ratio_H_B=float("nan"))
-        return rec
-    if block == "thresholds":
-        return borders(s["family"], s["c1_tol"], frame)
-    if block == "repro_far":
-        m = M.measure(s["family"], s["n"], s["scale"], frame=frame)
-        return {**s, "repro": m["repro_err"], "c1": m["c1_jump"], "pou": m["pou_err"]}
-    if block == "pi_fine":
-        rec = {"scale": round(s["scale"], 4)}
-        for n in (10, 20, 40):
-            m = M.measure("T", n, s["scale"], frame=frame)
-            rec.update({f"ok_{n}": m["ok"], f"c1_{n}": m["c1_jump"], f"repro_{n}": m["repro_err"]})
-        return rec
-    if block == "pi_exact":
-        m = M.measure("T", s["n"], s["scale"], frame=frame)
-        return {**s, "ok": m["ok"], "c1": m["c1_jump"], "repro": m["repro_err"], "pou": m["pou_err"],
-                "den_min": m["den_min"]}
-    if block == "dimensions":
-        from minimal_kan.baselines import BSplineBasis
-        n = s["n"]
-        return dict(n=n, minimal=n + 2, bspline_k2=BSplineBasis(n, 2).n_basis, bspline_k3=BSplineBasis(n, 3).n_basis)
-    raise ValueError(f"basis-stability: unknown block {block!r}")
+    fn = _BLOCKS.get(block)
+    if fn is None:
+        raise ValueError(f"basis-stability: unknown block {block!r}")
+    return fn(dict(spec), frame)

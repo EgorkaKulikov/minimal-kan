@@ -46,14 +46,28 @@ def compare(t, r):
     return o, n, m, wt, wr, rf
 
 
-def summarise(parts, det):
-    O, A, out = [], [], {}
+class _Sum:
+    """Output lines O, all records A, verdicts out; G / V select stored values (as the former closures)."""
 
-    def P(*a):
-        O.append(" ".join(map(str, a)))
+    def __init__(self):
+        self.O, self.A, self.out = [], [], {}
+
+    def P(self, *a):
+        self.O.append(" ".join(map(str, a)))
+
+    def G(self, c, v, b="x1", q="E"):
+        return {r["seed"]: r[q] for r in self.A if r["task"] == c[0] and float(r["param"]) == c[1]
+                and r["variant"] == v and (r["budget"] or "x1") == b}
+
+    def V(self, c, v, q="E"):
+        return next(iter(self.G(c, v, q=q).values()), None)
+
+
+def _integrity(S, parts, det):
+    P = S.P
     P("## 1 integrity: part n_rec n_seeds status nonfinite dup step_calls adam_steps budget")
     for stem, rs in parts:
-        A += rs
+        S.A += rs
         st, nf, ks = {}, 0, []
         T = [r for r in rs if r["variant"] != "A1"]
         for r in rs:
@@ -65,14 +79,12 @@ def summarise(parts, det):
           sorted({str(r["budget"]) for r in rs}))
     D = [dict(r, variant=DET_VAR[r["arch"]], budget="x1") for r in det]
     P("deterministic n_rec=%d status=%s" % (len(D), sorted({r["status"] for r in D})))
-    A += D
+    S.A += D
+    return D
 
-    def G(c, v, b="x1", q="E"):
-        return {r["seed"]: r[q] for r in A if r["task"] == c[0] and float(r["param"]) == c[1]
-                and r["variant"] == v and (r["budget"] or "x1") == b}
 
-    def V(c, v, q="E"):
-        return next(iter(G(c, v, q=q).values()), None)
+def _h1(S, D):
+    P, V = S.P, S.V
     P("## 2 H-ES5.1 spec(i) no training: cfg E E_inf | spec(i)+train: E_init E (observation)")
     mx = 0
     for r in D:
@@ -80,8 +92,12 @@ def summarise(parts, det):
             c = (r["task"], float(r["param"]))
             mx = max(mx, r["E_inf"])
             P(c, f(r["E"]), f(r["E_inf"]), "|", f(V(c, "spec-i", "E_init")), f(V(c, "spec-i")))
-    out["H-ES5.1"] = {"max_E_inf": mx, "verdict": "CONFIRMED" if mx <= 1e-12 else "REFUTED"}
-    P("max E_inf=%s; H-ES5.1 (E_inf<=1e-12, 12 cfg):" % f(mx), out["H-ES5.1"]["verdict"])
+    S.out["H-ES5.1"] = {"max_E_inf": mx, "verdict": "CONFIRMED" if mx <= 1e-12 else "REFUTED"}
+    P("max E_inf=%s; H-ES5.1 (E_inf<=1e-12, 12 cfg):" % f(mx), S.out["H-ES5.1"]["verdict"])
+
+
+def _h2(S):
+    P, G, V = S.P, S.G, S.V
     P("## 3 H-ES5.2 spec vs B: cfg medS medB outcome n med(EB/Es) wS wB k(n) refusal_pairs REF | EBi med(EB/EBi) medS/EBi")
     dt, ref, bad, cells = 0, False, False, {}
     for c in H2:
@@ -99,8 +115,12 @@ def summarise(parts, det):
             dt += 1
             bad |= o != "WIN"
     v2 = "REFUTED" if bad or ref else "CONFIRMED" if dt >= 3 else "UNDETERMINED"
-    out["H-ES5.2"] = {"determined": dt, "verdict": v2, "cells": cells}
+    S.out["H-ES5.2"] = {"determined": dt, "verdict": v2, "cells": cells}
     P("H-ES5.2 determined=%d verdict:" % dt, v2)
+
+
+def _h3(S):
+    P, G, V = S.P, S.G, S.V
     P("## 4 H-ES5.3 A1 vs spec: cfg E_A1 ceiling medS outcome n med(Es/EA1) wA1 wS refusal_pairs")
     bad = los = 0
     cells = {}
@@ -113,10 +133,14 @@ def summarise(parts, det):
         los += o == "LOSS"
         bad += o in ("WIN", "PARITY") or mS >= .5
     v3 = "REFUTED" if bad else "CONFIRMED" if los == 5 else "UNDETERMINED"
-    out["H-ES5.3"] = {"verdict": v3, "cells": cells}
+    S.out["H-ES5.3"] = {"verdict": v3, "cells": cells}
     P("H-ES5.3 verdict:", v3)
     for c, ce in PRE:
         P(c, "predetermined by ceiling", ce, "E_A1=%s" % f(V(c, "A1d")))
+
+
+def _descriptive(S):
+    P, G = S.P, S.G
     VS = ["spec", "B", "cub", "mlp", "spec-i", "B-i", "B-i0", "A1d"]
     P("## 5 P3 medians E (no verdict):", " ".join(VS))
     for e in (.1, .05, .02):
@@ -134,8 +158,12 @@ def summarise(parts, det):
     for c in TR:
         P(c, *[v + "=" + f(med(G(c, v, q="E_dx").values())) + "/" + f(med(G(c, v, q="E_dy").values()))
                for v in ("spec", "B", "cub", "mlp")])
+
+
+def _budget(S):
+    P, G, V = S.P, S.G, S.V
     P("## 7 budget x1 vs x2: cfg variant med1 med2 med1/med2 ref_cells1 ref_cells2 | outcomes [spec vs B, cub, mlp; A1 vs spec]")
-    out["budget"] = {}
+    S.out["budget"] = {}
     for c in [("P1", 1.), ("P2", 1.)]:
         ok, oo = True, []
         for v in ("spec", "B", "cub", "mlp"):
@@ -151,5 +179,15 @@ def summarise(parts, det):
             P(c, b, oc, "med(EB/Es)=%s" % f(compare(s, G(c, "B", b))[2]))
         ok &= oo[0] == oo[1]
         P(c, "budget-independent:", ok)
-        out["budget"]["%s %g" % c] = {"x1": oo[0], "x2": oo[1], "budget_independent": bool(ok)}
-    return "\n".join(O) + "\n", out
+        S.out["budget"]["%s %g" % c] = {"x1": oo[0], "x2": oo[1], "budget_independent": bool(ok)}
+
+
+def summarise(parts, det):
+    S = _Sum()
+    D = _integrity(S, parts, det)
+    _h1(S, D)
+    _h2(S)
+    _h3(S)
+    _descriptive(S)
+    _budget(S)
+    return "\n".join(S.O) + "\n", S.out

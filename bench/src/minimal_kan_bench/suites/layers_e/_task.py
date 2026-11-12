@@ -135,39 +135,48 @@ class LayerLsqTask(Task):
         lab = {m.name: m.key for m in self.config.methods}
         h, r, s = self._load("hetero"), self._load("revision"), self._load("scan")
         if h is not None:
-            for t, blk in h.get("H_A", {}).items():
-                for c, row in blk["rows"].items():
-                    for n, v in row["by_n"].items():
-                        add(f"{lab.get('he-edges')}|he:{t}|config={c},n={n}", dict(v), {"specs": row["specs"]})
-            for t, blk in h.get("stability", {}).items():
-                for c, vs in blk.items():
-                    for v, x in vs.items():
-                        add(f"{lab.get('he-stability')}|he:{t}|config={c},variant={v}", {"rel_l2": x})
-            n_sel = int(self._p("select").get("n", 20))
-            for t, x in h.get("H_C", {}).items():
-                add(f"{lab.get('he-select')}|he:{t}|n={n_sel}", dict(x))
-            pt = _tgt(self._p("pilot").get("target", "add_harm"))
-            for L, row in h.get("H_B_pilot", {}).items():
-                for sc, x in row.items():
-                    if isinstance(x, dict):
-                        add(f"{lab.get('he-pilot')}|{pt}|L={int(L[1:])},scheme={sc}", dict(x))
+            self._stored_hetero(h, lab, add)
         if r is not None:
-            et = _tgt(self._p("extension").get("target", "mix2"))
-            for n, x in r.get("B1_n_extension", {}).items():
-                add(f"{lab.get('he-extension')}|{et}|n={n}", dict(x))
-            for n, x in r.get("B1_cause", {}).items():
-                add(f"{lab.get('he-repro')}|{_tgt(self._p('repro').get('target', 'mix2'))}|n={n}",
-                    {"repro_T": x["repro_T"], "repro_H": x["repro_H"]})
-            st = _tgt(self._p("spread").get("target", "mix2"))
-            for c, x in r.get("M3_stability", {}).items():
-                if c != "cross_implementation_note":
-                    add(f"{lab.get('he-spread')}|{st}|config={c}", dict(x))
+            self._stored_revision(r, lab, add)
         if s is not None:
-            m2 = (r or {}).get("M2_dense_scan", {})
-            sc_t = _tgt(self._p("scan").get("target", "mix2"))
-            for n, x in s.items():
-                x = dict(x)
-                if n in m2:
-                    x["second"] = m2[n]["second"]
-                add(f"{lab.get('he-scan')}|{sc_t}|n={n}", x)
+            self._stored_scan(s, r, lab, add)
         return out
+
+    def _stored_hetero(self, h, lab, add) -> None:
+        for t, blk in h.get("H_A", {}).items():
+            for c, row in blk["rows"].items():
+                for n, v in row["by_n"].items():
+                    add(f"{lab.get('he-edges')}|he:{t}|config={c},n={n}", dict(v), {"specs": row["specs"]})
+        for t, blk in h.get("stability", {}).items():
+            for c, vs in blk.items():
+                for v, x in vs.items():
+                    add(f"{lab.get('he-stability')}|he:{t}|config={c},variant={v}", {"rel_l2": x})
+        n_sel = int(self._p("select").get("n", 20))
+        for t, x in h.get("H_C", {}).items():
+            add(f"{lab.get('he-select')}|he:{t}|n={n_sel}", dict(x))
+        pt = _tgt(self._p("pilot").get("target", "add_harm"))
+        for L, row in h.get("H_B_pilot", {}).items():
+            for sc, x in row.items():
+                if isinstance(x, dict):
+                    add(f"{lab.get('he-pilot')}|{pt}|L={int(L[1:])},scheme={sc}", dict(x))
+
+    def _stored_revision(self, r, lab, add) -> None:
+        et = _tgt(self._p("extension").get("target", "mix2"))
+        for n, x in r.get("B1_n_extension", {}).items():
+            add(f"{lab.get('he-extension')}|{et}|n={n}", dict(x))
+        for n, x in r.get("B1_cause", {}).items():
+            add(f"{lab.get('he-repro')}|{_tgt(self._p('repro').get('target', 'mix2'))}|n={n}",
+                {"repro_T": x["repro_T"], "repro_H": x["repro_H"]})
+        st = _tgt(self._p("spread").get("target", "mix2"))
+        for c, x in r.get("M3_stability", {}).items():
+            if c != "cross_implementation_note":
+                add(f"{lab.get('he-spread')}|{st}|config={c}", dict(x))
+
+    def _stored_scan(self, s, r, lab, add) -> None:
+        m2 = (r or {}).get("M2_dense_scan", {})
+        sc_t = _tgt(self._p("scan").get("target", "mix2"))
+        for n, x in s.items():
+            x = dict(x)
+            if n in m2:
+                x["second"] = m2[n]["second"]
+            add(f"{lab.get('he-scan')}|{sc_t}|n={n}", x)
