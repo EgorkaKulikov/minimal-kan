@@ -53,3 +53,22 @@ def test_ec2_timing_glob_matching_nothing_is_an_error(tmp_path):
     from minimal_kan_bench.suites.kan2_compare_e import analysis as A
     with pytest.raises(FileNotFoundError, match="timing_raw"):
         A.timing({"timing_raw": str(tmp_path / "EC2t-*.json")})
+
+
+def test_analyse_dir_passes_experiment_dir(tmp_path, monkeypatch):
+    """analysis.analyse_dir gives suites spec["_exp_dir"]: data paths resolve outside the repository cwd."""
+    from minimal_kan_bench import analysis as AN
+    seen = {}
+    real = KT._files
+
+    def spy(pat, spec):
+        seen["exp_dir"] = spec.get("_exp_dir")
+        return real(pat, spec)
+
+    monkeypatch.setattr(KT, "_files", spy)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("MKBENCH_REPO", raising=False)
+    monkeypatch.setattr("minimal_kan_bench.provenance.repo_root", lambda *a, **k: None)
+    res = AN.analyse_dir(str(ROOT / "experiments" / "kan2-step-time"))
+    assert res["experiment"] == "kan2-step-time"
+    assert seen["exp_dir"] == str(ROOT / "experiments" / "kan2-step-time")

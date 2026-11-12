@@ -155,6 +155,8 @@ def analyse_dir(exp_dir: str, records: Optional[List[Dict[str, Any]]] = None,
         records = experiment_records(cfg, raw_path)
     spec_path = os.path.join(exp_dir, "analysis.yaml")
     spec = load_spec(spec_path) if os.path.isfile(spec_path) else {"metric": cfg.metrics[0]}
+    # data paths of the spec are resolved against this directory first (common.paths, PK-1)
+    spec = dict(spec, _exp_dir=os.path.abspath(exp_dir))
     custom = os.path.join(exp_dir, "analysis.py")
     if spec.get("kind"):
         res = _builtin_analysis(spec["kind"])(records, spec)
