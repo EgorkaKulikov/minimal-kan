@@ -3,9 +3,14 @@
 One evaluation path for every generating space of ``minimal_kan.basis.generating`` and arbitrary
 strictly increasing nodes. Sparse output has ONE format, ``sparse(t) -> (idx, vals)``: three nonzero
 values and their column indices (k, k+1, k+2) on the interval I_k (``idx`` like ``core``);
-``to_dense`` scatters them. Inputs outside [a, b] are clamped (zero gradient there); the fraction is
-counted (``clip_fraction``) and a RuntimeWarning is issued once per basis when more than 1 % of the
-inputs of one call are outside.
+``to_dense`` scatters them. Inputs outside [a, b] are clamped to the nearest end. Convention for
+derivatives: at t = a and t = b both ``deriv`` > 0 and autograd in t give the one-sided derivative from
+inside; strictly outside autograd gives 0 (constant extension), while ``deriv`` > 0 returns the
+derivative at the nearest end (kept for the stored results; ``KANLayer.derivative(..., outside='zero')``
+gives the autograd convention). The fraction is counted (``clip_fraction``) and a RuntimeWarning is
+issued once per basis when more than 1 % of the inputs of one call are outside. The statistics are skipped
+under torch.func transforms (vmap, jacrev, ...), torch.compile and tracing: the evaluation then has no
+data-dependent Python side effects.
 
 
 On I_k=[x_k,x_{k+1}], k=0..n-1, only omega_{k-2}, omega_{k-1}, omega_k are nonzero:
@@ -37,6 +42,13 @@ __all__ = ["MinimalSplineBasis", "to_dense"]
 _DT = torch.float64
 # Fraction of clamped inputs in one call above which a RuntimeWarning is issued (once per basis).
 CLIP_WARN_FRACTION = 0.01
+
+
+def _transformed() -> bool:
+    """True under torch.func transforms, torch.compile or JIT tracing (no host synchronisation allowed)."""
+    active = getattr(torch._C, "_are_functorch_transforms_active", None)
+    return bool((active is not None and active()) or torch.compiler.is_compiling()
+                or torch.jit.is_tracing())
 
 
 def to_dense(idx: Tensor, vals: Tensor, n_basis: int) -> Tensor:
@@ -101,6 +113,8 @@ class MinimalSplineBasis(nn.Module):
 
     # -- clamping -----------------------------------------------------------
     def _clip(self, t: Tensor) -> Tensor:
+        if _transformed():
+            return t.clamp(self.a, self.b)
         with torch.no_grad():
             outside = float(((t < self.a) | (t > self.b)).sum())
         self._clip_count += outside

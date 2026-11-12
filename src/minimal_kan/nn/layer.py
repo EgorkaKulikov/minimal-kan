@@ -237,7 +237,9 @@ class KANLayer(nn.Module):
         """b^{(d)} applied to z (..., n_in), clamped to the edge intervals if base_clamp."""
         if self.base_clamp:
             inside = (z >= self._lo) & (z <= self._hi)
-            z = torch.minimum(torch.maximum(z, self._lo), self._hi)
+            # clamp passes the full gradient at z = lo, hi (minimum/maximum split it 1/2 : 1/2 at ties),
+            # so autograd equals derivative() at the ends of the interval (review NU-07)
+            z = torch.clamp(z, min=self._lo, max=self._hi)
         if d == 0:
             out = self.base_fun(z)
         elif isinstance(self.base_fun, nn.SiLU):
@@ -248,11 +250,17 @@ class KANLayer(nn.Module):
             out = out * inside.to(out.dtype)
         return out
 
-    def _eval(self, z: Tensor, d: int) -> Tensor:
+    def _eval(self, z: Tensor, d: int, spline_mask: bool = False) -> Tensor:
         z = torch.as_tensor(z, dtype=_DT)
         if z.shape[-1] != self.n_in:
             raise ValueError(f"expected input (..., {self.n_in}), got {tuple(z.shape)}")
-        ev = [B.eval_sparse(z[..., self._binp[bi]], d) for bi, B in enumerate(self.bases)]
+        ev = []
+        for bi, B in enumerate(self.bases):
+            zb = z[..., self._binp[bi]]
+            k, vals = B.eval_sparse(zb, d)
+            if spline_mask and d > 0:
+                vals = vals * ((zb >= B.a) & (zb <= B.b)).to(vals.dtype).unsqueeze(-1)
+            ev.append((k, vals))
         y = z.new_zeros(*z.shape[:-1], self.n_out)
         for g, (bi, _, _) in enumerate(self._meta):
             k, vals = ev[bi]
@@ -267,9 +275,19 @@ class KANLayer(nn.Module):
         """z (..., n_in) -> (..., n_out)."""
         return self._eval(z, 0)
 
-    def derivative(self, z: Tensor, deriv: int = 1) -> Tensor:
-        """sum_p f_{q,p}^{(deriv)}(z_p) [+ w_{q,p} b^{(deriv)}(z_p)]."""
-        return self._eval(z, deriv)
+    def derivative(self, z: Tensor, deriv: int = 1, outside: str = "boundary") -> Tensor:
+        """sum_p f_{q,p}^{(deriv)}(z_p) [+ w_{q,p} b^{(deriv)}(z_p)].
+
+        On [a, b] (ends included, one-sided from inside) it equals the autograd derivative of
+        ``forward``. Strictly outside the interval of an edge the spline part is constant:
+        outside='zero' gives its derivative 0 (= autograd), outside='boundary' (default, the stored
+        results) the derivative at the nearest end. The base term is the same in both.
+        """
+        if outside not in ("boundary", "zero"):
+            raise ValueError(f"outside must be 'boundary' or 'zero', got {outside!r}")
+        if outside == "boundary":
+            return self._eval(z, deriv)
+        return self._eval(z, deriv, spline_mask=True)
 
     def edge_function(self, q: int, p: int, t: Tensor, deriv: int = 0) -> Tensor:
         """f_{q,p}^{(deriv)}(t) including the base term w_{q,p} b^{(deriv)}(t)."""
