@@ -96,7 +96,8 @@ class StructureClassesTask(MdCeilingTask):
         model = make_kan(params, widths, n, sigma_c=float(tp.get("sigma_c", 0.1)))
         return train_best(model, tgt, seed, data_seed=int(self.config.seeds.data[0]),
                           n_train=int(tp.get("n_train", 1200)), n_test=int(tp.get("n_test", 3000)),
-                          epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every))
+                          epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every),
+                          legacy_stop_on_test=bool(tp.get("legacy_stop_on_test", False)))
 
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
         t0 = time.perf_counter()

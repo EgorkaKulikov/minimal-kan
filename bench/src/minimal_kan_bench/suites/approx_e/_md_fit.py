@@ -8,12 +8,18 @@ the KAN models of one variant and the former training loop of E5.
   ('arch-L1').
 * ``make_kan`` -- minimal-spline KAN (``minimal_kan.nn.KAN``, coefficient init N(0, sigma^2) in edge order, no
   base term) or the cubic B-spline KAN of equal budget (``minimal_kan.baselines.bspline_kan``, G = n - 1).
-* ``train_best`` -- the former ``run_training``: full-batch Adam, data x ~ U[0, 1]^d from ``data_seed`` (train
-  then test draw), inputs 2x - 1; every ``check_every`` epochs (and at the last) the TEST RMSE is evaluated and
-  its minimum is reported.  LEGACY: this selects on test data; kept only to reproduce the published run.
+* ``train_best`` -- full-batch Adam, data x ~ U[0, 1]^d from ``data_seed`` (train then test draw), inputs
+  2x - 1; every ``check_every`` epochs (and at the last) the selection error is evaluated and the state with
+  its minimum is reported.  Default: selection on a validation split (``n_val`` points drawn from the same
+  generator AFTER the test draw, so train and test data are those of the published runs); the test RMSE is
+  evaluated once, at the selected state.  ``legacy_stop_on_test=True`` = the former ``run_training``: the
+  TEST RMSE is the selection error and its minimum is reported.  LEGACY: kept only to reproduce the published
+  runs (config ``task_params.legacy_stop_on_test: true`` in multidim-ceiling, identity-cost-depth,
+  structure-classes).
 """
 from __future__ import annotations
 
+import copy
 import time
 from typing import Any, Callable, Dict
 
@@ -63,17 +69,23 @@ def make_kan(params: Dict[str, Any], widths, n: int, sigma_c: float = 0.1) -> to
 
 
 def train_best(model: torch.nn.Module, target, seed: int, *, data_seed: int, n_train: int, n_test: int,
-               epochs: int, lr: float, check_every: int = 25) -> Dict[str, Any]:
+               epochs: int, lr: float, check_every: int = 25, legacy_stop_on_test: bool = False,
+               n_val: int | None = None) -> Dict[str, Any]:
     g = torch.Generator().manual_seed(int(data_seed))
     x_tr = torch.rand(n_train, target.d, generator=g, dtype=F64)
     x_te = torch.rand(n_test, target.d, generator=g, dtype=F64)
-    y_tr, y_te = target(x_tr), target(x_te)
-    x_tr, x_te = 2.0 * x_tr - 1.0, 2.0 * x_te - 1.0
+    if legacy_stop_on_test:
+        x_sel = x_te
+    else:
+        x_sel = torch.rand(int(n_val if n_val is not None else max(1, n_train // 4)), target.d, generator=g,
+                           dtype=F64)
+    y_tr, y_te, y_sel = target(x_tr), target(x_te), target(x_sel)
+    x_tr, x_te, x_sel = 2.0 * x_tr - 1.0, 2.0 * x_te - 1.0, 2.0 * x_sel - 1.0
     model.reset_parameters(torch.Generator().manual_seed(int(seed)))
     if hasattr(model, "reset_clip_stats"):
         model.reset_clip_stats()
     opt = torch.optim.Adam(model.parameters(), lr=lr)
-    best_rmse, best_linf, best_ep = float("inf"), float("inf"), -1
+    best_rmse, best_linf, best_ep, best_state = float("inf"), float("inf"), -1, None
     t0 = time.perf_counter()
     for ep in range(epochs):
         opt.zero_grad(set_to_none=True)
@@ -82,10 +94,20 @@ def train_best(model: torch.nn.Module, target, seed: int, *, data_seed: int, n_t
         opt.step()
         if ep % check_every == 0 or ep == epochs - 1:
             with torch.no_grad():
-                r = model(x_te).squeeze(-1) - y_te
+                r = model(x_sel).squeeze(-1) - y_sel
                 rm = float(torch.sqrt((r ** 2).mean()))
                 if rm < best_rmse:
                     best_rmse, best_linf, best_ep = rm, float(r.abs().max()), ep
+                    if not legacy_stop_on_test:
+                        best_state = copy.deepcopy(model.state_dict())
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    return {"rmse": best_rmse, "linf": best_linf, "best_epoch": best_ep, "n_params": int(n_params),
-            "seconds": time.perf_counter() - t0}
+    out = {"rmse": best_rmse, "linf": best_linf, "best_epoch": best_ep, "n_params": int(n_params)}
+    if not legacy_stop_on_test:
+        if best_state is not None:
+            model.load_state_dict(best_state)
+        with torch.no_grad():
+            r = model(x_te).squeeze(-1) - y_te
+        out.update(rmse=float(torch.sqrt((r ** 2).mean())), linf=float(r.abs().max()), rmse_val=best_rmse,
+                   select_on="validation")
+    out["seconds"] = time.perf_counter() - t0
+    return out

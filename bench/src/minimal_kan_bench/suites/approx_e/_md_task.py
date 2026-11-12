@@ -101,7 +101,8 @@ class MdCeilingTask(Task):
             model = make_kan(params, widths, n, sigma_c=float(tp.get("sigma_c", 0.1)))
             r = train_best(model, tgt, seed, data_seed=int(self.config.seeds.data[0]),
                            n_train=int(tp.get("n_train", 1200)), n_test=int(tp.get("n_test", 3000)),
-                           epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every))
+                           epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every),
+                           legacy_stop_on_test=bool(tp.get("legacy_stop_on_test", False)))
             metrics = {"rmse_test": r["rmse"], "linf": r["linf"], "best_epoch": r["best_epoch"],
                        "n_params": r["n_params"]}
         return {"node": node, "metrics": metrics, "timing": {"seconds": time.perf_counter() - t0}}

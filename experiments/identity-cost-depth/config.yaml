@@ -11,6 +11,10 @@ description: relative L2 error of the least-squares projection of g(t) = t on mi
   (widths [d, 2, ..., 2, 1], n = 10, Adam, best test RMSE, median of 2 seeds), w^b = 0 and with SiLU
 task: identity-depth
 task_params:
+  # LEGACY (AR-4): the published runs report the best TEST RMSE over the checks (former run_training, state
+  # selected on test data).  Kept ONLY to reproduce the published numbers; without this flag train_best
+  # selects on a validation split and evaluates the test data once (PROTOCOL.md, "Future runs").
+  legacy_stop_on_test: true
   identity:
     labels: [B, "T(g=2)", "T(g=4)", "T(g=6)", "T(g=8)", "T(g=12)", "H(k=1.5)", "H(k=3)", "H(k=4.5)", cubic]
     ns: [5, 10, 20, 40, 80, 160]

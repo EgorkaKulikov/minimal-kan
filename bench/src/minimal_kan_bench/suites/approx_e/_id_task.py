@@ -141,7 +141,8 @@ class IdentityDepthTask(Task):
             model = make_kan_depth(params, widths, n, fac["mode"] == "base", float(dp.get("sigma_c", 0.1)))
             r = train_best(model, tgt, int(s), data_seed=int(self.config.seeds.data[0]),
                            n_train=int(dp.get("n_train", 1200)), n_test=int(dp.get("n_test", 3000)),
-                           epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every))
+                           epochs=int(b.steps), lr=float(b.lr), check_every=int(b.check_every),
+                           legacy_stop_on_test=bool(self.config.task_params.get("legacy_stop_on_test", False)))
             vals.append(r["rmse"])
             eps_best.append(r["best_epoch"])
         return {"node": {"gate_reasons": []},

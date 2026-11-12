@@ -50,3 +50,9 @@ tab:e16-structure (ceiling and training, L = 2 rows from the 10-seed medians), t
 mix2d_three), tab:e16-l2 (10 seeds: median and min-max).
 
 Status of all quantities: numerical observations (not theorems).
+
+## Future runs
+The training error is selected on test data: the reported value is the best TEST RMSE over the checks every
+25 epochs (former `run_training`; config `task_params.legacy_stop_on_test: true`). This is kept only to
+reproduce the published numbers; without the flag `train_best` selects the state on a validation split and
+evaluates the test data once, at the selected state. A new run should drop the flag.
