@@ -19,12 +19,27 @@ from torch import Tensor
 from minimal_kan.basis import MinimalSplineBasis
 from minimal_kan.basis.grid import uniform
 
-__all__ = ["refine", "refined_basis", "is_nested", "REFINE_TOL"]
+__all__ = ["refine", "refined_basis", "is_nested", "refine_residual", "REFINE_TOL"]
 
 _DT = torch.float64
 REFINE_TOL = 1e-10      # max |g_new - g_old| / max(1, max |g_old|) on the sample points
 _NODE_TOL = 1e-12       # relative to b - a, for "old node is a new node"
 _PTS_PER_INTERVAL = 6
+
+
+def _sample(x: Tensor) -> Tensor:
+    s = (torch.arange(_PTS_PER_INTERVAL, dtype=_DT) + 0.5) / _PTS_PER_INTERVAL
+    return torch.cat([(x[:-1, None] + (x[1:] - x[:-1])[:, None] * s[None, :]).reshape(-1), x])
+
+
+@torch.no_grad()
+def refine_residual(old: MinimalSplineBasis, coef: Tensor, new: MinimalSplineBasis,
+                    coef_new: Tensor) -> float:
+    """max |g_new - g_old| on the sample points of ``refine`` (points of every interval of ``new``)."""
+    t = _sample(new.x)
+    a = old.dense(t) @ coef.reshape(-1, old.n_basis).T
+    b = new.dense(t) @ coef_new.reshape(-1, new.n_basis).T
+    return float((a - b).abs().max())
 
 
 def _as_nodes(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> Tensor:
@@ -67,9 +82,7 @@ def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor]
     if coef.shape[-1] != basis.n_basis:
         raise ValueError(f"coef has {coef.shape[-1]} columns, the basis has {basis.n_basis}")
     nb = refined_basis(basis, new_grid)
-    x = nb.x
-    s = (torch.arange(_PTS_PER_INTERVAL, dtype=_DT) + 0.5) / _PTS_PER_INTERVAL
-    t = torch.cat([(x[:-1, None] + (x[1:] - x[:-1])[:, None] * s[None, :]).reshape(-1), x])
+    t = _sample(nb.x)
     flat = coef.reshape(-1, basis.n_basis)                      # (B, n_old + 2)
     old_vals = basis.dense(t) @ flat.T                          # (m, B)
     W = nb.dense(t)                                             # (m, n_new + 2)

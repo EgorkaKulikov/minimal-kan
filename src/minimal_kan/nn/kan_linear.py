@@ -12,6 +12,9 @@ Differences from efficient-kan (documented, not hidden):
 * ``family``/``gamma``/``p``/``q`` select the generating space (docs/math.md); 'B' is polynomial.
 * scale_base, scale_spline, enable_standalone_scale_spline, grid_eps are accepted for signature
   compatibility only; ``scale_noise`` is the std of the coefficient initialisation.
+* the parameters and all computations are float64 (the basis needs it); ``forward`` accepts input of
+  any floating dtype, computes in float64 and returns the dtype of the input, so the layer fits into a
+  float32 pipeline (``.float()`` / ``.half()`` on the module are ignored: it stays float64).
 
 ``refine(new_grid_size)``: for a fixed generating function and nested grids the spline spaces are
 nested (Dem'yanovich, Matem. modelirovanie 18(10), 2006, Theorem 4), so every edge function is
@@ -28,13 +31,14 @@ from torch import Tensor
 
 from minimal_kan.basis import Hyp, LocalHyp, LocalTrig, Poly
 
+from minimal_kan.fit.refine import refine as fit_refine
+from minimal_kan.fit.refine import refine_residual
+
 from .edge_spec import EdgeSpec
 from .init import InitConfig
 from .layer import KANLayer
 
 __all__ = ["KANLinear", "make_generating"]
-
-_REFINE_TOL = 1e-10
 
 
 def make_generating(family: str, gamma: Optional[float] = None, p: Optional[float] = None,
@@ -85,8 +89,17 @@ class KANLinear(nn.Module):
                         init=InitConfig(scheme="coef", sigma=self.scale_noise))
 
     def forward(self, x: Tensor) -> Tensor:
-        """x: (..., in_features) -> (..., out_features)."""
-        return self.layer(x)
+        """x: (..., in_features) -> (..., out_features), in the dtype of x (computed in float64)."""
+        x = torch.as_tensor(x)
+        out_dtype = x.dtype if x.is_floating_point() else torch.float64
+        return self.layer(x.to(torch.float64)).to(out_dtype)
+
+    def _apply(self, fn, recurse=True):
+        """Device moves apply; dtype casts (``.float()``, ``.half()``, ``.to(dtype)``) are ignored."""
+        def keep_dtype(t):
+            out = fn(t)
+            return out.to(t.dtype) if out.dtype != t.dtype and t.is_floating_point() else out
+        return super()._apply(keep_dtype, recurse)
 
     def regularization_loss(self, regularize_activation: float = 1.0,
                             regularize_entropy: float = 1.0) -> Tensor:
@@ -99,9 +112,10 @@ class KANLinear(nn.Module):
 
     @torch.no_grad()
     def refine(self, new_grid_size: int, n_sample: Optional[int] = None) -> float:
-        """Refine the uniform grid exactly; returns the max residual of the representation.
+        """Refine the uniform grid exactly (``minimal_kan.fit.refine``); returns the max residual.
 
         ``new_grid_size`` must be a multiple of ``grid_size`` (nested grids); otherwise ValueError.
+        ``n_sample`` is accepted for compatibility and ignored (``fit.refine`` samples every interval).
         """
         n_old, n_new = self.grid_size, int(new_grid_size)
         if n_new < n_old or n_new % n_old != 0:
@@ -109,19 +123,11 @@ class KANLinear(nn.Module):
                              f"multiple of grid_size={n_old}")
         if n_new == n_old:
             return 0.0
-        a, b = self.grid_range
-        m = int(n_sample) if n_sample is not None else 8 * (n_new + 2)
-        t = torch.linspace(a, b, m, dtype=torch.float64)
-        coef = self.layer.coefficients().reshape(-1, n_old + 2)        # (out*in, n_old+2)
-        old_vals = self.layer.bases[0].dense(t) @ coef.T               # (m, out*in)
         new_layer = self._make_layer(n_new)
-        W = new_layer.bases[0].dense(t)                                # (m, n_new+2)
-        sol = torch.linalg.lstsq(W, old_vals).solution                 # (n_new+2, out*in)
-        resid = float((W @ sol - old_vals).abs().max())
-        if resid > _REFINE_TOL * max(1.0, float(old_vals.abs().max())):
-            raise ValueError(f"refinement is not exact (residual {resid:.2e}); "
-                             "the generating space or the grid is not nested")
-        new_c = sol.T.reshape(self.out_features, self.in_features, n_new + 2)
+        old_basis, new_basis = self.layer.bases[0], new_layer.bases[0]
+        coef = self.layer.coefficients()                               # (out, in, n_old+2)
+        new_c, _ = fit_refine(old_basis, coef, new_basis.x, return_basis=True)
+        resid = refine_residual(old_basis, coef, new_basis, new_c)
         for (qq, pp), (g, r) in new_layer._where.items():      # rows of a group are in (p, q) order
             new_layer.params[g][r].copy_(new_c[qq, pp])
         if self.use_base:
