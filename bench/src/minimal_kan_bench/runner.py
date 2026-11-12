@@ -7,7 +7,11 @@ Every job writes one line to ``<output>/raw/runs.jsonl``::
      "versions": {...}, "utc", ["error"]}
 
 Jobs whose (cell, seed) is already in the file with status "ok" are skipped (resume); failed jobs
-are retried.  Sequential tasks (``Task.steps``) write one record per step (field ``step``); a sweep is
+are retried.  Every record carries ``job_hash`` -- a sha1 of everything in the config that defines the
+job (method spec, target, factors, task, task_params, data seeds, budget, stop, metrics): a record with a
+hash counts as done only if the hash matches the current config, so a job whose parameters were edited
+is run again (records written before the hash existed match by (cell, seed) only).  A last line cut
+by a killed writer is skipped with a warning when reading and dropped before the next append.  Sequential tasks (``Task.steps``) write one record per step (field ``step``); a sweep is
 done when its last step was written or the task's stop rule holds on the written steps; otherwise it is
 resumed at its next step.  A provenance record ``raw/PROVENANCE-<utc>.json`` is written at every launch.
 Results are independent of the number of workers: each job is a pure function of
@@ -15,10 +19,12 @@ Results are independent of the number of workers: each job is a pure function of
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
 import traceback
+import warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
@@ -27,34 +33,75 @@ from .config import ExperimentConfig, config_from_dict
 from .provenance import collect, versions
 from .tasks.base import Cell, get_task
 
-__all__ = ["run", "read_records", "done_keys", "job_key", "run_job", "run_sweep", "sweep_history"]
+__all__ = ["run", "read_records", "done_keys", "job_key", "job_hash", "run_job", "run_sweep",
+           "sweep_history"]
 
 
 def job_key(cell_key: str, seed: int) -> str:
     return f"{cell_key}#{seed}"
 
 
+def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
+    """sha1 (12 hex digits) of the part of the config that defines the jobs of ``cell``.
+
+    Covers the cell's method spec (name, params, label), target and factors, the task and its
+    task_params, the data seeds, budget, stop rule and metrics.  Not covered: the init seed (part of
+    the key), the experiment name, aliases, description and output directory.
+    """
+    d = cfg.to_dict()
+    spec = next((m for m in d["methods"] if (m.get("label") or m["name"]) == cell.method), None)
+    payload = {"method": spec, "target": cell.target, "factors": [list(f) for f in cell.factors],
+               "task": d["task"], "task_params": d["task_params"], "data_seeds": d["seeds"]["data"],
+               "budget": d["budget"], "stop": d["stop"], "metrics": d["metrics"]}
+    blob = json.dumps(payload, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
+
+
 def read_records(path: str) -> List[Dict[str, Any]]:
+    """Records of a JSONL file (empty list if absent).
+
+    The single reader of runner JSONL files.  A last line that is not valid JSON (a writer killed
+    mid-line) is skipped with a ``RuntimeWarning``; an invalid line elsewhere raises ``ValueError``
+    naming the file and the line number.
+    """
     if not os.path.isfile(path):
         return []
-    out = []
     with open(path, encoding="utf-8") as fh:
-        for ln in fh:
-            ln = ln.strip()
-            if ln:
-                out.append(json.loads(ln))
+        lines = fh.read().split("\n")
+    last = max((i for i, ln in enumerate(lines) if ln.strip()), default=-1)
+    out = []
+    for i, ln in enumerate(lines):
+        ln = ln.strip()
+        if not ln:
+            continue
+        try:
+            out.append(json.loads(ln))
+        except json.JSONDecodeError as e:
+            if i == last:
+                warnings.warn(f"{path}:{i + 1}: truncated last line skipped ({e})", RuntimeWarning,
+                              stacklevel=2)
+                continue
+            raise ValueError(f"{path}:{i + 1}: invalid JSON line ({e})") from e
     return out
 
 
-def done_keys(path: str) -> Set[str]:
-    return {job_key(r["cell"], r["seed"]) for r in read_records(path)
-            if r.get("status") == "ok" and "step" not in r}
+def done_keys(path: str, records: Optional[List[Dict[str, Any]]] = None) -> Set[str]:
+    """Keys of finished one-shot jobs: ``cell#seed#hash`` for records with ``job_hash``, ``cell#seed``
+    for records written before the hash existed."""
+    recs = read_records(path) if records is None else records
+    return {job_key(r["cell"], r["seed"]) + (f"#{r['job_hash']}" if r.get("job_hash") else "")
+            for r in recs if r.get("status") == "ok" and "step" not in r}
+
+
+def _is_done(have: Set[str], cell_key: str, seed: int, h: str) -> bool:
+    k = job_key(cell_key, seed)
+    return f"{k}#{h}" in have or k in have
 
 
 def _bookkeeping(cfg: ExperimentConfig, spec, cell: Cell, seed: int) -> Dict[str, Any]:
     return {"experiment": cfg.name, "cell": cell.key, "factors": dict(cell.factors),
             "seed": int(seed), "method": cell.method, "method_name": spec.name,
-            "method_params": spec.params, "target": cell.target}
+            "method_params": spec.params, "target": cell.target, "job_hash": job_hash(cfg, cell)}
 
 
 def _finish(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -63,11 +110,13 @@ def _finish(rec: Dict[str, Any]) -> Dict[str, Any]:
     return rec
 
 
-def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps: List[Any]
-                  ) -> List[Dict[str, Any]]:
-    """Written ok records of one sweep in step order (the longest prefix of ``steps``)."""
+def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps: List[Any],
+                  job_hash_: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Written ok records of one sweep in step order (the longest prefix of ``steps``).  With
+    ``job_hash_``, records carrying a different ``job_hash`` are ignored."""
     by = {r["step"]: r for r in records
-          if r.get("cell") == cell_key and r.get("seed") == seed and "step" in r and r.get("status") == "ok"}
+          if r.get("cell") == cell_key and r.get("seed") == seed and "step" in r and r.get("status") == "ok"
+          and (job_hash_ is None or r.get("job_hash") in (None, job_hash_))}
     out = []
     for st in steps:
         if st not in by:
@@ -123,7 +172,26 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     return _finish(rec)
 
 
+def _repair_tail(path: str) -> None:
+    """Make ``path`` end with a newline: a complete last line gets its newline, a cut one is dropped."""
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return
+    with open(path, "rb+") as fh:
+        data = fh.read()
+        if data.endswith(b"\n"):
+            return
+        cut = data.rfind(b"\n") + 1
+        try:
+            json.loads(data[cut:].decode("utf-8"))
+            fh.write(b"\n")
+        except (ValueError, UnicodeDecodeError):
+            warnings.warn(f"{path}: truncated last line dropped before appending", RuntimeWarning,
+                          stacklevel=3)
+            fh.truncate(cut)
+
+
 def _append(path: str, rec: Dict[str, Any]) -> None:
+    _repair_tail(path)
     with open(path, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(rec, default=float, sort_keys=True) + "\n")
 
@@ -140,8 +208,15 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
     if first is not None and task.steps(first) is not None:
         return _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log)
     have = done_keys(path) if resume else set()
-    jobs: List[Tuple[Cell, int]] = [(c, s) for c, s in task.jobs()
-                                    if job_key(c.key, s) not in have and (select is None or select(c, s))]
+    hashes: Dict[str, str] = {}
+    jobs: List[Tuple[Cell, int]] = []
+    n_have = 0
+    for c, s in task.jobs():
+        h = hashes.setdefault(c.key, job_hash(cfg, c))
+        if _is_done(have, c.key, s, h):
+            n_have += 1
+        elif select is None or select(c, s):
+            jobs.append((c, s))
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
@@ -169,8 +244,8 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
                 n_ok += rec["status"] == "ok"
                 n_err += rec["status"] != "ok"
     summary = {"experiment": cfg.name, "jobs": len(jobs), "ok": n_ok, "errors": n_err,
-               "skipped_done": len(have), "seconds": time.perf_counter() - t0, "raw": path}
-    log(f"{cfg.name}: {n_ok} ok, {n_err} errors, {len(have)} already done -> {path}")
+               "skipped_done": n_have, "seconds": time.perf_counter() - t0, "raw": path}
+    log(f"{cfg.name}: {n_ok} ok, {n_err} errors, {n_have} already done -> {path}")
     return summary
 
 
@@ -188,7 +263,7 @@ def _run_sequential(cfg, task, path, workers, limit, resume, select, provenance,
         if select is not None and not select(c, s):
             continue
         steps = task.steps(c)
-        hist = sweep_history(recs, c.key, s, steps)
+        hist = sweep_history(recs, c.key, s, steps, job_hash(cfg, c))
         if len(hist) == len(steps) or (hist and task.stop(c, s, hist)):
             n_done += 1
             continue
