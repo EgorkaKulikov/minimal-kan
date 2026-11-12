@@ -25,3 +25,11 @@ jobs:
         # Tests that need data outside the repository skip themselves when it is absent.
         # Comparisons with stored runs are exact only on the reference platform; see tests/bench_pkg/conftest.py.
         run: pytest -q -m "not slow and not reference_platform"
+      - name: Verify experiments (analysis of every experiment on its stored raw)
+        # Re-runs the analysis of all experiments on results/raw and compares numbers and verdicts with
+        # results/analysis.json (rtol 1e-12, atol 1e-14). Rendered tables are skipped: they print
+        # rounding-level numbers to the last digit, which differ between BLAS / libm builds; byte-identical
+        # tables are checked on the reference platform (tests marked reference_platform).
+        # All 29 experiments take a few seconds, so no sampling. forecasting-calendar-edges needs no
+        # TSLib here: its analysis reads only the stored runs.
+        run: mkbench verify --all

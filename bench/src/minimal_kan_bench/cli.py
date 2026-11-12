@@ -4,6 +4,9 @@
     mkbench run <config.yaml | dir | alias> [--workers N] [--limit K] [--no-resume]
     mkbench analyse <dir | alias>                  results/analysis.json + tables/
     mkbench verify <dir | alias> [--rtol 1e-6]     re-run the analysis on stored raw, compare
+    mkbench verify --all [--sample N --seed S] [--rtol 1e-12 --atol 1e-14]
+                                                   the same for every experiment (or a random sample);
+                                                   numbers and verdicts only, rendered tables skipped
     mkbench resample <dir | alias> [--cells K] [--seeds S] [--rtol 1e-6]
                                                    re-train a sample of stored jobs, compare
 Experiment directories are searched under ``experiments/`` of the repository (or --root).
@@ -20,7 +23,7 @@ from typing import Dict, List, Optional
 
 from . import registry, tables
 from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
-from .compare import compare_json, compare_records, record_key
+from .compare import DEFAULT_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
 from .provenance import repo_root
 from .runner import read_records, run
@@ -124,23 +127,68 @@ def cmd_analyse(a) -> int:
     return 0
 
 
-def cmd_verify(a) -> int:
-    d = resolve_experiment(a.experiment, _exp_root(a.root))
+# Rendered-table keys of analysis.json: their text carries rounding-level numbers formatted to the last digit,
+# which differ between BLAS / libm builds.  ``verify --all`` (CI) compares numbers and verdicts only;
+# byte-identical tables are a reference-platform check (tests marked ``reference_platform``).
+TABLE_KEYS = (r"^tables$", r"^table_run$")
+
+
+def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bool = True):
+    """Re-run the analysis of one experiment on its stored raw; return (name, status, n_diffs)."""
     cfg = load_config(d)
     stored_p = os.path.join(cfg.output_dir, "analysis.json")
     if not os.path.isfile(stored_p):
-        print(f"verify: no stored {stored_p}; run `mkbench analyse` first")
-        return 2
+        if verbose:
+            print(f"verify: no stored {stored_p}; run `mkbench analyse` first")
+        return cfg.name, "no stored analysis", -1
     with open(stored_p, encoding="utf-8") as fh:
         stored = json.load(fh)
     with tempfile.TemporaryDirectory() as tmp:
         fresh = _analyse_to(d, tmp)
     fresh = json.loads(json.dumps(fresh, default=float))
-    diffs = compare_json(stored, fresh, rtol=a.rtol)
-    for x in diffs[:30]:
-        print("  DIFF", x)
-    print(f"verify {cfg.name}: {'identical within rtol=%g' % a.rtol if not diffs else f'{len(diffs)} differences'}")
-    return 1 if diffs else 0
+    ignore = DEFAULT_IGNORE + (TABLE_KEYS if skip_tables else ())
+    diffs = compare_json(stored, fresh, rtol=rtol, atol=atol, ignore=ignore)
+    if verbose:
+        for x in diffs[:30]:
+            print("  DIFF", x)
+    return cfg.name, ("identical" if not diffs else "differs"), len(diffs)
+
+
+def cmd_verify(a) -> int:
+    if a.all:
+        return _verify_all(a)
+    if not a.experiment:
+        print("mkbench verify: give an experiment or --all", file=sys.stderr)
+        return 2
+    d = resolve_experiment(a.experiment, _exp_root(a.root))
+    name, status, n = _verify_one(d, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables)
+    if n < 0:
+        return 2
+    print(f"verify {name}: {'identical within rtol=%g' % a.rtol if not n else f'{n} differences'}")
+    return 1 if n else 0
+
+
+def _verify_all(a) -> int:
+    root = _exp_root(a.root)
+    exps = find_experiments(root)
+    names = sorted(n for n, info in exps.items() if "error" not in info and n not in set(a.exclude or ()))
+    if a.sample is not None and a.sample < len(names):
+        names = sorted(random.Random(a.seed).sample(names, a.sample))
+    rtol = a.rtol if a.rtol_given else 1e-12
+    atol = a.atol if a.atol is not None else 1e-14
+    rows, bad = [], 0
+    for n in names:
+        try:
+            name, status, k = _verify_one(str(exps[n]["dir"]), rtol, atol, skip_tables=True, verbose=a.verbose)
+        except Exception as e:  # an analysis that cannot run is a failure, reported per experiment
+            name, status, k = n, f"error: {type(e).__name__}: {e}", -1
+        rows.append((name, status, k))
+        bad += status != "identical"
+        print(f"  {name:<34} {status}{'' if k <= 0 else f' ({k} differences)'}", flush=True)
+    for n in sorted(set(a.exclude or ()) & set(exps)):
+        print(f"  {n:<34} excluded")
+    print(f"verify --all: {len(rows) - bad}/{len(rows)} identical (rtol={rtol:g}, atol={atol:g}, tables skipped)")
+    return 1 if bad else 0
 
 
 def _resample_sequential(a, cfg, task, stored) -> int:
@@ -233,12 +281,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--limit", type=int)
     s.add_argument("--no-resume", action="store_true")
     s.set_defaults(fn=cmd_run)
-    for name, fn, hlp in (("analyse", cmd_analyse, "analysis.json and tables from raw records"),
-                          ("verify", cmd_verify, "re-run the analysis and compare with results/")):
-        s = sub.add_parser(name, help=hlp)
-        s.add_argument("experiment")
-        s.add_argument("--rtol", type=float, default=1e-6)
-        s.set_defaults(fn=fn)
+    s = sub.add_parser("analyse", help="analysis.json and tables from raw records")
+    s.add_argument("experiment")
+    s.add_argument("--rtol", type=float, default=1e-6)
+    s.set_defaults(fn=cmd_analyse)
+    s = sub.add_parser("verify", help="re-run the analysis and compare with results/")
+    s.add_argument("experiment", nargs="?")
+    s.add_argument("--all", action="store_true", help="every experiment under the experiments directory")
+    s.add_argument("--sample", type=int, default=None, help="--all: a random sample of N experiments")
+    s.add_argument("--seed", type=int, default=0, help="--all: seed of the sample")
+    s.add_argument("--exclude", nargs="*", default=[], help="--all: experiment names to skip")
+    s.add_argument("--rtol", type=float, default=None,
+                   help="relative tolerance (default 1e-6 for one experiment, 1e-12 for --all)")
+    s.add_argument("--atol", type=float, default=None,
+                   help="absolute floor (default none for one experiment, 1e-14 for --all)")
+    s.add_argument("--skip-tables", action="store_true", help="do not compare rendered tables")
+    s.add_argument("--verbose", action="store_true")
+    s.set_defaults(fn=cmd_verify)
     s = sub.add_parser("resample", help="re-train a sample of stored jobs and compare with raw")
     s.add_argument("experiment")
     s.add_argument("--cells", type=int, default=4)
@@ -254,6 +313,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--verbose", action="store_true")
     s.set_defaults(fn=cmd_resample)
     a = p.parse_args(argv)
+    if a.cmd == "verify":
+        a.rtol_given = a.rtol is not None
+        if a.rtol is None:
+            a.rtol = 1e-6
     try:
         return int(a.fn(a) or 0)
     except ConfigError as e:
