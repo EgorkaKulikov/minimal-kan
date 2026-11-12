@@ -43,7 +43,9 @@ mkbench run <name> --workers 8
 mkbench analyse <name>
 ```
 
-`run` resumes: finished (cell, seed) jobs are skipped. Every launch writes `results/raw/PROVENANCE-*.json`
+`run` resumes: a job is skipped when a record with the same `cell#seed#job_hash` exists (`job_hash` covers
+the method, target, factors, task parameters, data seed, budget, stop rule and metrics, so an edited
+`config.yaml` re-runs the jobs it changes); stored records without `job_hash` are matched by `cell#seed`. Every launch writes `results/raw/PROVENANCE-*.json`
 (commit, dirty flag and diff, package versions, command, config). The forecasting experiment
 (`forecasting-calendar-edges`) additionally needs Time-Series-Library and TimeKAN at pinned commits with
 patches and the ETT data: [installation.md](installation.md).
@@ -65,6 +67,16 @@ pip install --no-deps -e . && pip install --no-deps -e bench
 (`sha256sum`-compatible):
 
 ```bash
-python tools/data_manifest.py --check      # verify every listed file that is present
-python tools/data_manifest.py --write      # regenerate after a new run
+python tools/data_manifest.py --check            # every listed file: present and with the listed hash
+python tools/data_manifest.py --check --strict   # also fail on raw files that are not listed
+python tools/data_manifest.py --check --only a.jsonl b.json   # only these basenames
+python tools/data_manifest.py --write            # regenerate after a new run
 ```
+
+`--check` exits with code 1 on a hash mismatch, on a missing tracked file (`MISSING`) and when `--only`
+matches nothing; a listed third-party file that is absent (the ETT data in `third_party/`) is reported as
+`absent` and is not an error.  A raw file that is not in the manifest gives `warning: unlisted`; with
+`--strict` it is an error.
+
+`mkbench verify` (sections 1 and 2) compares timing results within a factor: `--timing-ratio R` (default 3)
+sets the factor, `--no-check-timing` skips them.

@@ -70,6 +70,12 @@ Rules enforced on load (errors name the field): names must exist in the registri
 are unique; `stop.metric: test` is refused unless `legacy_stop_on_test: true` (reproduction of a
 published run only); `stop.metric: val` with a tolerance needs `n_val > 0`.
 
+`legacy_stop_on_test: true` (under `stop`, or under `task_params` for the multidimensional training of
+`approx_e`) makes the TEST error the selection criterion: the reported result is the minimum of the test error
+over the checks, so it is optimistically biased.  It exists only to reproduce the published runs that were
+made this way (multidim-ceiling, identity-cost-depth, structure-classes); new experiments select on a
+validation split and evaluate the test error once, at the selected state.
+
 Rivals come only from the registry (`minimal_kan.baselines`, external efficient-kan / pykan):
 no experiment defines its own copy of a rival.  A fair comparison includes a tuned MLP and, when
 the claim is about a basis, the same basis inside an MLP-like model as a control.
@@ -92,7 +98,7 @@ reported with `min_wins` (power) and `prob_superiority`.
 ## Commands
 
 ```
-mkbench run <name|alias|config.yaml> --workers 4    # resumes: finished (cell, seed) jobs are skipped
+mkbench run <name|alias|config.yaml> --workers 4    # resumes: finished jobs are skipped (see below)
 mkbench analyse <name>                              # results/analysis.json + tables/
 mkbench verify <name>                               # re-analyse stored raw, compare (rtol 1e-6, verdicts exact)
 mkbench verify --all                                # every experiment: numbers and verdicts (rtol 1e-12, atol 1e-14)
@@ -102,6 +108,16 @@ mkbench resample <name> --cells 4 --seeds 1         # re-train a sample of store
 Every job is a pure function of (config, cell, seed): results do not depend on `--workers`. Timing
 metrics (`timing.*`) are machine-dependent: `resample` does not compare them, `verify` compares stored timing
 results only within a factor (`--timing-ratio`, default 3; `--no-check-timing` to skip).
+
+Resuming: every record carries `job_hash`, a hash of everything that defines the job (method, target,
+factors, task and `task_params`, data seed, budget, stop rule, metrics); a job is finished when a record with
+the key `cell#seed#job_hash` exists.  Editing any of these parameters in `config.yaml` therefore re-runs the
+affected jobs instead of silently reusing records of the old setting.  Records without `job_hash` (all stored
+raw data of the published experiments) are matched by `cell#seed`.
+
+`verify` checks timing results as follows: values such as `seconds` or `s_per_epoch` must agree with the
+stored ones within the factor `--timing-ratio` (default 3) in either direction; `--no-check-timing` ignores
+them.  Provenance fields are never compared.
 
 `verify` re-analyses the stored raw data; it does not run the code that produced them. A change in the
 library or in a suite's computation is not seen by `verify` (or `verify --all`): it is seen by the resample /
