@@ -6,9 +6,9 @@
   tables byte for byte after the ``% GENERATED`` line;
 * ``test_model_matches_former_core_model``: the bench CalendarKAN (minimal_kan.nn) has the parameter count,
   the initial weights, the forward pass and the gradients of the former model (core) for every arm;
-* ``test_quick_resample_matches``: arm C, ETTh1 x H96, seed 1 through the pinned TSLib (about 30 s on a quiet
-  machine) equals the stored row; skipped without the TSLib checkout (extra [tslib], tools/setup_tslib.sh).
-  The name gives the ``reference_platform`` marker (CI deselects it).
+* ``test_quick_resample_matches``: arm C, ETTh1 x H96, seed 1 through the pinned TSLib (several minutes)
+  equals the stored row; skipped without the TSLib checkout (tools/setup_tslib.sh).  Marked ``slow``; the
+  name also gives the ``reference_platform`` marker (CI deselects both).
 """
 import json
 import os
@@ -92,6 +92,7 @@ def test_model_matches_former_core_model(freq, arm):
                               rtol=0, atol=1e-15)
 
 
+@pytest.mark.slow
 def test_quick_resample_matches():
     warnings.simplefilter("ignore")
     if not os.path.isfile(os.path.join(ROOT, "third_party", "Time-Series-Library", "run.py")):
