@@ -177,6 +177,12 @@ class _LocalFrame(GeneratingFunction):
     def shape_params(self) -> Dict[str, Tensor]:
         return {self._name: getattr(self, self._name)}
 
+    def wronskian_bound(self, lo, hi):
+        """W = c(x)^2 -+ s(x)^2 = 1 identically (x = lambda u): the frame is used in the local coordinate
+        u of each interval, so the Wronskian is checked there, not at the global t (where sinh/cosh of
+        the global frame overflow and a numerical check rejects admissible kappa*h, review NU-02)."""
+        return (1, 1.0)
+
 
 class LocalTrig(_LocalFrame):
     """T_gamma in the frame (1, sin(gu)/g, 2 sin^2(gu/2)/g^2); same space as (1, sin gu, cos gu)."""

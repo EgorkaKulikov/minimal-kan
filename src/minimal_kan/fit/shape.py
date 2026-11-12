@@ -109,6 +109,10 @@ class _Reparam(GeneratingFunction):
     def scale(self) -> Optional[Tensor]:
         return self._lam()
 
+    def wronskian_bound(self, lo, hi):
+        """W = 1 in the local frame (as for LocalTrig / LocalHyp), independent of lambda*h."""
+        return (1, 1.0)
+
 
 class ReparamTrig(_Reparam):
     """span{1, sin(gamma t), cos(gamma t)} with gamma = value(theta) / h, value = gamma*h in range."""
