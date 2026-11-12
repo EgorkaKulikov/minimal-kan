@@ -13,3 +13,9 @@ third_party/
 *.bak-*
 *.out
 *.err
+# build artefacts of pip wheel / python -m build (library and bench)
+build/
+bench/build/
+dist/
+bench/dist/
+*.egg-info/

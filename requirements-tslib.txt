@@ -1,8 +1,6 @@
 # Extra packages for the T-ML-11 forecasting runs (Time-Series-Library @ 4e938a1, TimeKAN @ 3a7c366),
 # installed into the same venv as requirements-paper.lock.txt. Versions = those installed in the venv of the full
 # T-ML-11 run (pandas 2.3.3 is also recorded in T-ML-11/raw/PROVENANCE-full.json).
-# NB: pyproject.toml used to pin pandas==3.0.6 and scikit-learn==1.9.1 for the T-ML-10 baselines, but the venv
-# that produced the T-ML-11 data had the versions below; install this file last for T-ML-11.
 pandas==2.3.3
 scikit-learn==1.7.2
 sktime==1.2.0

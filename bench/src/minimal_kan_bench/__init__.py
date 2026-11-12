@@ -16,7 +16,12 @@ Modules:
 """
 from __future__ import annotations
 
-__version__ = "2.0.0"
+from importlib.metadata import PackageNotFoundError, version as _version
+
+try:  # single source: bench/pyproject.toml (as in minimal_kan)
+    __version__ = _version("minimal-kan-bench")
+except PackageNotFoundError:  # running from a source tree without installation
+    __version__ = "2.0.0"
 
 from .config import (BudgetSpec, ConfigError, ExperimentConfig, MethodSpec, SeedSpec,  # noqa: F401
                      StopSpec, load_config)

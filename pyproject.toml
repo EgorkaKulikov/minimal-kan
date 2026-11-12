@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,19 +7,33 @@ name = "minimal-kan"
 version = "2.0.0"
 description = "Kolmogorov-Arnold networks with quadratic minimal-spline edges"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Egor Kulikov", email = "egor.k.kulikov@gmail.com" }]
-# numpy/scipy of the reference environment need Python >= 3.12; tested with 3.12.4.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+# numpy of the reference environment needs Python >= 3.12; tested with 3.12.4.
 requires-python = ">=3.12"
-# Runtime dependencies of the library itself (minimal_kan.basis/nn/fit/baselines). Lower bounds = the
+# Runtime dependencies of the library itself (minimal_kan.basis/nn/fit/baselines; src/ imports no scipy --
+# scipy is a dependency of the experiment base, bench/pyproject.toml). Lower bounds = the
 # versions of the reference environment. The exact environment of the published runs is
 # requirements-paper.lock.txt (pip freeze of that venv), not this list.
 dependencies = [
     "torch>=2.13.0",
     "numpy>=2.5.2",
-    "scipy>=1.18.1",
     "mpmath>=1.3.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/EgorkaKulikov/minimal-kan"
+Repository = "https://github.com/EgorkaKulikov/minimal-kan"
+Changelog = "https://github.com/EgorkaKulikov/minimal-kan/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Extra for the experiment base (package minimal_kan_bench in bench/) and the external baselines.
@@ -59,10 +73,13 @@ tslib = [
     "tqdm==4.70.1",
 ]
 
+[tool.setuptools]
+# The distribution contains the package from src/ only; the sdist leaves tests/, bench/, experiments/ and
+# tools/ out (MANIFEST.in), the experiment base is the separate distribution minimal-kan-bench (bench/).
+include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["src"]
-# minimal_kan.bench (the paper's bench) stays in the package because experiments import it; its
-# third-party dependencies are in the extra "bench".
 include = ["minimal_kan*"]
 
 [tool.setuptools.package-data]

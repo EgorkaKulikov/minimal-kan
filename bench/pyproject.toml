@@ -1,24 +1,40 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "minimal-kan-bench"
 version = "2.0.0"
-description = "Experiment base for minimal-kan: configs, registries, one training loop, runner, statistics, tables"
+description = "Experiment base for minimal-kan (install together with the library from one checkout of the repository; not on PyPI)"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Egor Kulikov", email = "egor.k.kulikov@gmail.com" }]
-# The bench depends on the library, never the other way round.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The bench depends on the library, never the other way round. minimal-kan is not published on PyPI:
+# install both packages from the same checkout (pip install -e . && pip install -e ./bench), see README.md.
+# scipy: lsq/edges, common/shape_search, kan2_compare_e; matplotlib: continual_e figures.
 dependencies = [
-    "minimal-kan",
+    "minimal-kan>=2.0,<3",
     "PyYAML>=6.0",
+    "scipy>=1.18.1",
+    "matplotlib>=3.11.1",
 ]
 
 [project.optional-dependencies]
 # external KAN implementations used as rival methods (efficient-kan, pykan)
 external = ["minimal-kan[bench]"]
+
+[project.urls]
+Homepage = "https://github.com/EgorkaKulikov/minimal-kan"
+Repository = "https://github.com/EgorkaKulikov/minimal-kan"
 
 [project.scripts]
 mkbench = "minimal_kan_bench.cli:main"

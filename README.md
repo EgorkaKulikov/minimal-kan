@@ -20,8 +20,10 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e bench             # experiment base (package minimal_kan_bench, command mkbench)
 ```
 
-`pip install -e .` alone installs the library with its runtime dependencies (torch, numpy, scipy,
-mpmath). Extras, the exact environment of the stored runs and the third-party code of the forecasting
+`pip install -e .` alone installs the library with its runtime dependencies (torch, numpy, mpmath); scipy
+and matplotlib come with the experiment base. Neither package is published on PyPI: the experiment base
+requires `minimal-kan>=2.0,<3`, so install both from the same checkout as above (a wheel of `bench/` alone
+cannot resolve the library). Extras, the exact environment of the stored runs and the third-party code of the forecasting
 experiment: [docs/installation.md](docs/installation.md).
 
 ## Quick start
