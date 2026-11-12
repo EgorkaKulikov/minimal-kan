@@ -15,6 +15,8 @@ branch; float64 unless the mode says float32.  Layers:
 """
 from __future__ import annotations
 
+from ...common.families import generating as generating_fam
+
 import math
 from typing import Dict, Optional
 
@@ -30,18 +32,9 @@ from ._t12c_plan import DEFAULT_SHAPE
 
 
 def generating(fam: str, shape: Dict[str, float]) -> MB.GeneratingFunction:
-    """Generating space of a phi_hat edge (H means H_{p,p}; T and H in the stable local frames)."""
-    if fam == "B":
-        return MB.Poly()
-    if fam == "T":
-        return MB.LocalTrig(float(shape["gamma"]))
-    if fam == "H":
-        return MB.LocalHyp(float(shape["p"]))
-    if fam == "EP":
-        return MB.ExpRates(float(shape["l1"]), float(shape["l2"]))
-    if fam == "ET":
-        return MB.DampedTrig(float(shape["mu"]), float(shape["gamma"]))
-    raise ValueError(f"unknown minimal-spline family {fam!r}")
+    """Generating space of a phi_hat edge (H means H_{p,p}: key 'p' = alias of 'kappa' in common.families; T and
+    H in the stable local frames)."""
+    return generating_fam(fam, shape, where="t12c")
 
 
 class FusedMSLayer(nn.Module):

@@ -16,6 +16,8 @@
 """
 from __future__ import annotations
 
+from ...common.families import generating_scalar
+
 from typing import Dict, List, Optional, Tuple
 
 import torch
@@ -35,13 +37,7 @@ EPS_FLOOR = 1e-13
 
 
 def generating(fam: str, value: Optional[float]) -> MB.GeneratingFunction:
-    if fam == "B":
-        return MB.Poly()
-    if fam == "T":
-        return MB.LocalTrig(float(value))
-    if fam == "H":
-        return MB.LocalHyp(float(value))
-    raise ValueError(f"training_e: unknown family {fam!r} (B, T, H)")
+    return generating_scalar(fam, value, where="training_e")
 
 
 def chain_den(gen: MB.GeneratingFunction, h: float) -> float:

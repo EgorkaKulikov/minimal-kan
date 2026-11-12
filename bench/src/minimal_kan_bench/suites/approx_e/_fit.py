@@ -14,6 +14,8 @@ T and H in the stable local frames.
 """
 from __future__ import annotations
 
+from ...common.families import generating as generating_fam
+
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import torch
@@ -29,14 +31,11 @@ DENSE = 40
 
 
 def generating(params: Dict[str, Any]) -> MB.GeneratingFunction:
+    """B | T (gamma) | H (kappa) from method params (common.families)."""
     fam = params["family"]
-    if fam == "B":
-        return MB.Poly()
-    if fam == "T":
-        return MB.LocalTrig(float(params["gamma"]))
-    if fam == "H":
-        return MB.LocalHyp(float(params["kappa"]))
-    raise ValueError(f"approx_e: unknown family {fam!r} (B, T, H)")
+    if fam not in ("B", "T", "H"):
+        raise ValueError(f"approx_e: unknown family {fam!r} (B, T, H)")
+    return generating_fam(fam, params)
 
 
 def gated_basis(params: Dict[str, Any], n: int, a: float = -1.0, b: float = 1.0

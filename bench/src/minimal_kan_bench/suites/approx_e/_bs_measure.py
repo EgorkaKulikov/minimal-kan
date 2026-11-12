@@ -13,6 +13,8 @@ the same functions declared shift-invariant (the substituted basis).  Thresholds
 """
 from __future__ import annotations
 
+from ...common.families import generating_scalar
+
 import math
 from typing import Any, Dict, Tuple
 
@@ -75,17 +77,12 @@ def hyp_frame(p: float, q: float, invariant: bool) -> MB.GeneratingFunction:
 
 def generating(family: str, n: int, scale: float, frame: str = "local") -> MB.GeneratingFunction:
     """frame 'local': LocalTrig / LocalHyp (library default, well conditioned at small scale); 'classical':
-    Trig(gamma) = (1, sin gt, cos gt) / Hyp(k, k) = (1, sinh kt, cosh kt) -- the frames of the former core."""
+    Trig(gamma) = (1, sin gt, cos gt) / Hyp(k, k) = (1, sinh kt, cosh kt) -- the frames of the former core.
+    Shape = scale / h (common.families)."""
     h = (B_RIGHT - A_LEFT) / n
     if frame not in ("local", "classical"):
         raise ValueError(f"basis-stability: frame must be 'local' or 'classical', got {frame!r}")
-    if family == "B":
-        return MB.Poly()
-    if family == "T":
-        return MB.LocalTrig(scale / h) if frame == "local" else MB.Trig(scale / h)
-    if family == "H":
-        return MB.LocalHyp(scale / h) if frame == "local" else MB.Hyp(scale / h, scale / h)
-    raise ValueError(f"basis-stability: unknown family {family!r}")
+    return generating_scalar(family, None if family == "B" else scale / h, frame=frame, where="basis-stability")
 
 
 def make_basis(gen: MB.GeneratingFunction, n: int) -> MB.MinimalSplineBasis:

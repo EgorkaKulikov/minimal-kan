@@ -15,6 +15,8 @@
 """
 from __future__ import annotations
 
+from ...common.families import generating_scalar
+
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -34,13 +36,7 @@ EPS_FLOOR = 1e-13
 
 
 def generating8(fam: str, value: Optional[float]) -> MB.GeneratingFunction:
-    if fam == "B":
-        return MB.Poly()
-    if fam == "T":
-        return MB.LocalTrig(float(value))
-    if fam == "H":
-        return MB.LocalHyp(float(value))
-    raise ValueError(f"training_e (E8): unknown family {fam!r}")
+    return generating_scalar(fam, value, where="training_e (E8)")
 
 
 def gated8(fam: str, value: Optional[float], n: int) -> Tuple[Optional[MB.MinimalSplineBasis], List[str]]:

@@ -13,6 +13,8 @@ A spec is (family, shape) with shape None for B.
 """
 from __future__ import annotations
 
+from ...common.families import generating_scalar
+
 import functools
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -32,13 +34,7 @@ CONFIG_TAGS = ("hetero", "uni-T", "uni-H", "uni-B", "hetero-wrong", "hetero-TH")
 
 
 def generating(fam: str, shape: Optional[float]) -> MB.GeneratingFunction:
-    if fam == "B":
-        return MB.Poly()
-    if fam == "T":
-        return MB.LocalTrig(float(shape))
-    if fam == "H":
-        return MB.LocalHyp(float(shape))
-    raise ValueError(f"layers_e: unknown family {fam!r} (B, T, H)")
+    return generating_scalar(fam, shape, where="layers_e")
 
 
 def oracle_shape(fam: str) -> Optional[float]:

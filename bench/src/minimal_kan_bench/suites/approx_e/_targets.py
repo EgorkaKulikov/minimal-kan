@@ -10,6 +10,8 @@ The formulas are copied verbatim from the former module; the shape constants are
 """
 from __future__ import annotations
 
+from ...common.targets import add_harm
+
 from typing import Callable, Dict, NamedTuple
 
 import torch
@@ -69,7 +71,7 @@ def _runge(x):
 
 
 def _add_harm(x):
-    return torch.sin(GAMMA_X * x[..., 0]) + torch.cos(GAMMA_X * x[..., 1])
+    return add_harm(x, GAMMA_X)
 
 
 def _add_mixed(x):

@@ -13,6 +13,8 @@ sup|f| = 1 on 201 points of [0, 1] (former ``normalize_target``).
 """
 from __future__ import annotations
 
+from ...common.families import generating_scalar
+
 import time
 from typing import Callable, Dict, Tuple
 
@@ -57,13 +59,8 @@ def make_data(name: str, seed: int = 20240101, n_tr: int = 1000, n_te: int = 200
 
 
 def generating(family: str, gamma: float, kappa: float) -> MB.GeneratingFunction:
-    if family in ("B", "B_ctrl"):
-        return MB.Poly()
-    if family == "T":
-        return MB.LocalTrig(float(gamma))
-    if family == "H":
-        return MB.LocalHyp(float(kappa))
-    raise ValueError(f"timing_e: unknown family {family!r}")
+    fam = "B" if family in ("B", "B_ctrl") else family
+    return generating_scalar(fam, gamma if fam == "T" else kappa if fam == "H" else None, where="timing_e")
 
 
 def make_model(family: str, n: int, gamma: float = 4.0, kappa: float = 3.0, seed: int = 1) -> torch.nn.Module:

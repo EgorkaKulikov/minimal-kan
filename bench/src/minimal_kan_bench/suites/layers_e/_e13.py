@@ -12,6 +12,10 @@ the former runs used the classical frames of ``minimal_kan.core`` -- same spaces
 """
 from __future__ import annotations
 
+from ...common.targets import add_harm
+
+from ...common.families import generating_scalar
+
 import time
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -27,7 +31,7 @@ A_LEFT, B_RIGHT = -1.0, 1.0
 
 def t_harm(x: Tensor) -> Tensor:
     """(sin 8 x1 + cos 8 x2) / 2 (in V_{T,8} per coordinate)."""
-    return (torch.sin(8.0 * x[..., 0]) + torch.cos(8.0 * x[..., 1])) / 2.0
+    return add_harm(x, 8.0) / 2.0
 
 
 def t_runge(x: Tensor) -> Tensor:
@@ -38,14 +42,8 @@ def t_runge(x: Tensor) -> Tensor:
 TARGETS = {"harm": t_harm, "runge": t_runge}
 
 
-def generating(family: str, shape: Optional[float]) -> MB.GeneratingFunction:
-    if family == "B":
-        return MB.Poly()
-    if family == "T":
-        return MB.LocalTrig(float(shape))
-    if family == "H":
-        return MB.LocalHyp(float(shape))
-    raise ValueError(f"e13: unknown family {family!r} (B, T, H)")
+def generating(fam: str, shape: Optional[float]) -> MB.GeneratingFunction:
+    return generating_scalar(fam, shape, where="e13")
 
 
 def edge(family: str, shape: Optional[float], n: int) -> EdgeSpec:
