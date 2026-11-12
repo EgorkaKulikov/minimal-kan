@@ -93,6 +93,14 @@ markers = [
     "reference: compares against a high-precision (mpmath) reference",
     "reference_platform: recomputes stored runs; exact only on the platform that produced them (macOS arm64, torch 2.13)",
 ]
+# Our own deprecations are errors (a test must not rely on a deprecated path of minimal_kan /
+# minimal_kan_bench); deprecations raised inside third-party packages (torch.jit.script, ...) stay warnings.
+filterwarnings = [
+    "error::DeprecationWarning:minimal_kan.*",
+    "error::DeprecationWarning:minimal_kan_bench.*",
+    "error::FutureWarning:minimal_kan.*",
+    "error::FutureWarning:minimal_kan_bench.*",
+]
 
 [tool.ruff]
 target-version = "py312"

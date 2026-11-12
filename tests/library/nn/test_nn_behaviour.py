@@ -60,7 +60,7 @@ def test_function_init_starts_every_family_from_the_same_function():
     for gen in (Poly(), LocalTrig(2.0)):
         layer = N.KANLayer(2, 2, N.EdgeSpec(gen, n=16), init=N.InitConfig("function", 0.1))
         layer.reset_parameters(torch.Generator().manual_seed(1))
-        outs.append(layer.edge_functions(t))
+        outs.append(layer.edge_functions(t).detach())
     assert float((outs[0] - outs[1]).abs().max()) <= 1e-3      # same g_0 up to the projection error
 
 
