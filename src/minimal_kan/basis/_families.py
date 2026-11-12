@@ -30,7 +30,10 @@ def _em1z(z: Tensor) -> Tensor:
 class Hyp(GeneratingFunction):
     """H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
 
-    p == q: инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
+    p == q (fixed shape): инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
+    Trainable p, q: always the global frame below (``shift_invariant`` is decided on every call from
+    the current p, q and their trainability), so the basis follows any step of p or q and autograd
+    gives both partial derivatives (the closed p == q kernels depend on p only).
     p != q: НЕ инвариантно (thm:L1 первой статьи) -- глобальные координаты, ядро
     K = d(x0).(phi(x0+w) - phi(x0) - w phi'(x0)) раскрыт в сумму четырёх слагаемых
     e^{(+-p +-q) x0} G(w), каждое G -- без сокращения (E(z) = e^z - 1 - z, `_em1z`;
@@ -50,7 +53,13 @@ class Hyp(GeneratingFunction):
             raise ValueError("Hyp: 0 < p <= q required")
         self._reg("p", p, trainable, dtype)
         self._reg("q", q, trainable, dtype)
-        self.shift_invariant = bool(float(p) == float(q))
+
+    @property
+    def shift_invariant(self) -> bool:
+        """True only for a fixed shape with p == q (current values, checked on every call)."""
+        if self.p.requires_grad or self.q.requires_grad:
+            return False
+        return bool(float(self.p) == float(self.q))
 
     def phi(self, t, deriv=0):
         p, q = self.p, self.q
