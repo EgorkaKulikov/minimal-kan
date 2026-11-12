@@ -9,11 +9,13 @@ not.  Shape parameters follow the synthetic protocols:
   ``n`` grid intervals on [a, b]; ``base`` None | "silu".
 * rivals: ``chebyshev-kan`` / ``fourier-kan`` / ``sine-kan`` (n_basis), ``bspline-kan``
   (grid_size, order), ``mlp`` (hidden widths or depth + budget), ``efficient-kan``, ``pykan``
-  (external, extra ``minimal-kan[bench]``).
+  (external, extra ``minimal-kan[bench]``; built in float64 like the data of the bench tasks, whatever
+  the process default dtype is).
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Sequence
+import contextlib
+from typing import Any, Dict, Iterator, Optional, Sequence
 
 import torch
 
@@ -93,17 +95,30 @@ def _mlp(widths: Sequence[int], hidden: Optional[Sequence[int]] = None, act: str
     return B.MLP([n_in, *[int(h) for h in hidden], n_out], act)
 
 
-@register("method", "efficient-kan", doc="efficient-kan KANLinear stack (external, extra bench)")
+@contextlib.contextmanager
+def _default_dtype(dtype: torch.dtype) -> Iterator[None]:
+    """External KANs take their dtype from the process default; build them in ``dtype``, then restore."""
+    prev = torch.get_default_dtype()
+    torch.set_default_dtype(dtype)
+    try:
+        yield
+    finally:
+        torch.set_default_dtype(prev)
+
+
+@register("method", "efficient-kan", doc="efficient-kan KANLinear stack (external, extra bench; float64)")
 def _efficient_kan(widths: Sequence[int], grid_size: int = 8, spline_order: int = 3,
                    base: bool = True) -> torch.nn.Module:
     from minimal_kan import baselines as B
-    return B.EffKANNet(list(widths), int(grid_size), spline_order=int(spline_order), base=base)
+    with _default_dtype(torch.float64):
+        return B.EffKANNet(list(widths), int(grid_size), spline_order=int(spline_order), base=base)
 
 
-@register("method", "pykan", doc="pykan KAN (external, extra bench)")
+@register("method", "pykan", doc="pykan KAN (external, extra bench; float64)")
 def _pykan(widths: Sequence[int], num: int = 8, k: int = 3, base: bool = True) -> torch.nn.Module:
     from minimal_kan import baselines as B
-    return B.PykanNet(list(widths), int(num), k=int(k), base=base)
+    with _default_dtype(torch.float64):
+        return B.PykanNet(list(widths), int(num), k=int(k), base=base)
 
 
 def build_method(name: str, widths: Sequence[int], params: Optional[Dict[str, Any]] = None

@@ -13,7 +13,11 @@ task_params (all optional):
                 "global" (torch.manual_seed(seed) before the model is built, RNG not restored).
   report_point: "checkpoint" (default) | "every_step" -- see training.train.
   threads     : torch threads per job (default 1).
-Several data seeds (seeds.data) become a design factor ``data_seed``.
+Several data seeds (seeds.data) become a design factor ``data_seed``.  With mini-batches
+(budget.batch_size), several batch seeds (seeds.batch) become a design factor ``batch_seed``: jobs are
+the product init seeds x batch seeds; one batch seed (or none: the init seed) is not a factor.  The batch
+seed used is written to the record (``batch_seed``).  ``seeds.batch`` without ``budget.batch_size`` is
+a config error (it would be unused).
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ import torch
 
 from ..metrics import n_params
 from ..methods import build_method
+from ..config import ConfigError
 from ..registry import get, register
 from ..training import train
 from .base import Cell, Task
@@ -59,8 +64,14 @@ class RegressionTask(Task):
     needs_budget = True
 
     def factors(self) -> List[Tuple[str, List[Any]]]:
-        ds = self.config.seeds.data
-        return [("data_seed", list(ds))] if len(ds) > 1 else []
+        ds, bs = self.config.seeds.data, self.config.seeds.batch
+        out: List[Tuple[str, List[Any]]] = [("data_seed", list(ds))] if len(ds) > 1 else []
+        if bs and not (self.config.budget and self.config.budget.batch_size):
+            raise ConfigError("seeds.batch: batch seeds need budget.batch_size (full-batch training "
+                              "uses no batch seed)")
+        if bs and len(bs) > 1:
+            out.append(("batch_seed", list(bs)))
+        return out
 
     def widths(self, target_name: str, d: int) -> List[int]:
         w = self.config.task_params.get("widths")
@@ -98,7 +109,8 @@ class RegressionTask(Task):
             if not hasattr(model, "reset_parameters"):
                 init = "none"
         b, s = cfg.budget, cfg.stop
-        batch_seed = (cfg.seeds.batch[0] if cfg.seeds.batch else seed) if b.batch_size else None
+        batch_seed = (int(fac.get("batch_seed", cfg.seeds.batch[0])) if cfg.seeds.batch else seed) \
+            if b.batch_size else None
         rec = train(model, data, seed=seed, init=init, optimizer=b.optimizer, lr=b.lr,
                     steps=b.steps, extend_to=b.extend_to, check_every=b.check_every, tols=s.tols,
                     stop_metric=s.metric, stop_tol=s.tol, legacy_stop_on_test=s.legacy_stop_on_test,
@@ -108,5 +120,8 @@ class RegressionTask(Task):
         timing = {"seconds": rec.pop("seconds", None)}
         if "s_per_epoch" in rec:
             timing["s_per_epoch"] = rec.pop("s_per_epoch")
-        return {"metrics": metrics, "timing": timing, "train": rec, "data_seed": data_seed,
-                "widths": widths, "n_params": n_params(model, data)}
+        out = {"metrics": metrics, "timing": timing, "train": rec, "data_seed": data_seed,
+               "widths": widths, "n_params": n_params(model, data)}
+        if batch_seed is not None:
+            out["batch_seed"] = int(batch_seed)
+        return out
