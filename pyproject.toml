@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "minimal-kan"
-version = "2.0.0"
+version = "2.1.0"
 description = "Kolmogorov-Arnold networks with quadratic minimal-spline edges"
 readme = "README.md"
 license = "MIT"

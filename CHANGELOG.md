@@ -4,6 +4,52 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-12
+
+Fixes from the review of 2.0.0. Stored experiment results are unchanged (`mkbench verify --all`: 29/29);
+the three experiments whose published protocol selects the best state on the test set keep it through an
+explicit `legacy_stop_on_test: true`.
+
+### Library (`minimal_kan`)
+- Correct gradient in the shape parameter: nodal parametrisation (the quasi-interpolation matrix is built
+  in the graph when the shape is trainable), trainable `Hyp(p, q)` in both `p` and `q`, `Trig` at small `γ`.
+- Admissibility checks: `LocalHyp`/`LocalTrig` no longer reject admissible `κh`; resonance is checked on every
+  pair of neighbouring steps of a non-uniform grid; `ExpTrig`/`DampedTrig` have their own step check.
+- `ExpRates`/`DampedTrig` are accurate at small `λh` (series); trainable `Hyp(p≠q)`, `ExpPair`, `ExpTrig` warn
+  at `λh < 1e-4` and point to the local frames.
+- At the ends of the interval autograd agrees with `derivative()`; `derivative(..., outside="zero")`.
+- Basis evaluation is stateless under `vmap`/`jacrev`/`torch.compile`; `KANLinear` works in float32 models
+  and its `refine` uses `fit.refine`.
+- Public accessors used by the experiment base: `KANLayer.edge_slot`, `edge_slots`, `edge_basis`,
+  `group_basis`, `group_tau`, `ReparamTrig/ReparamHyp.lam()`, `MinimalSplineBasis.is_static`,
+  `baselines.local_fused`.
+- `fit.lsq` records why the condition number could not be computed (`LsqResult.cond_error`).
+- Removed: `KANLayer.describe_edges`.
+
+### Experiment base (`minimal_kan_bench`)
+- Records: a truncated last JSONL line is skipped and repaired before appending; the resume key includes a
+  hash of the job parameters (old records still match by `cell#seed`).
+- Configuration: numeric fields are coerced (`1e-3` in YAML), missing fields give `ConfigError` with the
+  field name; the job composition and seeds of the experiments are listed in `config.yaml`.
+- `verify`: compares timings within a factor (`--timing-ratio`, `--no-check-timing`); `verify --all` fails on
+  an empty or missing root and on an experiment with a broken configuration.
+- Verdicts: an exact fit decides the cell; an unknown rival is an error.
+- Training: the last epoch is always checked; best-state selection uses the validation set unless
+  `legacy_stop_on_test: true`; several `seeds.batch` give separate jobs.
+- One implementation of the statistics, the `m·10^e` formatter (`tables.sci`), JSONL reading and the
+  factories of generating spaces (`common.families`); data paths are resolved from the experiment directory.
+- `efficient-kan`/`pykan` from the registry work in the generic regression task.
+- `tools/data_manifest.py --check` fails on missing files (`--strict` also on unlisted ones).
+
+### Tests and CI
+- CI runs one small cell of every suite, the verdict statistics and property tests of the competing bases;
+  the golden-fixture marker is set only by the golden loader; guards catch indirect imports and paths.
+- Weekly job with the slow tests; `filterwarnings`; ruff also checks F401/F841.
+
+### Packaging
+- SPDX licence and `bench/LICENSE`; scipy and matplotlib are dependencies of the experiment base, which
+  requires `minimal-kan>=2.0,<3`; no tests in the sdist; project URLs and classifiers.
+
 ## [2.0.0] - 2026-11-12
 
 New architecture: the library `minimal_kan` (`basis`, `nn`, `fit`, `baselines`, one implementation of every
