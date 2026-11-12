@@ -7,13 +7,12 @@ configurations used by the experiments.
 
 Initialisation (``init``), all drawn at construction, in this order: coef, w_base, extra:
 * "normal":        coef.normal_(0, init_std, generator); w_base.uniform_(+-bound, generator)
-                   (former core / bench.baseline_kan; also used by ``reset_parameters``);
+                   (also used by ``reset_parameters``);
 * "randn":         coef = init_std * randn(n_out, n_in, K); w_base uniform_(+-bound)
-                   (former edges_own, ChebVecLayer; global RNG unless a generator is given);
+                   (global RNG unless a generator is given);
 * "randn_per_input": coef[:, p, :] = init_std * randn(n_out, K_p) for p = 0..n_in-1
-                   (former kan2 BasisKANLayer; generator = torch.Generator().manual_seed(seed)).
-``base_bound``: "xavier" -> sqrt(6/(n_in + n_out)) (core, bench.baseline_kan); "inv_sqrt_in" ->
-1/sqrt(n_in) (edges_own).
+                   (generator = torch.Generator().manual_seed(seed)).
+``base_bound``: "xavier" -> sqrt(6/(n_in + n_out)); "inv_sqrt_in" -> 1/sqrt(n_in).
 """
 from __future__ import annotations
 
@@ -35,9 +34,9 @@ class EdgeKANLayer(nn.Module):
     """Edge-wise layer on a shared basis or on one basis per input (see module docstring).
 
     basis: one edge basis (shared by all inputs) or a list of n_in bases with equal ``n_basis``
-        (per-input domains, former kan2 BasisKANLayer).
-    base: None | "silu" (silu of the raw input, edges_own) | "silu_clamped" (silu of the input
-        clamped to [basis.a, basis.b], core / bench.baseline_kan).
+        (per-input domains).
+    base: None | "silu" (silu of the raw input) | "silu_clamped" (silu of the input
+        clamped to [basis.a, basis.b]).
     input_norm: optional module applied to the input of the basis only (FastKAN LayerNorm).
     """
 
@@ -177,7 +176,7 @@ class ModelInfo:
 
 
 class EdgeKAN(nn.Module):
-    """Stack of edge-wise layers (former StructuredKAN, BSplineKAN, edges_own.Stack)."""
+    """Stack of edge-wise layers."""
 
     def __init__(self, layers: Sequence[nn.Module], cfg: Optional[ModelInfo] = None,
                  widths: Optional[List[int]] = None):

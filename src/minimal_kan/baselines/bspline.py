@@ -4,13 +4,12 @@
 t_i = a + (i - k) h, h = (b - a)/G (as in pykan / efficient-kan):
 
 * method="cox_de_boor": Cox-de Boor recursion from the indicator [t_i <= x < t_{i+1}], any order,
-  values only (former bench.baseline_kan.BSplineBasis);
+  values only;
 * method="cardinal": closed-form centred cardinal cubic, order 3 only, derivatives 1 and 2
-  (former kan2.competitors.CubicBSplineBasis, ``n`` intervals = grid_size).
+  (``n`` intervals = grid_size).
 
 ``bspline_sparse`` / ``SparseBSplineLayer``: the k + 1 nonzero columns per input in closed form
-(degree 2 or 3), O(1) per input, fused sparse forward/backward (former
-bench.grant_bench.sparse_bspline).
+(degree 2 or 3), O(1) per input, fused sparse forward/backward.
 """
 from __future__ import annotations
 
@@ -26,8 +25,8 @@ __all__ = ["BSplineBasis", "bspline_sparse", "SparseBSplineLayer"]
 class BSplineBasis(EdgeBasis):
     """Uniform B-splines of order k on [a, b] with G intervals; n_basis = G + k (see module doc).
 
-    The input is not mapped (knots are in t). ``clamp=True`` reproduces the former
-    bench.baseline_kan behaviour (clamp to [a, b] with a running clamped fraction).
+    The input is not mapped (knots are in t). ``clamp=True`` clamps to [a, b] with a running
+    clamped fraction.
     """
 
     def __init__(self, grid_size: int = 5, order: int = 3, a: float = -1.0, b: float = 1.0, *,

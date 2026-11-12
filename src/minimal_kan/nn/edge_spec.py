@@ -85,8 +85,7 @@ def edge_grid(edges, n_in: int, n_out: int) -> List[List[EdgeSpec]]:
 def group_edges(grid: List[List[EdgeSpec]]) -> Tuple[Dict, Dict]:
     """bases: basis_key -> (spec, [p]); groups: group_key -> (spec, [(q, p)]).
 
-    Traversal is p outer, q inner; dict insertion order fixes the numbering of bases and groups
-    (the same order as ``minimal_kan.kan2.edge_spec.group_edges``).
+    Traversal is p outer, q inner; dict insertion order fixes the numbering of bases and groups.
     """
     bases: Dict = {}
     groups: Dict = {}

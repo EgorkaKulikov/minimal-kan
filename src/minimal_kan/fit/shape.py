@@ -8,8 +8,7 @@
   dimensionless parametrisation through kappa*h is not defined.
 * ``dbasis_dshape`` / ``edge_dshape`` -- d omega_j^{(deriv)}(t) / ds and d g^{(deriv)}(t) / ds for
   a trainable shape parameter s of the basis, by forward-mode automatic differentiation of the
-  basis evaluation (exact to rounding; agrees with the explicit formula eq:ds-omega of
-  ``minimal_kan.core.shape_derivative``, tests/library/fit).
+  basis evaluation (exact to rounding; agrees with the explicit formula eq:ds-omega, tests/library/fit).
 * ``ShapeTrajectory`` -- log of the shape parameter during training.
 
 Default working range (numerical observation, float64, uniform grid on [-1, 1]):

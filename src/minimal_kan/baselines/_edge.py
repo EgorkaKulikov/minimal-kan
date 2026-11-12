@@ -5,20 +5,18 @@ Contract (shared with ``minimal_kan.basis.MinimalSplineBasis``): attribute ``n_b
 is ``nn.Module.eval()``. Values are computed elementwise, so ``t`` of shape (..., n_in) gives
 (..., n_in, n_basis).
 
-Input maps (the former copies used different, numerically non-identical expressions):
+Input maps (numerically non-identical expressions; each reproduces the stored results that use it):
 
-* ``"affine"``   s = (2t - a - b)/(b - a)        (former kan2 competitors)
-* ``"unit"``     s = 2(t - a)/(b - a) - 1        (former core.competing_bases)
-* ``"tanh"``     s = tanh(t)/scale               (former edges_own.ChebLayer, use_tanh=True)
-* ``"linear"``   s = t/scale                     (former edges_own.ChebLayer, use_tanh=False)
-* ``"identity"`` s = t                           (former edges_own.FourierLayer)
+* ``"affine"``   s = (2t - a - b)/(b - a)
+* ``"unit"``     s = 2(t - a)/(b - a) - 1
+* ``"tanh"``     s = tanh(t)/scale
+* ``"linear"``   s = t/scale
+* ``"identity"`` s = t
 
-``clamp=True`` clamps t to [a, b] before the map and counts the clamped fraction (former core
-behaviour); the former kan2 and grant-bench copies did not clamp.
+``clamp=True`` clamps t to [a, b] before the map and counts the clamped fraction; ``False`` does not clamp.
 
-``cast_input=True`` converts tensor inputs to ``dtype`` (former kan2 behaviour); with ``False``
-tensor inputs keep their dtype (former core/grant-bench behaviour, needed for float32 timing
-modes). Non-tensor inputs are always converted to ``dtype``.
+``cast_input=True`` converts tensor inputs to ``dtype``; with ``False`` tensor inputs keep their dtype
+(needed for float32 timing modes). Non-tensor inputs are always converted to ``dtype``.
 """
 from __future__ import annotations
 
@@ -82,7 +80,7 @@ class EdgeBasis(nn.Module):
         return t.clamp(min=self.a, max=self.b)
 
     def _map(self, t: Tensor):
-        """s and ds/dt (None if unavailable); expressions exactly as in the former copies."""
+        """s and ds/dt (None if unavailable); expressions fixed by the stored results."""
         m = self.input_map
         if m == "affine":
             L = self.b - self.a

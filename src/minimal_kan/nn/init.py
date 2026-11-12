@@ -1,4 +1,4 @@
-"""Initialisation schemes of KAN layers (formerly ``minimal_kan.core.init_schemes``).
+"""Initialisation schemes of KAN layers.
 
 ``InitConfig.scheme``:
   'coef'     -- trainable values ~ N(0, sigma^2) (Liu et al., sec. 2.2);
@@ -7,9 +7,8 @@
                 are its least-squares projection on the basis of the edge ('nodal' edges: v = g_0(tau)).
 ``InitConfig.layout`` fixes the order of the random draws for 'coef':
   'edge'  -- one (n_out, n_in, width) tensor in (q, p, j) order, then each edge takes its first
-             ``width`` entries (the order of ``core.MinimalSplineKANLayer``);
-  'group' -- group by group in the order of ``nn.edge_spec.group_edges`` (the order of ``kan2``).
-The same seed therefore reproduces either of the former layers exactly.
+             ``width`` entries;
+  'group' -- group by group in the order of ``nn.edge_spec.group_edges``.
 """
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ INIT_LAYOUTS = ("edge", "group")
 class InitConfig:
     """Initialisation shared by all compared variants (the scale is NOT tuned per family).
 
-    scheme      : 'coef' | 'function' (see the module docstring); default 'function' as in core.
+    scheme      : 'coef' | 'function' (see the module docstring); default 'function'.
     sigma       : std of the coefficients ('coef') or of g_0 on the edge interval ('function').
     n_harmonics : harmonics of g_0; None -> max(2, min(6, n // 4)) for a grid of n intervals.
     n_fit       : number of points of the projection problem.

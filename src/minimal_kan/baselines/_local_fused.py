@@ -1,7 +1,5 @@
 """Fused sparse forward/backward for edge layers with locally supported bases.
 
-Single copy of the former ``bench.grant_bench.local_fused`` (same code).
-
 An edge layer y_q = sum_p sum_j c[q, p, idx[b,p,j]] * v[b,p,j], where for every input only m basis
 functions are nonzero (m = 3 for quadratic minimal splines, k + 1 for B-splines of degree k).
 ``evaluator(x, need_d) -> (vals, dvals, idx)`` returns the m nonzero values, their derivatives in x

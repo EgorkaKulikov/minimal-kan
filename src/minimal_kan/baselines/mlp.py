@@ -56,7 +56,7 @@ def mlp_width_for_budget(n_in: int, n_out: int, depth: int, budget: int,
     """(width, n_params) with the parameter count closest to ``budget``; ties -> smaller width.
 
     The count is increasing in the width, so the search stops at the first width reaching the
-    budget (former kan2 rule). The former T-ML-13 ``mlp_width`` is this rule with max_width=399.
+    budget.
     """
     if depth < 1:
         raise ValueError("depth >= 1")

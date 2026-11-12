@@ -1,4 +1,4 @@
-"""KAN layer on quadratic minimal splines (one implementation of the former core and kan2 layers).
+"""KAN layer on quadratic minimal splines.
 
     y_q = sum_p f_{q,p}(z_p) [ + w_{q,p} b(z_p) ],   f_{q,p} = sum_j c_{q,p,j} omega_j.
 
@@ -12,13 +12,9 @@ buffer rebuilt automatically when a trainable shape parameter of its basis has c
 trainable shape and autograd enabled Lambda is recomputed in the graph, so the gradient in the shape
 parameter includes d Lambda / d shape).
 
-The two former layers differ only in options, made explicit here:
-
-    option        core.MinimalSplineKANLayer          kan2.KANLayer2
-    base          base_fun (default SiLU) if use_base 'silu' if residual
-    base_clamp    True  (b(clamp(z)))                 False (b(z))
-    base_init     'xavier' (U(+-sqrt(6/(n_in+n_out))))'normal' (N(0, sigma^2))
-    init          InitConfig('coef', sigma, 'edge')   InitConfig('coef', sigma, 'group')
+Options: ``base`` (term w b(z), e.g. SiLU), ``base_clamp`` (b(clamp(z)) or b(z)), ``base_init``
+('xavier' U(+-sqrt(6/(n_in+n_out))) or 'normal' N(0, sigma^2)), ``init`` (InitConfig, layout 'edge' or
+'group').
 
 Inputs outside the interval of an edge are clamped by its basis (the spline part is constant beyond
 the ends); ``clip_fraction`` reports the running fraction.
@@ -320,7 +316,7 @@ class KANLayer(nn.Module):
 
     @property
     def coef(self) -> Tensor:
-        """Alias of ``coefficients()`` (the attribute name of the former core layer)."""
+        """Alias of ``coefficients()``."""
         return self.coefficients()
 
     def nodal_values(self) -> Tensor:
@@ -367,14 +363,6 @@ class KANLayer(nn.Module):
     def reset_clip_stats(self) -> None:
         for B in self._unique_bases():
             B.reset_clip_stats()
-
-    def describe_edges(self) -> str:
-        specs = {}
-        for p in range(self.n_in):
-            for q in range(self.n_out):
-                s = self.grid[q][p]
-                specs.setdefault(id(s), f"{s.generating.extra_repr()} n={s.n} [{s.a:g},{s.b:g}] {s.param}")
-        return " | ".join(specs.values())
 
     def extra_repr(self) -> str:
         return (f"n_in={self.n_in}, n_out={self.n_out}, bases={len(self.bases)}, "

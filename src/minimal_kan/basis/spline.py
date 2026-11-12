@@ -2,7 +2,7 @@
 
 One evaluation path for every generating space of ``minimal_kan.basis.generating`` and arbitrary
 strictly increasing nodes. Sparse output has ONE format, ``sparse(t) -> (idx, vals)``: three nonzero
-values and their column indices (k, k+1, k+2) on the interval I_k (``idx`` like ``core``);
+values and their column indices (k, k+1, k+2) on the interval I_k;
 ``to_dense`` scatters them. Inputs outside [a, b] are clamped to the nearest end. Convention for
 derivatives: at t = a and t = b both ``deriv`` > 0 and autograd in t give the one-sided derivative from
 inside; strictly outside autograd gives 0 (constant extension), while ``deriv`` > 0 returns the
@@ -18,7 +18,7 @@ On I_k=[x_k,x_{k+1}], k=0..n-1, only omega_{k-2}, omega_{k-1}, omega_k are nonze
   omega_{k-2} = K_R(v) P'_{k-1} / (Q_k P'_{k-1} + Q'_k P_{k-1}),  v = x_{k+1} - t,
   omega_{k-1} = 1 - omega_k - omega_{k-2},
 P_k=K_L(h_k), Q_k=K_R(h_k) -- kernels of I_k (GeneratingFunction.kernels).
-These are the formulas of minimal_kan.core.minimal_spline_basis (d_j = phi_j x phi'_j, a_j, wj_left/center/right):
+These are the chain formulas (d_j = phi_j x phi'_j, a_j):
 d_k.phi ~ K_L(u) and d_{k+1}.phi ~ K_R(v) on I_k, a_j = phi(x_{j+1}) +
 (Q_{j+1}/Q'_{j+1}) phi'(x_{j+1}). Kernels are evaluated only inside their own
 interval; H_{p!=q} and non-invariant CUSTOM use global coordinates.
@@ -62,9 +62,8 @@ class MinimalSplineBasis(nn.Module):
 
     Interface: ``sparse(t, deriv) -> (idx, vals)``, ``dense(t, deriv)`` / ``eval(t, deriv)`` ->
     (..., n+2); ``eval_on(t, k, deriv)`` on given intervals; ``chain_columns()``; ``uniform(n, a, b, gen)``.
-    ``eval_sparse(t) -> (k, vals)`` is the older form kept for ``minimal_kan.kan2``.
-    ``minimal_kan.core.MinimalSplineBasis`` (BasisConfig on a uniform grid) computes the same basis by
-    the chain formulas of the first paper; values agree to rounding (tests/library/basis).
+    ``eval_sparse(t) -> (k, vals)``: interval index k and the three values (columns k..k+2).
+    Values agree with the mpmath reference ``basis.reference`` to rounding (tests/library/basis).
     """
 
     def __init__(self, nodes: Tensor, generating: GeneratingFunction,

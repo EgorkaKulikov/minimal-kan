@@ -42,7 +42,7 @@ class Hyp(GeneratingFunction):
     ошибку 1e-3 при q h = 30 и 1e4 при q h = 50). Ядро в узле x0 нормировано множителем
     e^{-(p+q)|x0|} (нормировка ядра произвольна): переполнения нет и при q|x| > 700.
     Значения базиса совпадают с reference_mp до 1e-14 при q h <= 50, p/q in [0.1, 0.9]
-    (tests/kan2/test_kan2_shape_sweep.py).
+    (tests/library/basis).
     """
 
     family = "H"

@@ -24,7 +24,7 @@ _DT = torch.float64
 STRUCTURED_KINDS = ("fourier", "sine", "chebyshev")
 
 
-# -- former core.competing_bases ------------------------------------------------------------------
+# -- structured global bases -----------------------------------------------------------------------
 def structured_basis(kind: str, n_basis: int, a: float = -1.0, b: float = 1.0,
                      dtype: torch.dtype = _DT):
     """Fourier, sine or Chebyshev edge basis on [a, b]: s = 2(t-a)/(b-a) - 1 after
@@ -71,7 +71,7 @@ def structured_kan(widths: Sequence[int], kind: str, n_basis: int, a: float = -1
     return EdgeKAN(layers, cfg, widths)
 
 
-# -- former bench.baseline_kan ------------------------------------------------------------------
+# -- B-spline KAN layer ----------------------------------------------------------------------------
 def bspline_kan_layer(n_in: int, n_out: int, grid_size: int = 5, order: int = 3,
                       a: float = -1.0, b: float = 1.0, use_base: bool = True,
                       sigma_c: float = 0.1, dtype: torch.dtype = _DT, basis=None) -> EdgeKANLayer:
@@ -100,7 +100,7 @@ def bspline_kan(widths: Sequence[int], grid_size: int = 5, order: int = 3, a: fl
     return EdgeKAN(layers, cfg, widths)
 
 
-# -- former bench.grant_bench.edges_own and T-ML-12c compute12c ----------------------------------
+# -- RBF / Chebyshev / Fourier layers --------------------------------------------------------------
 def rbf_layer(n_in: int, n_out: int, m: int, width_ratio: float = 1.0, centers=(-2.0, 2.0),
               base: bool = True, layernorm: Optional[bool] = None) -> EdgeKANLayer:
     """Gaussian RBF layer (FastKAN type). LayerNorm(n_in) on the RBF input only when
@@ -108,7 +108,7 @@ def rbf_layer(n_in: int, n_out: int, m: int, width_ratio: float = 1.0, centers=(
     c0, c1 = centers
     use_ln = (n_in > 2) if layernorm is None else bool(layernorm)
     if use_ln and n_in <= 2:
-        raise ValueError("LayerNorm on inputs of dimension <= 2 is not used (T-ML-10-p6)")
+        raise ValueError("LayerNorm on inputs of dimension <= 2 is not used")
     bs = GaussianRBFBasis(m, c0, c1, width_ratio=width_ratio, dtype=_DT)
     norm = nn.LayerNorm(n_in, dtype=_DT) if use_ln else None
     return EdgeKANLayer(n_in, n_out, bs, init="randn", init_std=0.1,
@@ -152,7 +152,7 @@ def fourier_layer(n_in: int, n_out: int, G: int, w0: float = 1.0,
     return lay
 
 
-# -- former kan2.competitors / kan2.competitor_nets ----------------------------------------------
+# -- edge bases with the defaults of the kan2_compare experiments (names kept for the bench) -----
 def kan2_cubic_bspline(n: int, a: float = 0.0, b: float = 1.0) -> BSplineBasis:
     """Cubic B-spline basis: n intervals, n + 3 functions, cardinal form."""
     return BSplineBasis(n, 3, a, b, method="cardinal", cast_input=True, dtype=_DT)

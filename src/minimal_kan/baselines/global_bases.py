@@ -19,9 +19,8 @@ class ChebyshevBasis(EdgeBasis):
     """T_0..T_deg of the mapped input s; n_basis = deg + 1.
 
     method="recurrence": three-term recurrence T_{k+1} = 2 s T_k - T_{k-1}; derivatives 1, 2 by the
-        differentiated recurrence times (ds/dt)^deriv (former kan2, core, ChebLayer).
-    method="trig": T_k(s) = cos(k arccos s) with s clamped to [-1, 1]; values only (former
-        compute12c.ChebVecLayer).
+        differentiated recurrence times (ds/dt)^deriv.
+    method="trig": T_k(s) = cos(k arccos s) with s clamped to [-1, 1]; values only.
     """
 
     def __init__(self, deg: int, a: float = -1.0, b: float = 1.0, *, method: str = "recurrence",
@@ -63,8 +62,8 @@ class ChebyshevBasis(EdgeBasis):
 class FourierBasis(EdgeBasis):
     """Harmonics cos(k w s), sin(k w s), k = 1..K, of the mapped input s; optional constant column.
 
-    order="cos_sin": [1], cos_1..cos_K, sin_1..sin_K   (former kan2 FourierBasis, edges_own FourierLayer)
-    order="sin_cos": [1], sin_1..sin_K, cos_1..cos_K   (former core FourierEdgeBasis)
+    order="cos_sin": [1], cos_1..cos_K, sin_1..sin_K
+    order="sin_cos": [1], sin_1..sin_K, cos_1..cos_K
     omega: base frequency w (pi for s in [-1, 1]; FourierLayer used w0 on the raw input).
     n_basis = 2K + constant.
     """
@@ -79,7 +78,7 @@ class FourierBasis(EdgeBasis):
 
     @classmethod
     def from_n_basis(cls, n_basis: int, a: float = -1.0, b: float = 1.0, **kw) -> "FourierBasis":
-        """K = n_basis // 2 harmonics plus a constant column when n_basis is odd (former core rule)."""
+        """K = n_basis // 2 harmonics plus a constant column when n_basis is odd."""
         n = int(n_basis)
         return cls(n // 2, a, b, constant=(n % 2 == 1), **kw)
 
@@ -105,7 +104,7 @@ class FourierBasis(EdgeBasis):
 
 
 class SineBasis(EdgeBasis):
-    """sin(k pi (s + 1)/2), k = 1..n_basis (SineKAN type; former core SineEdgeBasis). deriv 0 only."""
+    """sin(k pi (s + 1)/2), k = 1..n_basis (SineKAN type). deriv 0 only."""
 
     def __init__(self, n_basis: int, a: float = -1.0, b: float = 1.0, **kw):
         super().__init__(a, b, **kw)
@@ -127,8 +126,7 @@ class GaussianRBFBasis(EdgeBasis):
     """m Gaussians exp(-((t - c_i)/w)^2), centres uniform on [a, b] (FastKAN type).
 
     The input is used as is (input_map="identity" by default). Width: explicit ``width``, else
-    w = width_ratio * (b - a)/(m - 1) (width_ratio = 1: the centre step; former kan2 default and
-    edges_own RBFLayer with centers=(a, b)).
+    w = width_ratio * (b - a)/(m - 1) (width_ratio = 1: the centre step).
     """
 
     def __init__(self, m: int, a: float = -1.0, b: float = 1.0, width: Optional[float] = None,

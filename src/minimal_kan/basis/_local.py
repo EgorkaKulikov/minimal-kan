@@ -1,8 +1,5 @@
 """Well-conditioned local frames T/H, exponential families EP (rates) and ET (damped trig).
 
-These classes were ``minimal_kan.core.generating_local`` and ``minimal_kan.core.generating_exp``;
-``core`` keeps thin subclasses with the old names and signatures.
-
 Local frames (the same spaces as (1, sin gt, cos gt) and (1, sinh kt, cosh kt), hence the same basis):
 
     LocalTrig(gamma) :  (1, sin(g u)/g,  2 sin^2(g u/2)/g^2)

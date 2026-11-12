@@ -1,4 +1,4 @@
-"""KAN: a stack of ``KANLayer`` (formerly core.MinimalSplineKAN and kan2.KAN2).
+"""KAN: a stack of ``KANLayer`` .
 
 No normalisation between layers: the interval of layer l+1 is set by its edge specs (inputs outside
 are clamped and counted, ``clip_fractions``).

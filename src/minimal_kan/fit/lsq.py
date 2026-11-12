@@ -2,15 +2,15 @@
 
 Two entry points for one edge:
 
-* ``lsq_fit_function(basis, f)`` -- min_c ||f - sum_j c_j omega_j||_2 for a known function f
-  (formerly ``minimal_kan.core.lsq_fit.lsq_fit_edge``): torch ``lstsq`` with the SVD driver
+* ``lsq_fit_function(basis, f)`` -- min_c ||f - sum_j c_j omega_j||_2 for a known function f:
+  torch ``lstsq`` with the SVD driver
   ``gelsd`` on ``n_fit`` points, error on an independent denser grid of ``n_eval`` points,
   returns ``LsqResult``.
-* ``fit_edge(basis_like, t, y)`` -- weighted least squares on given data
-  (formerly ``minimal_kan.kan2.lsq.fit_edge``): numpy ``lstsq`` (gelsd), rcond = 1e-13.
+* ``fit_edge(basis_like, t, y)`` -- weighted least squares on given data:
+  numpy ``lstsq`` (gelsd), rcond = 1e-13.
 
-``solve_linear_ode`` is the least-squares collocation solver for a_2 u'' + a_1 u' + a_0 u = f
-(formerly ``minimal_kan.kan2.lsq``), moved unchanged. ``basis_like`` is any object with
+``solve_linear_ode`` is the least-squares collocation solver for a_2 u'' + a_1 u' + a_0 u = f.
+``basis_like`` is any object with
 ``n_basis`` and ``eval(t, deriv) -> (..., n_basis)`` (``MinimalSplineBasis``, ``Reflected``).
 The coefficients are linear in the data, so these solvers apply to one edge or to a one-layer
 additive model with a block design matrix; a trainable shape parameter enters the basis
