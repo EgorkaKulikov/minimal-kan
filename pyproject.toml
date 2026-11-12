@@ -11,7 +11,7 @@ license = { file = "LICENSE" }
 authors = [{ name = "Egor Kulikov", email = "egor.k.kulikov@gmail.com" }]
 # numpy/scipy of the reference environment need Python >= 3.12; tested with 3.12.4.
 requires-python = ">=3.12"
-# Runtime dependencies of the library itself (minimal_kan.core, minimal_kan.kan2). Lower bounds = the
+# Runtime dependencies of the library itself (minimal_kan.basis/nn/fit/baselines). Lower bounds = the
 # versions of the reference environment. The exact environment of the published runs is
 # requirements-paper.lock.txt (pip freeze of that venv), not this list.
 dependencies = [
@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# minimal_kan.bench is the test bench of the ML paper (baselines, grant_bench), not public API.
+# Extra for the experiment base (package minimal_kan_bench in bench/) and the external baselines.
 # pykan declares no dependencies of its own, so the packages it imports are listed here.
 # efficient-kan is not on PyPI; PyPI rejects direct git references, so this line has to be dropped
 # from the extra before an upload (install efficient-kan from requirements-paper.lock.txt then).
@@ -79,7 +79,7 @@ markers = [
 
 [tool.ruff]
 target-version = "py312"
-extend-exclude = ["archive", "third_party"]
+extend-exclude = ["third_party"]
 
 [tool.ruff.lint]
 # Definite errors only (syntax errors, undefined names, invalid comparisons); style is not enforced.
