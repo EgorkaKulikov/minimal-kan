@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import glob as _g
 import os
-import time
 from typing import Any, Dict, List
 
 from ...analysis import register_analysis
@@ -102,7 +101,6 @@ class EdgeStructureTask(Task):
 
     def run_step(self, cell: Cell, seed: int, step: Any, scale: float = 1.0) -> Dict[str, Any]:
         from ._run import one
-        t0 = time.perf_counter()
         f = dict(cell.factors)
         var, tg = cell.method.split(":", 1)[1], cell.target.split(":", 1)[1]
         arch, run, part = f["arch"], f["run"], PARTS[cell.key]

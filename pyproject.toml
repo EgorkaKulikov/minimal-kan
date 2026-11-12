@@ -99,5 +99,10 @@ target-version = "py312"
 extend-exclude = ["third_party"]
 
 [tool.ruff.lint]
-# Definite errors only (syntax errors, undefined names, invalid comparisons); style is not enforced.
-select = ["E9", "F63", "F7", "F82"]
+# Definite errors (syntax errors, undefined names, invalid comparisons) and unused imports / variables;
+# style is not enforced.
+select = ["E9", "F63", "F7", "F82", "F401", "F841"]
+
+[tool.ruff.lint.per-file-ignores]
+# test modules import fixtures and helpers for their side effects (registration, pytest fixtures)
+"tests/**" = ["F401", "F841"]

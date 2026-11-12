@@ -23,7 +23,7 @@ the ends); ``clip_fraction`` reports the running fraction.
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Optional
 
 import torch
 import torch.nn as nn

@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import math
 import os
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import torch
 
@@ -577,7 +577,7 @@ def records_by_batch(records: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, 
     return out
 
 
-from . import analysis as _analysis  # noqa: E402  (registers the analysis kinds)
+from . import analysis as _analysis  # noqa: E402,F401  (registers the analysis kinds)
 from . import tml6 as _tml6  # noqa: E402,F401  (registers the protocol tml6)
 from . import tml3 as _tml3  # noqa: E402,F401  (registers the protocol tml3 and the analysis kind tml3-ladder)
 from . import tml3_rest as _tml3_rest  # noqa: E402,F401  (registers the analysis kind tml3-admission-rest)

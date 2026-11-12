@@ -65,7 +65,6 @@ def _admissible(method: str, cfg: Dict, cell: Dict) -> bool:
 def select_space(method: str, cell: Dict, lr: float, n_tasks: int = 1, log=None) -> Dict:
     """10 + 6 scheme (MLP: 16 architectures); criterion: median over seeds 1-3 of validation
     log10 RMSE after training n_tasks (1 = space on task 1; 4 = ms-oracle). Ties: earlier config."""
-    K = cell["K"]
     rows: List[Dict] = []
 
     def evaluate(cfgs):

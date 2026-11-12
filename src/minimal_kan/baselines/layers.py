@@ -18,7 +18,7 @@ Initialisation (``init``), all drawn at construction, in this order: coef, w_bas
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence, Union
+from typing import Dict, List, Optional, Sequence
 
 import torch
 import torch.nn as nn

@@ -1,7 +1,6 @@
 """One EQ1 training run (port of run_eq1.group / run_eq1.run; parts a, a-rankdef, c)."""
 from __future__ import annotations
 
-import math
 
 import torch
 
