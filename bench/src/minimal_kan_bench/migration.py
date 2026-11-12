@@ -23,6 +23,7 @@ import re
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 
 from .compare import rel_diff
+from .runner import read_records
 
 __all__ = ["legacy_raw", "compare_tables", "sensitivity_check", "classify_diffs", "write_migration_md",
            "GENERATED_PREFIX", "TRAINING_FIELDS", "DEFAULT_PERTURBS"]
@@ -36,10 +37,10 @@ TRAINING_FIELDS = (r"_final$", r"(^|\.)best_epoch$", r"(^|\.)best_upto(\.|$)", r
 
 # --------------------------------------------------------------------------- reading former raw files
 def _read_one(path: str) -> List[Any]:
+    if path.endswith(".jsonl"):
+        return list(read_records(path))
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    if path.endswith(".jsonl"):
-        return [json.loads(ln) for ln in text.splitlines() if ln.strip()]
     obj = json.loads(text)
     return obj if isinstance(obj, list) else [obj]
 

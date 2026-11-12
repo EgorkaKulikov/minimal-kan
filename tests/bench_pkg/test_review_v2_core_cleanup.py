@@ -34,3 +34,18 @@ def test_lsq_load_uses_the_runner_reader(tmp_path):
         by = load(str(p))
     assert [r["P_budget"] for r in by[("t", "B")]] == [10, 20]
     assert any("truncated" in str(x.message) for x in w)
+
+
+def test_legacy_raw_jsonl_uses_runner_reader(tmp_path):
+    """CL-6: migration.legacy_raw reads JSONL through runner.read_records (truncated last line -> warning)."""
+    import warnings
+
+    from minimal_kan_bench import migration
+
+    f = tmp_path / "r.jsonl"
+    f.write_text('{"a": 1}\n\n{"a": 2}\n{"a": 3', encoding="utf-8")
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        recs = migration.legacy_raw(str(f))
+    assert recs == [{"a": 1}, {"a": 2}]
+    assert any(issubclass(x.category, RuntimeWarning) for x in w)
