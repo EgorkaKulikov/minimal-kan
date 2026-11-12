@@ -12,7 +12,8 @@ Tables = the former tab_tml11_{arms,bases,supp}.tex, with a ``% GENERATED`` firs
 """
 from __future__ import annotations
 
-import json
+from ...common.jsonio import jsonable
+
 from typing import Any, Dict, List
 
 from . import _t11analysis as A
@@ -32,7 +33,7 @@ def analyse_forecasting(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> 
         raise Incomplete(f"INCOMPLETE: {len(probs)} problem(s); no outcome is computed (T-ML-11-p8d): "
                          + "; ".join(probs[:10]))
     res, tabs = A.full(rows)            # raises A.UndeclaredOutcome for a pair without a declared wording
-    out = json.loads(json.dumps(res, ensure_ascii=False, default=str))
+    out = jsonable(res, default=str)
     out["kind"] = "forecasting-t11"
     out["cell_stats"] = {name: {"|".join(map(str, k)): v for k, v in sorted(d.items())}
                          for name, d in tabs.items()}

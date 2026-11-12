@@ -9,21 +9,17 @@ Secondary comparisons (A vs D, A vs baselines): p without correction.
 """
 from math import comb
 from statistics import median
+from ...stats import sign_test_ratios
 
 BAND = (0.8, 1.25)
 ALPHA = 0.05
 
 
 def sign_test_p(r):
-    """Two-sided exact sign test p for H0: P(r > 1) = 1/2; ties (r == 1) dropped."""
-    pos = sum(1 for x in r if x > 1)
-    neg = sum(1 for x in r if x < 1)
-    n = pos + neg
-    if n == 0:
-        return 1.0, pos, neg
-    k = min(pos, neg)
-    p = 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n
-    return min(1.0, p), pos, neg
+    """Two-sided exact sign test p for H0: P(r > 1) = 1/2; ties (r == 1) dropped (core
+    ``minimal_kan_bench.stats.sign_test_ratios``, empty -> p = 1.0)."""
+    pos, neg, p = sign_test_ratios(r)
+    return p, pos, neg
 
 
 def median_ci(r, level=0.95):

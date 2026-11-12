@@ -104,14 +104,20 @@ class TimingTask(Task):
 
     def stored_records(self) -> List[Dict[str, Any]]:
         import json
+
+        from ...runner import read_records
         planned = {c.key for c in self.cells()}
         out: List[Dict[str, Any]] = []
         for run, rel in self.runs().items():
             if not rel:
                 continue
-            with open(self.path(rel), encoding="utf-8") as fh:   # .jsonl: list of rows (T-ML-12c)
-                raw = ([json.loads(ln) for ln in fh if ln.strip()] if rel.endswith(".jsonl")
-                       else json.load(fh))
+            if rel.endswith(".jsonl"):                              # .jsonl: list of rows (T-ML-12c)
+                if not os.path.isfile(self.path(rel)):
+                    raise FileNotFoundError(self.path(rel))
+                raw = read_records(self.path(rel))
+            else:
+                with open(self.path(rel), encoding="utf-8") as fh:
+                    raw = json.load(fh)
             for m in self.config.methods:
                 for cell, metrics, node in BLOCKS[m.name].stored(self, m.key, run, raw):
                     if cell.key not in planned:

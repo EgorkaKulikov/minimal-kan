@@ -25,6 +25,8 @@ Batches of the task ``synthetic-jobs`` (protocol ``tml3``; stored raw = the form
 """
 from __future__ import annotations
 
+from ...common.jsonio import jsonable
+
 from ...common._lib_internals import edge_slots
 
 import json
@@ -623,7 +625,7 @@ def analyse_tml3(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[st
     floor = [r["result"] for r in b.get("floor", [])]
     stages = spec.get("stages") or {}
     a = {key: ladder_admission(b.get(batch, []), floor) for key, batch in stages.items()}
-    a = json.loads(json.dumps(a, default=float))
+    a = jsonable(a)
     summary = [f"{k}: admitted {sum(v['admitted'] for v in s.values())}/{len(s)} targets "
                f"(rule: >= 2 for H3)" for k, s in a.items()]
     return {"kind": "tml3-ladder", "n_records": len(records), "analysis": a,

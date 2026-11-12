@@ -7,7 +7,8 @@ fig_t13.pdf (not called by ``mkbench analyse``).
 """
 from __future__ import annotations
 
-import json
+from ...common.jsonio import jsonable
+
 import math
 from typing import Any, Dict
 
@@ -135,6 +136,6 @@ def figure(res, path):
 
 
 def tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
-    r = json.loads(json.dumps(res, default=float))
+    r = jsonable(res)
     return {name: GEN + "\n" + fn(r) + "\n" for name, fn in (
         ("tab_t13_hyp.tex", tab_hyp), ("tab_t13_cells.tex", tab_cells), ("tab_t13_bwt.tex", tab_bwt))}

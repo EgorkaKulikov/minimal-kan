@@ -5,7 +5,8 @@ the ceiling table (default B, T(g=4)*, H(k=3)*, cubic).
 """
 from __future__ import annotations
 
-import math
+from ...common.formatting import sci_floor
+
 import statistics
 from typing import Any, Dict
 
@@ -18,13 +19,7 @@ STRUCT_RU = {"additive": "аддитивная", "separable": "сепарабе�
 
 
 def sci(x, digits=2):
-    if x is None or (isinstance(x, float) and math.isnan(x)):
-        return "---"
-    if x == 0:
-        return "0"
-    e = int(math.floor(math.log10(abs(x))))
-    m = x / 10 ** e
-    return f"${m:.{digits}f}\\cdot10^{{{e}}}$"
+    return sci_floor(x, digits)   # LEGACY rule of the published table (common.formatting)
 
 
 def _tt(name: str) -> str:

@@ -7,7 +7,8 @@ scan table, default 10, 20, 40).
 """
 from __future__ import annotations
 
-import math
+from ...common.formatting import sci_floor
+
 from typing import Any, Dict
 
 __all__ = ["render", "sci"]
@@ -35,15 +36,7 @@ TGT_TEX = {
 
 
 def sci(x, digits=2):
-    if x is None:
-        return "---"
-    if isinstance(x, float) and math.isnan(x):
-        return "---"
-    if x == 0:
-        return "0"
-    e = math.floor(math.log10(abs(x)))
-    m = x / 10 ** e
-    return f"${m:.{digits}f}\\cdot 10^{{{e}}}$"
+    return sci_floor(x, digits, space=True)   # LEGACY rule of the published tables (common.formatting)
 
 
 def _matrix(res: Dict[str, Any], n0: int) -> str:

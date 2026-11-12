@@ -8,6 +8,8 @@ never compared).  The stored run is the former ``time12c.jsonl`` read in place (
 """
 from __future__ import annotations
 
+from ...common.jsonio import jsonable
+
 import json
 from typing import Any, Dict, List
 
@@ -51,10 +53,10 @@ class Plan(Block):
         return [Cell(key, "t12c:plan", (("run", r),)) for r in task.runs()]
 
     def run_step(self, task, cell, seed):
-        return {"metrics": json.loads(json.dumps(plan_inputs(task)))}
+        return {"metrics": jsonable(plan_inputs(task), default=None)}
 
     def stored(self, task, key, run, raw):
-        return [(Cell(key, "t12c:plan", (("run", run),)), json.loads(json.dumps(plan_inputs(task))), {})]
+        return [(Cell(key, "t12c:plan", (("run", run),)), jsonable(plan_inputs(task), default=None), {})]
 
 
 def _layers(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:

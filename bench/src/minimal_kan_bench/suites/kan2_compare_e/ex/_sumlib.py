@@ -3,6 +3,8 @@ one-sided sign test, EX2 = EC5 row (E, N_tol, t_tol; A-4, EC4 recommendation, H-
 interpretability, EX1 H-EC1-RBF lines. Labels and formats verbatim."""
 from __future__ import annotations
 
+from ....common.formatting import binom_upper
+
 import math
 
 INF = math.inf
@@ -25,7 +27,7 @@ def a4(s, x):
 def sign(a, b):
     w = sum(v(x) < v(y) for x, y in zip(a, b))
     n = w + sum(v(x) > v(y) for x, y in zip(a, b))
-    return None if n < 5 else sum(math.comb(n, k) for k in range(w, n + 1)) / 2 ** n
+    return None if n < 5 else binom_upper(w, n)
 
 
 def med(z):

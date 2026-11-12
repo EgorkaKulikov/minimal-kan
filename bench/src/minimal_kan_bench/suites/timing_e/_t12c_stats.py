@@ -3,6 +3,8 @@ T-ML-12c-p2 §5 with the p3/p4 amendments; frozen before the timing run).  Uncha
 Holm over HC-train / HC-inf, n >= N_MIN, equivalence band, sign-method CI, crossover K*."""
 from __future__ import annotations
 
+from ...common.formatting import binom_two_sided as _binom_core
+
 import math
 from typing import Dict, List, Optional
 
@@ -17,10 +19,7 @@ STATS = ("min", "cpu_min", "med")
 
 
 def binom_two_sided(s, n):
-    if n == 0:
-        return 1.0
-    tail = sum(math.comb(n, k) for k in range(max(s, n - s), n + 1)) / 2 ** n
-    return min(1.0, 2 * tail)
+    return _binom_core(s, n)   # core stats (common.formatting.binom_two_sided)
 
 
 def threshold(n, alpha) -> Optional[int]:

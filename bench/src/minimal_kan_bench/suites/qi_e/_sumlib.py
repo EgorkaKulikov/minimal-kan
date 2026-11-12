@@ -1,7 +1,8 @@
 """Helpers of the EQ1 summary (port of experiments/kan2/scripts/summarize_eq1_lib.py, plan 5, 10/A-18, 11/A-19)."""
 from __future__ import annotations
 
-import math
+from ...common.formatting import binom_two_sided
+
 import statistics as st
 
 RN = ("coef", "theta", "interp", "schoenberg")
@@ -47,7 +48,7 @@ def sign(D, a, b):
             x, y = c[a]["E"], c[b]["E"]
             t, w, l_ = (t + 1, w, l_) if abs(x - y) <= 1e-12 * max(x, y) else (t, w + (y < x), l_ + (y > x))
     m = w + l_
-    p = min(1., 2 * sum(math.comb(m, i) for i in range(min(w, l_) + 1)) / 2 ** m) if m else 1.
+    p = binom_two_sided(w, m)
     return f"2nd better {w}, worse {l_}, ties {t}, p={p:.1e}"
 
 

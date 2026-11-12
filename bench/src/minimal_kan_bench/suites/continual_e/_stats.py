@@ -10,6 +10,8 @@ n < 10 cells in the criterion -> 'not testable' (p3 minor 2).
 """
 from __future__ import annotations
 
+from ...common.formatting import binom_two_sided as _binom_core
+
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -27,11 +29,8 @@ def binom_cdf_half(k: int, n: int) -> float:
 
 
 def sign_test_p(k_pos: int, k_neg: int) -> float:
-    """Two-sided exact sign test p-value."""
-    n = k_pos + k_neg
-    if n == 0:
-        return 1.0
-    return min(1.0, 2.0 * binom_cdf_half(min(k_pos, k_neg), n))
+    """Two-sided exact sign test p-value (core stats via common.formatting.binom_two_sided)."""
+    return _binom_core(k_pos, k_pos + k_neg)
 
 
 def signs(deltas: Sequence[float]) -> Tuple[int, int, int]:

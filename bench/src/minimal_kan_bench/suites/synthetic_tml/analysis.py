@@ -6,6 +6,10 @@ Imports only ``minimal_kan_bench`` (stats) and the own suite.
 """
 from __future__ import annotations
 
+from ...tables import sci as _sci_core
+
+from ...common.jsonio import jsonable
+
 import json
 import math
 import statistics as st
@@ -277,8 +281,7 @@ def tml8_table(out) -> str:
         return r"$\le %d$" % x if own and x == min(N_K3) else str(x)
 
     def sci(x):
-        m, e = ("%.1e" % x).split("e")
-        return r"$%s\cdot 10^{%d}$" % (m, int(e))
+        return _sci_core(x, 1, space=True)
     lines = [r"\begin{tabular}{lcc}", r"\hline", r" & $\varphi^{EP}$ & $\varphi^{ET}$\\ \hline"]
     lines.append(r"slope in $|\delta|$ ($\delta>0$ / $\delta<0$) & %.3f / %.3f & %.3f / %.3f\\" % (
         k2["EP"]["lsq_slope_delta_pos"], k2["EP"]["lsq_slope_delta_neg"],
@@ -303,7 +306,7 @@ def tml8_table(out) -> str:
 
 
 def _json_roundtrip(x):
-    return json.loads(json.dumps(x, default=float))
+    return jsonable(x)
 
 
 def analyse_tml8(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, Any]:

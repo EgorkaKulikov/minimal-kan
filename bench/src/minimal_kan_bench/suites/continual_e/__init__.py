@@ -30,6 +30,7 @@ import numpy as np
 import torch
 
 from ...registry import REGISTRY, register
+from ...runner import read_records
 from ...targets import Target
 from ...tasks.base import Cell, Task
 from . import _core as T
@@ -244,7 +245,6 @@ class ContinualTask(Task):
     def state(self, name: str) -> Dict[str, Any]:
         if name in self._states:
             return self._states[name]
-        from ...runner import read_records
         key = self.make_cell("select", name, "select", "-").key
         for r in read_records(self.config.raw_path) if os.path.exists(self.config.raw_path) else []:
             if r.get("cell") == key and r.get("status") == "ok":
@@ -295,18 +295,14 @@ class ContinualTask(Task):
             if name not in self.cell_names:
                 continue
             log = []
-            with open(f, encoding="utf-8") as fh:
-                for ln in fh:
-                    if not ln.strip():
-                        continue
-                    r = json.loads(ln)
-                    if r["stage"] in LOG_STAGES:
-                        log.append({k: v for k, v in r.items() if k not in _TIMING})
-                    elif r["stage"] in self.stages:
-                        m = {k: v for k, v in r.items()
-                             if k not in _TIMING + ("stage", "method", "variant", "seed")}
-                        c = self.make_cell(r["method"], name, r["stage"], r["variant"])
-                        out.append(rec(c, r["seed"], m, r.get("sec")))
+            for r in read_records(f):
+                if r["stage"] in LOG_STAGES:
+                    log.append({k: v for k, v in r.items() if k not in _TIMING})
+                elif r["stage"] in self.stages:
+                    m = {k: v for k, v in r.items()
+                         if k not in _TIMING + ("stage", "method", "variant", "seed")}
+                    c = self.make_cell(r["method"], name, r["stage"], r["variant"])
+                    out.append(rec(c, r["seed"], m, r.get("sec")))
             if "select" in self.stages and name in states:
                 out.append(rec(self.make_cell("select", name, "select", "-"), 0,
                                {"state": states[name], "log": log}))

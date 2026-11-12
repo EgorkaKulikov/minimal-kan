@@ -6,6 +6,8 @@ raw/EC2-*.json; ``T``: {cfg: stored EC2t timing dict} -- timings are read, never
 """
 from __future__ import annotations
 
+from ...common.formatting import binom_two_sided
+
 import math
 import statistics as st
 
@@ -28,8 +30,7 @@ def qs(x):
 def sign(a, b):
     lo = sum(x < y for x, y in zip(a, b))
     hi = sum(x > y for x, y in zip(a, b))
-    n, k = lo + hi, min(lo, hi)
-    return lo, hi, (min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0)
+    return lo, hi, binom_two_sided(lo, lo + hi)
 
 
 def _integrity(D, T, w):

@@ -6,6 +6,8 @@ regenerated.
 """
 from __future__ import annotations
 
+from ...tables import sci as _sci_core
+
 import math
 from typing import Any, Dict
 
@@ -144,8 +146,7 @@ def table_e4b(rows, out):
 
 def sci(x, prec=2):
     """Always scientific: $m\\cdot10^{e}$ (tab:e4-two-regimes)."""
-    m, e = f"{x:.{prec}e}".split("e")
-    return rf"${m}\cdot10^{{{int(e)}}}$"
+    return _sci_core(x, prec)
 
 
 def table_two_regimes(d, out):

@@ -3,7 +3,8 @@ The forecast table of plan p4 §6 is read from analysis.yaml (``forecast_p4``), 
 (frozen before the run)."""
 from __future__ import annotations
 
-import json
+from ....common.jsonio import jsonable
+
 import math
 import re
 from collections import Counter as C
@@ -35,7 +36,7 @@ def summary(P, LV, partial, stored_censor, forecast_md):
         sum(map(math.isinf, v)), partial, len(stored_censor)))
     try:
         cens = D.classify(ix, lambda t, s, M, z: pr[(t, s)]["dense_n"]["%d:%s" % (M, z)], LV)
-        same = json.loads(json.dumps(cens, default=float)) == stored_censor
+        same = jsonable(cens) == stored_censor
     except KeyError as ex:
         cens, same = stored_censor, "uncached %s; stored used" % ex
     w("classify(cache) == stored censor: %s" % same)

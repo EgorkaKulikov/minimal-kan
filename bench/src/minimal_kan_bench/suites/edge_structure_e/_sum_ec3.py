@@ -3,6 +3,8 @@ records of the EC3 run (parts <target>_<arch>_<variant>, init, lsq21) -> text of
 the verdicts H-EC3a / H-EC3b at E<=1e-3 (main) and E<=1e-2 (secondary)."""
 from __future__ import annotations
 
+from ...common.formatting import binom_upper
+
 import math
 from statistics import median
 
@@ -80,7 +82,7 @@ def summarise(parts, log_rc):
                     tu = [s for s in bo if "P" in (S[s]["S_star"], B[s]["S_star"])]
                     pr = [(S[s]["q"], B[s]["q"]) for s in bo if s not in tu]
                     n, w = len(pr), sum(x < y for x, y in pr)
-                    p = sum(math.comb(n, i) for i in range(w, n + 1)) / 2 ** n if n else math.nan
+                    p = binom_upper(w, n) if n else math.nan
                     rt = median(y for _, y in pr) / median(x for x, _ in pr) if n else math.nan
                     if not (iii((tg, a, v)) and iii((tg, a, "B"))):
                         st = "undetermined (iii)"

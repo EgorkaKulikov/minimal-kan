@@ -5,7 +5,8 @@ Figures (fig-e8-*.pdf) are not regenerated; the E9 / E10 tables of the same scri
 """
 from __future__ import annotations
 
-import math
+from ...common.formatting import sci_floor
+
 from typing import Any, Dict
 
 __all__ = ["render"]
@@ -15,13 +16,7 @@ EPS_FLOOR = 1e-13
 
 
 def sci(x, digits=2):
-    if x is None or (isinstance(x, float) and math.isnan(x)):
-        return "---"
-    if x == 0:
-        return "$0$"
-    e = int(math.floor(math.log10(abs(x))))
-    m = x / 10 ** e
-    return f"${m:.{digits}f}\\cdot10^{{{e}}}$"
+    return sci_floor(x, digits, zero="$0$")   # LEGACY rule of the published table (common.formatting)
 
 
 def ratio(num, den):

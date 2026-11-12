@@ -11,8 +11,9 @@ results/T-ML-3-validation-recompute.py of the pilot).  Records come from the tas
 """
 from __future__ import annotations
 
+from ...common.jsonio import jsonable
+
 import collections
-import json
 import math
 from typing import Any, Dict, List
 
@@ -88,7 +89,7 @@ def analyse_tml3_rest(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Di
     b = records_by_batch(records)
     floor = [r["result"] for r in b.get("floor", [])]
     recs = b.get(spec.get("batch", "L2-scaled"), [])
-    adm = json.loads(json.dumps(admission_rest(recs, floor, float(spec.get("threshold", 3e-4))), default=float))
+    adm = jsonable(admission_rest(recs, floor, float(spec.get("threshold", 3e-4))))
     t = adm["targets"]
     summary = [f"{spec.get('batch', 'L2-scaled')}: admitted {sum(v['admitted'] for v in t.values())}/{len(t)} "
                f"targets ({', '.join(f'{k} {v['learned']}/{v['total']}' for k, v in t.items())}); "

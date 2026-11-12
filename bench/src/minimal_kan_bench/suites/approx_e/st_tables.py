@@ -5,6 +5,8 @@ The tables take ``structure`` / ``l2_seeds`` of the analysis in the shape of the
 """
 from __future__ import annotations
 
+from ...tables import sci as _sci_core
+
 from typing import Any, Dict
 
 __all__ = ["render"]
@@ -38,10 +40,7 @@ ROWS_L2 = ["sep2d_harm", "sep2d_exp", "comp2d_harm", "comp2d_exp",
 
 
 def tex_num(x) -> str:
-    if x is None:
-        return "---"
-    mant, exp = f"{x:.2e}".split("e")
-    return rf"${mant}\cdot 10^{{{int(exp)}}}$"
+    return _sci_core(x, 2, space=True)
 
 
 def tex_range(lo, hi) -> str:

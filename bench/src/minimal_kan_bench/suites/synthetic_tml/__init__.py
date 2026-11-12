@@ -18,6 +18,9 @@ records); targets ``f_EP<+d>``, ``f_ET<+d>``, ``f_H<+d>`` (detuned, s = (1 + d) 
 """
 from __future__ import annotations
 
+from ...common.jsonio import jsonable
+from ...runner import read_records
+
 from ...common._lib_internals import edge_slots
 
 import json
@@ -210,10 +213,6 @@ def train_tol(model, data, seed: int, cap: int = 20000, extend_to: Optional[int]
     out["rmse_test_at_cap"] = rec["rmse_stop_at_cap"]
     out["curve"] = [list(c) for c in rec["curve"]]
     return out
-
-
-def jsonable(obj: Any) -> Any:
-    return json.loads(json.dumps(obj, default=float))
 
 
 # =================================================================================================
@@ -440,8 +439,9 @@ def _node(batch, job, variant=None, target_=None, seed=None, nid=None):
 
 
 def _read_jsonl(path: str) -> List[Dict[str, Any]]:
-    with open(path, encoding="utf-8") as fh:
-        return [json.loads(ln) for ln in fh if ln.strip()]
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
+    return read_records(path)
 
 
 def _path(root: str, p: str) -> str:

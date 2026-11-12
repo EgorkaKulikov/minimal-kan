@@ -5,6 +5,8 @@ dense n (spec side: EC1 cache or ec1 dense_record; RBF-w side: c re-selected at 
 """
 from __future__ import annotations
 
+from ....common.formatting import binom_upper
+
 import math
 
 from minimal_kan.baselines import kan2_rbf
@@ -55,7 +57,7 @@ def sign_pair(ps, px):
         return math.inf if v is None else v
     w, lo = sum(inf(a) < inf(b) for a, b in zip(ps, px)), sum(inf(a) > inf(b) for a, b in zip(ps, px))
     n = w + lo
-    p = sum(math.comb(n, k) for k in range(w, n + 1)) / 2 ** n if n >= 5 else None
+    p = binom_upper(w, n) if n >= 5 else None
     return dict(wins=w, losses=lo, p=p, testable=p is not None, pairs=[list(z) for z in zip(ps, px)])
 
 
