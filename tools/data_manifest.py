@@ -2,8 +2,13 @@
 """sha256 manifest of the input data and the stored raw results of the experiments.
 
   python tools/data_manifest.py --write    # regenerate experiments/DATA-MANIFEST.sha256
-  python tools/data_manifest.py --check    # verify every listed file that is present (exit 1 on mismatch)
+  python tools/data_manifest.py --check    # verify the listed files (exit 1 on a problem, see below)
+  python tools/data_manifest.py --check --strict   # also fail on raw files not in the manifest
   python tools/data_manifest.py --check --only ETTh1.csv ETTm1.csv   # check only these basenames
+
+--check fails (exit 1) on a digest mismatch, on a listed experiments/ file that is absent and on an --only
+name that matches no listed file.  Raw files present on disk but not in the manifest are reported as
+"unlisted" (a warning; an error with --strict).
 
 Listed: the ETT csv files of T-ML-11 (third_party/Time-Series-Library/dataset/ETT-small/, not in git;
 missing ones are reported, not an error) and every tracked experiments/**/raw/**/*.json|*.jsonl.
@@ -49,23 +54,53 @@ def write() -> int:
     return 0
 
 
-def check(only: list[str] | None) -> int:
-    bad = absent = ok = 0
-    for line in open(MANIFEST):
-        digest, p = line.rstrip("\n").split("  ", 1)
+def _manifest() -> list[tuple[str, str]]:
+    with open(MANIFEST, encoding="utf-8") as fh:
+        return [tuple(ln.rstrip("\n").split("  ", 1)) for ln in fh if ln.strip()]
+
+
+def raw_on_disk() -> list[str]:
+    """Every experiments/**/raw/**/*.json|*.jsonl present on disk (tracked or not), relative to ROOT."""
+    out = []
+    for d, _, files in os.walk(os.path.join(ROOT, "experiments")):
+        rel = os.path.relpath(d, ROOT)
+        if "/raw" not in "/" + rel.replace(os.sep, "/") + "/" or os.path.islink(d):
+            continue
+        out += [os.path.join(rel, f).replace(os.sep, "/") for f in files if f.endswith((".json", ".jsonl"))]
+    return sorted(p for p in out if "/raw/" in p)
+
+
+def check(only: list[str] | None, strict: bool = False) -> int:
+    bad = absent = missing = ok = 0
+    entries = _manifest()
+    if only:
+        unmatched = sorted(set(only) - {os.path.basename(p) for _, p in entries})
+        for n in unmatched:
+            print(f"ERROR: --only {n}: no listed file has this name")
+        if unmatched:
+            return 1
+    for digest, p in entries:
         if only and os.path.basename(p) not in only:
             continue
         full = os.path.join(ROOT, p)
         if not os.path.exists(full):
-            absent += 1
-            print(f"absent: {p}")
+            if p in ETT:          # third_party data, not in git: may be absent
+                absent += 1
+                print(f"absent: {p}")
+            else:
+                missing += 1
+                print(f"MISSING: {p}")
         elif sha256(full) != digest:
             bad += 1
             print(f"MISMATCH: {p}")
         else:
             ok += 1
-    print(f"{ok} ok, {bad} mismatch, {absent} absent")
-    return 1 if bad else 0
+    listed = {p for _, p in entries}
+    unlisted = [] if only else [p for p in raw_on_disk() if p not in listed]
+    for p in unlisted:
+        print(f"{'ERROR' if strict else 'warning'}: unlisted: {p}")
+    print(f"{ok} ok, {bad} mismatch, {missing} missing, {absent} absent, {len(unlisted)} unlisted")
+    return 1 if bad or missing or (strict and unlisted) else 0
 
 
 def main(argv=None) -> int:
@@ -74,8 +109,9 @@ def main(argv=None) -> int:
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     ap.add_argument("--only", nargs="*", default=None, help="basenames to check (with --check)")
+    ap.add_argument("--strict", action="store_true", help="--check: unlisted raw files are an error")
     a = ap.parse_args(argv)
-    return write() if a.write else check(a.only)
+    return write() if a.write else check(a.only, a.strict)
 
 
 if __name__ == "__main__":
