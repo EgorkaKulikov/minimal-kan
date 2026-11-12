@@ -1,1 +1,0 @@
-{"id": "sep2d_et|2-2-1|T|1|L1", "old": {"rmse_train": 0.05227929590524163, "rmse_test": 0.11624341841202808, "learned": false, "lbfgs_evals": 1}, "new": {"rmse_train": 0.05227929590524163, "rmse_test": 0.11624341841202808, "learned": false, "lbfgs_evals": 2, "lbfgs_iters": 1, "best_at": "adam:19893", "rmse_train_adam_best": 0.05227929590524163, "seconds": 120.26184262498282}}

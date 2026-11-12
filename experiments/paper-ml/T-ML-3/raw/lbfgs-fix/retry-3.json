@@ -1,1 +1,0 @@
-{"id": "sep2d_harm3|2-5-1|EP|2|L1", "old": {"rmse_train": 0.09042674534319288, "rmse_test": 0.1883826191788072, "learned": false, "lbfgs_evals": 1}, "new": {"rmse_train": 0.09042674534319288, "rmse_test": 0.1883826191788072, "learned": false, "lbfgs_evals": 2, "lbfgs_iters": 1, "best_at": "adam:19998", "rmse_train_adam_best": 0.09042674534319288, "seconds": 151.22639987478033}}

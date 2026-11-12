@@ -1,1 +1,0 @@
-{"id": "comp2d_harm|2-2-1|EP|2|L1", "old": {"rmse_train": 0.14561852745373458, "rmse_test": 0.2303958323177521, "learned": false, "lbfgs_evals": 1}, "new": {"rmse_train": 0.14561852745373458, "rmse_test": 0.2303958323177521, "learned": false, "lbfgs_evals": 2, "lbfgs_iters": 1, "best_at": "adam:18106", "rmse_train_adam_best": 0.14561852745373458, "seconds": 111.3041202921886}}

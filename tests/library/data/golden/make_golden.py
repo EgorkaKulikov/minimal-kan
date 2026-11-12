@@ -1,3 +1,6 @@
+"""Generator of the golden fixtures. It imports the former code (minimal_kan.core/kan2/bench, experiments/paper-ml)
+and runs only at tag pre-cleanup-2026-11: ``git checkout pre-cleanup-2026-11 -- . && python make_golden.py``.
+"""
 """Generator of the golden fixtures that replace the frozen former implementations (phase 5, S4).
 
 Runs ONLY at the commit that introduced it (the former modules core, kan2, minimal_kan.bench.grant_bench,

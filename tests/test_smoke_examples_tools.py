@@ -21,14 +21,14 @@ def _run(args, timeout=600):
     return proc
 
 
-@pytest.mark.parametrize("script", ["examples/quickstart.py", "examples/quickstart_kan2.py"])
+@pytest.mark.parametrize("script", ["examples/quickstart.py", "examples/quickstart_layers.py"])
 def test_readme_example_runs(script):
     _run([script])
 
 
-def test_reproduce_paper_list():
-    out = _run(["tools/reproduce_paper.py", "--list"]).stdout
-    assert "T-ML-12" in out
+def test_mkbench_verify_one_experiment():
+    # mkbench verify replaces the former tools/reproduce_paper.py
+    _run(["-m", "minimal_kan_bench.cli", "verify", "experiments/lsq-accuracy-ceiling"])
 
 
 def test_write_provenance_into_tmp(tmp_path):

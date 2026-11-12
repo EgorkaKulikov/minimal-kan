@@ -112,7 +112,7 @@ def summarise(recs, ec3x, ckpt, vdir):
     out = {}
     if not ec3x:
         P("EC3x-* (all-seed rerun with stored edges) not found: medians over seeds not computed; "
-          "run: bash experiments/kan2/scripts/rerun_ec.sh ec3x")
+          "run: mkbench run experiments/target-structure-in-edges (EC3x part)")
         return "\n".join(L) + "\n", out
     P("EC3x post hoc rerun (A-32, all seeds), sep [2,2,1], 201 uniform points per input; per seed: "
       "min over live edges (as plan D); median [Q1, Q3] over seeds")

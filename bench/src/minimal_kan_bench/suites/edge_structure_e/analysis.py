@@ -36,7 +36,7 @@ def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, An
     recs = {f"EC3-{p}": rs for p, rs in ec3}
     x = {p.rsplit("_", 1)[1]: rs for p, rs in runs["EC3x"].items()}
     ckpt = sorted(os.path.basename(r["edges_npz"]) for rs in x.values() for r in rs[:1] if r.get("edges_npz"))
-    vdir = os.path.join(REPO, spec.get("validator_dir", "experiments/kan2/raw/ec3-val"))
+    vdir = os.path.join(REPO, spec["validator_dir"])
     t_sep, sepx = _sum_sepx.summarise(recs, x, ckpt, vdir)
     ec3_E: Dict[Any, Dict[Any, float]] = {}
     for _, rs in ec3:

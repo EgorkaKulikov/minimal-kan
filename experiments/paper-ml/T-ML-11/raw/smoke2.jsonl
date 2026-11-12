@@ -1,1 +1,0 @@
-{"tag": "smoke2", "dataset": "ETTh1", "horizon": 96, "method": "TimeKAN", "seed": 1, "lradj": "type1", "epochs": 1, "returncode": 0, "wall_s": 3943.9, "tslib_commit": "3a7c366a9e8547fd8840c5d27f25ee3e30615e33", "n_test": 2785, "mse": 0.372144490480423, "mae": 0.3973720669746399, "params": 12843, "vali_last": "0.6807240", "vali_min": 0.6784384, "epochs_run": 10, "nan": false}
