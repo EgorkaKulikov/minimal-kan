@@ -25,6 +25,8 @@ Batches of the task ``synthetic-jobs`` (protocol ``tml3``; stored raw = the form
 """
 from __future__ import annotations
 
+from ...common._lib_internals import edge_slots
+
 import json
 import math
 import statistics as st
@@ -125,7 +127,7 @@ def _set_coef(lay, coef: torch.Tensor) -> None:
     """Coefficients (n_out, n_in, m) of a layer (KANLayer: by edge; EdgeKANLayer: the tensor)."""
     with torch.no_grad():
         if hasattr(lay, "params"):
-            for (q, p), (g, r) in lay._where.items():
+            for (q, p), (g, r) in edge_slots(lay):
                 lay.params[g][r].copy_(coef[q, p, :lay.params[g].shape[1]])
         else:
             lay.coef.copy_(coef)

@@ -14,6 +14,8 @@
 """
 from __future__ import annotations
 
+from ...common._lib_internals import basis_is_static, generating_lam
+
 from typing import Dict
 
 import torch
@@ -45,7 +47,7 @@ class _Joint(tnn.Module):
         self.kan.reset_parameters(generator)
 
     def shape(self):
-        return float(self.gen.bounded()), float(self.gen._lam()), self.gen.bounded.edge_proximity()
+        return float(self.gen.bounded()), float(generating_lam(self.gen)), self.gen.bounded.edge_proximity()
 
     def load_state_dict(self, state, *args, **kw):
         if self.final_shape is None:
@@ -80,7 +82,7 @@ def grad_path(fam: str, n: int, lam: float, eps: float = 1e-6) -> Dict[str, floa
     b, gen = build()
     t = torch.tensor([A + h * (k + f) for k in range(n) for f in (0.17, 0.51, 0.83)], dtype=F64)
     F = (b.dense(t) ** 2).sum()
-    cache_in_graph = bool(F.requires_grad and not b._static)
+    cache_in_graph = bool(F.requires_grad and not basis_is_static(b))
     grad = float(torch.autograd.grad(F, gen.bounded.theta)[0])
 
     def val(d):
