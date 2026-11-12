@@ -14,7 +14,9 @@ c_j (column j+2 of MinimalSplineBasis) = sum_m Lambda[j+2, m] v_m, v_m = f(tau_m
   'interp'     -- same tau, Lambda = A^{-1}, A = (omega_j(tau_m)) (dense, nonlocal).
   'nodes'      -- tau = x_0..x_n (M = n+1), Lambda = A^+ (rank <= n+1 < N; experiment only).
 Lambda is built once from the current shape parameters; build a new operator after a shape step
-(``minimal_kan.kan2`` layers do this automatically in 'nodal' parametrisation).
+(``minimal_kan.nn.KANLayer`` does this automatically in 'nodal' parametrisation).
+``differentiable_matrix()`` recomputes Lambda from the current basis inside the autograd graph (same
+points and local templates), so that c = Lambda v is differentiable in a trainable shape parameter.
 Control (validation F2): 'interp'/'nodes' solve through the SVD with cond(A) <= 1e12;
 after the build ||Lambda A - I||_inf <= 1e-10 ('theta', 'interp'; A Lambda - I for 'nodes').
 Violation: ValueError with the numbers (strict=True, default) or RuntimeWarning and
@@ -155,6 +157,24 @@ class QIOperator:
 
     def matrix(self) -> Tensor:
         return self._lam
+
+    def differentiable_matrix(self) -> Tensor:
+        """Lambda from the current basis with autograd (points tau and theta templates are kept).
+
+        Same arithmetic as the build, so the values equal ``matrix()`` while the shape parameters are
+        those of the build; the result carries the derivative of Lambda in the shape parameters.
+        """
+        if self.kind == "schoenberg":
+            return self._lam
+        tau = self._tau
+        k = self.basis.interval_index(tau)        # tau lies in [a, b]: no clamping, no clip statistics
+        A = self.basis.scatter(k, self.basis.eval_on(tau, k))
+        if self.kind != "theta":
+            return self._solve(A)
+        lam = A.new_zeros(self.N, tau.numel())
+        for j, (S, R) in self.templates.items():
+            lam[j + 2, S] = self._weights(A, S, R, j)
+        return lam
 
     def apply(self, values: Tensor) -> Tensor:
         """c = Lambda v: values (..., M) -> (..., N); differentiable in values."""

@@ -31,7 +31,8 @@ class EdgeSpec:
 
     param 'coef' : trainable coefficients c (N = n + 2 per edge);
     param 'nodal': trainable values v = f(tau) at the points of the quasi-interpolant ``qi_kind``,
-                   c = Lambda v (Lambda is rebuilt when a trainable shape parameter changes).
+                   c = Lambda v (Lambda is rebuilt when a trainable shape parameter changes and is
+                   differentiated in the shape parameter by autograd).
     check        : run the admissibility checks of the basis (Wronskian, degenerate steps).
     """
     generating: GeneratingFunction

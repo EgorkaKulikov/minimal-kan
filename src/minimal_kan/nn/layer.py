@@ -8,7 +8,9 @@ share one basis, evaluated once per input column; three nonzero basis values per
 with the coefficients (no dense (n_out, n_in, N) tensor per point).
 
 Parametrisations: 'coef' (trainable c) and 'nodal' (trainable v = f(tau), c = Lambda v; Lambda is a
-buffer rebuilt automatically when a trainable shape parameter of its basis has changed).
+buffer rebuilt automatically when a trainable shape parameter of its basis has changed, and with a
+trainable shape and autograd enabled Lambda is recomputed in the graph, so the gradient in the shape
+parameter includes d Lambda / d shape).
 
 The two former layers differ only in options, made explicit here:
 
@@ -92,7 +94,7 @@ class KANLayer(nn.Module):
         self.bases = nn.ModuleList(blist)
         self._binp = [ps for _, ps in bases.values()]
         self.params = nn.ParameterList()
-        self._meta, self._where, self._qi_key = [], {}, {}
+        self._meta, self._where, self._qi_key, self._qi_ops = [], {}, {}, {}
         for g, (s, eg) in enumerate(groups.values()):
             bi = bkeys.index(s.basis_key())
             self._meta.append((bi, s.param, s.qi_kind))
@@ -142,6 +144,7 @@ class KANLayer(nn.Module):
             setattr(self, f"_lam{g}", Q.matrix().detach().clone())
             setattr(self, f"_tau{g}", Q.points().detach().clone())
         self._qi_key[g] = self._shape_key(bi)
+        self._qi_ops[g] = Q
 
     @torch.no_grad()
     def rebuild_qi(self) -> None:
@@ -154,8 +157,11 @@ class KANLayer(nn.Module):
         if self._meta[g][1] != "nodal":
             return P
         key = self._shape_key(self._meta[g][0])
-        if key is not None and key != self._qi_key.get(g):
-            self._set_qi(g)                       # the shape parameter moved: Lambda is stale
+        if key is not None:
+            if key != self._qi_key.get(g):
+                self._set_qi(g)                   # the shape parameter moved: Lambda is stale
+            if torch.is_grad_enabled():           # trainable shape: Lambda in the graph (d Lambda/d shape)
+                return P @ self._qi_ops[g].differentiable_matrix().T
         return P @ getattr(self, f"_lam{g}").T
 
     # -- initialisation -------------------------------------------------------------------
