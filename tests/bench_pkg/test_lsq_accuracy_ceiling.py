@@ -58,7 +58,7 @@ def test_analyse_reproduces_stored(tmp_path):
 
 def test_quick_resample_matches(tmp_path):
     rep = tmp_path / "rs.json"
-    mkbench(["resample", EXP, "--cells", "24", "--sample-seed", "7", "--atol", "1e-12",
+    mkbench(["resample", str(EXP), "--cells", "24", "--sample-seed", "7", "--atol", "1e-12",
              "--json-out", str(rep)])
     r = json.load(open(rep))
     assert r["compare"]["compared"] == 24 and not r["compare"]["unmatched"]

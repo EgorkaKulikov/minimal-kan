@@ -15,7 +15,7 @@ is not imported by the new path. The figures fig-E5b-*.pdf of `make_tables_figur
 
 ## Stored values
 - Part 1 has no stored JSON (the former run printed `E5b-identity.txt`; `make_tables_figures_e56.py` recomputes
-  the table). Reference: `results/legacy-identity-oldcode.json`, computed by the former functions
+  the table). Reference: `results/reference/legacy-identity-oldcode.json`, computed by the former functions
   (`common_e56.identity_cost`, core `MinimalSplineBasis` with `make_generating(stable=False)` = the frames of the
   published run, `core.gate.run_gate`, `cubic_basis_for`) in a `git archive HEAD` copy
   (`~/.veai/temp/mkarch/3/approx_e/E5b/old_identity.py`). It equals all 60 printed values of

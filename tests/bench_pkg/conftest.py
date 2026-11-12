@@ -14,3 +14,14 @@ def pytest_collection_modifyitems(config, items):
         name = item.originalname or item.name
         if name.startswith(("test_resample", "test_quick_resample")):
             item.add_marker(pytest.mark.reference_platform)
+
+
+@pytest.fixture(autouse=True)
+def _restore_torch_default_dtype():
+    """Experiment jobs set ``torch.set_default_dtype(torch.float64)`` for their process; restore it per test
+    so that tests do not depend on the order in which they run."""
+    import torch
+
+    prev = torch.get_default_dtype()
+    yield
+    torch.set_default_dtype(prev)

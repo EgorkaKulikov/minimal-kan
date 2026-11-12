@@ -45,6 +45,8 @@ a16acae604c3e6dc73333d3ade90b9ee45abed07f16a7b4d34ccc60752d05ac1  experiments/co
 8bc5edffa548c42fff036e4caaa615e3f5657a8371b5a223962e4bddbd906621  experiments/direct-vs-gradient/results/raw/E13-matched.json
 6df4bf229aa6ad112070909285834373686e5a1d2ae154763676edaa346d3c88  experiments/direct-vs-gradient/results/raw/PROVENANCE-rerun2-E13-direct.json
 81bbaf9263e1b2cf9f74f725c971c867c311d0be8c8214a25e5f92fbae57d859  experiments/direct-vs-gradient/results/raw/PROVENANCE-rerun2-E13-matched.json
+9cf18b43060d0f05214ee23c375d09293da3761f2843638fdae4cd3c4c6b08bf  experiments/direct-vs-gradient/results/raw/c61f005/E13-direct.json
+3977178bf54c0cb0368bb08d96113605a3c59982cc8b7068f397cfd13e561ffd  experiments/direct-vs-gradient/results/raw/c61f005/E13-matched.json
 4b8fcb772e6389fa870e61863472411f3e625626c00c831351c52768f0890abd  experiments/edge-evaluation-cost/results/raw/PROVENANCE-analyse.json
 23b5ee6e3ae2313394836109961adbfef7eba0359544e5fa7c1e773f091bd6d5  experiments/edge-evaluation-cost/results/raw/PROVENANCE.json
 4c4d3fb9b586812501b5e2e8c4a5caa5998cce008fc6d1da5b968c6a22dac569  experiments/edge-evaluation-cost/results/raw/time12c.jsonl
@@ -912,6 +914,7 @@ f59c6b71a017b8bc6b20d5796ed83167d77601ac809685c1672f802c97c5ff1c  experiments/tr
 5040f73bd9e64b8e22463c6a93808de4ddf7fdfd8b882fad2ac026706ac9d70e  experiments/trained-edge-structure/results/raw/pilot.jsonl
 7c90422de542049b7f945b4226c941e7f39704574db1d45f4e44b99dfa4725e4  experiments/training-time/results/raw/PROVENANCE-rerun2-E14-t1.json
 82370208b979f7e22c86faa8f4eefb41208d257feefde6bf060331393e396c9d  experiments/training-time/results/raw/PROVENANCE-rerun2-E14-tdef.json
+215bf0747f6bb72958dad2949825d2cb55ee372d57f15f0e4963c3a4d4f9268a  experiments/training-time/results/raw/c61f005/E14-timing.json
 422ec12ed6eaedc565a3836569b442bb0e62786b3ed41adbd14e3e7b7c9265f7  experiments/training-time/results/raw/rerun2-E14-t1/E14-timing.json
 7c90422de542049b7f945b4226c941e7f39704574db1d45f4e44b99dfa4725e4  experiments/training-time/results/raw/rerun2-E14-t1/PROVENANCE-rerun2-E14-t1.json
 304400e15cff4de721966f9d38ffa8c531c25053afd515c92606172bf31f4326  experiments/training-time/results/raw/rerun2-E14-tdef/E14-timing.json

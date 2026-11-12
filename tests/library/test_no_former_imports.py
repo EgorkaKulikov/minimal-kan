@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCOPES = [ROOT / "library", ROOT / "bench_pkg"]
 EXCLUDE = {ROOT / "library" / "legacy", ROOT / "library" / "legacy_wrappers", ROOT / "library" / "data"}
+# the guard tests themselves list the former names as patterns (and self-test them)
+GUARDS = {Path(__file__).name, "test_no_former_paths.py"}
 FORMER = ("minimal_kan.core", "minimal_kan.kan2", "minimal_kan.bench", "mk_legacy", "gk_harness",
           "gk_targets", "common_e347", "common_e56", "run_e16_structure")
 FORMER_PATHS = ("paper-ml/common", "\"paper-ml\", \"common\"", "experiments/kan2/scripts", "grant_bench")
@@ -19,7 +21,7 @@ FORMER_PATHS = ("paper-ml/common", "\"paper-ml\", \"common\"", "experiments/kan2
 def _files():
     for scope in SCOPES:
         for p in scope.rglob("*.py"):
-            if not any(ex in p.parents for ex in EXCLUDE) and p.name != Path(__file__).name:
+            if not any(ex in p.parents for ex in EXCLUDE) and p.name not in GUARDS:
                 yield p
 
 

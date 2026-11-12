@@ -48,7 +48,15 @@ def test_config():
 def test_parameter_matching_equals_former():
     import torch
     from minimal_kan_bench.suites.baselines_e import _models as M
+    prev = torch.get_default_dtype()
     torch.set_default_dtype(torch.float64)
+    try:
+        _check_parameter_matching(torch, M)
+    finally:
+        torch.set_default_dtype(prev)
+
+
+def _check_parameter_matching(torch, M):
     built = 0
     for r in legacy_raw([raw(NAME, "pilot.jsonl"), raw(NAME, "n5_rbf.jsonl")]):
         w = M.ARCH[r["target"]]
