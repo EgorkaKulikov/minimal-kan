@@ -9,7 +9,6 @@ es5-style draw over the trainable parameters in order).
 """
 from __future__ import annotations
 
-from ...common._lib_internals import edge_slots, group_tau
 
 import math
 import statistics
@@ -40,8 +39,8 @@ def nodal_from(net, ref):
         def ls(n):
             return [n.core] if isinstance(n.core, KANLayer) else list(n.core)
         for L, R in zip(ls(net), ls(ref)):
-            for (q, p), (g, r) in edge_slots(L):
-                L.params[g][r] = R.edge_function(q, p, group_tau(L, g))
+            for (q, p), (g, r) in L.edge_slots():
+                L.params[g][r] = R.edge_function(q, p, L.group_tau(g))
 
 
 def specs(gens, doms, n, var):

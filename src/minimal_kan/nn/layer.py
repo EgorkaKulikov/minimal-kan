@@ -21,7 +21,7 @@ the ends); ``clip_fraction`` reports the running fraction.
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, Iterator, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -341,6 +341,27 @@ class KANLayer(nn.Module):
     def basis_of(self, q: int, p: int) -> MinimalSplineBasis:
         g, _ = self._where[(q, p)]
         return self.bases[self._meta[g][0]]
+
+    # -- edge bookkeeping: edges with the same basis and parametrisation form one group ------
+    def edge_slot(self, q: int, p: int) -> Tuple[int, int]:
+        """(group, row) of edge (q, p): its coefficients (or nodal values) are ``params[group][row]``."""
+        return self._where[(q, p)]
+
+    def edge_slots(self) -> Iterator[Tuple[Tuple[int, int], Tuple[int, int]]]:
+        """((q, p), (group, row)) of every edge, in the layer's own order."""
+        return iter(self._where.items())
+
+    def group_basis(self, g: int) -> MinimalSplineBasis:
+        """Basis shared by the edges of group ``g``."""
+        return self.bases[self._meta[g][0]]
+
+    def edge_basis(self, q: int, p: int) -> MinimalSplineBasis:
+        """Basis of edge (q, p) (same as ``basis_of``)."""
+        return self.basis_of(q, p)
+
+    def group_tau(self, g: int) -> Tensor:
+        """Points of the quasi-interpolation operator of group ``g`` (empty for param='coef')."""
+        return getattr(self, f"_tau{g}")
 
     def n_trainable(self) -> int:
         return sum(P.numel() for P in self.parameters() if P.requires_grad)

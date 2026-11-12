@@ -6,6 +6,7 @@ Edge bases share the contract of ``minimal_kan.basis.MinimalSplineBasis`` (``n_b
 external libraries (pykan, efficient-kan) import them lazily and need the extra ``bench``.
 """
 from ._edge import INPUT_MAPS, EdgeBasis
+from ._local_fused import local_fused
 from .bspline import BSplineBasis, SparseBSplineLayer, bspline_sparse
 from .external import EffKANNet, PykanNet
 from .factories import (STRUCTURED_KINDS, basis_kan_layer, bspline_kan, bspline_kan_layer,
@@ -23,5 +24,5 @@ __all__ = [
     "EffKANNet", "STRUCTURED_KINDS", "structured_basis", "structured_kan_layer", "structured_kan",
     "equalize_budget", "bspline_kan_layer", "bspline_kan", "rbf_layer", "cheb_layer",
     "cheb_vec_layer", "fourier_layer", "basis_kan_layer", "kan2_chebyshev", "kan2_fourier",
-    "kan2_rbf", "kan2_cubic_bspline",
+    "kan2_rbf", "kan2_cubic_bspline", "local_fused",
 ]

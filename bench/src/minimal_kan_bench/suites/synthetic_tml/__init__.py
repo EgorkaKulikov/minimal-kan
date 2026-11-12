@@ -21,7 +21,6 @@ from __future__ import annotations
 from ...common.jsonio import jsonable
 from ...runner import read_records
 
-from ...common._lib_internals import edge_slots
 
 import json
 import math
@@ -180,7 +179,7 @@ def set_first_coef(model, coef) -> None:
     lay = model.layers[0]
     with torch.no_grad():
         if getattr(lay, "bases", None) is not None:
-            for (q, p), (g, r) in edge_slots(lay):
+            for (q, p), (g, r) in lay.edge_slots():
                 lay.params[g][r].copy_(coef[q, p, :lay.params[g].shape[1]])
         else:
             lay.coef.copy_(coef)

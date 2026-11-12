@@ -27,7 +27,6 @@ from __future__ import annotations
 
 from ...common.jsonio import jsonable
 
-from ...common._lib_internals import edge_slots
 
 import json
 import math
@@ -129,7 +128,7 @@ def _set_coef(lay, coef: torch.Tensor) -> None:
     """Coefficients (n_out, n_in, m) of a layer (KANLayer: by edge; EdgeKANLayer: the tensor)."""
     with torch.no_grad():
         if hasattr(lay, "params"):
-            for (q, p), (g, r) in edge_slots(lay):
+            for (q, p), (g, r) in lay.edge_slots():
                 lay.params[g][r].copy_(coef[q, p, :lay.params[g].shape[1]])
         else:
             lay.coef.copy_(coef)

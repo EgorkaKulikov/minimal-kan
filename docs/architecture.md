@@ -67,7 +67,7 @@ The rules above are checked by tests, so a violation fails CI:
 | `tests/bench_pkg/test_suite_imports.py` | no suite imports another suite; `common` imports no suite |
 | `tests/bench_pkg/test_no_former_paths.py` | configs and experiment tests reference only `results/` of existing experiments |
 | `tests/test_no_removed_code.py`, `tests/library/test_no_former_imports.py` | no imports of removed modules, no paths into removed trees |
-| `tests/bench_pkg/test_review_v2_suites_internals.py` | private parts of `minimal_kan` are used only through `common/_lib_internals.py` |
+| `tests/bench_pkg/test_review_v2_suites_internals.py` | `minimal_kan_bench` uses only the public API of `minimal_kan` (no `._private` names) |
 
 ## What `mkbench verify --all` does and does not check
 

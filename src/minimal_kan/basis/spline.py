@@ -110,6 +110,12 @@ class MinimalSplineBasis(nn.Module):
     def n_basis(self) -> int:
         return self.n + 2
 
+    @property
+    def is_static(self) -> bool:
+        """True if the generating space has no trainable parameters: the basis matrices are cached
+        once outside the autograd graph; False if they are rebuilt (inside the graph) on every call."""
+        return bool(self._static)
+
     # -- clamping -----------------------------------------------------------
     def _clip(self, t: Tensor) -> Tensor:
         if _transformed():

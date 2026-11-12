@@ -7,7 +7,6 @@ The quadratic layers are ``common.pde_models.kan_layer`` (= former ``KANLayer2``
 is ``baselines.EdgeKANLayer`` with per-input bases (= former ``BasisKANLayer``)."""
 from __future__ import annotations
 
-from ...common._lib_internals import edge_basis, edge_slot
 
 import numpy as np
 import torch
@@ -85,11 +84,11 @@ def fit21(pb, spec, X):
     """[2,1] joint LSQ (former es5_models.fit_a1, B allowed)."""
     net = M.Net(M.kan_layer(2, 1, specs(pb, spec)), *M.in_map(pb))
     L, Z = net.core, X * net.s + net.o
-    A = [lsq.design(edge_basis(L, 0, p), Z[:, p]) for p in (0, 1)]
+    A = [lsq.design(L.edge_basis(0, p), Z[:, p]) for p in (0, 1)]
     c, *_ = np.linalg.lstsq(np.hstack(A), pb.u(X).numpy(), rcond=1e-13)
     n0 = A[0].shape[1]
     for p, cc in ((0, c[:n0]), (1, c[n0:])):
-        g, r = edge_slot(L, 0, p)
+        g, r = L.edge_slot(0, p)
         L.params[g][r] = torch.from_numpy(cc.copy())
     return net
 

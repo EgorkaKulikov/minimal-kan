@@ -4,7 +4,7 @@ K = number of basis functions per edge (as in param-efficiency).  All layers hav
 branch; float64 unless the mode says float32.  Layers:
   phi_hat      fused sparse minimal-spline edge: basis
                ``minimal_kan.basis.MinimalSplineBasis`` (three nonzero values per input, evaluated in
-               float64), contraction ``minimal_kan.baselines._local_fused`` (via common._lib_internals); n = max(3, K - 2) intervals
+               float64), contraction ``minimal_kan.baselines.local_fused``; n = max(3, K - 2) intervals
   phi_hat_lib  library layer ``minimal_kan.nn.KANLayer`` on the same space (sparse evaluation)
   bspl2_s/3_s  ``baselines.SparseBSplineLayer`` (fused, k + 1 nonzero values per input)
   bspl3_effkan ``efficient_kan.KANLinear`` (extra ``bench``)
@@ -25,8 +25,7 @@ import torch.nn as nn
 
 from minimal_kan import basis as MB
 from minimal_kan.baselines import (SparseBSplineLayer, cheb_layer, cheb_vec_layer, fourier_layer,
-                                   rbf_layer)
-from ...common._lib_internals import local_fused
+                                   local_fused, rbf_layer)
 
 from ._t12c_plan import DEFAULT_SHAPE
 

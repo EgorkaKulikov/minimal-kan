@@ -57,6 +57,10 @@ class _LocalFused(torch.autograd.Function):
 
 
 def local_fused(x: torch.Tensor, coef: torch.Tensor, evaluator) -> torch.Tensor:
+    """y (B, n_out) = sum_p sum_j coef[q, p, idx[b, p, j]] * vals[b, p, j] for a locally supported basis.
+
+    ``coef`` is (n_out, n_in, K); ``evaluator(x, need_d) -> (vals, dvals, idx)`` (see module docstring).
+    Differentiable in ``x`` and ``coef`` with a sparse backward pass."""
     if not torch.is_grad_enabled() or not (x.requires_grad or coef.requires_grad):
         vals, _, idx = evaluator(x, False)
         return _contract(coef, vals, idx)[0]

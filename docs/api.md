@@ -28,7 +28,7 @@ Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes
 | `DampedTrig` | class | ET: phi = (1, e^{-mu t}cos(gamma t) - 1, e^{-mu t} sin(gamma t)), gamma > 0. |
 | `Custom` | class | User-defined generating function: rho, sigma and their derivatives as callables. |
 | `local_frame_phi` | function | phi^{(deriv)}(t) of the frame (1, s(gt)/g, 2 s^2(gt/2)/g^2), s = sin (hyp=False) / sinh (hyp=True). |
-| `MinimalSplineBasis` | class | omega_j for nodes x_0<...<x_n (float64); outer steps h_{-1}=h_0, h_n=h_{n-1}. |
+| `MinimalSplineBasis` | class | omega_j for nodes x_0<...<x_n (float64); outer steps h_{-1}=h_0, h_n=h_{n-1}. Property `is_static`: True if the generating space has no trainable parameters (matrices cached outside the autograd graph). |
 | `to_dense` | function | Dense (..., n_basis) matrix from the sparse pair (idx, vals) of ``MinimalSplineBasis.sparse``. |
 | `check_wronskian` | function | Check W on the extended grid (analytic for built-in families, numeric for Custom) and the degenerate steps. |
 | `wronskian_values` | function | W = rho' sigma'' - sigma' rho'' at the points t. |
@@ -45,7 +45,7 @@ KAN layers and networks. `EdgeSpec(generating, n=..., param="coef" | "nodal")` d
 | `PARAMS` | constant | edge parametrisations: "coef", "nodal" |
 | `edge_grid` | function | EdgeSpec \| list of n_in specs (one per input) \| n_out x n_in matrix -> grid[q][p]. |
 | `group_edges` | function | bases: basis_key -> (spec, [p]); groups: group_key -> (spec, [(q, p)]). |
-| `KANLayer` | class | Minimal-spline KAN layer n_in -> n_out. |
+| `KANLayer` | class | Minimal-spline KAN layer n_in -> n_out. Edges with the same basis and parametrisation form a group: `edge_slot(q, p)` -> (group, row) with coefficients `params[group][row]`, `edge_slots()` iterates ((q, p), (group, row)), `edge_basis(q, p)`, `group_basis(g)`, `group_tau(g)` (points of the quasi-interpolation operator of a 'nodal' group). |
 | `BASE_INITS` | constant | initialisations of the base branch |
 | `KAN` | class | Stack of KAN layers with widths (N_0, ..., N_L). |
 | `KANLinear` | class | Minimal-spline KAN layer with the constructor signature of ``efficient_kan.KANLinear``. |
@@ -84,7 +84,7 @@ Fitting on the basis without network layers: direct least squares, least-squares
 | `REFINE_TOL` | constant | tolerance of the nesting check of grids and spaces |
 | `ShapeRange` | class | Working range (lo, hi) of the dimensionless shape parameter (gamma*h or kappa*h). |
 | `BoundedShape` | class | Unbounded theta -> value = lo + (hi - lo) * sigmoid(theta) in (lo, hi). |
-| `ReparamTrig` | class | span{1, sin(gamma t), cos(gamma t)} with gamma = value(theta) / h, value = gamma*h in range. |
+| `ReparamTrig` | class | span{1, sin(gamma t), cos(gamma t)} with gamma = value(theta) / h, value = gamma*h in range. `lam()` returns the current gamma (also for `ReparamHyp`: kappa). |
 | `ReparamHyp` | class | span{1, sinh(kappa t), cosh(kappa t)} (H_{kappa,kappa}) with bounded kappa*h. |
 | `make_reparam` | function | Bounded trainable generating space: family 'T' (lam = gamma) or 'H' (lam = kappa = p = q). |
 | `dbasis_dshape` | function | d omega_j^{(deriv)}(t) / ds, shape (..., n_basis), for the trainable shape parameter ``name``. |
@@ -131,3 +131,4 @@ Competing edge bases with the interface of `MinimalSplineBasis` (`n_basis`, `eva
 | `kan2_fourier` | function | Fourier basis (1, cos(k pi s), sin(k pi s)), n_basis = 2K + 1. |
 | `kan2_rbf` | function | Gaussian RBF basis with centres uniform on [a, b]. |
 | `kan2_cubic_bspline` | function | Cubic B-spline basis: n intervals, n + 3 functions, cardinal form. |
+| `local_fused` | function | Edge layer contraction for a locally supported basis with a sparse backward pass: ``local_fused(x, coef, evaluator)``, coef (n_out, n_in, K), evaluator(x, need_d) -> (vals, dvals, idx). |

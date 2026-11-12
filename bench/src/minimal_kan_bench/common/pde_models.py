@@ -7,7 +7,6 @@ cardinal B-spline basis per input (former ``BasisKANLayer``); MLP is ``baselines
 """
 from __future__ import annotations
 
-from ._lib_internals import edge_basis, edge_slot, group_basis
 
 import numpy as np
 import torch
@@ -91,8 +90,8 @@ def mlp(pb, budget):
 
 @torch.no_grad()
 def set_edge(layer, q, p, fn, t):
-    g, r = edge_slot(layer, q, p)
-    c, _ = lsq.fit_edge(group_basis(layer, g), t, fn(t))
+    g, r = layer.edge_slot(q, p)
+    c, _ = lsq.fit_edge(layer.group_basis(g), t, fn(t))
     layer.params[g][r] = c
 
 
@@ -141,10 +140,10 @@ def fit_a1(pb, X):
     """A1-lsq: joint LSQ of f_x(x) + f_y(y) on X (rank-deficient by 1: lstsq min-norm)."""
     net = kan_a1(pb)
     L, Z = net.core, X * net.s + net.o
-    A = [lsq.design(edge_basis(L, 0, p), Z[:, p]) for p in (0, 1)]
+    A = [lsq.design(L.edge_basis(0, p), Z[:, p]) for p in (0, 1)]
     c, *_ = np.linalg.lstsq(np.hstack(A), pb.u(X).numpy(), rcond=1e-13)
     n0 = A[0].shape[1]
     for p, cc in ((0, c[:n0]), (1, c[n0:])):
-        g, r = edge_slot(L, 0, p)
+        g, r = L.edge_slot(0, p)
         L.params[g][r] = torch.from_numpy(cc.copy())
     return net

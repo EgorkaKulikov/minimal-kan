@@ -99,6 +99,10 @@ class _Reparam(GeneratingFunction):
     def _lam(self) -> Tensor:
         return self.bounded() / self.h
 
+    def lam(self) -> Tensor:
+        """Current shape parameter lambda = value(theta) / h (differentiable in theta)."""
+        return self._lam()
+
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
         return local_frame_phi(self._lam().to(dtype=t.dtype, device=t.device), t, deriv, self.hyp)
 
