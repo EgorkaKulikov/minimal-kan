@@ -12,6 +12,7 @@ No test names are listed by hand.
 """
 from __future__ import annotations
 
+import dis
 import inspect
 import types
 from pathlib import Path
@@ -22,12 +23,22 @@ GOLDEN_MODULES = ("mk_golden", "tests.bench_pkg._golden", "bench_pkg._golden")
 
 
 def _is_golden(obj) -> bool:
+    if isinstance(obj, types.ModuleType):          # ``from . import _golden`` / ``import mk_golden``
+        return obj.__name__ in GOLDEN_MODULES
     mod = getattr(obj, "__module__", None)
     return isinstance(mod, str) and mod in GOLDEN_MODULES
 
 
+# Opcodes that load a *global* name. ``co_names`` also holds attribute names (``json.load`` puts ``load``
+# there), so a name match on ``co_names`` marks tests that only call some other ``load``.
+_GLOBAL_LOADS = {"LOAD_GLOBAL", "LOAD_NAME", "LOAD_FROM_DICT_OR_GLOBALS"}
+
+
 def _names(code: types.CodeType) -> set[str]:
-    out = set(code.co_names)
+    """Global names loaded by ``code`` and the code objects nested in it (lambdas, comprehensions, closures).
+    Attribute accesses (``x.load``) are not names: ``json.load`` does not match the golden ``load``; the
+    golden-module form ``_golden.load`` is caught through the module object itself (see ``_is_golden``)."""
+    out = {ins.argval for ins in dis.get_instructions(code) if ins.opname in _GLOBAL_LOADS}
     for c in code.co_consts:
         if isinstance(c, types.CodeType):
             out |= _names(c)
