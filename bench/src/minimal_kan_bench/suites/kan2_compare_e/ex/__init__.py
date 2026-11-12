@@ -55,9 +55,9 @@ class ExTask(Task):
                 [Cell(f"ex2:{v}", "ex2:ET15") for v in EX2_VARS])
 
     def jobs(self):
-        for c in self.cells():
-            for s in (SEEDS if c.method not in ("ex1:RBFw", "ex2:lsq") else [0]):
-                yield c, s
+        from ....common.layout import filter_seeds
+        plan = [(c, s) for c in self.cells() for s in (SEEDS if c.method not in ("ex1:RBFw", "ex2:lsq") else [0])]
+        yield from filter_seeds(self.config, plan)
 
     def steps(self, cell: Cell) -> List[int]:
         return [0]

@@ -522,8 +522,8 @@ class SyntheticJobsTask(Task):
         return [self.cell_of(n) for n in self.nodes()]
 
     def jobs(self):
-        for n in self.nodes():
-            yield self.cell_of(n), n["seed"]
+        from ...common.layout import filter_seeds
+        yield from filter_seeds(self.config, [(self.cell_of(n), n["seed"]) for n in self.nodes()])
 
     def steps(self, cell: Cell) -> List[int]:
         return [0]

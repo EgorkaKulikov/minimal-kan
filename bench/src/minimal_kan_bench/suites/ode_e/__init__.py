@@ -5,13 +5,16 @@ B-splines, Chebyshev on three grids; ES3: four linear ODEs with closed-form solu
 Task ``ode``: one cell = (method = generator, target = es1:<f> | es3:<problem>, eps, N, grid, scheme);
 a sequential task with the single step 0 so that stored records of the former format
 (``task_params.legacy_raw``, read in place) take part in ``mkbench analyse`` / ``mkbench resample``.
-task_params: part (ES1 | ES3), legacy_raw (list of former raw json files).
+task_params: part (ES1 | ES3), legacy_raw (list of former raw json files).  The cells are the stored design of the
+part restricted to config.methods / config.targets (``common.layout.select_cells``: a listed method or target
+without a cell in the design is a ConfigError).
 """
 from __future__ import annotations
 
 import time
 from typing import Any, Dict, List
 
+from ...common.layout import select_cells
 from ...migration import legacy_raw
 from ...registry import REGISTRY, register
 from ...tasks.base import Cell, Task
@@ -57,7 +60,7 @@ class OdeTask(Task):
     def cells(self) -> List[Cell]:
         part = self._part()
         combos = _cell.es1_combos() if part == "ES1" else _cell.es3_combos()
-        return [_cell_of(part, *c) for c in combos]
+        return select_cells(self.config, [_cell_of(part, *c) for c in combos], f"part {part}")
 
     def jobs(self):
         for c in self.cells():

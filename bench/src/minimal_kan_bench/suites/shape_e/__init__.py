@@ -11,7 +11,8 @@ Cells: method ``shape:recover`` (target es2:<fam>:<th1>/<th2>, factors n, K, sig
 ``shape:regimes`` (target es4:<prob>, factors eps, grid), ``shape:xcheck`` (target xcheck:A|B|sanity,
 factors n, sch, norm, lr). Sequential task with the single step 0 so that the stored records of the former
 format (task_params legacy_es2 / legacy_es4 / legacy_xcheck, read in place) take part in
-``mkbench analyse`` / ``mkbench resample``.
+``mkbench analyse`` / ``mkbench resample``.  The cells are the stored design restricted to config.methods /
+config.targets (``common.layout.select_cells``); ES2 data seeds = config ``seeds.data``.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import time
 from typing import Any, Dict, List
 
 from ...analysis import register_analysis
+from ...common.layout import config_seeds, select_cells
 from ...migration import legacy_raw
 from ...registry import REGISTRY, register
 from ...tasks.base import Cell, Task
@@ -91,11 +93,11 @@ class ShapeRecoveryTask(Task):
             out += [_cell_es4(p, e, g) for p in ("f1", "f2", "ET") for e, g in _es4.configs(p)]
         if "xcheck" in self._parts():
             out += [SANITY] + [_cell_x(*c) for c in _xcheck.combos()]
-        return out
+        return select_cells(self.config, out, f"parts {self._parts()}")
 
     def jobs(self):
         for c in self.cells():
-            for s in (_es2_seeds() if c.method == "shape:recover" else [0]):
+            for s in (config_seeds(self.config, "data") if c.method == "shape:recover" else [0]):
                 yield c, s
 
     def steps(self, cell: Cell) -> List[int]:
@@ -148,9 +150,6 @@ class ShapeRecoveryTask(Task):
         return out
 
 
-def _es2_seeds():
-    from ._core import SEEDS
-    return SEEDS
 
 
 register_analysis("shape-recovery", _analysis.analyse, _analysis.render)

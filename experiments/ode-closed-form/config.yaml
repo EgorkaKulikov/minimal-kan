@@ -7,7 +7,10 @@ task: ode
 task_params:
   part: ES3
   legacy_raw: [results/raw/ES3-odes.json]
-methods: [{name: "ode:B"}]
-targets: ["es1:f1"]
+# The cells are the stored ES3 design (ode_e: task_params.part) restricted to these methods and targets;
+# listing a method or target without a cell in the design is an error.
+methods: [{name: "ode:H"}, {name: "ode:ET"}, {name: "ode:T3"}, {name: "ode:T1"}, {name: "ode:B"}, {name: "ode:CB3"},
+          {name: "ode:CHEB"}]
+targets: ["es3:a", "es3:b", "es3:c", "es3:d"]
 seeds: {data: [0], init: [0]}
 metrics: [ode-E]

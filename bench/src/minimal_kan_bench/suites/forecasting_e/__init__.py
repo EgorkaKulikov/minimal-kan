@@ -118,7 +118,8 @@ class ForecastingTask(Task):
         return out
 
     def jobs(self):
-        yield from self._plan()
+        from ...common.layout import filter_seeds
+        yield from filter_seeds(self.config, self._plan())
 
     def steps(self, cell: Cell) -> List[int]:
         return [0]

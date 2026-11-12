@@ -54,11 +54,11 @@ class Ec2Task(Task):
         return [_cell(*c) for c in _planned()]
 
     def jobs(self):
+        from ...common.layout import filter_seeds
         from ._train import SEEDS
-        for c in self.cells():
-            cfg = c.target.split(":", 1)[1]
-            for s in SEEDS[2 if cfg.startswith("P") else 1]:
-                yield c, s
+        plan = [(c, s) for c in self.cells()
+                for s in SEEDS[2 if c.target.split(":", 1)[1].startswith("P") else 1]]
+        yield from filter_seeds(self.config, plan)
 
     def steps(self, cell: Cell) -> List[int]:
         return [0]
