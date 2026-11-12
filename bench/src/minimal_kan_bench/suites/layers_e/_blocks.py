@@ -39,7 +39,7 @@ def extension_cell(tgt: AdditiveTarget, n: int) -> Dict[str, Any]:
         import torch
         M, _, _ = E.design(sp, n, E.sample(tgt.d, 6000, E.SEED_FIT))
         ch = float(torch.linalg.cond(M))
-    except Exception:
+    except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
         ch = float("inf")
     return {**vals, "best_uniform": best, "gap_orders": gap, "cond_hetero": ch}
 

@@ -4,11 +4,16 @@ Coarse tensor grid in log-theta -> local minimization from the NSTART best discr
 grid (filled up by the best remaining nodes) -> best value overall. 2-D: Nelder-Mead in log-theta,
 initial simplex half a grid step per axis; 1-D: minimize_scalar(bounded) between the neighbouring
 nodes. Local steps are confined to the grid box. quality(): diagnostic only.
+
+A candidate whose loss raises is dropped (value inf, as in the former script) but never silently: the
+exception is appended to ``dropped`` (if given) and one RuntimeWarning per search names the count and the
+first error (CL-4).
 """
 from __future__ import annotations
 
 import itertools
 import math
+import warnings
 
 import numpy as np
 from scipy.optimize import minimize, minimize_scalar
@@ -46,8 +51,10 @@ def starts(V):
     return [tuple(int(k) for k in q) for q in (loc + rest)[:NSTART]]
 
 
-def search(loss, fam, grid, feasible):
+def search(loss, fam, grid, feasible, dropped=None):
     axes, nev = [np.log(np.asarray(v, float)) for v in grid], [0]
+    errs = [] if dropped is None else dropped
+    n0 = len(errs)
     lo, hi = np.array([a[0] for a in axes]), np.array([a[-1] for a in axes])
 
     def F(z):
@@ -58,7 +65,8 @@ def search(loss, fam, grid, feasible):
         nev[0] += 1
         try:
             v = float(loss(th))
-        except Exception:
+        except Exception as ex:  # noqa: BLE001 -- candidate dropped, recorded below
+            errs.append((tuple(float(t) for t in th), f"{type(ex).__name__}: {ex}"))
             v = math.inf
         return v if np.isfinite(v) else math.inf
 
@@ -66,7 +74,7 @@ def search(loss, fam, grid, feasible):
     for idx in itertools.product(*map(range, V.shape)):
         V[idx] = F([a[i] for a, i in zip(axes, idx)])
     if not np.isfinite(V).any():
-        raise RuntimeError("no finite candidate")
+        raise RuntimeError("no finite candidate" + (f" ({errs[n0][1]})" if len(errs) > n0 else ""))
     d, best = len(axes), (math.inf, None)
     for idx in starts(V):
         z0, f0 = np.array([a[i] for a, i in zip(axes, idx)]), V[idx]
@@ -86,14 +94,25 @@ def search(loss, fam, grid, feasible):
         f = F(z)
         if f < best[0]:
             best = (f, z)
+    if len(errs) > n0:
+        _report(errs[n0:], fam)
     return np.exp(best[1]), best[0], nev[0]
+
+
+def _report(errs, fam):
+    if errs:
+        warnings.warn(f"shape search ({fam}): {len(errs)} candidate(s) dropped because the loss raised; first: "
+                      f"theta={errs[0][0]} {errs[0][1]}", RuntimeWarning, stacklevel=3)
 
 
 def quality(loss, crit_hat, th_true):
     """Diagnostic: search_ok = crit(th_hat) <= crit(th*)*(1+1e-6)+1e-15."""
+    err = None
     try:
         ct = float(loss(np.asarray(th_true, float)))
-    except Exception:
-        ct = math.inf
-    return dict(crit_hat=float(crit_hat), crit_true=ct,
-                search_ok=bool(crit_hat <= ct * (1 + 1e-6) + 1e-15))
+    except Exception as ex:  # noqa: BLE001 -- recorded in the result (crit_true_error)
+        ct, err = math.inf, f"{type(ex).__name__}: {ex}"
+    out = dict(crit_hat=float(crit_hat), crit_true=ct, search_ok=bool(crit_hat <= ct * (1 + 1e-6) + 1e-15))
+    if err is not None:
+        out["crit_true_error"] = err
+    return out

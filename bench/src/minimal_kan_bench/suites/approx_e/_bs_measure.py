@@ -54,7 +54,7 @@ def design_cond(mat: Tensor) -> float:
         s = torch.linalg.svdvals(mat.to(F64))
         smin = float(s.min())
         return float("inf") if smin <= 0.0 else float(s.max()) / smin
-    except Exception:
+    except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
         return float("inf")
 
 
@@ -62,7 +62,7 @@ def gram_cond_from(mat: Tensor, w: Tensor) -> float:
     G = (mat * w[:, None]).T @ mat
     try:
         return float(torch.linalg.cond(G))
-    except Exception:
+    except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
         return float("inf")
 
 

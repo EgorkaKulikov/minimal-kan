@@ -68,7 +68,7 @@ def fit_design(design: Callable[[Tensor], Tensor], f: Callable[[Tensor], Tensor]
         coef = torch.linalg.lstsq(A, f(t_fit).unsqueeze(-1), driver="gelsd").solution.squeeze(-1)
         try:
             cond = float(torch.linalg.cond(A))
-        except Exception:
+        except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
             cond = float("inf")
         t_ev = torch.linspace(a, b, n_eval, dtype=F64)
         resid = design(t_ev) @ coef - f(t_ev)

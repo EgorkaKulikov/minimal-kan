@@ -51,7 +51,7 @@ def joint_lsq_L1(design_1d: Callable[[Tensor], Tensor], target, n_fit: int = 200
         c = torch.linalg.lstsq(A, y.unsqueeze(-1), driver="gelsd").solution.squeeze(-1)
         try:
             cond = float(torch.linalg.cond(A))
-        except Exception:
+        except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
             cond = float("inf")
         x_ev = grid_points(d, n_eval, seed_eval)
         resid = _design(design_1d, x_ev) @ c - target((x_ev + 1.0) / 2.0)

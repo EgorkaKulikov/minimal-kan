@@ -90,10 +90,9 @@ def make(kind, L, T, th):
 
 
 def resid(B, tf, y):
-    try:
-        return lsq.fit_edge(B, tf, y)[1] / np.linalg.norm(y)
-    except Exception:
-        return math.inf
+    """Relative LSQ residual (loss of the A-21 search).  A failing fit raises; the search drops the candidate
+    (value inf, as before) and records it (common.shape_search, CL-4)."""
+    return lsq.fit_edge(B, tf, y)[1] / np.linalg.norm(y)
 
 
 def cell(B, T, tf, tt):

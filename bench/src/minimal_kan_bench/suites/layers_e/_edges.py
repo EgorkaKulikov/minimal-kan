@@ -118,7 +118,7 @@ def e0_additive(specs: Sequence[Spec], n: int, target: AdditiveTarget, n_fit: in
         rel = float(torch.linalg.vector_norm(Mev @ c - yev) / torch.linalg.vector_norm(yev))
         try:
             cond = float(torch.linalg.cond(M))
-        except Exception:
+        except (RuntimeError, ValueError):  # linalg failure -> cond = inf (diagnostic only)
             cond = float("inf")
     return {"rel_l2": rel, "cond": cond, "n_coef": int(ncol), "gate_ok": bool(gate_ok)}
 
