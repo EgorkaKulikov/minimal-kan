@@ -1,9 +1,0 @@
-8 {'ms_sparse': 1.13, 'ms_dense': 1.35, 'bspl_effkan': 2.38, 'cheb': 0.76, 'fourier': 1.16, 'rbf': 0.78}
-16 {'ms_sparse': 1.15, 'ms_dense': 1.81, 'bspl_effkan': 4.81, 'cheb': 0.9, 'fourier': 1.79, 'rbf': 1.05}
-32 {'ms_sparse': 1.28, 'ms_dense': 3.32, 'bspl_effkan': 8.73, 'cheb': 2.12, 'fourier': 3.12, 'rbf': 2.62}
-64 {'ms_sparse': 2.15, 'ms_dense': 4.68, 'bspl_effkan': 19.16, 'cheb': 5.52, 'fourier': 7.3, 'rbf': 6.69}
-128 {'ms_sparse': 2.38, 'ms_dense': 7.61, 'bspl_effkan': 24.63, 'cheb': 10.07, 'fourier': 15.54, 'rbf': 13.07}
-256 {'ms_sparse': 4.29, 'ms_dense': 10.65, 'bspl_effkan': 67.11, 'cheb': 23.81, 'fourier': 30.51, 'rbf': 24.31}
-512 {'ms_sparse': 10.29, 'ms_dense': 26.02, 'bspl_effkan': 134.81, 'cheb': 59.43, 'fourier': 58.29, 'rbf': 54.81}
-1024 {'ms_sparse': 25.88, 'ms_dense': 53.0, 'bspl_effkan': 295.93, 'cheb': 134.04, 'fourier': 125.11, 'rbf': 93.64}
-DONE /Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8/experiments/grant_kan/scouts/CE/raw/scoutC_time_8-16-32-64-128-256-512-1024.json
