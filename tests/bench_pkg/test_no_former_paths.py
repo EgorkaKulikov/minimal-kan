@@ -25,12 +25,35 @@ def _docstring_nodes(tree):
     return out
 
 
+def _path_parts(n):
+    """String components of a path built by ``os.path.join(...)``, ``Path(...)`` or ``... / "x"``
+    (non-constant components become ``*``)."""
+    if isinstance(n, ast.Constant) and isinstance(n.value, str):
+        return [n.value]
+    if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+        return _path_parts(n.left) + _path_parts(n.right)
+    if isinstance(n, ast.Call):
+        f = n.func
+        name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+        if name in ("join", "Path", "PurePath", "PosixPath", "joinpath"):
+            base = _path_parts(f.value) if name == "joinpath" and isinstance(f, ast.Attribute) else []
+            return base + [x for a in n.args for x in _path_parts(a)]
+    return ["*"]
+
+
 def python_hits(p: Path):
     tree = ast.parse(p.read_text(encoding="utf-8"))
     docs = _docstring_nodes(tree)
-    return [(n.lineno, n.value) for n in ast.walk(tree)
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
-            and FORMER.search(n.value)]
+    out = [(n.lineno, n.value) for n in ast.walk(tree)
+           if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+           and FORMER.search(n.value)]
+    for n in ast.walk(tree):            # assembled paths: os.path.join("..", "paper-ml"), Path(".") / "archive"
+        if isinstance(n, ast.Call) or isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+            parts = _path_parts(n)
+            joined = "/".join(parts) + "/"
+            if len(parts) > 1 and FORMER.search(joined) and (n.lineno, joined) not in out:
+                out.append((n.lineno, joined))
+    return sorted(set(out))
 
 
 def yaml_hits(p: Path):
@@ -63,6 +86,11 @@ def test_guard_detects(tmp_path):
     py.write_text('"""Mentions experiments/paper-ml in a docstring."""\n# ../kan2/raw in a comment\n'
                   'P = "../paper-ml/x"\n', encoding="utf-8")
     assert [i for i, _ in python_hits(py)] == [3]
+    py.write_text("import os\nfrom pathlib import Path\nA = os.path.join('..', 'paper-ml', 'x')\n"
+                  "B = Path('.') / 'archive'\nC = Path('experiments', 'kan2') / f\n"
+                  "D = os.path.join('..', 'kan2-step-time', 'results')\nE = Path('.') / 'archive.zip'\n",
+                  encoding="utf-8")
+    assert sorted({i for i, _ in python_hits(py)}) == [3, 4, 5]
     y = tmp_path / "config.yaml"
     y.write_text("# read from ../kan2/raw formerly\nlegacy_raw: [../paper-ml/x]\n", encoding="utf-8")
     assert [i for i, _ in yaml_hits(y)] == [2]

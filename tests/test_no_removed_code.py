@@ -39,6 +39,45 @@ def _hits(src):
                     yield n.lineno, f"import {a.name}"
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and REMOVED_PATH.search(n.value):
             yield n.lineno, repr(n.value)[:80]
+    for ln, path in _joined_paths(tree):
+        if REMOVED_PATH.search(path):
+            yield ln, f"path {path[:80]}"
+    for ln, mod in _import_calls(tree):
+        if any(mod == m or mod.startswith(m + ".") for m in REMOVED_MODS):
+            yield ln, f"import_module {mod}"
+
+
+def _joined_paths(tree):
+    """``(lineno, path)`` for paths assembled from string constants: ``os.path.join("experiments", "paper-ml")``,
+    ``Path(".") / "archive"``, ``Path("experiments", "kan2")`` (non-constant parts become ``*``); a trailing
+    ``/`` is added so that a final component is matched as a directory."""
+    def parts(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return [n.value]
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+            return parts(n.left) + parts(n.right)
+        if isinstance(n, ast.Call):
+            f = n.func
+            name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+            if name in ("join", "Path", "PurePath", "PosixPath", "joinpath"):
+                base = parts(f.value) if name == "joinpath" and isinstance(f, ast.Attribute) else []
+                return base + [x for a in n.args for x in parts(a)]
+        return ["*"]
+    for n in ast.walk(tree):
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) or isinstance(n, ast.Call):
+            p = parts(n)
+            if len(p) > 1 and any(x != "*" for x in p):
+                yield n.lineno, "/".join(p) + "/"
+
+
+def _import_calls(tree):
+    """``(lineno, module)`` of ``importlib.import_module("m")`` / ``__import__("m")`` with a constant name."""
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) \
+                and isinstance(n.args[0].value, str):
+            f = n.func
+            if (f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)) in ("import_module", "__import__"):
+                yield n.lineno, n.args[0].value
 
 
 def test_no_imports_or_paths_into_removed_code():
@@ -50,6 +89,19 @@ def test_guard_detects():
     src = '"""archive/ ok in a docstring"""\nimport minimal_kan.core\nfrom minimal_kan import kan2\nP = "experiments/paper-ml/x"\n'
     assert len(list(_hits(src))) == 3
     assert not list(_hits('P = "experiments/kan2-step-time/results/raw/x"\n'))
+
+
+def test_guard_detects_assembled_paths_and_dynamic_imports():
+    for src in ("import os\nP = os.path.join('experiments', 'paper-ml', 'x')\n",
+                "from pathlib import Path\nP = Path('.') / 'archive'\n",
+                "from pathlib import Path\nP = ROOT / 'experiments' / 'kan2' / name\n",
+                "import importlib\nm = importlib.import_module('minimal_kan.core')\n",
+                "m = __import__('minimal_kan.kan2.x')\n"):
+        assert list(_hits(src)), src
+    for src in ("import os\nP = os.path.join('experiments', 'kan2-step-time', 'results')\n",
+                "from pathlib import Path\nP = Path('.') / 'archive.zip'\n",
+                "import importlib\nm = importlib.import_module('minimal_kan.nn')\n"):
+        assert not list(_hits(src)), src
 
 
 DOC_REF = re.compile(r"(?<![\w/.-])(docs/[A-Za-z0-9_./-]+\.md)")
