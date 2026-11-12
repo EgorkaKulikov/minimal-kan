@@ -70,6 +70,9 @@ def test_model_matches_former_core_model(freq, arm):
     A, V = load("tml11_calendar")
     k = f"{freq}/{arm}"
     from minimal_kan_bench.suites.forecasting_e.model import CalendarKAN
+    # the golden fixture was built under torch's default float32 (as the TSLib runs); other test modules set
+    # float64 at import time, so fix the default here (restored by the autouse fixture in conftest.py)
+    torch.set_default_dtype(torch.float32)
     torch.manual_seed(1)
     new = CalendarKAN(96, 96, freq, arm, 48)
     assert sum(p.numel() for p in new.parameters() if p.requires_grad) == V[f"{k}/n_par"]
