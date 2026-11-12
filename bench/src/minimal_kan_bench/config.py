@@ -41,6 +41,26 @@ def _err(where: str, msg: str) -> ConfigError:
     return ConfigError(f"{where}: {msg}")
 
 
+def _num(v: Any, kind: type, where: str, allow_none: bool = False) -> Any:
+    """``v`` as ``kind`` (int or float); YAML strings such as '1e-3' are accepted.  ConfigError names
+    ``where`` if ``v`` is not a number (or None without ``allow_none``)."""
+    if v is None:
+        if allow_none:
+            return None
+        raise _err(where, "is required")
+    if isinstance(v, bool):
+        raise _err(where, f"expected a number, got {v!r}")
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        raise _err(where, f"expected a number, got {v!r}") from None
+    if kind is int:
+        if not x.is_integer():
+            raise _err(where, f"expected an integer, got {v!r}")
+        return int(x)
+    return x
+
+
 def _int_list(v: Any, where: str, allow_none: bool = False) -> Optional[List[int]]:
     if v is None:
         if allow_none:
@@ -125,17 +145,22 @@ class BudgetSpec:
         if unknown:
             raise _err(where, f"unknown keys {sorted(unknown)}")
         b = cls(**obj)
-        b.steps = int(b.steps)
+        b.steps = _num(b.steps, int, f"{where}.steps")
+        b.lr = _num(b.lr, float, f"{where}.lr")
+        b.check_every = _num(b.check_every, int, f"{where}.check_every")
+        b.extend_to = _num(b.extend_to, int, f"{where}.extend_to", allow_none=True)
+        b.time_s = _num(b.time_s, float, f"{where}.time_s", allow_none=True)
+        b.batch_size = _num(b.batch_size, int, f"{where}.batch_size", allow_none=True)
         if b.steps < 1:
             raise _err(f"{where}.steps", "must be >= 1")
         if b.optimizer not in OPTIMIZERS:
             raise _err(f"{where}.optimizer", f"one of {OPTIMIZERS}, got {b.optimizer!r}")
         if b.check_every < 1:
             raise _err(f"{where}.check_every", "must be >= 1")
-        b.checkpoints = sorted(int(k) for k in (b.checkpoints or []))
+        b.checkpoints = sorted(_num(k, int, f"{where}.checkpoints") for k in (b.checkpoints or []))
         if any(k < 1 for k in b.checkpoints):
             raise _err(f"{where}.checkpoints", "must be positive")
-        if b.extend_to is not None and int(b.extend_to) <= b.steps:
+        if b.extend_to is not None and b.extend_to <= b.steps:
             raise _err(f"{where}.extend_to", "must exceed steps (doubling check)")
         return b
 
@@ -163,7 +188,8 @@ class StopSpec:
         if s.metric == "test" and not s.legacy_stop_on_test:
             raise _err(f"{where}.metric", "stopping on TEST data is refused; set "
                                           "'legacy_stop_on_test: true' only to reproduce a published run")
-        s.tols = [float(t) for t in (s.tols or [])]
+        s.tol = _num(s.tol, float, f"{where}.tol", allow_none=True)
+        s.tols = [_num(t, float, f"{where}.tols") for t in (s.tols or [])]
         return s
 
 

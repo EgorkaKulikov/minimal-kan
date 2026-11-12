@@ -29,7 +29,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from .config import ExperimentConfig, config_from_dict
+from .config import ConfigError, ExperimentConfig, config_from_dict
 from .provenance import collect, versions
 from .tasks.base import Cell, get_task
 
@@ -98,6 +98,20 @@ def _is_done(have: Set[str], cell_key: str, seed: int, h: str) -> bool:
     return f"{k}#{h}" in have or k in have
 
 
+def _plan(task) -> List[Tuple[Cell, int]]:
+    """All (cell, seed) jobs of a task.  A task that cannot build its design from an incomplete config
+    (a required method / parameter missing: StopIteration, KeyError) raises ConfigError naming it."""
+    try:
+        return list(task.jobs())
+    except ConfigError:
+        raise
+    except (StopIteration, KeyError, RuntimeError) as e:
+        if isinstance(e, RuntimeError) and not isinstance(e.__cause__, StopIteration):
+            raise
+        raise ConfigError(f"config: incomplete for task {task.config.task!r}: the design cannot be "
+                          f"built ({type(e).__name__}: {e}); check 'methods' and 'task_params'") from e
+
+
 def _bookkeeping(cfg: ExperimentConfig, spec, cell: Cell, seed: int) -> Dict[str, Any]:
     return {"experiment": cfg.name, "cell": cell.key, "factors": dict(cell.factors),
             "seed": int(seed), "method": cell.method, "method_name": spec.name,
@@ -133,7 +147,7 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
     (no stop rule; used by resample).  Never raises: an error ends the sweep with an error record."""
     cfg = config_from_dict(cfg_dict, root=root)
     task = get_task(cfg)
-    spec = next(m for m in cfg.methods if m.key == cell.method)
+    spec = task.method_spec(cell.method)
     steps = task.steps(cell)
     hist = list(history)
     todo = list(only_steps) if only_steps is not None else steps[len(hist):]
@@ -161,10 +175,11 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
 def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int) -> Dict[str, Any]:
     """One (cell, seed) job; never raises (errors are recorded)."""
     cfg = config_from_dict(cfg_dict, root=root)
-    spec = next(m for m in cfg.methods if m.key == cell.method)
+    task = get_task(cfg)
+    spec = task.method_spec(cell.method)
     rec: Dict[str, Any] = _bookkeeping(cfg, spec, cell, seed)
     try:
-        out = get_task(cfg).run_cell(cell, seed)
+        out = task.run_cell(cell, seed)
         rec.update(status="ok", **out)
     except Exception as e:  # recorded, never silently dropped
         rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
@@ -204,14 +219,18 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
     path = out_path or cfg.raw_path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     task = get_task(cfg)
-    first = next(iter(task.cells()), None)
+    try:
+        first = next(iter(task.cells()), None)
+    except (StopIteration, KeyError) as e:
+        raise ConfigError(f"config: incomplete for task {cfg.task!r}: the design cannot be built "
+                          f"({type(e).__name__}: {e}); check 'methods' and 'task_params'") from e
     if first is not None and task.steps(first) is not None:
         return _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log)
     have = done_keys(path) if resume else set()
     hashes: Dict[str, str] = {}
     jobs: List[Tuple[Cell, int]] = []
     n_have = 0
-    for c, s in task.jobs():
+    for c, s in _plan(task):
         h = hashes.setdefault(c.key, job_hash(cfg, c))
         if _is_done(have, c.key, s, h):
             n_have += 1
@@ -259,7 +278,7 @@ def _run_sequential(cfg, task, path, workers, limit, resume, select, provenance,
     recs = read_records(path) if resume else []
     jobs = []
     n_done = 0
-    for c, s in task.jobs():
+    for c, s in _plan(task):
         if select is not None and not select(c, s):
             continue
         steps = task.steps(c)

@@ -5,7 +5,7 @@ import itertools
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from ..config import ExperimentConfig
+from ..config import ConfigError, ExperimentConfig, MethodSpec
 
 __all__ = ["Cell", "Task", "get_task"]
 
@@ -45,6 +45,16 @@ class Task:
 
     def __init__(self, config: ExperimentConfig) -> None:
         self.config = config
+
+    def method_spec(self, key: Optional[str] = None, **params: Any) -> MethodSpec:
+        """The config method with label ``key`` (or, without a key, the first whose params contain
+        ``params``); ConfigError naming 'methods' if there is none (instead of a bare StopIteration)."""
+        for m in self.config.methods:
+            if (key is None or m.key == key) and all(m.params.get(k) == v for k, v in params.items()):
+                return m
+        want = ", ".join([f"label {key!r}"] * (key is not None) + [f"{k}={v!r}" for k, v in params.items()])
+        raise ConfigError(f"methods: task {self.config.task!r} needs a method with {want}; "
+                          f"config has {[m.key for m in self.config.methods]}")
 
     def factors(self) -> List[Tuple[str, List[Any]]]:
         """Extra design factors beyond method x target (e.g. grid size); default none."""
