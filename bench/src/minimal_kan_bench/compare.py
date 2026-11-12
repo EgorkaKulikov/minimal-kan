@@ -3,7 +3,11 @@
 ``compare_json(a, b, rtol)`` walks two JSON trees and reports every numeric leaf that differs by
 more than ``rtol`` (relative, with an absolute floor ``atol`` for values near zero), every string
 leaf that differs (verdicts, labels) and every structural difference.  Keys matching ``ignore``
-(timing, provenance, utc, versions) are skipped.
+(timing, provenance, utc, versions) are skipped.  Keys matching ``timing`` (wall-clock values) are
+compared softly: two numbers agree if their ratio is within ``timing_ratio`` (kind ``timing`` in the
+report).  ``mkbench verify`` uses this for timing results (re-analysis of stored raw must reproduce them;
+a factor-of-``timing_ratio`` slack absorbs nothing on the same raw but keeps the gate meaningful); fresh
+runs (``resample``) keep ignoring timing.
 """
 from __future__ import annotations
 
@@ -11,11 +15,24 @@ import math
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
-__all__ = ["compare_json", "compare_records", "record_key", "DEFAULT_IGNORE", "rel_diff"]
+__all__ = ["compare_json", "compare_records", "record_key", "DEFAULT_IGNORE", "TIMING_KEYS",
+           "VERIFY_IGNORE", "rel_diff", "timing_ratio_of"]
 
 DEFAULT_IGNORE = (r"^timing$", r"^seconds$", r"^s_per_epoch$", r"^wall_s$", r"^utc$",
                   r"^versions$", r"^provenance$", r"^traceback$", r"^curve$", r"^experiment$",
                   r"^t_fit$", r"^t_select$")
+# wall-clock keys: ignored for fresh runs, compared within a ratio by ``verify`` (stored raw re-analysed)
+TIMING_KEYS = (r"^timing$", r"^seconds$", r"^s_per_epoch$", r"^wall_s$", r"^t_fit$", r"^t_select$")
+VERIFY_IGNORE = tuple(p for p in DEFAULT_IGNORE if p not in TIMING_KEYS)
+
+
+def timing_ratio_of(a: float, b: float) -> float:
+    """max/min of two wall-clock values (1 if equal, inf if one is zero / non-finite or signs differ)."""
+    if a == b or (math.isnan(a) and math.isnan(b)):
+        return 1.0
+    if not (math.isfinite(a) and math.isfinite(b)) or a * b <= 0:
+        return math.inf
+    return max(abs(a), abs(b)) / min(abs(a), abs(b))
 
 
 def rel_diff(a: float, b: float, atol: float = 0.0) -> float:
@@ -30,14 +47,21 @@ def rel_diff(a: float, b: float, atol: float = 0.0) -> float:
 
 
 def compare_json(a: Any, b: Any, rtol: float = 1e-6, atol: float = 1e-300,
-                 ignore: Iterable[str] = DEFAULT_IGNORE, path: str = "") -> List[Dict[str, Any]]:
+                 ignore: Iterable[str] = DEFAULT_IGNORE, path: str = "",
+                 timing: Iterable[str] = (), timing_ratio: float = 3.0) -> List[Dict[str, Any]]:
     pats = [re.compile(p) for p in ignore]
+    tpats = [re.compile(p) for p in timing]
     out: List[Dict[str, Any]] = []
 
-    def walk(x: Any, y: Any, p: str) -> None:
+    def walk(x: Any, y: Any, p: str, soft: bool = False) -> None:
         if isinstance(x, bool) or isinstance(y, bool):
             if x != y:
                 out.append({"path": p, "kind": "value", "a": x, "b": y})
+            return
+        if soft and isinstance(x, (int, float)) and isinstance(y, (int, float)):
+            q = timing_ratio_of(float(x), float(y))
+            if q > timing_ratio:
+                out.append({"path": p, "kind": "timing", "a": x, "b": y, "ratio": q})
             return
         if isinstance(x, (int, float)) and isinstance(y, (int, float)):
             r = rel_diff(float(x), float(y), atol)
@@ -52,14 +76,14 @@ def compare_json(a: Any, b: Any, rtol: float = 1e-6, atol: float = 1e-300,
                 if k not in x or k not in y:
                     out.append({"path": q, "kind": "missing", "in": "b" if k not in x else "a"})
                 else:
-                    walk(x[k], y[k], q)
+                    walk(x[k], y[k], q, soft or any(pt.search(str(k)) for pt in tpats))
             return
         if isinstance(x, list) and isinstance(y, list):
             if len(x) != len(y):
                 out.append({"path": p, "kind": "length", "a": len(x), "b": len(y)})
                 return
             for i, (u, v) in enumerate(zip(x, y)):
-                walk(u, v, f"{p}[{i}]")
+                walk(u, v, f"{p}[{i}]", soft)
             return
         if x != y:
             out.append({"path": p, "kind": "value", "a": x, "b": y})

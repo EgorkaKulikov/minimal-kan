@@ -23,7 +23,7 @@ from typing import Dict, List, Optional
 
 from . import registry, tables
 from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
-from .compare import DEFAULT_IGNORE, compare_json, compare_records, record_key
+from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
 from .provenance import repo_root
 from .runner import read_records, run
@@ -133,8 +133,12 @@ def cmd_analyse(a) -> int:
 TABLE_KEYS = (r"^tables$", r"^table_run$")
 
 
-def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bool = True):
-    """Re-run the analysis of one experiment on its stored raw; return (name, status, n_diffs)."""
+def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bool = True,
+                timing_ratio: Optional[float] = 3.0):
+    """Re-run the analysis of one experiment on its stored raw; return (name, status, n_diffs).
+
+    Timing results (keys ``TIMING_KEYS``) are recomputed from the stored raw, so they are compared too,
+    within a factor ``timing_ratio`` (None: ignored, as before).  Provenance is never compared."""
     cfg = load_config(d)
     stored_p = os.path.join(cfg.output_dir, "analysis.json")
     if not os.path.isfile(stored_p):
@@ -145,9 +149,13 @@ def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bo
         stored = json.load(fh)
     with tempfile.TemporaryDirectory() as tmp:
         fresh = _analyse_to(d, tmp)
-    fresh = json.loads(json.dumps(fresh, default=float))
-    ignore = DEFAULT_IGNORE + (TABLE_KEYS if skip_tables else ())
-    diffs = compare_json(stored, fresh, rtol=rtol, atol=atol, ignore=ignore)
+    fresh = json.loads(json.dumps(fresh, default=float))       # JSON round trip: tuples -> lists
+    tables_ = TABLE_KEYS if skip_tables else ()
+    if timing_ratio is None:
+        diffs = compare_json(stored, fresh, rtol=rtol, atol=atol, ignore=DEFAULT_IGNORE + tables_)
+    else:
+        diffs = compare_json(stored, fresh, rtol=rtol, atol=atol, ignore=VERIFY_IGNORE + tables_,
+                             timing=TIMING_KEYS, timing_ratio=timing_ratio)
     if verbose:
         for x in diffs[:30]:
             print("  DIFF", x)
@@ -161,16 +169,28 @@ def cmd_verify(a) -> int:
         print("mkbench verify: give an experiment or --all", file=sys.stderr)
         return 2
     d = resolve_experiment(a.experiment, _exp_root(a.root))
-    name, status, n = _verify_one(d, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables)
+    name, status, n = _verify_one(d, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables,
+                                  timing_ratio=_timing_ratio(a))
     if n < 0:
         return 2
     print(f"verify {name}: {'identical within rtol=%g' % a.rtol if not n else f'{n} differences'}")
     return 1 if n else 0
 
 
+def _timing_ratio(a) -> Optional[float]:
+    return None if a.no_check_timing else float(a.timing_ratio)
+
+
 def _verify_all(a) -> int:
     root = _exp_root(a.root)
+    if not os.path.isdir(root):
+        print(f"mkbench verify --all: no experiments directory {root}", file=sys.stderr)
+        return 2
     exps = find_experiments(root)
+    if not exps:
+        print(f"mkbench verify --all: no experiments (*/config.yaml) under {root}", file=sys.stderr)
+        return 2
+    broken = sorted(n for n, info in exps.items() if "error" in info)
     names = sorted(n for n, info in exps.items() if "error" not in info and n not in set(a.exclude or ()))
     if a.sample is not None and a.sample < len(names):
         names = sorted(random.Random(a.seed).sample(names, a.sample))
@@ -179,16 +199,21 @@ def _verify_all(a) -> int:
     rows, bad = [], 0
     for n in names:
         try:
-            name, status, k = _verify_one(str(exps[n]["dir"]), rtol, atol, skip_tables=True, verbose=a.verbose)
+            name, status, k = _verify_one(str(exps[n]["dir"]), rtol, atol, skip_tables=True, verbose=a.verbose,
+                                          timing_ratio=_timing_ratio(a))
         except Exception as e:  # an analysis that cannot run is a failure, reported per experiment
             name, status, k = n, f"error: {type(e).__name__}: {e}", -1
         rows.append((name, status, k))
         bad += status != "identical"
         print(f"  {name:<34} {status}{'' if k <= 0 else f' ({k} differences)'}", flush=True)
+    for n in broken:   # an unreadable config is a failure, never silently dropped
+        print(f"  ERROR {n}: {exps[n]['error']}", flush=True)
+        rows.append((n, "error", -1))
+        bad += 1
     for n in sorted(set(a.exclude or ()) & set(exps)):
         print(f"  {n:<34} excluded")
     print(f"verify --all: {len(rows) - bad}/{len(rows)} identical (rtol={rtol:g}, atol={atol:g}, tables skipped)")
-    return 1 if bad else 0
+    return 1 if bad or not rows else 0
 
 
 def _resample_sequential(a, cfg, task, stored) -> int:
@@ -296,6 +321,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     s.add_argument("--atol", type=float, default=None,
                    help="absolute floor (default none for one experiment, 1e-14 for --all)")
     s.add_argument("--skip-tables", action="store_true", help="do not compare rendered tables")
+    s.add_argument("--timing-ratio", type=float, default=3.0,
+                   help="timing results (seconds, s_per_epoch, ...) agree within this factor (default 3)")
+    s.add_argument("--no-check-timing", action="store_true", help="ignore timing results (former behaviour)")
     s.add_argument("--verbose", action="store_true")
     s.set_defaults(fn=cmd_verify)
     s = sub.add_parser("resample", help="re-train a sample of stored jobs and compare with raw")
