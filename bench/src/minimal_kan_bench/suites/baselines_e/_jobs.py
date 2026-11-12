@@ -66,9 +66,21 @@ def _train_best(model, data, marks, lr) -> Dict[str, Any]:
 
 def run_job(job: Dict[str, Any], data_seed: int, threads: int = 1) -> Dict[str, Any]:
     """job: part, method, cfg, target, P, seed, epochs, lr[, rbf_layernorm] -> record of the former format
-    (without the job keys); ``status`` ok | infeasible_P | excluded_lam_h."""
+    (without the job keys); ``status`` ok | infeasible_P | excluded_lam_h.
+
+    The job runs in float64 with ``threads`` intra-op threads; the process-wide torch default dtype and
+    thread count are restored afterwards, so later jobs in the same worker are not affected."""
+    old_dtype, old_threads = torch.get_default_dtype(), torch.get_num_threads()
     torch.set_default_dtype(torch.float64)
     torch.set_num_threads(int(threads))
+    try:
+        return _run_job(job, data_seed)
+    finally:
+        torch.set_default_dtype(old_dtype)
+        torch.set_num_threads(old_threads)
+
+
+def _run_job(job: Dict[str, Any], data_seed: int) -> Dict[str, Any]:
     widths = M.ARCH[job["target"]]
     ln = bool(job.get("rbf_layernorm", False))
     m = M.match_params(job["method"], job["cfg"], widths, int(job["P"]), layernorm=ln)
