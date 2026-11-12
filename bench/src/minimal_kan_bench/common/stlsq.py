@@ -1,7 +1,6 @@
 """Own numpy STLSQ (ES2 baseline; also EX2 interpretability) (sequential thresholded ridge LSQ, as in SINDy; not pysindy).
 
-Former experiments/kan2/scripts/es2_stlsq.py + stlsq_dict.py (A-23) + stlsq_select.py (A-22), same
-numerics. Experiment-side baseline (not a KAN edge basis, hence not in minimal_kan.baselines).
+Dictionary amendment A-23, selection A-22. Experiment-side baseline (not a KAN edge basis, hence not in minimal_kan.baselines).
 Dictionary grid: {1,t,t^2,t^3, e^{-kt}, e^{-kt}cos mt, e^{-kt}sin mt}, k = decay axis of GRID[fam],
 m = beta axis of GRID["ET"]; oracle = grid + true non-polynomial terms of the target. Columns at unit
 l2 norm on the fit points; threshold tau = logspace(-4,0,13)*max|c_ridge|, sparsest with

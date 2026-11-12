@@ -70,7 +70,7 @@ def cell_obj(name: str) -> Dict[str, Any]:
 
 
 def jdump(x):
-    """Former t13run.jdump: JSON form of a row (numpy arrays -> lists, non-finite floats -> strings)."""
+    """JSON form of a row (numpy arrays -> lists, non-finite floats -> strings)."""
     if isinstance(x, dict):
         return {str(k): jdump(v) for k, v in x.items()}
     if isinstance(x, (list, tuple)):
@@ -119,7 +119,7 @@ def plan_cell(name: str) -> List[Tuple[str, str, str, int]]:
 
 
 def run_select(name: str, lr: float) -> Dict[str, Any]:
-    """Former cmd_A + the selection part of cmd_B (validation data only): state and selection rows."""
+    """Training and model selection on validation data only: state and selection rows."""
     c = cell_obj(name)
     rows: List[Dict[str, Any]] = []
     log = rows.append
@@ -278,7 +278,7 @@ class ContinualTask(Task):
         return {"metrics": res, "timing": {"seconds": time.time() - t0}}
 
     def stored_records(self) -> List[Dict[str, Any]]:
-        """Former rows (``legacy_raw``) and state files (``legacy_state``) as records of this task."""
+        """Stored rows (``legacy_raw``) and state files (``legacy_state``) as records of this task."""
         tp = self.config.task_params
         root = self.config.root or os.getcwd()
         states = self._legacy_states()

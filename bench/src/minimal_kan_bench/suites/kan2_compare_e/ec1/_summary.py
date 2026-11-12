@@ -1,6 +1,6 @@
 """EC1-summary.txt from the pair records (former experiments/kan2/scripts/summarize_ec1.py, line for line).
-The forecast table of plan p4 §6 is read from analysis.yaml (``forecast_p4``), copied from the archived plan
-archive/docs/kan2/plans/experiment-plan-EC-p4.md (frozen before the run)."""
+The forecast table of plan p4 §6 is read from analysis.yaml (``forecast_p4``), copied from plan p4
+(frozen before the run)."""
 from __future__ import annotations
 
 import json

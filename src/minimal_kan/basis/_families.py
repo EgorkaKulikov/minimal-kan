@@ -1,6 +1,6 @@
 """Exponential families with closed-form kernels: H_{p,q}, EP_{p,q}, TE_lambda, ET_{alpha,beta}.
 
-Kernels use E_k(z, s) = e^{-s} phi_k(z) (``_phi.ephi``), docs/kan2/algorithms/algorithm-spec.md sec. 2.
+Kernels use E_k(z, s) = e^{-s} phi_k(z) (``_phi.ephi``), docs/algorithms/basis-algorithm.md sec. 2.
 No overflow: exponents in K_L are <= 0, in K_R the scale s >= Re z.
 """
 from __future__ import annotations
@@ -189,7 +189,7 @@ class ExpPair(GeneratingFunction):
         return KL, KR
 
     def chain_column(self, s0, g):
-        """Stable a_j ~ d(s0) x d(s0+g), first component 1 (docs/kan2/algorithms/stable-chain-columns.md)."""
+        """Stable a_j ~ d(s0) x d(s0+g), first component 1 (docs/algorithms/stable-chain-columns.md)."""
         p, q = self.p, self.q
         dq = q - p
         den = torch.expm1(-dq * g)

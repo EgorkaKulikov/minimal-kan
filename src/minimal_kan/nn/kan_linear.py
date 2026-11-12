@@ -8,7 +8,7 @@ Differences from efficient-kan (documented, not hidden):
 * ``spline_order`` must be 2 (minimal splines here are quadratic, C^1, support of three cells).
 * ``grid_size`` is the number of intervals n on ``grid_range``; an edge has n + 2 coefficients.
 * ``update_grid`` is intentionally not provided (data-driven grid adaptation is a separate factor,
-  docs/implementation-notes.md); ``refine`` refines a uniform grid exactly.
+  see docs/math.md); ``refine`` refines a uniform grid exactly.
 * ``family``/``gamma``/``p``/``q`` select the generating space (docs/math.md); 'B' is polynomial.
 * scale_base, scale_spline, enable_standalone_scale_spline, grid_eps are accepted for signature
   compatibility only; ``scale_noise`` is the std of the coefficient initialisation.

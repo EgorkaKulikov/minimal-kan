@@ -9,7 +9,7 @@ z -- вещественный или комплексный тензор, s -- �
 Ветви разведены "безопасной подстановкой", чтобы autograd не получал nan
 из неиспользуемой ветви (типовой приём torch.where).
 
-Спецификация: `docs/kan2/algorithms/algorithm-spec.md` §2. Библиотечный код.
+Спецификация: `docs/algorithms/basis-algorithm.md` §2. Библиотечный код.
 """
 from __future__ import annotations
 

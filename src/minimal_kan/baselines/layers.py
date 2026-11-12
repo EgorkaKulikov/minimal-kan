@@ -2,10 +2,8 @@
 
     y_q = sum_p sum_i c[q, p, i] B_i(z_p) [+ w_base[q, p] silu(z_p)] [+ bias_q]
 
-The former copies (core.competing_bases.StructuredKAN*, bench.baseline_kan.BSplineKAN*,
-bench.grant_bench.edges_own.EdgeLayer and subclasses, kan2.competitor_nets.BasisKANLayer,
-T-ML-12c ChebVecLayer) differed in initialisation, base branch and bias. Each is an explicit option
-here; the factories in ``factories.py`` reproduce every former variant (docs/migration/baselines.md).
+Initialisation, base branch and bias are explicit options; ``factories.py`` fixes the standard
+configurations used by the experiments.
 
 Initialisation (``init``), all drawn at construction, in this order: coef, w_base, extra:
 * "normal":        coef.normal_(0, init_std, generator); w_base.uniform_(+-bound, generator)

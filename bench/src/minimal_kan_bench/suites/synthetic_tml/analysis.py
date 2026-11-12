@@ -51,7 +51,7 @@ def _dkey(d, x):
 
 
 def _outcome_former(ratios):
-    """Former gk_harness.outcome: the same verdict, sign test and CI (no power fields)."""
+    """Outcome of a cell: verdict, sign test and CI (no power fields)."""
     o = _outcome(ratios)
     return {"verdict": o["verdict"], "sign": o["sign"], "median_ci": o["median_ci"]}
 
@@ -94,7 +94,7 @@ def _tml8_controls(rows, Lc, full_lsq):
 
 
 def analyse_tml8_rows(rows, L, crow=None, Lc=None) -> Dict[str, Any]:
-    """Former ``analyse_tml8.analyse`` on rows {id, job, result, error} of the full run, its LSQ part
+    """T-ML-8 analysis on rows {id, job, result, error} of the full run, its LSQ part
     ``L``, and the controls (rows ``crow``, LSQ ``Lc``; omitted -> status 'not run')."""
     out: Dict[str, Any] = {"source": {"jobs": "raw/full.jsonl", "lsq": "raw/full-lsq.json"},
                            "deviations": {
@@ -268,7 +268,7 @@ def _tml8_rest(out, by, res, k1, k2, k3, crow, Lc, L):
 
 
 def tml8_table(out) -> str:
-    """Former ``analyse_tml8.table`` (tab_tml8.tex), byte-identical after the first (GENERATED) line."""
+    """Table tab_tml8.tex of the T-ML-8 analysis."""
     k2, k3, rq2 = out["K2"], out["K3"], out["RQ2"]
 
     def ne(x, own=False):

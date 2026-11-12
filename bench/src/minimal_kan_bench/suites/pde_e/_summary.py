@@ -1,4 +1,4 @@
-"""Former summarize_es5.py on records in the former raw format -> text of raw/ES5-summary.txt + verdicts.
+"""ES5 summary on records in the stored raw format -> text of raw/ES5-summary.txt + verdicts.
 
 ``parts``: list of (file stem, records) of the training parts in the former sorted-glob order;
 ``det``: records of ES5-deterministic.json.  The rules (paired-ratio median, sign test k(n), refusal

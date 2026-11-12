@@ -7,8 +7,8 @@
     shape   -- bounded trainable shape (ShapeRange, BoundedShape, ReparamTrig, ReparamHyp),
                derivatives in the shape parameter (dbasis_dshape, edge_dshape), ShapeTrajectory
 
-Works on ``minimal_kan.basis.MinimalSplineBasis``. Correspondence with the older modules of
-``minimal_kan.core`` and ``minimal_kan.kan2``: docs/migration/fit.md.
+Works on ``minimal_kan.basis.MinimalSplineBasis``; the mathematics is in docs/math.md and
+docs/algorithms/basis-algorithm.md.
 """
 from .lsq import (LsqResult, Reflected, deriv_error, describe_basis, design, evaluate, fit_edge,
                   lsq_fit_function, lsq_sweep, rel_l2, rel_linf, solve_linear_ode)

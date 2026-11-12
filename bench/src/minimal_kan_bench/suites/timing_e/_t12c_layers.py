@@ -1,8 +1,8 @@
 """Edge layers timed by the edge-evaluation-cost study (former T-ML-12c ``compute12c.make``).
 
 K = number of basis functions per edge (as in param-efficiency).  All layers have one output and no base
-branch; float64 unless the mode says float32.  Former -> new code (docs/migration/baselines.md):
-  phi_hat      fused sparse minimal-spline edge (former grant_bench.ms_fused.MSFusedLayer): basis
+branch; float64 unless the mode says float32.  Layers:
+  phi_hat      fused sparse minimal-spline edge: basis
                ``minimal_kan.basis.MinimalSplineBasis`` (three nonzero values per input, evaluated in
                float64), contraction ``minimal_kan.baselines._local_fused``; n = max(3, K - 2) intervals
   phi_hat_lib  library layer ``minimal_kan.nn.KANLayer`` on the same space (former core.kan_layer sparse)

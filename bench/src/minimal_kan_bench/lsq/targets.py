@@ -81,7 +81,7 @@ def _1d(f: Fn) -> Callable[[np.ndarray], np.ndarray]:
 #  * the Fourier proximity is printed, not gated (a Fourier edge with J harmonics always has
 #    some j w0 near omega; exact Fourier representability needs omega = j w0 and periodicity).
 # The scout targets above are kept for the scout files only (r9 = False); claims use r9 targets.
-# Peak width 0.1 (decision on finding m2, docs/implementation-notes.md, 2026-10-21).
+# Peak width 0.1 (decision on finding m2, 2026-10-21).
 # =====================================================================================
 from . import lattice as _L
 

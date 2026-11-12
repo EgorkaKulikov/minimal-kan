@@ -131,7 +131,7 @@ def s_at(cp, tau):
 
 
 def lsq_records(S, vs=LSQV):
-    """Former lsq_part: one record per variant (spec_hat_n: per data seed)."""
+    """LSQ part: one record per variant (spec_hat_n: per data seed)."""
     out = []
     for v in [v for v in vs if v in S["lsq"]]:
         for s in (sorted(S["thn"]) if v == "spec_hat_n" else [None]):
@@ -141,7 +141,7 @@ def lsq_records(S, vs=LSQV):
 
 
 def train_record(S, v, s, scale=1.0):
-    """Former train_part, one (variant, seed) record."""
+    """Training part: one (variant, seed) record."""
     t0, r = time.time(), dict(variant=v, seed=s, data_seed=DSEED(s) if v == "spec_hat_n" else None)
     try:
         net = build(S, v, s, scale)

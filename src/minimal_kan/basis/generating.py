@@ -19,7 +19,7 @@ Kernels of an interval I = [l, r], h = r - l: left K_L(u), u = t - l, double zer
 v = r - t, double zero at r; derivatives are taken in their own variable. A kernel is defined up to a
 factor constant on the interval. Families with closed-form kernels never evaluate phi outside the
 interval; the others use the generic determinant path ``kernels``.
-Specification: docs/kan2/algorithms/algorithm-spec.md sec. 1-2.
+Specification: docs/algorithms/basis-algorithm.md sec. 1-2.
 """
 from __future__ import annotations
 
@@ -116,7 +116,7 @@ class GeneratingFunction(nn.Module):
         s0 = x_{j+1} - c, g = h_{j+1} (length of I_{j+1}); returns (..., 3).
         Generic form a_j = phi(s0) + (Q/Q') phi'(s0), Q = K_R(g) of I_{j+1}:
         accurate for moderate rate*h; TE and EP override it by forms without
-        e^{+rate*h} cancellation (docs/kan2/algorithms/stable-chain-columns.md).
+        e^{+rate*h} cancellation (docs/algorithms/stable-chain-columns.md).
         """
         z = torch.zeros_like(g)
         Q = self.kernels(z, g, g, g, 0)[1]
@@ -210,7 +210,7 @@ class Custom(GeneratingFunction):
     """Пользовательская порождающая: rho, sigma и их производные -- callables.
 
     Первая компонента тождественно 1 (разбиение единицы). Доказательство
-    W != 0 на [x_{-2}, x_{n+2}] -- обязанность вводящего (docs/implementation-notes.md);
+    W != 0 на [x_{-2}, x_{n+2}] -- обязанность вводящего (docs/math.md);
     библиотека делает только численную проверку (`check_wronskian`).
     """
 

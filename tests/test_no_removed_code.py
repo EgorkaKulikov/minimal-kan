@@ -50,3 +50,20 @@ def test_guard_detects():
     src = '"""archive/ ok in a docstring"""\nimport minimal_kan.core\nfrom minimal_kan import kan2\nP = "experiments/paper-ml/x"\n'
     assert len(list(_hits(src))) == 3
     assert not list(_hits('P = "experiments/kan2-step-time/results/raw/x"\n'))
+
+
+DOC_REF = re.compile(r"(?<![\w/.-])(docs/[A-Za-z0-9_./-]+\.md)")
+
+
+def test_doc_references_exist():
+    """Every ``docs/...md`` path cited in src/ and bench/src/ (docstrings, comments, strings) exists."""
+    missing = []
+    for d in ("src", "bench/src"):
+        for p in (ROOT / d).rglob("*.py"):
+            if "__pycache__" in p.parts:
+                continue
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                for ref in DOC_REF.findall(line):
+                    if not (ROOT / ref).is_file():
+                        missing.append(f"{p.relative_to(ROOT).as_posix()}:{i} {ref}")
+    assert not missing, "\n".join(missing)

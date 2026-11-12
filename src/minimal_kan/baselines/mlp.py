@@ -1,9 +1,6 @@
 """Multilayer perceptron baseline and parameter-budget helpers (one copy).
 
-Former copies: kan2.competitor_nets.MLP (default act "tanh"), bench.grant_bench.edges_own.MLP
-(default act "silu"), T-ML-13 t13core.MLP(n_in, depth, width, act) with a scalar output. The
-activation has no default here (the former defaults differed); ``squeeze_output=True`` reproduces
-the T-ML-13 scalar output.
+The activation is a required argument; ``squeeze_output=True`` gives a scalar output per sample.
 """
 from __future__ import annotations
 

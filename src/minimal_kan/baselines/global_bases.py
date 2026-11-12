@@ -1,7 +1,7 @@
 """Global competing edge bases: Chebyshev, Fourier, sine (SineKAN), Gaussian RBF (FastKAN).
 
-One implementation per family; the variants of the former copies are explicit options
-(see ``docs/migration/baselines.md``).
+One implementation per family; input map, clamping, constant column and column order are explicit
+options.
 """
 from __future__ import annotations
 

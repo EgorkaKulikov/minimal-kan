@@ -3,7 +3,7 @@
 Tasks, targets, replay buffer, EWC, training and metrics are the former code verbatim (protocol
 T-ML-13-p2 + -p3, frozen before any run); only the edge models are rebuilt on the library:
 minimal-spline edges on ``minimal_kan.basis`` (kernel formulas; stable T/H frames), the other edge
-kinds and the MLP on ``minimal_kan.baselines`` (docs/migration/baselines.md, T-ML-13 rows).
+kinds and the MLP on ``minimal_kan.baselines`` (docs/api.md).
 """
 from __future__ import annotations
 
@@ -215,7 +215,7 @@ class KAN(nn.Module):
 
 
 def MLP(n_in: int, depth: int, width: int, act: str) -> nn.Module:
-    """Former t13core.MLP = baselines.MLP.from_depth(..., squeeze_output=True) (docs/migration/baselines.md)."""
+    """MLP with a scalar output: baselines.MLP.from_depth(..., squeeze_output=True)."""
     return BL.MLP.from_depth(n_in, depth, width, act, squeeze_output=True)
 
 

@@ -40,7 +40,7 @@ G0_CLASSES = {"trig": None, "poly": g0_poly, "piecewise": g0_piecewise}
 
 
 def build_model(fam: str, value, n: int, scheme: str, g0_class: str, seed: int):
-    """Former ``build_model``: library init with the seed, then (scheme 'function', g_0 not 'trig') the
+    """Model for E4: library init with the seed, then (scheme 'function', g_0 not 'trig') the
     projection of the alternative g_0 drawn with a fresh generator of the same seed."""
     m = make_model(fam, value, n, scheme)
     m.reset_parameters(torch.Generator().manual_seed(int(seed)))

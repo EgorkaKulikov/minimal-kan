@@ -419,7 +419,7 @@ def outcome_tml6(rs):
 
 
 def analyse_tml6_rows(rows, lsq, S, meta) -> Dict[str, Any]:
-    """Former ``analyse_tml6.main`` on the rows of part D, the LSQ part, part S and the run meta."""
+    """T-ML-6 analysis on the rows of part D, the LSQ part, part S and the run meta."""
     cells, bad = _cells(rows)
     med = _med
     hb_cells = []

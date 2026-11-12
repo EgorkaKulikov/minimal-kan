@@ -19,7 +19,7 @@ The two former layers differ only in options, made explicit here:
     init          InitConfig('coef', sigma, 'edge')   InitConfig('coef', sigma, 'group')
 
 Inputs outside the interval of an edge are clamped by its basis (the spline part is constant beyond
-the ends); ``clip_fraction`` reports the running fraction (docs/migration/nn.md).
+the ends); ``clip_fraction`` reports the running fraction.
 """
 from __future__ import annotations
 

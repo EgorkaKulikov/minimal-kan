@@ -90,7 +90,7 @@ F3 = lambda x: "-" if x is None else f"{x:.3g}"  # noqa: E731
 
 
 def boundary(R, o):
-    """Former es24_boundary_stats.py (share of theta_hat on the search-box boundary)."""
+    """Share of theta_hat on the search-box boundary."""
     o.p(f"== ES2 records: {len(R)}; tol {TOL} rel; grid ends {ENDS}")
     o.p("== by fam x sigma: grid-edge / q=1.15p-edge / any-edge of N")
     for f in ("EP", "ET", "TE"):

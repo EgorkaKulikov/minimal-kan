@@ -140,8 +140,8 @@ class ForecastingTask(Task):
                 "timing": {"seconds": row["wall_s"]}}
 
     def stored_records(self) -> List[Dict[str, Any]]:
-        """Former rows (``legacy_raw``, tag ``full``) as records of this task (rows outside the plan,
-        e.g. failed attempts, are not records; the former analysis took only rc-0 rows of tag 'full')."""
+        """Stored rows (``legacy_raw``, tag ``full``) as records of this task (rows outside the plan,
+        e.g. failed attempts, are not records; the analysis takes only rc-0 rows of tag 'full')."""
         from ...migration import legacy_raw
         pat = self.config.task_params.get("legacy_raw")
         if not pat:

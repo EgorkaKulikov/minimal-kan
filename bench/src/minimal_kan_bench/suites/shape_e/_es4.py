@@ -137,7 +137,7 @@ def run_config(pid, eps, gname, sigs=SIGS, seeds=E.SEEDS, mus=MUS, deltas=DELTAS
 
 
 def configs(pid):
-    """Former run_es4.main: ET -> one config; f1/f2 -> eps {1e-2,1e-3} x grid {uniform, shishkin_right}."""
+    """ES4 configurations: ET -> one config; f1/f2 -> eps {1e-2,1e-3} x grid {uniform, shishkin_right}."""
     if pid == "ET":
         return [(None, "uniform")]
     return [(e, g) for e in (1e-2, 1e-3) for g in ("uniform", "shishkin_right")]

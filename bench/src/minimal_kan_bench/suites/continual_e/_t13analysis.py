@@ -2,7 +2,7 @@
 
 Every function below is the former code verbatim; only the loading of the raw files is replaced by
 ``analysis.cells_from_records`` (records of the task ``continual``) and ``analyse`` is renamed
-``analyse_cells``.  Former module docstring:
+``analyse_cells``.  Original module docstring:
 
 Usage: python analyse_t13.py [--raw raw] [--tag full] [--out results.json] [--md out.md]
 
@@ -183,7 +183,7 @@ def family(deltas_by_comp: Dict[str, List[float]], holm_m: Optional[int]) -> Dic
 
 
 def analyse_cells(cells_in: Dict[str, Dict], tag: str = "full") -> Dict:
-    """Former analyse(raw, tag) on cells {name: {rows, state}} built from the records."""
+    """Analysis (raw, tag) on cells {name: {rows, state}} built from the records."""
     cells = {c: cells_in.get(c) for c in HYP_CELLS + DESC_CELLS}
     missing = [c for c, v in cells.items() if v is None]
     r12 = rule12(cells)

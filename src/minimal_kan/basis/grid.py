@@ -1,4 +1,4 @@
-"""Генераторы сеток x_0 < ... < x_N на [a,b] (docs/kan2/algorithms/algorithm-spec.md §1).
+"""Генераторы сеток x_0 < ... < x_N на [a,b] (docs/algorithms/basis-algorithm.md §1).
 
 Все функции возвращают torch.float64 тензор длины N+1 с x_0=a, x_N=b точно.
 Внешние узлы строит `extend_nodes` продолжением крайних шагов.

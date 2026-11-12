@@ -14,7 +14,7 @@ Arms (P(A) == P(B) exactly; C and D are input ablations):
   D  HourOfDay / DayOfWeek as linear features (1, sin g*tau, cos g*tau), other calendar features on
      B-edges.
 
-Correspondence with the former layer (docs/migration/nn.md): ``MinimalSplineKANLayer(n_in, n_out, cfg,
+Layer construction: ``MinimalSplineKANLayer(n_in, n_out, cfg,
 use_base)`` -> ``KANLayer(n_in, n_out, edges, base='silu' if use_base, base_clamp=True, base_init='xavier',
 init=InitConfig('coef', 0.1, layout='edge'))``; the random draws (coefficients N(0, 0.1^2) on the
 (n_out, n_in, n+2) grid, then Xavier-uniform w) are taken in the same order and shape, so the initial

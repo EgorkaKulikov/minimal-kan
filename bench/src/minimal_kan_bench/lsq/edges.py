@@ -13,9 +13,7 @@ design columns e_k(t) (float64 numpy) for the edge kinds of protocol T-ML-12:
   'rbf'     exp(-((t - c_i)/w)^2), m centres equispaced on [a, b], w = width_ratio (b - a)/(m - 1), K = m
             (``minimal_kan.baselines.GaussianRBFBasis``; no constant column).
 
-Former module: ``minimal_kan.bench.grant_bench.edges12`` / ``edges12_stable`` (core basis by the chain
-formulas). The minimal-spline columns here come from ``minimal_kan.basis`` (kernel formulas); the two
-agree to rounding (tests/bench_pkg/test_param_efficiency.py).
+The minimal-spline columns come from ``minimal_kan.basis`` (kernel formulas).
 """
 from __future__ import annotations
 

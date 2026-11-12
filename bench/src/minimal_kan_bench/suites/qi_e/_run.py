@@ -46,7 +46,7 @@ def metrics(cell, var, Lam, A, v, Lp=None):
 
 
 def run(gen, f, var, n, K, sg, opt, mode, seed, q, steps=20000, doubled=False):
-    """Former run_eq1.run for the setting (n, K, sigma, opt, init mode/seed, eta factor q)."""
+    """One EQ1 run for the setting (n, K, sigma, opt, init mode/seed, eta factor q)."""
     cl, V = group(gen, n, K, sg, f)
     Lam, A, Lp, H, g, lm, lmin = V[var]
     eta = None if opt == "adam" else q * 2 / (max(V[u][5] for u in VARS) if opt == "gd_common" else lm)

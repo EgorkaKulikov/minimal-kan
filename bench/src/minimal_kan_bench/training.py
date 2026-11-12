@@ -193,7 +193,7 @@ def _train_every_step(model, data, opt, optimizer, seed, steps, checkpoints, sto
                       stop_metric) -> Dict[str, object]:
     """Report point = minimal training loss over every step (state before the step).
 
-    Former ``grant_bench.train.run_job`` loop: at each step the full-batch training loss is
+    Loop: at each step the full-batch training loss is
     evaluated; if it is below the best so far the current state (after ``ep - 1`` steps) is kept;
     at every checkpoint step k the state after k steps is also a candidate, and the slice
     "best up to k" is recorded (rmse_{train,val,test}_k, best_epoch_k).  ``stop_tol`` stops when

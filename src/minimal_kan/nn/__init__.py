@@ -6,7 +6,7 @@
     kan_linear -- KANLinear (efficient-kan signature, regularization_loss, refine)
     init       -- InitConfig and initialisation schemes
 
-Mapping from the former ``core``/``kan2`` layers: docs/migration/nn.md.
+Architecture and the public API: docs/architecture.md, docs/api.md.
 """
 from .edge_spec import PARAMS, EdgeSpec, edge_grid, group_edges
 from .init import INIT_LAYOUTS, INIT_SCHEMES, InitConfig, project_to_basis, reference_functions

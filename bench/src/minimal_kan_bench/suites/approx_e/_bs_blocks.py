@@ -76,7 +76,7 @@ def _fam_row(m: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def working_range(family: str, frame: str, ns=(10, 40)) -> Dict[str, Any]:
-    """Former ``working_range``: lower bound (reproduction <= 1e-11 and ok), upper bound (increasing pass up to
+    """Working range: lower bound (reproduction <= 1e-11 and ok), upper bound (increasing pass up to
     the first failure, not bisection), the limiting indicator at the first failure (largest n) and the bound of
     nonnegativity (ok and min >= -1e-12)."""
     thr = 1e-11
@@ -113,7 +113,7 @@ def working_range(family: str, frame: str, ns=(10, 40)) -> Dict[str, Any]:
 
 
 def borders(family: str, c1_tol: float, frame: str, ns=(10, 40)) -> Dict[str, Any]:
-    """Former ``run_e15_scale.borders``: upper bound at a given tolerance on the C^1 jump, other thresholds
+    """Upper bound at a given tolerance on the C^1 jump, other thresholds
     as in the gate; the first failing indicator is reported."""
     upper = fail = None
     lim = ""
@@ -133,7 +133,7 @@ def borders(family: str, c1_tol: float, frame: str, ns=(10, 40)) -> Dict[str, An
 
 
 def mp_row(kh: float, n: int) -> Dict[str, Any]:
-    """Former ``block_mp_control`` (verbatim): reproduction residual of [phi]_1 at the interval midpoint for
+    """Control in high precision: reproduction residual of [phi]_1 at the interval midpoint for
     H_{k,k} in local coordinates, 50 digits."""
     import mpmath as mp
     mp.mp.dps = 50

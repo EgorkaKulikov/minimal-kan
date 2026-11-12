@@ -1,4 +1,4 @@
-"""Basis of quadratic minimal splines omega_j, j=-2..n-1 (docs/kan2/algorithms/algorithm-spec.md sec. 1).
+"""Basis of quadratic minimal splines omega_j, j=-2..n-1 (docs/algorithms/basis-algorithm.md sec. 1).
 
 One evaluation path for every generating space of ``minimal_kan.basis.generating`` and arbitrary
 strictly increasing nodes. Sparse output has ONE format, ``sparse(t) -> (idx, vals)``: three nonzero
@@ -185,7 +185,7 @@ class MinimalSplineBasis(nn.Module):
         with origin c[k]; on I_k: sum_i omega_{k-2+i}^{(d)}(t) A[k,i] = phi^{(d)}(t-c[k]).
 
         Shift-invariant families: c[k] = x_k, columns gen.chain_column(s0, g)
-        (TE, EP: forms without e^{+rate*h}, docs/kan2/algorithms/stable-chain-columns.md).
+        (TE, EP: forms without e^{+rate*h}, docs/algorithms/stable-chain-columns.md).
         Otherwise (H_{p!=q}, CUSTOM): c = 0, global phi(x_{j+1}) (moderate rate*h).
         """
         n, xe = self.n, self.x_ext              # xe[i] <-> x_{i-1}

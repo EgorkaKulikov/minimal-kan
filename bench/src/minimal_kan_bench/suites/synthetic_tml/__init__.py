@@ -195,7 +195,7 @@ def train_tol(model, data, seed: int, cap: int = 20000, extend_to: Optional[int]
               check_every: int = 50, tols: Sequence[float] = (1e-12,),
               stop_tol: Optional[float] = 1e-12, metric: str = "test",
               legacy_stop_on_test: bool = False) -> Dict[str, Any]:
-    """Former ``gk_harness.train_tol`` on ``training.train`` (same record keys).
+    """Training to a tolerance on ``training.train``.
 
     ``metric="test"`` (stop and epochs_to on TEST rmse) is accepted only with
     ``legacy_stop_on_test=True``: reproduction of the published T-ML-8 runs."""
@@ -345,7 +345,7 @@ def tml8_rq2(job, legacy_stop_on_test: bool) -> Dict[str, Any]:
 
 
 def tml8_plan(mode: str = "full") -> List[Dict[str, Any]]:
-    """Former ``run_tml8_ep_et.plan('full')`` (490 jobs, same ids and job dicts)."""
+    """Plan of the full T-ML-8 run (490 jobs)."""
     jobs: List[Dict[str, Any]] = []
     S, fams, seeds = TML8_S_STAR, ("EP", "ET"), (1, 2, 3, 4, 5)
     for fam in fams:
@@ -384,7 +384,7 @@ def tml8_plan(mode: str = "full") -> List[Dict[str, Any]]:
 
 
 def tml8_plan_controls() -> List[Dict[str, Any]]:
-    """Former ``run_tml8_ep_et.plan_controls`` (280 jobs, validation V10)."""
+    """Plan of the T-ML-8 controls (280 jobs, validation V10)."""
     jobs = []
     for fam in ("EP", "ET"):
         for s in (1, 2, 3, 4, 5):
@@ -566,7 +566,7 @@ class SyntheticJobsTask(Task):
 
 
 def records_by_batch(records: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """Former raw rows {id, job, result, error} grouped by batch, in the order of the records."""
+    """Raw rows {id, job, result, error} grouped by batch, in the order of the records."""
     out: Dict[str, List[Dict[str, Any]]] = {}
     for r in records:
         if r.get("status") != "ok" or "node" not in r:

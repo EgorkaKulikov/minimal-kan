@@ -7,8 +7,7 @@
     checks      -- admissibility: Wronskian, degenerate steps (Trig gamma*h near 2*pi*m)
     reference   -- mpmath reference values (test oracle)
 
-``minimal_kan.kan2`` re-exports these names; ``minimal_kan.core`` keeps its own BasisConfig-based
-implementation for now (docs/architecture-migration.md).
+Algorithm: docs/algorithms/basis-algorithm.md; mathematics: docs/math.md.
 """
 from . import grid, reference
 from .checks import check_wronskian, wronskian_values
