@@ -15,6 +15,19 @@ code is removed (arch-restructure phase 5).
 * Fixtures under `tests/bench_pkg/data/golden/` are made by the same script (stats, targets, training loops,
   T-ML-12 lattice/targets/edge columns, E0/E4/E5/E16 targets).
 
+## Platform: regression on the reference platform only
+
+The fixtures are bit-exact records made on the reference platform (macOS arm64, torch 2.13, numpy and the
+other versions in `requirements-paper.lock.txt`). On another BLAS / libm / torch build the same
+computation differs in the last bits (CI, Linux x86 with torch 2.15: normalised targets differ at 1e-16,
+initial weights and training at rounding level), so a comparison with them is a regression check on the
+reference platform. Every test that uses a golden object (the loaders `mk_golden` / `bench_pkg._golden` or
+the data they return) is marked `reference_platform` automatically by `tests/conftest.py`; CI deselects
+these tests. What must hold on every platform is checked by tests without fixtures: basis identities, shapes,
+parameter counts, gradients, determinism for one seed, convergence of training
+(`tests/library/baselines/test_baselines_properties.py`, `tests/bench_pkg/test_targets_training_properties.py`,
+`tests/library/nn/test_nn_behaviour.py`, the mpmath/refinement/QI tests in `tests/library/basis|fit`).
+
 | fixture | former code | tests |
 |---|---|---|
 | `nn` | core MinimalSplineKANLayer/MinimalSplineKAN, kan2 KANLayer2/KAN2 (mk_legacy) | tests/library/nn/test_nn_equivalence.py |
