@@ -5,7 +5,27 @@ import math
 from typing import Any, Dict, List
 
 __all__ = ["comparison_rows", "markdown_comparisons", "latex_comparisons", "markdown_cells",
-           "fmt"]
+           "fmt", "sci"]
+
+
+def sci(x: Any, digits: int = 2, *, missing: str = "---", zero: str = None, space: bool = False,
+        math_mode: bool = True) -> str:
+    """The single m·10^e formatter for LaTeX tables: ``$1.00\\cdot10^{-4}$``.
+
+    The mantissa is rounded by Python's ``e`` format, so it is always in [1, 10) after rounding
+    (9.996e-5 -> 1.00·10^{-4}, never 10.00·10^{-5}).  None, nan and +-inf -> ``missing``; 0 -> ``zero`` if
+    given, else ``0.00·10^{0}``.  ``space``: ``\\cdot 10`` instead of ``\\cdot10``; ``math_mode``: wrap in $...$.
+    """
+    if x is None:
+        return missing
+    x = float(x)
+    if not math.isfinite(x):
+        return missing
+    if x == 0 and zero is not None:
+        return zero
+    m, e = f"{x:.{int(digits)}e}".split("e")
+    body = rf"{m}\cdot{' ' if space else ''}10^{{{int(e)}}}"
+    return f"${body}$" if math_mode else body
 
 
 def fmt(x: Any, digits: int = 3) -> str:

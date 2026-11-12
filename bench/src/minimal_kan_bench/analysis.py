@@ -9,7 +9,9 @@
 
 A *cell* is (target, extra factors); r = E_rival / E_ours per cell; the outcome of each rival is
 ``stats.outcome`` over the cells.  Cells where either side has no finite value are listed under
-``missing`` and left out of the rule.  An experiment whose question is not a pairwise comparison
+``missing`` and left out of the rule.  An exact fit is decisive: E_ours = 0 < E_rival gives r = inf (a
+win), E_rival = 0 < E_ours gives r = 0 (a loss); both zero is a tie (r = 1).  A rival that is not a
+method of the records is an error.  An experiment whose question is not a pairwise comparison
 may provide ``analysis.py`` with ``analyse(records, spec) -> dict`` instead (it receives the same
 arguments and must return a JSON-serialisable dict).
 """
@@ -70,23 +72,34 @@ def analyse_records(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict
     if ours not in table:
         raise ValueError(f"analysis: method {ours!r} has no finite '{metric}' values")
     rivals = spec.get("rivals") or [m for m in table if m != ours]
+    unknown = [rv for rv in rivals if rv not in table]
+    if unknown:
+        raise ValueError(f"analysis: rivals {unknown} have no finite '{metric}' values "
+                         f"(methods: {sorted(table)})")
     band = tuple(spec.get("band", (0.8, 1.25)))
     alpha = float(spec.get("alpha", 0.05))
     comps = {}
     for rv in rivals:
         ratios, used, missing = [], [], []
         for c in cells:
-            e_o, e_r = table[ours].get(c), table.get(rv, {}).get(c)
-            if e_o is None or e_r is None or e_o <= 0:
+            e_o, e_r = table[ours].get(c), table[rv].get(c)
+            if e_o is None or e_r is None or e_o < 0 or e_r < 0:
                 missing.append(c)
                 continue
-            ratios.append(e_r / e_o)
+            ratios.append(_ratio(e_r, e_o))
             used.append(c)
         res = outcome(ratios, band=band, alpha=alpha)
         res.update(cells=used, ratios=ratios, missing=missing)
         comps[rv] = res
     out.update(ours=ours, band=list(band), alpha=alpha, comparisons=comps)
     return out
+
+
+def _ratio(e_r: float, e_o: float) -> float:
+    """E_rival / E_ours with exact fits: 0/0 = 1 (tie), x/0 = inf (ours exact)."""
+    if e_o == 0:
+        return 1.0 if e_r == 0 else math.inf
+    return e_r / e_o
 
 
 def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, Any]]:

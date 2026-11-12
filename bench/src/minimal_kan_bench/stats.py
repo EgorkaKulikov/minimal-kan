@@ -7,11 +7,23 @@ former copies computed the same quantities with different conventions; both are 
 functions and checked against the originals (tests/bench_pkg/test_stats.py):
 
 * ``sign_test(diffs)``        -- paired differences, zeros and non-finite dropped (gk_harness);
-* ``sign_test_ratios(r)``     -- ratios, ties r == 1 dropped, p = 1 for no data (grant_bench);
+* ``sign_test_ratios(r)``     -- ratios, ties r == 1 dropped (grant_bench);
 * ``median_ci_sign(vals)``    -- dict form (gk_harness): the narrowest symmetric order-statistics
   interval with coverage >= level; non-finite values dropped; if n is too small, the whole range
   with a note.  ``median_ci_sign_tuple`` is the grant_bench form (tuple, None if n is too small,
   no filtering).  On finite data with enough points they give the same median and interval.
+
+No data (n = 0): the p-value is nan in ``sign_test``; ``sign_test_ratios`` keeps the grant_bench value
+p = 1.0 by default (pinned by the golden fixture tests/bench_pkg/data/golden/stats_targets and used by the
+stored lsq analyses) -- pass ``empty_p=float("nan")`` for the uniform convention.  New code should use nan.
+
+Ratios r = E_rival / E_ours with an exact fit on one side are decisive, not dropped: r = 0 (rival exact,
+ours not) is a loss of ours, r = inf (ours exact) a win; 0/0 (nan) is a tie and is dropped
+(``outcome``, ``prob_superiority``).
+
+This module is the single implementation of the outcome statistics for the bench core and the suites
+(``sign_test`` / ``sign_test_ratios``, ``median_ci_sign`` / ``median_ci_sign_tuple``, ``holm``,
+``prob_superiority``, ``outcome``); suites import them instead of keeping copies.
 """
 from __future__ import annotations
 
@@ -38,13 +50,14 @@ def sign_test(diffs: Sequence[float]) -> Dict[str, float]:
     return {"pos": pos, "n": n, "p": _binom_two_sided(min(pos, n - pos), n)}
 
 
-def sign_test_ratios(r: Sequence[float]) -> Tuple[int, int, float]:
-    """Two-sided sign test of log r = 0; ties (r == 1) dropped.  Returns (n+, n-, p)."""
+def sign_test_ratios(r: Sequence[float], empty_p: float = 1.0) -> Tuple[int, int, float]:
+    """Two-sided sign test of log r = 0; ties (r == 1) dropped.  Returns (n+, n-, p); p = ``empty_p``
+    when no cell is left (default 1.0, the former grant_bench convention)."""
     pos = sum(1 for v in r if v > 1)
     neg = sum(1 for v in r if v < 1)
     n = pos + neg
     if n == 0:
-        return 0, 0, 1.0
+        return 0, 0, float(empty_p)
     p = 2 * sum(math.comb(n, i) for i in range(min(pos, neg) + 1)) / 2 ** n
     return pos, neg, min(1.0, p)
 
@@ -97,11 +110,21 @@ def min_wins_sign_test(n: int, alpha: float = 0.05) -> Optional[int]:
 
 
 def prob_superiority(ratios: Sequence[float]) -> float:
-    """Share of cells with r = E_rival / E_ours > 1 (ties count 1/2): estimate of P(ours better)."""
-    v = [float(r) for r in ratios if math.isfinite(r) and r > 0]
+    """Share of cells with r = E_rival / E_ours > 1 (ties count 1/2): estimate of P(ours better).
+    r = inf (ours exact) counts as a win, r = 0 (rival exact) as a loss; nan and r < 0 are dropped."""
+    v = [float(r) for r in ratios if not math.isnan(r) and r >= 0]
     if not v:
         return float("nan")
     return (sum(1.0 for r in v if r > 1) + 0.5 * sum(1.0 for r in v if r == 1)) / len(v)
+
+
+def _log_ratio(r: float) -> float:
+    """log r for the sign test, with the exact-fit cells as decisive signs: r = 0 -> -1, r = inf -> +1."""
+    if r == 0:
+        return -1.0
+    if math.isinf(r):
+        return 1.0
+    return math.log(r)
 
 
 def outcome(ratios: Sequence[float], band: Tuple[float, float] = (0.8, 1.25),
@@ -112,7 +135,7 @@ def outcome(ratios: Sequence[float], band: Tuple[float, float] = (0.8, 1.25),
     ``band``, else "difference not established".  Reported with the power
     (``min_wins_sign_test``) and ``prob_superiority``.
     """
-    st = sign_test([math.log(r) for r in ratios if r > 0])
+    st = sign_test([_log_ratio(r) for r in ratios if not math.isnan(r) and r >= 0])
     ci = median_ci_sign(ratios)
     if st["n"] and st["p"] < alpha:
         verdict = "win" if st["pos"] > st["n"] - st["pos"] else "loss"
