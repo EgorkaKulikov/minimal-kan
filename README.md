@@ -1,6 +1,6 @@
 # minimal-kan
 
-Project documentation: [README.ru.md](README.ru.md) (legacy filename; contents are English)
+Project documentation: [README.ru.md](README.ru.md)
 
 Kolmogorov–Arnold networks (KAN) whose edge functions are **quadratic minimal splines**. An edge is a
 linear combination of a minimal-spline basis built from a generating vector function (1, ρ, σ): the
@@ -57,20 +57,6 @@ The target lies in the span of the `T` generator, so the direct fit is exact to 
 [`examples/quickstart_layers.py`](examples/quickstart_layers.py) shows a non-uniform (Shishkin) grid with
 the generator (1, t, e^{-λt}), quasi-interpolation and a KAN whose edges are stored by nodal values.
 
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `src/minimal_kan/basis/` | generating spaces, grids, `MinimalSplineBasis`, admissibility checks, mpmath reference |
-| `src/minimal_kan/nn/` | `EdgeSpec`, `KANLayer`, `KAN`, `KANLinear` (efficient-kan signature), initialisation |
-| `src/minimal_kan/fit/` | direct least squares, quasi-interpolation, exact grid refinement, trainable shape parameters |
-| `src/minimal_kan/baselines/` | competing edge bases and layers (B-spline, Chebyshev, Fourier, RBF), MLP, pykan / efficient-kan wrappers |
-| `bench/` | experiment base `minimal_kan_bench`: configs, registries, one training loop, runner, statistics, tables, `mkbench`; `common/` shared numerical blocks; `suites/` task types of the experiment families |
-| `experiments/<name>/` | one experiment per directory: protocol, config, analysis spec, stored results ([index](experiments/INDEX.md)) |
-| `tests/` | `library/` (the library), `bench_pkg/` (bench and every experiment), `math/` (symbolic and high-precision checks of the theory) |
-| `tools/` | `setup_tslib.sh` (third-party forecasting code), `data_manifest.py` (sha256 of the stored data), provenance stamps |
-| `examples/` | the two examples above |
-
 ## Experiments
 
 ```bash
@@ -105,15 +91,6 @@ produced them; see [docs/reproduce.md](docs/reproduce.md).
 * [docs/reproduce.md](docs/reproduce.md) — verification, reference environment, data manifest.
 * [docs/installation.md](docs/installation.md) — extras, lock file, forecasting dependencies.
 * [CHANGELOG.md](CHANGELOG.md) — changes between versions.
-
-## Papers
-
-* E. Kulikov, A. Makarov, K. Shishin. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
-  space to the target.* Manuscript in preparation. Reproduction guide: [`docs/reproduce-paper-ml.md`](docs/reproduce-paper-ml.md).
-* The properties of the basis used here (existence on the grids in use, closed-form derivatives,
-  identification of the shape parameter) are proved in companion papers by the same authors.
-
-Citation information: [CITATION.cff](CITATION.cff).
 
 ## License
 
