@@ -76,7 +76,7 @@ def test_no_former_locations():
 
 def test_guard_detects(tmp_path):
     # self-check of the patterns: former locations are caught, current names are not
-    for s in ("historical external manuscript source (not included)/x", "../kan2/raw/EC1-all.json", "experiments/kan2/scripts", "../kan2/x",
+    for s in ("paper-ml historical source (not included)/x", "../kan2/raw/EC1-all.json", "experiments/kan2/scripts", "../kan2/x",
               "archive/experiments/raw/x.json", "../../archive/y"):
         assert FORMER.search(s), s
     for s in ("experiments/kan2-step-time/results/raw/EC2t-a.json", "../kan2-step-time/results/raw/x",
@@ -84,7 +84,7 @@ def test_guard_detects(tmp_path):
         assert not FORMER.search(s), s
     py = tmp_path / "t.py"
     py.write_text('"""Mentions experiments/paper-ml in a docstring."""\n# ../kan2/raw in a comment\n'
-                  'P = "historical external manuscript source (not included)/x"\n', encoding="utf-8")
+                  'P = "paper-ml historical source (not included)/x"\n', encoding="utf-8")
     assert [i for i, _ in python_hits(py)] == [3]
     py.write_text("import os\nfrom pathlib import Path\nA = os.path.join('..', 'paper-ml', 'x')\n"
                   "B = Path('.') / 'archive'\nC = Path('experiments', 'kan2') / f\n"
@@ -92,7 +92,7 @@ def test_guard_detects(tmp_path):
                   encoding="utf-8")
     assert sorted({i for i, _ in python_hits(py)}) == [3, 4, 5]
     y = tmp_path / "config.yaml"
-    y.write_text("# read from ../kan2/raw formerly\nlegacy_raw: [historical external manuscript source (not included)/x]\n", encoding="utf-8")
+    y.write_text("# read from ../kan2/raw formerly\nlegacy_raw: [paper-ml historical source (not included)/x]\n", encoding="utf-8")
     assert [i for i, _ in yaml_hits(y)] == [2]
 
 
