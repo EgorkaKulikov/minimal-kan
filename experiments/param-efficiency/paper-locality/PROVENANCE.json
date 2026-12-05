@@ -1,0 +1,125 @@
+{
+  "kind": "analysis-and-table-recovery-not-new-training",
+  "recovery_time_utc": "2026-12-04T23:08:59.359783+00:00",
+  "base_public_commit": "6b8064fae75898316fc09feddc9a4dde9599c030",
+  "recovery_repository_state": "Uncommitted paper-locality addendum; base repository already has separate guide edits.",
+  "input": {
+    "relative_to_addendum": "../results/raw/L/full.jsonl",
+    "sha256": "87956961ed8543dde82bc606c6ea9aafe84b641ca2068df454619dcde49956ce",
+    "rows": 1870,
+    "duplicated": false,
+    "matches_archived_raw_bytewise": true
+  },
+  "historical_provenance": {
+    "raw_record_commit_fields": [
+      "4317720",
+      "9f068a3"
+    ],
+    "raw_record_protocol_fields": [
+      "T-ML-12 r13 (README-p13; r9-r12 files as amended)"
+    ],
+    "raw_record_dirty_fields": [
+      "False"
+    ],
+    "claim": "Fields are preserved metadata, not proof of the exact producing source tree. Historical launch timestamp/dirty diff are not reconstructed."
+  },
+  "stats_dependency": {
+    "repository_path": "bench/src/minimal_kan_bench/stats.py",
+    "sha256": "eea876685ff73bbe021875559bdddd0587c987750150ad84483a2ab88c6973a0",
+    "functions": [
+      "sign_test_ratios",
+      "median_ci_sign_tuple"
+    ],
+    "imports": "stdlib-only module loaded directly, no historical grant_bench import"
+  },
+  "recovery_sources": [
+    {
+      "recovery_source": ".tasks/figgen/gen_tml12L.py",
+      "source_sha256": "b9da2d19bcddc092e1f81bfb8b2d7c131a57a482a165d980b39e3aae733a717b",
+      "destination": "scripts/gen_tml12L.py",
+      "destination_sha256": "b9da2d19bcddc092e1f81bfb8b2d7c131a57a482a165d980b39e3aae733a717b",
+      "changes": "Unchanged archived generator; no presentation matching applied."
+    },
+    {
+      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/paper_gen/gen_common.py",
+      "source_sha256": "3d793972076394c01102af63919133abc709f9edb82aec732837fb7f09d9cbcb",
+      "destination": "scripts/gen_common.py",
+      "destination_sha256": "3db5b97afe79069b578ea0d74b65db99182d95b5e15e900294e5a118e3d7202a",
+      "changes": "Default output path made relative; formatting/statistics unchanged."
+    },
+    {
+      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/T-ML-12/scripts/analyse_region12.py",
+      "source_sha256": "4b5cf7a3355bfd2edb57e62404f6488fde3adbb1c46dbab9a83a3ead0da9771f",
+      "destination": "scripts/analyse_region12.py",
+      "destination_sha256": "45604ae9f520dc1ec24da53fde2aaa7368626c9ef8afdd43dc287600f563e545",
+      "changes": "Legacy statistics import replaced with tracked bench ratio/tuple functions; analysis unchanged. Removed an unused sys import after independent lint validation; analysis expressions unchanged."
+    },
+    {
+      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/T-ML-12/raw/L/full-region12.json",
+      "source_sha256": "1f73a91ee334f365c9a56b0dcd1252b5e4dd817707ebdad2359b072e35129e8d",
+      "destination": "reference/full-region12.json",
+      "destination_sha256": "1f73a91ee334f365c9a56b0dcd1252b5e4dd817707ebdad2359b072e35129e8d",
+      "changes": "Byte-for-byte archived reference analysis; never read by analysis/generator."
+    },
+    {
+      "recovery_source": "papers/grant-kan/paper-ml/manuscript/generated/tml12L_hl.tex",
+      "source_sha256": "5a9091f7592e5477b5eb5d031463f5896e80adb2e9eb1fae6589c74563726550",
+      "destination": "reference/tml12L_hl.tex",
+      "destination_sha256": "5a9091f7592e5477b5eb5d031463f5896e80adb2e9eb1fae6589c74563726550",
+      "changes": "Byte-for-byte manuscript reference; comparison only."
+    },
+    {
+      "recovery_source": "papers/grant-kan/paper-ml/manuscript/generated/tml12L_local.tex",
+      "source_sha256": "506a739deef5a3f7a06e7debdc3fdaf7e937a8cf08b536da53b8a62c076c5a1f",
+      "destination": "reference/tml12L_local.tex",
+      "destination_sha256": "506a739deef5a3f7a06e7debdc3fdaf7e937a8cf08b536da53b8a62c076c5a1f",
+      "changes": "Byte-for-byte manuscript reference; comparison only."
+    },
+    {
+      "recovery_source": "papers/grant-kan/paper-ml/manuscript/generated/tml12L_sens.tex",
+      "source_sha256": "5f6852b52b6ace5651591879a8183fdcbd5c75f9c61e7e2b18cbefa27f7a8164",
+      "destination": "reference/tml12L_sens.tex",
+      "destination_sha256": "5f6852b52b6ace5651591879a8183fdcbd5c75f9c61e7e2b18cbefa27f7a8164",
+      "changes": "Byte-for-byte manuscript reference; comparison only."
+    },
+    {
+      "recovery_source": "papers/grant-kan/paper-ml/protocols/T-ML-12L-p1.md",
+      "source_sha256": "847715ec7b503aee201852940562ebf22d7c73766d60f64118c8b2308c5b6f95",
+      "destination": "PROTOCOL-p1.md",
+      "destination_sha256": "e3296c5fc7ea173c7fb348fc7491e660bcf49e46be0475d02bcc473fcac5b735",
+      "changes": "English translation of the historical frozen protocol; original source hash and translation hash are distinct. No new preregistration is asserted.",
+      "source_original_sha256": "847715ec7b503aee201852940562ebf22d7c73766d60f64118c8b2308c5b6f95",
+      "translation_sha256": "e3296c5fc7ea173c7fb348fc7491e660bcf49e46be0475d02bcc473fcac5b735"
+    },
+    {
+      "recovery_source": "papers/grant-kan/paper-ml/protocols/T-ML-12L-p2.md",
+      "source_sha256": "fb0a9c313e0c85e210c0a4a4e801113dca321f843f34d3c1e712aa7bca9ba9e4",
+      "destination": "PROTOCOL-p2.md",
+      "destination_sha256": "3bd3d08a89841d3ee0caacaab557caaf18a1399bce5d51e1966373ae15e200b2",
+      "changes": "English translation of the historical frozen protocol; original source hash and translation hash are distinct. No new preregistration is asserted.",
+      "source_original_sha256": "fb0a9c313e0c85e210c0a4a4e801113dca321f843f34d3c1e712aa7bca9ba9e4",
+      "translation_sha256": "3bd3d08a89841d3ee0caacaab557caaf18a1399bce5d51e1966373ae15e200b2"
+    }
+  ],
+  "known_presentation_mismatch": "Archived generator captions/legends differ from later manuscript editing; reference analysis and table bodies match exactly. No output-dependent fitting, copying, or numerical adjustment is used.",
+  "protocol_translation": {
+    "kind": "English translation, not a new preregistration or a new numerical run",
+    "translated_time_utc": "2026-12-04T23:28:41.251853+00:00",
+    "originals_location": "Scientific Agents internal repository; historical source paths are metadata, not runtime dependencies",
+    "ordered_numeric_tokens_preserved": true,
+    "files": [
+      {
+        "file": "PROTOCOL-p1.md",
+        "source_original_path": "papers/grant-kan/paper-ml/protocols/T-ML-12L-p1.md",
+        "source_original_sha256": "847715ec7b503aee201852940562ebf22d7c73766d60f64118c8b2308c5b6f95",
+        "translation_sha256": "e3296c5fc7ea173c7fb348fc7491e660bcf49e46be0475d02bcc473fcac5b735"
+      },
+      {
+        "file": "PROTOCOL-p2.md",
+        "source_original_path": "papers/grant-kan/paper-ml/protocols/T-ML-12L-p2.md",
+        "source_original_sha256": "fb0a9c313e0c85e210c0a4a4e801113dca321f843f34d3c1e712aa7bca9ba9e4",
+        "translation_sha256": "3bd3d08a89841d3ee0caacaab557caaf18a1399bce5d51e1966373ae15e200b2"
+      }
+    ]
+  }
+}

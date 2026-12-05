@@ -45,19 +45,19 @@ def test_analyse_reproduces_stored(tmp_path):
     assert new == body(f"{tables(NAME)}/table-E5b-identity.tex")
     ident, txt = res["identity"], open(reference(NAME, "E5b-identity.txt")).read()
     for g, x in ident["order_h"]["T"].items():
-        assert f"gamma={g:<5}  порядок = {x:.3f}" in txt
+        assert f"gamma={g:<5}  order = {x:.3f}" in txt
     for n, x in ident["exponent_gamma"].items():
-        assert f"n={n:<4}  показатель по gamma = {x:.3f}" in txt
+        assert f"n={n:<4}  exponent in gamma = {x:.3f}" in txt
     c = ident["C"]
-    assert f"C: min={c['min']:.4f}  max={c['max']:.4f}  среднее={c['mean']:.4f}  разброс={c['spread_pct']:.1f}%" in txt
-    trends = {"decreasing": "убывает", "increasing": "растёт", "const": "≈const"}
+    assert f"C: min={c['min']:.4f}  max={c['max']:.4f}  mean={c['mean']:.4f}  spread={c['spread_pct']:.1f}%" in txt
+    trends = {"decreasing": "decreasing", "increasing": "increasing", "const": "≈const"}
     dtxt = open(reference(NAME, "E5b-depth.txt")).read()
     for k, per in res["gain"].items():
         t, mode = k.split("|")
         for lab, g in per.items():
             assert trends[g["trend"]] in [ln.split()[-1] for ln in dtxt.splitlines()
                                           if ln.startswith(t) and lab in ln
-                                          and (("w^b=0" in ln) == (mode == "nobase")) and "тренд" not in ln]
+                                          and (("w^b=0" in ln) == (mode == "nobase")) and "trend" not in ln]
 
 
 def _fresh(cell, seed=0):

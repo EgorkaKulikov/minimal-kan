@@ -1,5 +1,5 @@
-"""Эталон (направление S): квадратичные минимальные сплайны по глобальным
-формулам eq:aN и thm:repr (первая статья о KAN на минимальных сплайнах), mpmath. Без оптимизаций."""
+"""Reference (direction S): quadratic minimal splines using the global
+formulas eq:aN and thm:repr (the first minimal-spline KAN paper), mpmath. No optimizations."""
 import mpmath as mp
 
 
@@ -16,7 +16,7 @@ def det3(a, b, c):
 
 
 class MPSpline:
-    """X: узлы x_{-2..n+2} (mpf); X[i] = x_{i-2}."""
+    """X: knots x_{-2..n+2} (mpf); X[i] = x_{i-2}."""
 
     def __init__(s, phi, dphi, X):
         s.X = X; s.n = len(X)-5; s.phi = phi; s.dphi = dphi
@@ -35,7 +35,7 @@ class MPSpline:
     def link(s, k): return det3(s.a(k-2), s.a(k-1), s.a(k))
 
     def local(s, k, t, deriv=0):
-        """(omega_{k-2}, omega_{k-1}, omega_k) в точке t интервала [x_k,x_{k+1}]."""
+        """(omega_{k-2}, omega_{k-1}, omega_k) at point t in the interval [x_k,x_{k+1}]."""
         v = s.phi(t) if deriv == 0 else s.dphi(t); d, a = s.d, s.a
         wk = dot(d(k), v)/dot(d(k), a(k))
         wk1 = dot(d(k-1), v)/dot(d(k-1), a(k-1)) - dot(d(k-1), a(k))/dot(d(k-1), a(k-1))*wk
@@ -68,6 +68,6 @@ def mpfam(name, **p):
 
 
 def mpnodes(x):
-    """x: внутренние узлы x_0..x_n (float) -> x_{-2..n+2} (mpf); фантомы продолжают крайние шаги."""
+    """x: internal knots x_0..x_n (float) -> x_{-2..n+2} (mpf); external knots continue the first and last steps."""
     x = [mp.mpf(v) for v in x]; h0 = x[1]-x[0]; hn = x[-1]-x[-2]
     return [x[0]-2*h0, x[0]-h0]+x+[x[-1]+hn, x[-1]+2*hn]

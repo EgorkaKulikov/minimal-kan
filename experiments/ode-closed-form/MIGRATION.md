@@ -1,5 +1,7 @@
 # Migration of ES3 -> experiments/ode-closed-form
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Former source: `experiments/kan2/scripts/run_es3.py`, `es_common.py`, `es_exact.py`, `make_tables_es.py`,
 `summarize_es.py`, `summarize_es_r4.py`; raw `experiments/kan2/raw/{ES3-odes.json}` (read in place, `task_params.legacy_raw`).
 
@@ -22,7 +24,7 @@ ES3 a/H, b/ET, c/T3); compared by outcome (all stay below the 1e-13 machine floo
 ## Decision
 Migrated.
 
-## Следствия для рукописи new-kan2
-Нет: числа и вердикты tab:S-bl-outcome, tab:S-bl-fail, tab:S-ode-gen и строк 1-2 tab:A-runs воспроизведены точно
-(анализ побайтно, пересчёт без расхождений). Правка рукописи не требуется; при фазе 5 сменится только путь
-к данным (experiments/ode-closed-form вместо experiments/kan2).
+## Consequences for the new-kan2 manuscript
+None: the numbers and verdicts of tab:S-bl-outcome, tab:S-bl-fail, tab:S-ode-gen, and rows 1-2 of tab:A-runs are reproduced exactly
+(analysis byte-identical; recomputation without discrepancies). No manuscript correction is needed; phase 5 changes only the path
+to the data (experiments/ode-closed-form instead of experiments/kan2).

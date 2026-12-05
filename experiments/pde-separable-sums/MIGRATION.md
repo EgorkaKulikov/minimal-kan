@@ -1,4 +1,6 @@
 # Migration of ES5 -> experiments/pde-separable-sums
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/kan2/scripts/run_es5.py, es5_problems.py, es5_models.py, es5_train.py, es5_deterministic.py, summarize_es5.py; raw experiments/kan2/raw/{ES5-P*.json, ES5-deterministic.json} (read in place)`.
 ## Criterion 1: analysis of the stored raw data
 `mkbench analyse` on the 546 stored records (57 parts `ES5-P*.json` + `ES5-deterministic.json`, read in place):
@@ -60,9 +62,9 @@ Migrated. Criterion 1 exact (summary byte-identical); criterion 2: 76/86 records
 by rule 3g (chaotic), verdicts and tables unchanged.
 
 ## Text consequence
-Текстовое следствие: точность цитирования. Рукопись new-kan2 (sec5 `tab:S-pde` и абзацы вокруг неё, sec8 строка
-«уравнения в частных производных … выигрыш 6; Гельмгольц m=1 — значимое различие ниже порога») правки не требует:
-она цитирует только spec, B, A1 и бюджет x2 spec — эти клетки воспроизведены (spec/B P2 m=1 и P1 k=1, x2, det —
-побитно). Кубическая KAN и MLP в тексте ES5 не упоминаются; их числа (только в raw/ES5-summary.txt §6–7) после
-переноса воспроизводятся по исходам, не по цифрам (KAN-cub P2 m=1: медиана 8.65e-4 сохранено / 8.37e-4 пересчёт —
-траекторный хаос, правило 3g). При фазе 5 меняется только путь к данным (experiments/kan2 → experiments/pde-separable-sums).
+Text consequence: precision of citation. The new-kan2 manuscript (sec5 `tab:S-pde` and nearby paragraphs, sec8 row
+"partial differential equations … gain 6; Helmholtz m=1 — significant difference below the threshold") needs no correction:
+it cites only spec, B, A1, and budget x2 spec -- these cells reproduce (spec/B P2 m=1 and P1 k=1, x2, det:
+bitwise). Cubic KAN and MLP are not mentioned in the ES5 text; their numbers (only in raw/ES5-summary.txt §6–7) after
+the port reproduce by outcome rather than by number (KAN-cub P2 m=1: median 8.65e-4 stored / 8.37e-4 recomputed --
+trajectory chaos, rule 3g). Phase 5 changes only the data path (experiments/kan2 → experiments/pde-separable-sums).

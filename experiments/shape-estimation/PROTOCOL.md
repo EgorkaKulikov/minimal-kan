@@ -1,40 +1,42 @@
 # Protocol: shape-estimation (former E8)
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 There is no separate protocol file for E8 among the author's working protocols (not published); the protocol is the
-docstring of the former scripts, quoted verbatim below.  No hypotheses are added here.
+docstring of the former scripts, quoted in English below. No hypotheses are added here.
 
 ## `experiments/paper-ml/E8/scripts/run_e8_shape.py` (lines 3-16)
 
-> E8 -- оценка параметра формы из данных.
+> E8 -- estimating the shape parameter from data.
 >
-> Отвечает на замечание рецензента: «откуда пользователь знает gamma или
-> kappa? ... является ли это реально применимым inductive bias или просто
-> oracle experiment».
+> Addresses the reviewer's question: "How does the user know gamma or
+> kappa? ... Is this a practically applicable inductive bias or merely an
+> oracle experiment?"
 >
-> Части:
->   1. (Q1) двухэтапная оценка: скан по gamma*h, коэффициенты прямым НК,
->      выбор -- по ВАЛИДАЦИОННОЙ выборке (тест не используется);
->   2. (Q2) совместная градиентная оптимизация (обучаемый параметр формы);
->   3. критерий практичности: попадает ли оценка в окно допуска раунда 1;
->   4. цена оценки против выигрыша;
->   5. режимы отказа: цели без истинного параметра.
+> Parts:
+>   1. (Q1) two-stage estimation: scan over gamma*h, coefficients by direct least squares,
+>      selection on the VALIDATION sample (test data are not used);
+>   2. (Q2) joint gradient optimization (trainable shape parameter);
+>   3. practicality criterion: whether the estimate lies in the tolerance window of round 1;
+>   4. estimation cost versus gain;
+>   5. failure modes: targets without a true parameter.
 
 Printed rules of the former script (kept): all targets are normalised to ||f||_inf = 1; the shape parameter is
 chosen on the VALIDATION sample, test data take no part in the choice; a ratio is not computed when its
-denominator is below the machine floor 1e-13 (A10), the table shows a dash; "край диапазона" = низ / верх means
+denominator is below the machine floor 1e-13 (A10), the table shows a dash; "range boundary" = lower / upper means
 that the optimum lies outside the working range and the result is limited by the reparametrisation, not by the
 data (a mandatory diagnostic).  Q2 converged = relative deviation of the final parameter < 5 %.
 
 ## `experiments/paper-ml/E8/scripts/run_e810_fixups.py` (lines 4-11)
 
-> Доработки блока E8-E10 по замечаниям валидатора.
+> Refinements of the E8-E10 block following the validator's comments.
 >
-> Части:
->   A. Корректные агрегаты E8 (истинная медиана вместо верхнего центрального).
->   B. H1 из E10 с НЕСКОЛЬКИМИ seed: медиана и разброс (было -- одиночный прогон).
->   C. Сетка оценивания для E9(D): зависимость абсолютных величин от n_eval.
->   D. Скан крутизны погранслоя e^{-k(u+1)}, k = 2..64 (уточняет вывод E9(C)).
->   E. Цена репараметризации: затухание градиента у границы диапазона.
+> Parts:
+>   A. Correct E8 aggregates (true median instead of the upper central value).
+>   B. H1 from E10 with MULTIPLE seeds: median and spread (previously a single run).
+>   C. Evaluation grid for E9(D): dependence of absolute values on n_eval.
+>   D. Boundary-layer steepness scan e^{-k(u+1)}, k = 2..64 (refines the E9(C) conclusion).
+>   E. Reparametrization cost: gradient decay near a range boundary.
 
 Part B needs `run_e10_anomaly.py`, which is not in the repository: its stored rows are analysed (criterion 1)
 but not recomputed.  Part D is empty in the stored run (`GRANT_Y1_ONLY=1`, year-2 targets skipped).

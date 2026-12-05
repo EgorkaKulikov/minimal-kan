@@ -1,5 +1,7 @@
 # continual-drift (former T-ML-13): continual learning on drifting inputs
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 This experiment was declared and frozen before its pilot and its full run under the ID **T-ML-13**. The binding
 protocol is a chain of the author's working protocols (not published; written in Russian before the run); this page only points to them and quotes the hypotheses. Nothing here amends the protocol.
 
@@ -7,16 +9,16 @@ protocol is a chain of the author's working protocols (not published; written in
 - `T-ML-13-continual-draft.md` -- first draft (kept unchanged);
 - `T-ML-13-p2.md` -- protocol after the plan critique (hypotheses H1, H1-lok, H2; thresholds; rule 12);
 - **`T-ML-13-p3.md`** -- amendment of p2 (scope N1, retain rule N2, minors 1-6, implementation notes) and the
-  section "Итоги пилота и поправки перед полным прогоном" (2026-10-22, before any hypothesis outcome):
+  section "Pilot outcomes and amendments before the full run" (2026-10-22, before any hypothesis outcome):
   lambda grid 1e-3 ... 1e7 (11 values), buffer grid {50, 200, 500}, lr = 1e-2, stable T / H_{p,p} frames
   for minimal-spline edges (amendment b2, commit c777ff5);
-- outcome rule: `README.md` of the protocols ("Правило исходов"), rules `rules/ml-experiment-rules.md` 1-21.
+- outcome rule: `README.md` of the protocols ("Outcome rule"), rules `rules/ml-experiment-rules.md` 1-21.
 
-## Question (p2, "Вопрос и механизм")
+## Question (p2, "Question and mechanism")
 Does a KAN on minimal splines keep earlier tasks when trained sequentially on drifting data -- without a buffer
 of past data and without a regulariser -- and how much more accurate is it than the alternatives?
 
-## Hypotheses (p2 "Гипотезы", quoted)
+## Hypotheses (p2 "Hypotheses", quoted)
 Comparison by ACC_log: Delta = ACC_log(competitor) - ACC_log(ms-naive) (> 0 favours us); r = 10^Delta.
 Two-sided sign test over the hypothesis cells (sign of Delta of the median over seeds); equivalence -- median r
 and its >= 95 % CI inside [0.8, 1.25]; otherwise "difference not established". Cells where both have R < 1e-13

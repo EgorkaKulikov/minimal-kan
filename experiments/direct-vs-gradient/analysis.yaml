@@ -10,8 +10,8 @@ table_threshold: 0.05
 table_adam: 60000
 table_lbfgs: 1000
 table_rows:
-  - [matched-true, "согласованная", "$\\mathcal T_8$"]
-  - [matched, "расстроенная ", "$\\mathcal T_4$"]
-  - [mismatched, "несогласованная", "$\\mathcal H_{3,3}$"]
-  - [baseline, "полиномиальная", "$\\mathcal B$ "]
-  - [outside-T, "внешняя цель ", "$\\mathcal T_4$"]
+  - [matched-true, "matched", "$\\mathcal T_8$"]
+  - [matched, "detuned ", "$\\mathcal T_4$"]
+  - [mismatched, "mismatched", "$\\mathcal H_{3,3}$"]
+  - [baseline, "polynomial", "$\\mathcal B$ "]
+  - [outside-T, "out-of-space target ", "$\\mathcal T_4$"]

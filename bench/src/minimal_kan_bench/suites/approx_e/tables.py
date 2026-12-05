@@ -20,7 +20,7 @@ LAB_TEX = {
     "T(g=2)": r"$\mathcal{T}_{2}$", "T(g=4)*": r"$\mathcal{T}_{4}^{\ast}$",
     "T(g=6)": r"$\mathcal{T}_{6}$", "T(g=8)": r"$\mathcal{T}_{8}$",
     "H(k=1.5)": r"$\mathcal{H}_{1.5}$", "H(k=3)*": r"$\mathcal{H}_{3}^{\ast}$",
-    "H(k=4.5)": r"$\mathcal{H}_{4.5}$", "cubic": r"куб.\ ориентир",
+    "H(k=4.5)": r"$\mathcal{H}_{4.5}$", "cubic": r"cubic\ reference",
 }
 TGT_TEX = {
     "poly1d": r"$1+\tfrac12 u-\tfrac45 u^2$",
@@ -47,18 +47,18 @@ def _matrix(res: Dict[str, Any], n0: int) -> str:
             d = res["matrix"].get(f"{nm}|{lab}|{n0}")
             cells.append("---" if d is None or not d.get("gate") else sci(d["rmse"]))
         rows.append(f"{TGT_TEX[nm]} & " + " & ".join(cells) + r" \\")
-    return (r"""% Таблица E0: матрица «цель x порождающее пространство», n = 10.
-% Источник: experiments/raw/E0-run.txt, E0-matrix.json. Численное наблюдение.
-% Звёздочка -- согласованный параметр формы. Все цели нормированы: ||f||_inf = 1.
+    return (r"""% Table E0: target x generating-space matrix, n = 10.
+% Source: experiments/raw/E0-run.txt, E0-matrix.json. Numerical observation.
+% Asterisk: matched shape-control parameter. All targets are normalized: ||f||_inf = 1.
 \begin{table}[htbp]
 \centering
-\caption{Ошибка наилучшего приближения $E_0$ (RMSE) на одном ребре при $n=10$
-без градиентного обучения. Звёздочкой отмечены согласованные параметры формы.}
+\caption{Best-approximation error $E_0$ (RMSE) on one edge at $n=10$
+without gradient training. Asterisks mark matched shape-control parameters.}
 \label{tab:e0-matrix}
 \small
 \begin{tabular}{l""" + "c" * len(labs) + r"""}
 \hline
-Целевая функция & """ + " & ".join(LAB_TEX[lab] for lab in labs) + r""" \\
+Target function & """ + " & ".join(LAB_TEX[lab] for lab in labs) + r""" \\
 \hline
 """ + "\n".join(rows) + r"""
 \hline
@@ -72,17 +72,17 @@ def _diagonal(res: Dict[str, Any]) -> str:
     for nm, lab in res["diagonal"]:
         cells = [sci(res["matrix"][f"{nm}|{lab}|{n}"]["rmse"]) for n in res["ns"]]
         rows.append(f"{TGT_TEX[nm]} & {LAB_TEX[lab]} & " + " & ".join(cells) + r" \\")
-    return (r"""% Диагональ матрицы E0: согласованные пары.
-% Источник: experiments/raw/E0-run.txt. Проверка следствия утверждения L4.
+    return (r"""% Diagonal of the E0 matrix: matched pairs.
+% Source: experiments/raw/E0-run.txt. Check of the consequence of statement L4.
 \begin{table}[htbp]
 \centering
-\caption{Согласованные пары «цель--порождающее пространство»: ошибка остаётся
-на уровне машинной точности при всех разрешениях сетки.}
+\caption{Matched target--generating-space pairs: the error remains
+at machine precision at all grid resolutions.}
 \label{tab:e0-diagonal}
 \small
 \begin{tabular}{ll""" + "c" * len(res["ns"]) + r"""}
 \hline
-Целевая функция & Базис & """ + " & ".join(f"$n={n}$" for n in res["ns"]) + r""" \\
+Target function & Basis & """ + " & ".join(f"$n={n}$" for n in res["ns"]) + r""" \\
 \hline
 """ + "\n".join(rows) + r"""
 \hline
@@ -102,12 +102,12 @@ def _scan(res: Dict[str, Any], scan_ns) -> str:
             cells.append("---" if v is None else (sci(v["rmse"]) + " & " + f"{v['gain']:.1f}"))
         mark = r"$\ast$" if abs(r - 1.0) < 1e-12 else ""
         rows.append(f"{r:.2f}{mark} & " + " & ".join(cells) + r" \\")
-    return (r"""% Окно согласования по параметру формы.
-% Источник: experiments/raw/E0-run.txt, блок «E0-gamma». Численное наблюдение.
+    return (r"""% Matching window for the shape-control parameter.
+% Source: experiments/raw/E0-run.txt, block E0-gamma. Numerical observation.
 \begin{table}[htbp]
 \centering
-\caption{Рассогласование по параметру формы: цель $\sin 8x$ (согласованная
-частота $\gamma_0=4$), базис $\mathcal{T}_\gamma$. Приведены $E_0$ и выигрыш
+\caption{Shape-control parameter mismatch: target $\sin 8x$ (matched
+frequency $\gamma_0=4$), basis $\mathcal{T}_\gamma$. The reported quantities are $E_0$ and gain
 $G=E_0(\mathcal{B})/E_0(\mathcal{T}_\gamma)$.}
 \label{tab:e0-gamma-window}
 \small

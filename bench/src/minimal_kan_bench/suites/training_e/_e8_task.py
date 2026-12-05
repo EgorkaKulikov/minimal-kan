@@ -159,7 +159,7 @@ class ShapeEstimationTask(Task):
             return {"est": None, "error": str(exc)[:80]}
         e_b = F.ceiling(self._plain("B", None, n), tgt)
         gh = r["value"]
-        edge = "низ" if gh < 1.05 * F.RNG.lo else ("верх" if gh > 0.95 * F.RNG.hi else "внутри")
+        edge = "\u043d\u0438\u0437" if gh < 1.05 * F.RNG.lo else ("\u0432\u0435\u0440\u0445" if gh > 0.95 * F.RNG.hi else "\u0432\u043d\u0443\u0442\u0440\u0438")
         return {"est": r["physical"], "gh": gh, "e_test": r["e_test"], "e_baseline": e_b,
                 "gain": F.safe_ratio(e_b, r["e_test"]), "edge": edge}
 

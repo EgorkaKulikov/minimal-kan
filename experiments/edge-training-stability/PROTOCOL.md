@@ -1,7 +1,9 @@
 # edge-training-stability (former EC2 training part, experiments/kan2)
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Protocol: former frozen plan `archive/docs/kan2/plans/experiment-plan-EC-p2.md` (version 4), section 2
-«EC2 — время и устойчивость обучения» (referenced by the docstrings of `experiments/kan2/scripts/run_ec2.py`,
+"EC2 — training time and stability" (referenced by the docstrings of `experiments/kan2/scripts/run_ec2.py`,
 `ec2_common.py`, `ec2_nets.py`, `summarize_ec2.py`). The timing part EC2-t (`ec2_timing.py`, raw `EC2t-*.json`)
 belongs to suite timing_e and is not run here; its stored files are only read for H-EC2a and the time columns.
 
@@ -19,11 +21,11 @@ Design (from the plan and the former scripts):
 - metrics: E_test (relative L2) after training; S_tol = first checkpoint (every 50 Adam steps and after every LBFGS
   call) with E_test <= tau; failure share (A-17: E >= 0.5 or nan); spread max/min with resolution 1e-13 (ml-8).
 
-Hypotheses (verbatim, `experiment-plan-EC-p2.md`):
-- **H-EC2a.** В каждой клетке [2,R,1] отношение медиан времени шага спец./B ≤1.10. Опровергается одной клеткой >1.10.
-- **H-EC2b.** При [2,R,1] доля отказов nodal (theta, interp) не выше, чем у coef, в каждой клетке; медиана E_test
-  nodal/coef — исход A-4 и знаковый критерий по зёрнам (A-11). При 0 отказов у обеих сторон часть об отказах
-  «неинформативна». H-Q1–H-Q4 EQ1 не повторяются.
+Hypotheses (in English translation, `experiment-plan-EC-p2.md`):
+- **H-EC2a.** In every [2,R,1] cell, the ratio of median step times special/B is ≤1.10. Refuted by one cell >1.10.
+- **H-EC2b.** At [2,R,1], the failure rate of nodal (theta, interp) is no greater than that of coef in every cell; median E_test
+  nodal/coef uses outcome A-4 and the sign test over seeds (A-11). With 0 failures on both sides, the failure-rate part
+  is "uninformative". H-Q1–H-Q4 of EQ1 are not repeated.
 
 H-EC2a is a timing verdict: it is read from the stored EC2t files (not recomputed, not compared by value) and its
 migration check belongs to timing_e. Verdicts (stored, `experiments/kan2/raw/EC2-summary.txt`): «H-EC2a: REFUTED»

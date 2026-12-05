@@ -1,5 +1,7 @@
 # Migration of T-ML-3 to the bench (phase 3, 2026-11-11)
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Code: suite `bench/src/minimal_kan_bench/suites/synthetic_tml/tml3.py` -- protocol `tml3` of the task
 `synthetic-jobs` (network [2, w, 1] with a quadratic-B second layer, `train_p6` = Adam cosine + LBFGS, r3 edge
 measure pi, E_floor M4, ladder plans, r3 pilot) ported from `../paper-ml/T-ML-3/{tml3_p6.py, run_tml3_edges.py}`
@@ -28,16 +30,16 @@ LAST epoch, no stop rule; `epochs_to` on test RMSE is a diagnostic only, it sele
 - Initial point of all 128 L1 jobs (L1-scaled + L1-variant-a): `pi_init`, `n_significant_init`, `clip_train_init`
   bitwise equal; `rms_init`, `s_phi`, `sigma_phi` within rel 4.6e-16. The init draws use the stored generator order.
 
-## Criterion 2 -- resample (10 of 293 records, ~8 min): verdicts equal; rule (3б) not met numerically
+## Criterion 2 -- resample (10 of 293 records, ~8 min): verdicts equal; rule (3b) not met numerically
 `mkbench resample trained-edge-structure --cells 10 --sample-seed 1 --rtol 1e-5` (log, JSON:
 `~/.veai/temp/mkarch/3/tml3/resample.{log,json}`): 8 training jobs (B, EP, ET, H, T, cheb x 2, cubicB; L1-variant-a,
 L1-scaled, L2-scaled, L3-equiv), one E_floor row, one r3-pilot job.
 - r3-pilot `sep2d_harm3|2-2-1|cubicB|1`: bitwise equal. E_floor `sep2d_et|EP`: rel 5.5e-14.
 - 8 training jobs: `learned` 8/8, `pi` 8/8 (all 0), `chosen_start` 8/8, `diverged` 8/8 equal. Reported values
-  (rule 3б, 1e-5): rmse_test rel 9.4e-6 (B, variant a), 1.2e-5 (cheb, variant a), 2.2e-4 (H), 5.2e-4 (ET L3),
+  (rule 3b, 1e-5): rmse_test rel 9.4e-6 (B, variant a), 1.2e-5 (cheb, variant a), 2.2e-4 (H), 5.2e-4 (ET L3),
   1.5e-3 (T), 3.2e-3 (cubicB), 5.0e-3 (EP), 2.7e-2 (cheb L2); rmse_train 1e-8 .. 6.2e-3, cheb L2 0.16 (best of 3
   starts). The per-edge D_own / D_for / amp of these jobs move by 1e-4 .. 5e-3 (pi is unchanged).
-- Secondary fields (not compared, rule 3б): `best_at` 3 jobs (by one LBFGS evaluation), `lbfgs_evals` 3,
+- Secondary fields (not compared, rule 3b): `best_at` 3 jobs (by one LBFGS evaluation), `lbfgs_evals` 3,
   `rmse_train_adam_best` 4, `starts[*]` 19 values, `clip_train` 1 (cheb variant a, 3.4e-3).
 - Effect on the result (the 10 records substituted, analysis re-run): admission unchanged at every stage (learned
   counts 0/1/7, 3/2/16, 3/0/7; 0/3 admitted); 12 cell medians of `ladder-analysis.json` change by 1e-7 .. 0.17
@@ -69,11 +71,11 @@ Findings:
   `stable` switch. For T, `stable=True` in the former code differs from the stored value (2.5e-3) as much as the
   port (1.5e-3). The 20000-step Adam + LBFGS trajectories of the [2, w, 1] network of unlearned runs (all 8
   resampled training jobs are unlearned, RMSE_test 1e-3 .. 0.69) amplify rounding to O(1e-5 .. 1e-1).
-- Conclusion: the published training RMSE of this pilot is a chaotic quantity at the 1e-5 level; rule (3в)(a)
-  holds where it applies (T) and the same mechanism is shown for families without a frame switch. (б) holds:
+- Conclusion: the published training RMSE of this pilot is a chaotic quantity at the 1e-5 level; rule (3v)(a)
+  holds where it applies (T) and the same mechanism is shown for families without a frame switch. (b) holds:
   `learned`, `pi`, chosen start and admission (0/3 at every stage) are unchanged, `floor.md` is identical, and the
   printed `ladder.md` medians move only in the 3rd digit in 4 rows. No verdict changes, so the port is accepted
-  under rules (3б)/(3в) with this record; the stored `ladder-analysis.json` stays the reference of the published
+  under rules (3b)/(3v) with this record; the stored `ladder-analysis.json` stays the reference of the published
   pilot. Text consequence: the per-cell RMSE medians of the T-ML-3 pilot must not be quoted to more than two
   significant figures.
 

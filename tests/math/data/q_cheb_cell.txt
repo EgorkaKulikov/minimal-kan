@@ -1,11 +1,11 @@
-# Q-cheb-cell: 200 ячеек x (50 случайных c + 50 адверсариальных u) на семейство, N=2001
-B   max_zeros(R)=2  min_ratio(A)=9.999e-01  (>0: нет третьего нуля)
-E   max_zeros(R)=2  min_ratio(A)=3.631e-03  (>0: нет третьего нуля)
-tE  max_zeros(R)=2  min_ratio(A)=7.581e-04  (>0: нет третьего нуля)
-H   max_zeros(R)=2  min_ratio(A)=2.497e-03  (>0: нет третьего нуля)
-ET  max_zeros(R)=2  min_ratio(A)=2.115e-03  (>0: нет третьего нуля)
-T   max_zeros(R)=2  min_ratio(A)=4.312e-01  (>0: нет третьего нуля)
-# за порогом (поиск 3 знакоперемен у u=det[phi(t1),phi(t2),phi(t)])
+# Q-cheb-cell: 200 grid intervals x (50 random c + 50 adversarial u) per family, N=2001
+B   max_zeros(R)=2  min_ratio(A)=9.999e-01  (>0: no third zero)
+E   max_zeros(R)=2  min_ratio(A)=3.631e-03  (>0: no third zero)
+tE  max_zeros(R)=2  min_ratio(A)=7.581e-04  (>0: no third zero)
+H   max_zeros(R)=2  min_ratio(A)=2.497e-03  (>0: no third zero)
+ET  max_zeros(R)=2  min_ratio(A)=2.115e-03  (>0: no third zero)
+T   max_zeros(R)=2  min_ratio(A)=4.312e-01  (>0: no third zero)
+# beyond the threshold (search for 3 sign changes of u=det[phi(t1),phi(t2),phi(t)])
 ET(0.5, 1.0) beta*h=1.05*pi: sign_changes=0 tau=None zeros=None
 ET(0.5, 1.0) beta*h=1.20*pi: sign_changes=0 tau=None zeros=None
 ET(0.5, 1.0) beta*h=1.50*pi: sign_changes=3 tau=(np.float64(4.1709), np.float64(4.5548)) zeros=[0.0071, 4.1705, 4.5545]

@@ -147,8 +147,8 @@ def indicators(b: MB.MinimalSplineBasis, c1_tol: float = C1) -> Dict[str, Any]:
     for key in ("pou_err", "repro_err", "c1_jump", "support_err", "gram_cond", "design_cond", "min_val",
                 "den_min", "chain_min"):
         r.setdefault(key, _NAN)
-    lim = [nm for nm, v, tol in (("ПЕ", r["pou_err"], POU), ("воспр", r["repro_err"], REPRO),
-                                 ("C1", r["c1_jump"], c1_tol), ("носитель", r["support_err"], SUPPORT))
+    lim = [nm for nm, v, tol in (("\u041f\u0415", r["pou_err"], POU), ("\u0432\u043e\u0441\u043f\u0440", r["repro_err"], REPRO),
+                                 ("C1", r["c1_jump"], c1_tol), ("\u043d\u043e\u0441\u0438\u0442\u0435\u043b\u044c", r["support_err"], SUPPORT))
            if not (v == v and v <= tol)]
     r["limiting"] = ",".join(lim)
     r["ok"] = float(not lim)
@@ -167,7 +167,7 @@ def measure(family: str, n: int, scale: float = 0.4, c1_tol: float = C1, frame: 
 def indicators_failed(msg: str) -> Dict[str, Any]:
     r: Dict[str, Any] = {k: _NAN for k in ("pou_err", "repro_err", "c1_jump", "support_err", "gram_cond",
                                             "design_cond", "min_val", "den_min", "chain_min")}
-    r.update(error=msg, limiting="построение", ok=0.0)
+    r.update(error=msg, limiting="\u043f\u043e\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435", ok=0.0)
     return r
 
 

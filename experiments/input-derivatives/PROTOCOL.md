@@ -1,5 +1,7 @@
 # input-derivatives (former T-ML-6): derivatives of a trained edge with respect to its input
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 This experiment was declared and frozen before its full run (2026-10-21) under the ID **T-ML-6** (r3).
 The binding protocol is an author's working protocol (not published; written in Russian before the run); this page only points to it and restates the declared design in one place.
 Nothing here amends the protocol.
@@ -15,7 +17,7 @@ Nothing here amends the protocol.
   docstring of `run_tml6_deriv.py`; the code of the published run, `PROVENANCE-full.diff`, `metric="train"`);
 - `T-ML-4-6-p6.md` (r6): M8 -- the part S gate re-checked on 25 points per interval (mpmath on 3 of them);
 - `README-p6.md` -- status and budget only;
-- outcome rule of sign comparisons: README of the paper-ml protocols (`README.md`, p4 "Правило исходов").
+- outcome rule of sign comparisons: README of the paper-ml protocols (`README.md`, p4 "Outcome rule").
 
 ## Declared design (quoted in substance from T-ML-6 r3)
 - **Part S** (check of the implementation, no new claim): d omega_j / ds for T (gamma), H (kappa), EP (p, q),

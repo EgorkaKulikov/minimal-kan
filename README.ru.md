@@ -2,86 +2,86 @@
 
 English version: [README.md](README.md)
 
-Сети Колмогорова–Арнольда (KAN), у которых функции рёбер — **квадратичные минимальные сплайны**.
-Ребро — линейная комбинация базиса минимальных сплайнов, построенного по порождающей вектор-функции
-(1, ρ, σ). Порождающее пространство ребра (полиномиальное, тригонометрическое, гиперболическое,
-экспоненциальное, затухающее колебательное или заданное пользователем) выбирается под данные, а базис
-сохраняет локальный носитель (в каждой точке отличны от нуля три функции) на равномерных и неравномерных
-сетках. Значение ребра и его производные по входу и по параметру формы стоят в одной точке одинаково при
-любом числе интервалов сетки. Все вычисления — в `float64` на PyTorch.
+Kolmogorov–Arnold networks (KANs) with **quadratic minimal-spline edge functions**.
+An edge is a linear combination of a minimal-spline basis constructed from the generating vector function
+(1, ρ, σ). Its generating space (polynomial, trigonometric, hyperbolic,
+exponential, damped oscillatory, or user-defined) is chosen to match the data, while the basis
+retains local support (three functions are nonzero at each point) on uniform and nonuniform
+grids. Evaluating an edge and its derivatives with respect to the input and shape parameter has the same
+pointwise cost for any number of grid intervals. All computations use PyTorch `float64`.
 
-## Установка
+## Installation
 
-Python 3.12 (проверено на 3.12.4), только CPU.
+Python 3.12 (tested with 3.12.4), CPU only.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e ".[dev,bench]"    # библиотека + pytest, ruff и внешние базовые модели
-.venv/bin/pip install -e bench             # база экспериментов (пакет minimal_kan_bench, команда mkbench)
+.venv/bin/pip install -e ".[dev,bench]"    # library + pytest, ruff, and external baselines
+.venv/bin/pip install -e bench             # experiment base (minimal_kan_bench package, mkbench command)
 ```
 
-Одна команда `pip install -e .` ставит только библиотеку с её зависимостями (torch, numpy, mpmath); scipy
-и matplotlib приходят с базой экспериментов. Ни один из двух пакетов не опубликован на PyPI: база
-экспериментов требует `minimal-kan>=2.0,<3`, поэтому оба пакета ставятся из одного клона, как выше (колесо
-одного `bench/` библиотеку не найдёт). Дополнительные наборы зависимостей, точное окружение сохранённых прогонов и сторонний код
-эксперимента с прогнозированием — [docs/installation.md](docs/installation.md).
+A single `pip install -e .` installs only the library and its dependencies (torch, numpy, mpmath); scipy
+and matplotlib are installed with the experiment base. Neither package is published on PyPI: the experiment
+base requires `minimal-kan>=2.0,<3`, so both packages are installed from the same clone, as above (a wheel
+of `bench/` alone will not find the library). Additional dependency groups, the exact environment of the stored runs, and third-party
+forecasting code are described in [docs/installation.md](docs/installation.md).
 
-## Пример
+## Examples
 
-[`examples/quickstart.py`](examples/quickstart.py) строит базис с порождающей (1, sin 4t, cos 4t), слой
-KAN с разными порождающими на двух входах и прямую подгонку методом наименьших квадратов. Цель лежит в
-линейной оболочке порождающей `T`, поэтому подгонка точна до округления (`linf=3.6e-15`), а квадратичные
-B-сплайны с теми же 12 коэффициентами дают `linf=5.5e-03`.
-[`examples/quickstart_layers.py`](examples/quickstart_layers.py) — неравномерная сетка Шишкина с порождающей
-(1, t, e^{-λt}), квазиинтерполяция и KAN, рёбра которого хранятся узловыми значениями.
+[`examples/quickstart.py`](examples/quickstart.py) constructs a basis with generating function (1, sin 4t, cos 4t), a
+KAN layer with different generating functions on its two inputs, and a direct least-squares fit. The target lies in
+the span of the `T` generating function, so the fit is exact up to rounding (`linf=3.6e-15`), whereas quadratic
+B-splines with the same 12 coefficients give `linf=5.5e-03`.
+[`examples/quickstart_layers.py`](examples/quickstart_layers.py) demonstrates a nonuniform Shishkin grid with generating function
+(1, t, e^{-λt}), quasi-interpolation, and a KAN whose edges are stored as nodal values.
 
-## Устройство репозитория
+## Repository layout
 
-| Путь | Содержимое |
+| Path | Contents |
 |---|---|
-| `src/minimal_kan/basis/` | порождающие пространства, сетки, `MinimalSplineBasis`, проверки допустимости, эталон mpmath |
-| `src/minimal_kan/nn/` | `EdgeSpec`, `KANLayer`, `KAN`, `KANLinear` (сигнатура efficient-kan), инициализация |
-| `src/minimal_kan/fit/` | прямой МНК, квазиинтерполяция, точное измельчение сетки, обучаемый параметр формы |
-| `src/minimal_kan/baselines/` | конкурирующие базисы и слои (B-сплайн, Чебышёв, Фурье, RBF), MLP, обёртки pykan / efficient-kan |
-| `bench/` | база экспериментов `minimal_kan_bench`: конфиги, реестры, один цикл обучения, запуск, статистика, таблицы, `mkbench`; `common/` — общие численные блоки; `suites/` — типы задач семейств экспериментов |
-| `experiments/<имя>/` | один эксперимент — один каталог: протокол, конфиг, описание анализа, сохранённые результаты ([список](experiments/INDEX.md)) |
-| `tests/` | `library/` (библиотека), `bench_pkg/` (база и все эксперименты), `math/` (символьные и высокоточные проверки теории) |
-| `tools/` | `setup_tslib.sh` (сторонний код прогнозирования), `data_manifest.py` (sha256 сохранённых данных), штампы происхождения |
+| `src/minimal_kan/basis/` | generating spaces, grids, `MinimalSplineBasis`, admissibility checks, mpmath reference |
+| `src/minimal_kan/nn/` | `EdgeSpec`, `KANLayer`, `KAN`, `KANLinear` (efficient-kan signature), initialization |
+| `src/minimal_kan/fit/` | direct least squares, quasi-interpolation, exact grid refinement, trainable shape parameter |
+| `src/minimal_kan/baselines/` | alternative bases and layers (B-splines, Chebyshev, Fourier, RBF), MLP, pykan / efficient-kan wrappers |
+| `bench/` | `minimal_kan_bench` experiment base: configurations, registries, a shared training loop, execution, statistics, tables, `mkbench`; `common/` contains shared numerical components; `suites/` contains job types for experiment families |
+| `experiments/<name>/` | one directory per experiment: protocol, configuration, analysis specification, stored results ([index](experiments/INDEX.md)) |
+| `tests/` | `library/` (library), `bench_pkg/` (experiment base and all experiments), `math/` (symbolic and high-precision theory checks) |
+| `tools/` | `setup_tslib.sh` (third-party forecasting code), `data_manifest.py` (stored-data SHA256), provenance stamps |
 
-## Эксперименты
-
-```bash
-mkbench list                                      # типы задач, методы, цели, метрики, эксперименты
-mkbench verify experiments/lsq-accuracy-ceiling   # повторить анализ на сохранённых данных и сравнить
-mkbench verify --all                              # то же для всех экспериментов (числа и вердикты)
-mkbench run <имя> --workers 4                     # запустить (или продолжить) эксперимент
-mkbench resample <имя> --cells 4 --seeds 1        # переобучить выборку сохранённых заданий, сравнить
-```
-
-Результаты — `experiments/<имя>/results/analysis.json` и `results/tables/`; за их пределами репозиторий
-ничего не утверждает. Устройство эксперимента — [docs/experiments.md](docs/experiments.md),
-воспроизведение — [docs/reproduce.md](docs/reproduce.md).
-
-## Тесты
+## Experiments
 
 ```bash
-.venv/bin/python -m pytest -q -m "not slow and not reference_platform"   # как в CI
-.venv/bin/python -m pytest -q                                            # полный набор (эталонная платформа)
+mkbench list                                      # job types, methods, targets, metrics, experiments
+mkbench verify experiments/lsq-accuracy-ceiling   # repeat analysis on stored data and compare
+mkbench verify --all                              # same for all experiments (numbers and verdicts)
+mkbench run <name> --workers 4                    # run or resume an experiment
+mkbench resample <name> --cells 4 --seeds 1       # retrain sampled stored jobs and compare
 ```
 
-## Документация
+Results are in `experiments/<name>/results/analysis.json` and `results/tables/`; the repository makes
+no claims beyond these records. Experiment structure is described in [docs/experiments.md](docs/experiments.md),
+and reproduction in [docs/reproduce.md](docs/reproduce.md).
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest -q -m "not slow and not reference_platform"   # as in CI
+.venv/bin/python -m pytest -q                                            # full suite (reference platform)
+```
+
+## Documentation
 
 [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), [docs/math.md](docs/math.md),
 [docs/experiments.md](docs/experiments.md), [docs/reproduce.md](docs/reproduce.md),
 [docs/installation.md](docs/installation.md), [CHANGELOG.md](CHANGELOG.md).
 
-## Статьи
+## Papers
 
-* Е. К. Куликов, А. А. Макаров. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
-  edge space to the target* — рукопись готовится к подаче.
-* Свойства базиса, на которые опирается код, доказаны в сопутствующих работах тех же авторов.
+* E. K. Kulikov, A. A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
+  edge space to the target* — manuscript in preparation for submission.
+* The basis properties used by the code are proved in companion works by the same authors.
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE). Сторонний код, который загружает `tools/setup_tslib.sh`
-(Time-Series-Library, TimeKAN), и патчи к нему остаются под лицензиями этих проектов.
+MIT; see [LICENSE](LICENSE). Third-party code downloaded by `tools/setup_tslib.sh`
+(Time-Series-Library, TimeKAN), and its patches, retain the licenses of those projects.

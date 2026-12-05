@@ -1,4 +1,6 @@
 # Migration of T-ML-10 -> experiments/equal-budget-baselines
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/paper-ml/T-ML-10/scripts/{run_pilot.py, analyse_pilot.py, check_n5_rbf.py} (code states afa269c / a9be61b)`.
 ## Criterion 1: analysis of the stored raw data
 `mkbench analyse equal-budget-baselines` on the stored rows (`../paper-ml/T-ML-10/raw/pilot.jsonl` 768 rows,
@@ -65,7 +67,7 @@ listed here for the author. `results/analysis.json` keeps the stored values (cri
 ## Text consequence
 Manuscript (paper ML): none -- T-ML-10 is not cited; the equality of the efficient-kan / pykan adapters
 (sec5-protocol.tex:36, supp-body.tex:47, 493-494) is a property of the code and the rival jobs reproduce bit for bit.
-Protocol text: `T-ML-10-p5.md` quotes the pilot ratios "B (9,1), φ̂ (9,6) и pykan (19,8)"; these are values of one
+Protocol text: `T-ML-10-p5.md` quotes the pilot ratios "B (9,1), φ̂ (9,6), and pykan (19,8)"; these are values of one
 chaotic training run per seed -- on the bench B 8.6, phi-hat 14.9, pykan 19.8 (unchanged). Text consequence:
 precision of citation (the decision drawn from them is unchanged).
 

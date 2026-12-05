@@ -1,6 +1,6 @@
 """LaTeX table of the analysis kind ``identity-depth`` (former ``E5/scripts/make_tables_figures_e56.py``,
 ``table_e5b_identity`` -> ``table-E5b-identity.tex``).  Formatting only; the text after the first line
-(``% GENERATED ...``) equals the published table byte for byte.  analysis.yaml keys ``table_gammas``,
+(``% GENERATED ...``) preserves the published numerical values; prose is translated into English.  analysis.yaml keys ``table_gammas``,
 ``table_kappas`` (columns, default 2, 4, 8 and 1.5, 3).  The figures of the former script (fig-E5b-*.pdf) are not
 produced by the bench.
 """
@@ -27,14 +27,14 @@ def render(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
         cells += [sci(ident["H"][f"{k:g}"][str(n)]) for k in kappas]
         rows.append(f"{n} & " + " & ".join(cells) + " \\\\")
     body = (
-        "% Таблица E5b: цена непредставимости тождества.\n"
+        "% Table E5b: cost of not representing the identity.\n"
         "\\begin{table}[htbp]\n\\centering\n"
-        "\\caption{Относительная ошибка наилучшего приближения тождественной "
-        "функции $g(t)=t$ в пространстве $\\mathbb S(X)$, полученная прямым "
-        "решением линейной задачи наименьших квадратов. Для полиномиального "
-        "пространства величина равна машинному нулю при всех $n$. "
-        "Наблюдаемый порядок убывания по $h$ равен $3{,}0$, показатель роста "
-        "по параметру формы равен $2{,}0$.}\n"
+        "\\caption{Relative best-approximation error of the identity "
+        "function $g(t)=t$ in the space $\\mathbb S(X)$, obtained by directly "
+        "solving the linear least-squares problem. For the polynomial "
+        "space, the value is machine zero for all $n$. "
+        "The observed order of decay in $h$ is $3{,}0$, the growth exponent "
+        "in the shape-control parameter is $2{,}0$.}\n"
         "\\label{tab:e5b-identity}\n"
         "\\begin{tabular}{r" + "r" * (len(gammas) + len(kappas)) + "}\n\\hline\n"
         "$n$ & " +

@@ -1,64 +1,63 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""repro_stamp.py — штамп воспроизводимости окружения для отчёта эксперимента.
+"""repro_stamp.py -- environment reproducibility stamp for an experiment report.
 
-Инструмент собирает машинно-проверяемый снимок окружения, в котором получен
-численный результат: коммит кода с флагом чистоты рабочего дерева, версии
-интерпретатора и библиотек, платформу и число ядер, переменные числа потоков
-BLAS, sha256 файлов результатов. Снимок вставляется в раздел
-«Фиксация окружения» отчёта (`templates/experiment-report.md`): позиции
-таблицы повторяют шаблон дословно.
+Collect a machine-checkable snapshot of the environment that produced a
+numerical result: code commit and working-tree cleanliness, interpreter and
+library versions, platform and CPU count, BLAS thread-count environment
+variables, and result-file sha256 checksums. Insert the snapshot into the
+"Environment capture" section of the report (`templates/experiment-report.md`);
+table rows follow that template exactly.
 
-Собираемые поля делятся на две группы с разной доказательной силой:
+The collected fields have two different evidential roles:
 
-* ИЗМЕРЕНИЯ — снимаются скриптом с работающей машины: `timestamp_utc`,
-  git HEAD / ветка / `dirty`, `python`, `packages`, `java`, `platform`,
-  `blas_threads`, `files` (sha256, размер);
-* ДЕКЛАРАЦИИ АВТОРА — `--seeds` и `--command` записываются как есть, без
-  проверки: скрипт не знает, какие seeds и какая команда реально
-  использовались. Их согласованность с front-matter заметок о
-  воспроизводимости проверяет `tools/check_ml_experiment.py`, а не этот
-  инструмент.
+* MEASUREMENTS -- collected from the running machine: `timestamp_utc`,
+  git HEAD / branch / `dirty`, `python`, `packages`, `java`, `platform`,
+  `blas_threads`, `files` (sha256, size).
+* AUTHOR DECLARATIONS -- `--seeds` and `--command` are recorded as supplied,
+  without verification: the script cannot determine which seeds and command
+  were actually used. Consistency with the reproduction notes' front matter
+  is checked by `tools/check_ml_experiment.py`, not by this tool.
 
-Штамп фиксирует, ГДЕ и ЧЕМ получен результат; он не подтверждает
-правильность самого результата — это предмет независимой валидации
+The stamp records WHERE and WITH WHAT the result was obtained; it does not
+establish correctness of the result, which requires independent validation
 (`rules/numerical-validation-rules.md`).
 
-Использование:
+Usage:
     python3 tools/repro_stamp.py [--repo PATH] [--extra-repo NAME=PATH ...]
                                  [--packages a,b,c] [--java]
                                  [--files F ...] [--seeds S] [--command "..."]
                                  [--json] [--quiet] [--out FILE]
 
-    --repo PATH        корень репозитория проекта; по умолчанию —
-                       `git rev-parse --show-toplevel` от текущего каталога;
-    --extra-repo N=P   дополнительный репозиторий (например, внешний код
-                       численного метода); флаг можно повторять;
-    --packages a,b,c   имена дистрибутивов Python; версия берётся из
-                       importlib.metadata, модуль стандартной библиотеки
-                       помечается `builtin`, отсутствующий — `not installed`;
-    --java             дополнительно снять `java -version` (обязателен: нет —
-                       `unavailable`, штамп частичный) и `kotlinc -version`
-                       (опционален: отсутствие в PATH записывается как `not found`
-                       и на код возврата не влияет);
-    --files F ...      файлы результатов: sha256, размер, относительный путь;
-                       несуществующий файл — ошибка (штамп без файла бесполезен);
-    --seeds S          декларация seeds (строка, как есть);
-    --command "..."    декларация команды запуска (строка, как есть);
-    --json             полный словарь JSON вместо Markdown;
-    --quiet            ничего не печатать (только код возврата; `--out`
-                       при этом записывается);
-    --out FILE         записать вывод в файл вместо stdout.
+    --repo PATH        project repository root; default:
+                       `git rev-parse --show-toplevel` from the current directory;
+    --extra-repo N=P   additional repository (e.g. external numerical-method
+                       code); this option can be repeated;
+    --packages a,b,c   Python distribution names; obtain versions through
+                       importlib.metadata; mark standard-library modules
+                       `builtin` and missing packages `not installed`;
+    --java             also collect `java -version` (required: if missing,
+                       mark `unavailable` and the stamp partial) and `kotlinc -version`
+                       (optional: absence from PATH is recorded as `not found`
+                       and does not affect the exit code);
+    --files F ...      result files: sha256, size, relative path;
+                       a missing file is an error (a stamp without it is unusable);
+    --seeds S          declared seeds (string, recorded as supplied);
+    --command "..."    declared run command (string, recorded as supplied);
+    --json             full JSON dictionary instead of Markdown;
+    --quiet            print nothing (exit code only; `--out` still writes
+                       to the requested file);
+    --out FILE         write output to a file instead of stdout.
 
-Коды возврата:
-    0 — штамп собран полностью;
-    1 — ошибка аргументов, несуществующий файл в `--files`, ошибка записи `--out`;
-    2 — частичный сбор: git или java (при `--java`) недоступны — штамп
-        выдан, недоступные поля помечены `unavailable` с указанием причины;
-        отсутствие kotlinc штамп частичным не делает.
+Exit codes:
+    0 -- complete stamp;
+    1 -- argument error, missing `--files` input, or failure writing `--out`;
+    2 -- partial capture: git or java (with `--java`) is unavailable; the stamp
+         is emitted with unavailable fields marked `unavailable` and a reason;
+         absence of kotlinc does not make the stamp partial.
 
-Скрипт работает только на стандартной библиотеке Python 3.10+ и не требует
-pip-зависимостей (см. tools/README.md).
+Uses only the Python 3.10+ standard library and requires no pip dependencies
+(see tools/README.md).
 """
 from __future__ import annotations
 
@@ -73,12 +72,12 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-# --- Коды возврата ----------------------------------------------------------
+# --- Exit codes ----------------------------------------------------------
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_PARTIAL = 2
 
-# --- Константы --------------------------------------------------------------
+# --- Constants --------------------------------------------------------------
 BLAS_THREAD_VARS = (
     "OMP_NUM_THREADS",
     "MKL_NUM_THREADS",
@@ -87,14 +86,14 @@ BLAS_THREAD_VARS = (
     "NUMEXPR_NUM_THREADS",
 )
 
-# Заголовок и позиции таблицы — дословно из templates/experiment-report.md
-# §«Фиксация окружения»; при изменении шаблона менять синхронно.
-TABLE_HEADER = ("| Позиция | Значение |", "|---|---|")
-ROW_LIBS = "Версии библиотек"
+# The header and table rows follow templates/experiment-report.md,
+# section "Environment capture"; update both when the template changes.
+TABLE_HEADER = ("| Item | Value |", "|---|---|")
+ROW_LIBS = "Library versions"
 ROW_SEED = "Seed"
 ROW_GIT = "git SHA"
-ROW_CPU = "Архитектура CPU"
-ROW_BLAS = "Число потоков BLAS"
+ROW_CPU = "CPU architecture"
+ROW_BLAS = "BLAS thread count"
 
 UNSET = "unset"
 NOT_INSTALLED = "not installed"
@@ -102,25 +101,25 @@ NOT_FOUND = "not found"
 BUILTIN = "builtin"
 UNAVAILABLE = "unavailable"
 
-# Инструменты `--java`, недоступность которых делает штамп частичным;
-# kotlinc в список не входит — он опционален.
+# Tools required by `--java`: their absence makes the stamp partial;
+# kotlinc is not listed because it is optional.
 JAVA_REQUIRED_TOOLS = ("java",)
 
-# kotlinc поднимает JVM; таймаут в секундах.
+# kotlinc starts a JVM; timeout in seconds.
 SUBPROCESS_TIMEOUT = 60
 
 
 class StampError(Exception):
-    """Ошибка, делающая штамп бесполезным (код возврата 1)."""
+    """Error that makes the stamp unusable (exit code 1)."""
 
 
-# --- Внешние команды --------------------------------------------------------
+# --- External commands --------------------------------------------------------
 def _run(cmd: list[str], cwd: str | None = None,
          timeout: int = SUBPROCESS_TIMEOUT) -> tuple[int, str, str]:
-    """Запуск команды; возвращает (код, stdout, stderr) без концевых пробелов.
+    """Run a command; return (exit code, stdout, stderr), stripping trailing whitespace.
 
-    Поднимает OSError / subprocess.TimeoutExpired — вызывающий решает,
-    считать ли это `unavailable`.
+    Raise OSError / subprocess.TimeoutExpired; the caller decides
+    whether to mark this `unavailable`.
     """
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
                           timeout=timeout)
@@ -133,8 +132,8 @@ def _git(path: str, *args: str) -> tuple[int, str, str]:
 
 # --- git --------------------------------------------------------------------
 def default_repo_root() -> str:
-    """Корень git-репозитория от cwd; при неудаче — сам cwd (git-сбор тогда
-    пометит его `unavailable`)."""
+    """Git repository root from cwd; on failure, return cwd itself (the git capture
+    will then mark it `unavailable`)."""
     cwd = os.getcwd()
     if shutil.which("git") is None:
         return cwd
@@ -146,36 +145,36 @@ def default_repo_root() -> str:
 
 
 def collect_git(path: str) -> dict:
-    """HEAD (полный и короткий), ветка, флаг `dirty` по `status --porcelain`.
+    """HEAD (full and short), branch, and `dirty` flag from `status --porcelain`.
 
-    Любая невозможность снять данные — поле `unavailable` с причиной;
-    исключения наружу не выходят.
+    Any failure to capture the data is recorded as `unavailable` with a reason;
+    exceptions do not escape.
     """
     info: dict = {"path": os.path.abspath(path)}
     if shutil.which("git") is None:
-        info[UNAVAILABLE] = "git не найден в PATH"
+        info[UNAVAILABLE] = "git not found in PATH"
         return info
     if not os.path.isdir(path):
-        info[UNAVAILABLE] = f"каталог не существует: {path}"
+        info[UNAVAILABLE] = f"directory does not exist: {path}"
         return info
     try:
         rc, out, err = _git(path, "rev-parse", "--show-toplevel")
         if rc != 0:
-            info[UNAVAILABLE] = f"не git-репозиторий: {err or path}"
+            info[UNAVAILABLE] = f"not a git repository: {err or path}"
             return info
         info["toplevel"] = out
         info["name"] = os.path.basename(out.rstrip(os.sep)) or out
 
         rc, head, err = _git(path, "rev-parse", "HEAD")
         if rc != 0:
-            info[UNAVAILABLE] = f"нет HEAD (репозиторий без коммитов?): {err}"
+            info[UNAVAILABLE] = f"no HEAD (repository without commits?): {err}"
             return info
         info["head"] = head
         rc, short, _ = _git(path, "rev-parse", "--short", "HEAD")
         info["head_short"] = short if rc == 0 and short else head[:7]
 
         rc, branch, _ = _git(path, "rev-parse", "--abbrev-ref", "HEAD")
-        # detached HEAD даёт литерал "HEAD" — так и записываем.
+        # detached HEAD returns the literal "HEAD"; record it as returned.
         info["branch"] = branch if rc == 0 and branch else UNAVAILABLE
 
         rc, status, err = _git(path, "status", "--porcelain")
@@ -187,7 +186,7 @@ def collect_git(path: str) -> dict:
             info["dirty"] = bool(changed)
             info["changed_paths"] = len(changed)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        info[UNAVAILABLE] = f"git не запустился: {exc}"
+        info[UNAVAILABLE] = f"git could not be started: {exc}"
     return info
 
 
@@ -197,14 +196,14 @@ def parse_extra_repos(items: list[str]) -> dict[str, str]:
         name, sep, path = item.partition("=")
         name, path = name.strip(), path.strip()
         if not sep or not name or not path:
-            raise StampError(f"--extra-repo ожидает NAME=PATH, получено: {item!r}")
+            raise StampError(f"--extra-repo expects NAME=PATH, received: {item!r}")
         if name in repos:
-            raise StampError(f"--extra-repo: имя повторяется: {name}")
+            raise StampError(f"--extra-repo: duplicate name: {name}")
         repos[name] = path
     return repos
 
 
-# --- Python и пакеты --------------------------------------------------------
+# --- Python and packages --------------------------------------------------------
 def collect_python() -> dict:
     return {
         "version": sys.version,
@@ -221,8 +220,8 @@ def parse_packages(spec: str | None) -> list[str]:
 
 
 def collect_packages(names: list[str]) -> dict[str, str]:
-    """Версия дистрибутива через importlib.metadata; модуль стандартной
-    библиотеки — `builtin`; иначе `not installed`."""
+    """Distribution version from importlib.metadata; for a standard-library
+    module return `builtin`, otherwise `not installed`."""
     stdlib = getattr(sys, "stdlib_module_names", frozenset())
     result: dict[str, str] = {}
     for name in names:
@@ -241,32 +240,32 @@ def collect_packages(names: list[str]) -> dict[str, str]:
 
 # --- Java / Kotlin ----------------------------------------------------------
 def _tool_version(exe: str, *args: str, optional: bool = False) -> str:
-    """Первая непустая строка версии (`java -version` пишет в stderr);
-    отсутствие в PATH или сбой — строка, начинающаяся с `unavailable`.
-    Для опционального инструмента отсутствие в PATH — `not found`."""
+    """First nonempty version line (`java -version` writes to stderr);
+    absence from PATH or a failure yields a string beginning with `unavailable`.
+    For an optional tool, absence from PATH yields `not found`."""
     if shutil.which(exe) is None:
         marker = NOT_FOUND if optional else UNAVAILABLE
-        return f"{marker}: {exe} не найден в PATH"
+        return f"{marker}: {exe} not found in PATH"
     try:
         rc, out, err = _run([exe, *args])
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return f"{UNAVAILABLE}: {exe} не запустился: {exc}"
+        return f"{UNAVAILABLE}: {exe} could not be started: {exc}"
     text = "\n".join(s for s in (err, out) if s)
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     if rc != 0 or not lines:
-        return f"{UNAVAILABLE}: {exe} завершился с кодом {rc}"
+        return f"{UNAVAILABLE}: {exe} exited with code {rc}"
     return lines[0]
 
 
 def collect_java() -> dict[str, str]:
-    """`java` обязателен (влияет на `partial`), `kotlinc` опционален."""
+    """`java` is required (affects `partial`); `kotlinc` is optional."""
     return {
         "java": _tool_version("java", "-version"),
         "kotlinc": _tool_version("kotlinc", "-version", optional=True),
     }
 
 
-# --- Платформа и BLAS -------------------------------------------------------
+# --- Platform and BLAS -------------------------------------------------------
 def collect_platform() -> dict:
     return {
         "platform": platform.platform(),
@@ -280,7 +279,7 @@ def collect_blas_threads() -> dict[str, str]:
     return {var: os.environ.get(var, UNSET) for var in BLAS_THREAD_VARS}
 
 
-# --- Файлы результатов ---------------------------------------------------------
+# --- Result files ---------------------------------------------------------
 def sha256_of(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -290,17 +289,17 @@ def sha256_of(path: str) -> str:
 
 
 def collect_files(paths: list[str], base: str) -> list[dict]:
-    """sha256, размер и путь относительно `base` (если файл вне `base` —
-    абсолютный). Отсутствующий файл — StampError."""
+    """sha256, size, and path relative to `base` (absolute if outside
+    `base`). A missing file raises StampError."""
     base_abs = os.path.abspath(base)
     entries: list[dict] = []
     for p in paths:
         if not os.path.isfile(p):
-            raise StampError(f"файл результатов не найден: {p}")
+            raise StampError(f"result file not found: {p}")
         p_abs = os.path.abspath(p)
         try:
             rel = os.path.relpath(p_abs, base_abs)
-        except ValueError:  # разные диски на Windows
+        except ValueError:  # different drives on Windows
             rel = p_abs
         if rel.startswith(os.pardir):
             rel = p_abs
@@ -311,11 +310,11 @@ def collect_files(paths: list[str], base: str) -> list[dict]:
                 "sha256": sha256_of(p_abs),
             })
         except OSError as exc:
-            raise StampError(f"не удалось прочитать {p}: {exc}") from exc
+            raise StampError(f"could not read {p}: {exc}") from exc
     return entries
 
 
-# --- Сборка штампа ------------------------------------------------------------
+# --- Stamp construction ------------------------------------------------------------
 def build_stamp(repo: str, extra_repos: dict[str, str], packages: list[str],
                 want_java: bool, files: list[str], seeds: str | None,
                 command: str | None) -> dict:
@@ -330,7 +329,7 @@ def build_stamp(repo: str, extra_repos: dict[str, str], packages: list[str],
         "platform": collect_platform(),
         "blas_threads": collect_blas_threads(),
         "files": collect_files(files, repo),
-        # Декларации автора, не измерения (см. докстринг).
+        # Author declarations, not measurements (see the docstring).
         "seeds": seeds,
         "command": command,
     }
@@ -339,8 +338,8 @@ def build_stamp(repo: str, extra_repos: dict[str, str], packages: list[str],
 
 
 def is_partial(stamp: dict) -> bool:
-    """True, если хотя бы одно обязательное измерение (git, java) помечено
-    `unavailable`; состояние опционального kotlinc не учитывается."""
+    """True if at least one required measurement (git, java) is marked
+    `unavailable`; ignore the status of optional kotlinc."""
     repos = [stamp["repo"], *stamp["extra_repos"].values()]
     if any(UNAVAILABLE in r or r.get("dirty") == UNAVAILABLE for r in repos):
         return True
@@ -368,7 +367,7 @@ def _fmt_repo(label: str | None, info: dict) -> str:
 
 
 def _cell(text: str) -> str:
-    """Экранирование вертикальной черты и переносов в ячейке Markdown-таблицы."""
+    """Escape vertical bars and newlines in a Markdown table cell."""
     return text.replace("|", "\\|").replace("\n", " ")
 
 
@@ -380,16 +379,16 @@ def render_markdown(stamp: dict) -> str:
         libs += [f"{k}: {v}" for k, v in stamp["java"].items()]
 
     seeds = stamp.get("seeds")
-    seed_cell = seeds if seeds else "не указан (`--seeds`)"
+    seed_cell = seeds if seeds else "not specified (`--seeds`)"
 
     repos = [_fmt_repo(None, stamp["repo"])]
     repos += [_fmt_repo(name, info)
               for name, info in stamp["extra_repos"].items()]
 
     pl = stamp["platform"]
-    cpu = f"{pl['machine']}; {pl['platform']}; ядер: {pl['cpu_count']}"
+    cpu = f"{pl['machine']}; {pl['platform']}; cores: {pl['cpu_count']}"
     if pl["processor"] != UNAVAILABLE and pl["processor"] != pl["machine"]:
-        cpu = f"{pl['machine']} ({pl['processor']}); {pl['platform']}; ядер: {pl['cpu_count']}"
+        cpu = f"{pl['machine']} ({pl['processor']}); {pl['platform']}; cores: {pl['cpu_count']}"
 
     blas = "; ".join(f"{k}={v}" for k, v in stamp["blas_threads"].items())
 
@@ -405,23 +404,23 @@ def render_markdown(stamp: dict) -> str:
 
     if stamp["files"]:
         lines += [
-            "sha256 файлов результатов:",
+            "Result-file sha256 checksums:",
             "",
-            "| Файл | Байт | sha256 |",
+            "| File | Bytes | sha256 |",
             "|---|---|---|",
         ]
         lines += [f"| `{_cell(f['path'])}` | {f['size']} | `{f['sha256']}` |"
                   for f in stamp["files"]]
         lines.append("")
     else:
-        lines += ["sha256 файлов результатов: не запрошены (`--files`).", ""]
+        lines += ["Result-file sha256 checksums: not requested (`--files`).", ""]
 
     command = stamp.get("command")
     lines.append(f"- timestamp_utc: {stamp['timestamp_utc']}")
-    lines.append("- Команда запуска (декларация автора): "
-                 + (f"`{command}`" if command else "не указана (`--command`)"))
+    lines.append("- Run command (author declaration): "
+                 + (f"`{command}`" if command else "not specified (`--command`)"))
     if stamp["partial"]:
-        lines.append("- Штамп частичный: есть поля `unavailable` (код возврата 2).")
+        lines.append("- Partial stamp: some fields are `unavailable` (exit code 2).")
     return "\n".join(lines) + "\n"
 
 
@@ -429,33 +428,33 @@ def render_markdown(stamp: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Штамп воспроизводимости окружения: git HEAD и чистота дерева, версии "
-            "языка и библиотек, платформа, потоки BLAS, sha256 файлов результатов."
+            "Environment reproducibility stamp: git HEAD and tree cleanliness, "
+            "language and library versions, platform, BLAS threads, result-file sha256 checksums."
         ),
     )
     parser.add_argument("--repo", default=None,
-                        help="корень репозитория проекта (по умолчанию — "
-                             "git rev-parse --show-toplevel от cwd)")
+                        help="project repository root (default: "
+                             "git rev-parse --show-toplevel from cwd)")
     parser.add_argument("--extra-repo", action="append", default=[],
                         metavar="NAME=PATH",
-                        help="дополнительный репозиторий; можно повторять")
+                        help="additional repository; can be repeated")
     parser.add_argument("--packages", default=None,
-                        help="имена Python-дистрибутивов через запятую")
+                        help="comma-separated Python distribution names")
     parser.add_argument("--java", action="store_true",
-                        help="снять java -version (обязателен) и kotlinc -version "
-                             "(опционален: отсутствие — not found, не код 2)")
+                        help="capture java -version (required) and kotlinc -version "
+                             "(optional: absence means not found, not code 2)")
     parser.add_argument("--files", nargs="*", default=[], metavar="F",
-                        help="файлы результатов для sha256")
+                        help="result files for sha256 checksums")
     parser.add_argument("--seeds", default=None,
-                        help="декларация seeds (записывается как есть)")
+                        help="declared seeds (recorded as supplied)")
     parser.add_argument("--command", default=None,
-                        help="декларация команды запуска (записывается как есть)")
+                        help="declared run command (recorded as supplied)")
     parser.add_argument("--json", action="store_true",
-                        help="машиночитаемый вывод JSON")
+                        help="machine-readable JSON output")
     parser.add_argument("--quiet", action="store_true",
-                        help="не печатать в stdout (--out при этом записывается)")
+                        help="do not print to stdout (--out still writes to a file)")
     parser.add_argument("--out", default=None, metavar="FILE",
-                        help="записать вывод в файл вместо stdout")
+                        help="write output to a file instead of stdout")
     args = parser.parse_args(argv)
 
     def fail(msg: str) -> int:
@@ -488,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
             with open(args.out, "w", encoding="utf-8") as fh:
                 fh.write(text)
         except OSError as exc:
-            return fail(f"не удалось записать {args.out}: {exc}")
+            return fail(f"could not write {args.out}: {exc}")
     elif not args.quiet:
         sys.stdout.write(text)
 

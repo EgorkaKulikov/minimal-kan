@@ -543,25 +543,25 @@ def supp_summary(rows) -> Dict[str, Any]:
 
 def supp_table(s) -> str:
     L = [f"<!-- {TAB_HEADER[2:]} -->",
-         "# T-ML-6 supp (L = 2) — описательная сводка (гипотез нет)", "",
-         f"Цель {SUPP_TARGET}, сеть {SUPP_WIDTHS}, бюджет {CAP} эпох (сиды 1–2 до {EXT}). "
-         f"Записей {s['n_rows']}, ошибок {len(s['errors'])}, расходимостей {s['diverged']}.",
-         "Формат клетки: медиана по сидам [мин; макс]. e′ = max(e′₁, e′₂), "
-         "e′ᵢ = ‖∂N/∂tᵢ − ∂f/∂tᵢ‖₂/‖∂f/∂tᵢ‖∞ на 2000 тестовых точках. Отчётная точка — минимум обучающей RMSE.",
-         "", "## e′ и RMSE по (вариант, n)", "",
-         "| вариант | n | сидов | e′ | e′₁ | e′₂ | RMSE_test | RMSE_train |", "|---|---|---|---|---|---|---|---|"]
+         "# T-ML-6 supp (L = 2) — descriptive summary (no hypotheses)", "",
+         f"Target {SUPP_TARGET}, network {SUPP_WIDTHS}, budget {CAP} epochs (seeds 1–2 up to {EXT}). "
+         f"Records {s['n_rows']}, errors {len(s['errors'])}, divergences {s['diverged']}.",
+         "Cell format: median over seeds [min; max]. e′ = max(e′₁, e′₂), "
+         "e′ᵢ = ‖∂N/∂tᵢ − ∂f/∂tᵢ‖₂/‖∂f/∂tᵢ‖∞ on 2000 test points. Report point: minimum training RMSE.",
+         "", "## e′ and RMSE by (variant, n)", "",
+         "| variant | n | seeds | e′ | e′₁ | e′₂ | RMSE_test | RMSE_train |", "|---|---|---|---|---|---|---|---|"]
     for c in s["cells"]:
         L.append(f"| {c['variant']} | {c['n']} | {c['seeds']} | {c['e_prime']} | {c['e_prime_1']} | "
                  f"{c['e_prime_2']} | {c['rmse_test']} | {c['rmse_train']} |")
-    L += ["", "## Отношение e′_B / e′_φ (объявленная печать; > 1 — у φ меньше)", "",
-          "| вариант | n | отношение медиан | парные по сидам: медиана [мин; макс] | пар | пар > 1 |",
+    L += ["", "## Ratio e′_B / e′_φ (prespecified report; > 1 means smaller error for φ)", "",
+          "| variant | n | ratio of medians | paired by seed: median [min; max] | pairs | pairs > 1 |",
           "|---|---|---|---|---|---|"]
     for r in s["ratios"]:
         L.append(f"| {r['variant']} | {r['n']} | {r['ratio_of_medians']:.3g} | {r['paired']} | {r['pairs']} | "
                  f"{r['pairs_gt_1']} |")
     L.append("")
     if s["errors"]:
-        L.append("Записи с ошибкой: " + ", ".join(s["errors"]))
+        L.append("Records with errors: " + ", ".join(s["errors"]))
     return "\n".join(L) + "\n"
 
 

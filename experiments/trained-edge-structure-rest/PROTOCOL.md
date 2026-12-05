@@ -1,15 +1,17 @@
 # trained-edge-structure-rest (former T-ML-3-rest): admission of the T-ML-3 targets outside the pilot
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 This run belongs to the experiment declared as **T-ML-3** (protocol of the pilot: `../trained-edge-structure/
 PROTOCOL.md`; binding texts: the author's working protocols `T-ML-3*`, Russian, not published). Nothing here amends the
 protocol; this page only records why the run exists and what it is.
 
 ## Why the run exists (quoted)
-- `T-ML-3-p5-pilot.md`, decision 2: "Для целей полного прогона, не вошедших в пилот (sep2d_harm, sep2d_exp,
-  comp2d_exp), — ступень класса из пилота (sep → как у sep2d_harm3; comp → как у comp2d_harm); их допуск
-  проверяется в полном прогоне по тому же критерию ≥ 80 %, недопущенные исключаются по правилу сужения."
-- `T-ML-3-p5-ladder.md`, "Сужение классов целей": "Если допущено меньше двух целей, H3 не оценивается, а в статью
-  идёт этот отрицательный результат (с долями по целям и ступеням)."
+- `T-ML-3-p5-pilot.md`, decision 2: "For full-run targets absent from the pilot (sep2d_harm, sep2d_exp,
+  comp2d_exp), use the pilot's class stage (sep → as in sep2d_harm3; comp → as in comp2d_harm); admission
+  is checked in the full run by the same ≥ 80 % criterion, and unadmitted targets are excluded under the narrowing rule."
+- `T-ML-3-p5-ladder.md`, "Narrowing the target classes": "If fewer than two targets are admitted, H3 is not evaluated, and the paper
+  reports this negative result (with per-target and per-stage fractions)."
 - The case "the pilot target of a class is admitted at no stage" is not covered by the protocol (validation
   `T-ML-3-VALIDATION.md`, item 4b). Rule conflict 2026-10-22 (`reports/rule-conflicts.md` of Scientific Agents),
   supervisor decision, variant (ii): ladder stage L2 as in the pilot (seeds 1-2, 3 starts, both widths, init

@@ -73,10 +73,10 @@ class AdditiveTarget:
 def make_targets() -> Dict[str, AdditiveTarget]:
     """The four targets of the edge comparison and the pilot target ``add_harm`` (both components in V_T)."""
     return {
-        "mix2": AdditiveTarget("mix2", [rho_T, rho_H], ["T", "H"], "компоненты из РАЗНЫХ пространств"),
-        "mix3": AdditiveTarget("mix3", [rho_T, rho_H, rho_B], ["T", "H", "B"], "три семейства в одном слое"),
+        "mix2": AdditiveTarget("mix2", [rho_T, rho_H], ["T", "H"], "\u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b \u0438\u0437 \u0420\u0410\u0417\u041d\u042b\u0425 \u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0441\u0442\u0432"),
+        "mix3": AdditiveTarget("mix3", [rho_T, rho_H, rho_B], ["T", "H", "B"], "\u0442\u0440\u0438 \u0441\u0435\u043c\u0435\u0439\u0441\u0442\u0432\u0430 \u0432 \u043e\u0434\u043d\u043e\u043c \u0441\u043b\u043e\u0435"),
         "same2": AdditiveTarget("same2", [rho_T, rho_T2], ["T", "T"],
-                                "КОНТРОЛЬ: обе компоненты в одном пространстве"),
-        "none2": AdditiveTarget("none2", [runge25, runge16], ["-", "-"], "КОНТРОЛЬ: вне всех пространств"),
-        "add_harm": AdditiveTarget("add_harm", [rho_T, rho_T2], ["T", "T"], "ОБЕ компоненты в V_{T}; НЕ mix2"),
+                                "\u041a\u041e\u041d\u0422\u0420\u041e\u041b\u042c: \u043e\u0431\u0435 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b \u0432 \u043e\u0434\u043d\u043e\u043c \u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0441\u0442\u0432\u0435"),
+        "none2": AdditiveTarget("none2", [runge25, runge16], ["-", "-"], "\u041a\u041e\u041d\u0422\u0420\u041e\u041b\u042c: \u0432\u043d\u0435 \u0432\u0441\u0435\u0445 \u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0441\u0442\u0432"),
+        "add_harm": AdditiveTarget("add_harm", [rho_T, rho_T2], ["T", "T"], "\u041e\u0411\u0415 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b \u0432 V_{T}; \u041d\u0415 mix2"),
     }

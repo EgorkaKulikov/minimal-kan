@@ -1,6 +1,6 @@
 # minimal-kan
 
-Русская версия: [README.ru.md](README.ru.md)
+Legacy README path (English): [README.ru.md](README.ru.md)
 
 Kolmogorov–Arnold networks (KAN) whose edge functions are **quadratic minimal splines**. An edge is a
 linear combination of a minimal-spline basis built from a generating vector function (1, ρ, σ): the
@@ -109,7 +109,7 @@ produced them; see [docs/reproduce.md](docs/reproduce.md).
 ## Papers
 
 * E. Kulikov, A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the edge
-  space to the target.* Manuscript in preparation.
+  space to the target.* Manuscript in preparation. Reproduction guide: [`docs/reproduce-paper-ml.md`](docs/reproduce-paper-ml.md).
 * The properties of the basis used here (existence on the grids in use, closed-form derivatives,
   identification of the shape parameter) are proved in companion papers by the same authors.
 

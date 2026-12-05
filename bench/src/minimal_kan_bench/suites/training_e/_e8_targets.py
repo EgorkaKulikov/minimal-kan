@@ -22,7 +22,7 @@ Q2_CASES = [("sin", 4.0, "T"), ("sin", 2.0, "T"), ("sin", 6.0, "T"), ("trig_full
             ("sinh", 3.0, "H"), ("sinh", 1.5, "H")]
 FAIL_CASES = [("two_freq", 4.0, "T"), ("mixed", None, "T"), ("runge", None, "T"), ("mixed", None, "H"),
               ("runge", None, "H"), ("poly", None, "T")]
-KINK_NAME = "излом |u-0.2|"            # former run_e810_fixups.py:161 (part C)
+KINK_NAME = "\u0438\u0437\u043b\u043e\u043c |u-0.2|"            # former run_e810_fixups.py:161 (part C)
 
 
 def _raw(kind: str, g: Optional[float]) -> Callable[[Tensor], Tensor]:

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Общий базис квадратичных минимальных сплайнов (направление Q).
+"""General quadratic minimal-spline basis (direction Q).
 
-Независимая от src/minimal_spline_basis.py реализация по формулам thm:repr (ia):
+Implementation independent of src/minimal_spline_basis.py, using formulas thm:repr (ia):
 d_j = phi_j x phi'_j, a_j = phi_{j+1} - (d_{j+2}.phi_{j+1})/(d_{j+2}.phi'_{j+1}) phi'_{j+1}.
-Работает с float (math), mpmath (mp) и Fraction (только 'B').
-Узлы: список x длины n+5, x[i+2] = x_i, i=-2..n+2. Базис omega_j, j=-2..n-1,
-столбец j+2. Для сдвигово-инвариантных пространств (B,T,H) вычисление ведётся
-в локальной координате u=t-x_k (нормированные системы, rem:limit-case new-01).
+Supports float (math), mpmath (mp), and Fraction ('B' only).
+Knots: a list x of length n+5, x[i+2] = x_i, i=-2..n+2. Basis omega_j, j=-2..n-1,
+column j+2. For shift-invariant spaces (B,T,H), evaluation uses
+the local coordinate u=t-x_k (normalized systems, rem:limit-case new-01).
 """
 import math
 from fractions import Fraction
@@ -14,7 +14,7 @@ from fractions import Fraction
 
 class Gen:
     """kind: 'B' (1,u,u^2); 'T' (1,sin gu/g,2sin^2(gu/2)/g^2);
-    'H' (1,sh ku/k,2sh^2(ku/2)/k^2); 'HPQ' (1,sh pt,ch qt) — без сдвига."""
+    'H' (1,sh ku/k,2sh^2(ku/2)/k^2); 'HPQ' (1,sh pt,ch qt) -- without a shift."""
 
     def __init__(self, kind, par=None, M=math):
         self.kind, self.par, M_ = kind, par, M
@@ -93,7 +93,7 @@ class Basis:
         return lo
 
     def local(self, t, d=0, k=None):
-        """(k, [w_{k-2}, w_{k-1}, w_k]) — значения/производные на ячейке k."""
+        """(k, [w_{k-2}, w_{k-1}, w_k]) -- values/derivatives on grid interval k."""
         if k is None:
             k = self.find(t)
         s, D, a = self.cell(k)
@@ -115,12 +115,12 @@ class Basis:
         return [self.row(t, d, zero) for t in pts]
 
     def chain(self, k):
-        """Цепочка a_j (в кадре ячейки k) — коэффициенты воспроизведения phi."""
+        """Chain of vectors a_j (in the frame of grid interval k): coefficients reproducing phi."""
         return self.cell(k)[2]
 
 
 def grid(n, a=-1.0, b=1.0, kind='uniform', mu=1.5, seed=0, M=float):
-    """Узлы x_{-2..n+2}: внешние продолжают крайние шаги (ТЗ v3 §4.3)."""
+    """Knots x_{-2..n+2}: external knots continue the first and last steps (specification v3 §4.3)."""
     import random
     if kind == 'uniform':
         h = [1.0] * n
@@ -140,7 +140,7 @@ def grid(n, a=-1.0, b=1.0, kind='uniform', mu=1.5, seed=0, M=float):
 
 
 def frac_grid(n, kind='uniform', seed=0):
-    """Рациональная сетка на [0,n] (для точной арифметики с 'B')."""
+    """Rational grid on [0,n] (for exact arithmetic with 'B')."""
     import random
     rnd = random.Random(seed)
     if kind == 'uniform':
@@ -154,7 +154,7 @@ def frac_grid(n, kind='uniform', seed=0):
 
 
 def inv_exact(A):
-    """Обращение матрицы из Fraction методом Гаусса (точно)."""
+    """Exact Gaussian elimination to invert a matrix of Fraction values."""
     N = len(A)
     M = [list(r) + [Fraction(int(i == j)) for j in range(N)]
          for i, r in enumerate(A)]

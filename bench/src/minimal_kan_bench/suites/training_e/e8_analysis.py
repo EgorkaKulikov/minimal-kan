@@ -110,7 +110,7 @@ def _statements(res: Dict[str, Any]) -> Dict[str, Any]:
             sub = [r for r in q2 if r["family"] == fam]
             out[f"q2_converged_{fam}"] = [sum(1 for r in sub if r["rel_dev"] < 0.05), len(sub)]
     fm = res["failure_modes"]
-    out["failure_at_range_edge"] = sum(1 for r in fm if r.get("edge") in ("низ", "верх"))
+    out["failure_at_range_edge"] = sum(1 for r in fm if r.get("edge") in ("\u043d\u0438\u0437", "\u0432\u0435\u0440\u0445"))
     out["failure_total"] = len(fm)
     out["grad_path_passes"] = all(bool(r["passes"]) for r in res["grad_path"].values())
     return out

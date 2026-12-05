@@ -73,26 +73,26 @@ TE:20     spec_hat_n RBF 1e-06  |   48 >256 |   48 >256 | - | WIN [WIN] | ceilin
 counts: kept 32 of 68 {'WIN': 22, 'not_comparable': 8, 'A-4': 2}; excluded {'ceiling': 32, 'both_fu': 4}
 H-EC1 verdict: REFUTED, 2 cell(s): ET:0.5,3 spec+0.05 vs B E@0.0001; EP:2,7 spec_hat_n vs B E@0.0001
 == forecast p4 §6 / fact N_tol: B d+ d- hat RBF | vs B d+;d-;hat: fc scan(dense)/fact scan(dense) match scan,final
-f2:0.01   0.0001 | 256/194 84/84 84/84 36/27 >256/>256 | WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-f2:0.01   1e-06  | >256/>256 >256/>256 >256/>256 147/147 >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y | RBF fc потолок fact ceiling
-f2:0.001  0.0001 | >256/>256 >256/>256 >256/>256 64/36 >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-f2:0.001  1e-06  | >256/>256 >256/>256 >256/>256 256/256 >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y | RBF fc потолок fact both_fu
-ET:0.5,3  0.0001 | 48/48 27/27 27/27 —/. >256/>256 | A-4(WIN)/A-4(A-4) Y,N ; A-4(WIN)/A-4(WIN) Y,Y ; — | RBF fc потолок fact ceiling
-ET:0.5,3  1e-06  | 256/256 111/111 111/111 —/. >256/>256 | WIN(WIN)/WIN(WIN) Y,Y ; WIN(WIN)/WIN(WIN) Y,Y ; — | RBF fc потолок fact ceiling
-ET:1,5    0.0001 | 84/84 36/36 36/36 16/16 >256/>256 | WIN(WIN)/WIN(WIN) Y,Y ; WIN(WIN)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-ET:1,5    1e-06  | >256/>256 147/147 147/147 36/48 >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-EP:2,7    0.0001 | 21/21 9/6 9/6 12/12 >256/>256 | WIN(WIN)/WIN(-) Y,Y ; WIN(WIN)/WIN(-) Y,Y ; A-4(-)/A-4(A-4) Y,Y | RBF fc потолок fact ceiling
-EP:2,7    1e-06  | 84/84 27/21 27/27 36/36 >256/>256 | WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(WIN) Y,Y | RBF fc потолок fact ceiling
-TE:20     0.0001 | 48/36 16/16 16/16 16/12 >256/>256 | WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-TE:20     1e-06  | 194/194 64/64 64/64 64/48 >256/>256 | WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc потолок fact ceiling
-es3b      0.0001 | 84/84 48/48 48/48 —/. >256/>256 | A-4(WIN)/A-4(-) Y,N ; A-4(WIN)/A-4(-) Y,N ; — | RBF fc потолок fact ceiling
-es3b      1e-06  | >256/>256 194/194 194/194 —/. >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; — | RBF fc потолок fact ceiling
-es3a:0.01 0.0001 | 256/194 111/111 111/111 —/. >256/>256 | WIN(WIN)/A-4(-) N,N ; WIN(WIN)/A-4(-) N,N ; — | RBF fc потолок fact ceiling
-es3a:0.01 1e-06  | >256/>256 >256/>256 >256/>256 —/. >256/>256 | н/с(-)/н/с(-) Y,Y ; н/с(-)/н/с(-) Y,Y ; — | RBF fc потолок fact ceiling
-es3c      0.0001 | 16/16 9/9 9/9 —/. >256/>256 | A-4(A-4)/A-4(-) Y,Y ; A-4(A-4)/A-4(-) Y,Y ; — | RBF fc потолок fact ceiling
-es3c      1e-06  | 64/64 27/27 27/27 —/. >256/>256 | WIN(WIN)/WIN(-) Y,Y ; WIN(WIN)/WIN(-) Y,Y ; — | RBF fc потолок fact ceiling
-es3d      0.0001 | 16/16 16/16 16/16 —/. >256/>256 | A-4(-)/A-4(-) Y,Y ; A-4(-)/A-4(-) Y,Y ; — | RBF fc потолок fact ceiling
-es3d      1e-06  | 64/64 64/64 64/64 —/. >256/>256 | A-4(-)/A-4(-) Y,Y ; A-4(-)/A-4(-) Y,Y ; — | RBF fc потолок fact ceiling
+f2:0.01   0.0001 | 256/194 84/84 84/84 36/27 >256/>256 | WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+f2:0.01   1e-06  | >256/>256 >256/>256 >256/>256 147/147 >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y | RBF fc ceiling fact ceiling
+f2:0.001  0.0001 | >256/>256 >256/>256 >256/>256 64/36 >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+f2:0.001  1e-06  | >256/>256 >256/>256 >256/>256 256/256 >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y | RBF fc ceiling fact both_fu
+ET:0.5,3  0.0001 | 48/48 27/27 27/27 —/. >256/>256 | A-4(WIN)/A-4(A-4) Y,N ; A-4(WIN)/A-4(WIN) Y,Y ; — | RBF fc ceiling fact ceiling
+ET:0.5,3  1e-06  | 256/256 111/111 111/111 —/. >256/>256 | WIN(WIN)/WIN(WIN) Y,Y ; WIN(WIN)/WIN(WIN) Y,Y ; — | RBF fc ceiling fact ceiling
+ET:1,5    0.0001 | 84/84 36/36 36/36 16/16 >256/>256 | WIN(WIN)/WIN(WIN) Y,Y ; WIN(WIN)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+ET:1,5    1e-06  | >256/>256 147/147 147/147 36/48 >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+EP:2,7    0.0001 | 21/21 9/6 9/6 12/12 >256/>256 | WIN(WIN)/WIN(-) Y,Y ; WIN(WIN)/WIN(-) Y,Y ; A-4(-)/A-4(A-4) Y,Y | RBF fc ceiling fact ceiling
+EP:2,7    1e-06  | 84/84 27/21 27/27 36/36 >256/>256 | WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(WIN) Y,Y | RBF fc ceiling fact ceiling
+TE:20     0.0001 | 48/36 16/16 16/16 16/12 >256/>256 | WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(WIN) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+TE:20     1e-06  | 194/194 64/64 64/64 64/48 >256/>256 | WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y ; WIN(-)/WIN(-) Y,Y | RBF fc ceiling fact ceiling
+es3b      0.0001 | 84/84 48/48 48/48 —/. >256/>256 | A-4(WIN)/A-4(-) Y,N ; A-4(WIN)/A-4(-) Y,N ; — | RBF fc ceiling fact ceiling
+es3b      1e-06  | >256/>256 194/194 194/194 —/. >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; — | RBF fc ceiling fact ceiling
+es3a:0.01 0.0001 | 256/194 111/111 111/111 —/. >256/>256 | WIN(WIN)/A-4(-) N,N ; WIN(WIN)/A-4(-) N,N ; — | RBF fc ceiling fact ceiling
+es3a:0.01 1e-06  | >256/>256 >256/>256 >256/>256 —/. >256/>256 | NC(-)/NC(-) Y,Y ; NC(-)/NC(-) Y,Y ; — | RBF fc ceiling fact ceiling
+es3c      0.0001 | 16/16 9/9 9/9 —/. >256/>256 | A-4(A-4)/A-4(-) Y,Y ; A-4(A-4)/A-4(-) Y,Y ; — | RBF fc ceiling fact ceiling
+es3c      1e-06  | 64/64 27/27 27/27 —/. >256/>256 | WIN(WIN)/WIN(-) Y,Y ; WIN(WIN)/WIN(-) Y,Y ; — | RBF fc ceiling fact ceiling
+es3d      0.0001 | 16/16 16/16 16/16 —/. >256/>256 | A-4(-)/A-4(-) Y,Y ; A-4(-)/A-4(-) Y,Y ; — | RBF fc ceiling fact ceiling
+es3d      1e-06  | 64/64 64/64 64/64 —/. >256/>256 | A-4(-)/A-4(-) Y,Y ; A-4(-)/A-4(-) Y,Y ; — | RBF fc ceiling fact ceiling
 == derivatives N_tol (A-28): B spec spec+0.05 spec-0.05 spec_hat spec_hat_n CB3 CHEB RBF FOURIER
 f2:0.01   E_d1@0.1       84     5     5     5     6     .    48    21  >256  >256
 f2:0.01   E_d1@0.01     256     9    48    48     9     .    84    27  >256  >256

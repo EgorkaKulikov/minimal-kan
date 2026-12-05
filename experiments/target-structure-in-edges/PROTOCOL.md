@@ -1,5 +1,7 @@
 # target-structure-in-edges (former EC3 + EC3x + EX3 = EC3y, experiments/kan2)
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Protocol: former frozen plans `archive/docs/kan2/plans/experiment-plan-EC-p3.md`, `experiment-plan-EC-p5.md`
 (version 4; EC3) and `experiment-plan-EX-p5.md`, `experiment-plan-EX-p6.md` (EX3 = EC3y; amendments A-41, A-43,
 A-46, A-47 referenced there); reports `archive/docs/kan2/reports/results-EC3*.md`, `results-EX3*.md`. EC3x is the
@@ -18,14 +20,14 @@ admissible exact structures {A, Q, P} (S*); q = D / D_floor(B); D_2 of the secon
 EX3 reruns sepE / comp x [2,2,1], [2,4,1] x {theta*, +-0.05, B} x seeds 1-10 with stored edges (201 points per
 input) and measures D^ext over the extended families (sepE: A, Q, Q_K^t, Q_K^x; comp: A, P, P_K).
 
-Hypotheses (verbatim, `experiment-plan-EC-p5.md`):
-- **H-EC3a.** sep, sepE, comp, [2,2,1], спец. δ=±0.05, второй слой B: медиана D по успешным зёрнам ≤1e-2. Не проверяема при <5 успешных из 10 или при нарушении (iii). θ* — верхняя граница.
-- **H-EC3b.** Те же цели, [2,2,1] и [2,4,1], спец. δ=±0.05 против B; второй слой B и множество структур у обеих сторон одинаковы; статистика q=D/D_floor(B). Зерно с S*=P у любой из сторон — «t не проверено», в пары не входит; число таких зёрен приводится (A-29 (в)). Клетка с медианой q_B≤2 — пол B, контроль, в гипотезу не входит. Иначе WIN: медиана q_B/медиана q_spec ≥2 и односторонний знаковый критерий q_spec<q_B по зёрнам, успешным у обеих сторон, α=0.05 (не проверяема при <5 парах). При нарушении (iii) — «не определено». Опровергается одной проверяемой клеткой без WIN.
+Hypotheses (in English translation, `experiment-plan-EC-p5.md`):
+- **H-EC3a.** sep, sepE, comp, [2,2,1], special δ=±0.05, B second layer: median D over successful seeds ≤1e-2. Not testable with <5 successful out of 10 or if (iii) fails. θ* is an upper bound.
+- **H-EC3b.** Same targets, [2,2,1] and [2,4,1], special δ=±0.05 versus B; identical second-layer B and structure sets on both sides; statistic q=D/D_floor(B). A seed with S*=P on either side is "t not tested" and excluded from pairs; its count is reported (A-29 (v)). A cell with median q_B≤2 is the B floor, a control excluded from the hypothesis. Otherwise WIN requires median q_B/median q_spec ≥2 and a one-sided sign test q_spec<q_B over seeds successful on both sides, α=0.05 (not testable with <5 pairs). If (iii) fails, "undetermined". Refuted by one testable cell without WIN.
 
 Secondary threshold E <= 1e-2 for H-EC3a / H-EC3b: declared after the probe (A-31), reported as secondary.
 
-Hypothesis (verbatim, `experiment-plan-EX-p6.md`):
-- **H-EC3y** (A-43; sepE, comp; [2,2,1], [2,4,1]; θ*, δ=±0.05; второй слой B). Клетка проверяема при ≥5 успешных (E_test≤1e-3, A-46); «поддерживает» — медиана D^ext ≤θ_D=1e-2, ≤ медиана D/3 и (iii); «опровергает» — медиана D^ext >θ_D; медиана D^ext ≤θ_D, но > медианы D/3 — **«не определено (между порогами)»** (a). Вердикт (b): «подтверждена» — все проверяемые клетки поддерживают и их ≥2; «опровергнута» — хотя бы одна опровергает; иначе «не подтверждена, не опровергнута»; непроверяемые клетки перечисляются. (c) «Чужие» в (iii) при разных S* по зёрнам — минимум по встретившимся S*.
+Hypothesis (in English translation, `experiment-plan-EX-p6.md`):
+- **H-EC3y** (A-43; sepE, comp; [2,2,1], [2,4,1]; θ*, δ=±0.05; B second layer). A cell is testable with ≥5 successes (E_test≤1e-3, A-46); "supports" means median D^ext ≤θ_D=1e-2, ≤ median D/3, and (iii); "refutes" means median D^ext >θ_D; median D^ext ≤θ_D but > median D/3 is **"undetermined (between thresholds)"** (a). Verdict (b): "supported" if every testable cell supports and there are ≥2; "refuted" if at least one refutes; otherwise "neither supported nor refuted"; untestable cells are listed. (c) "Foreign" functions in (iii), when S* differs over seeds, use the minimum over the S* encountered.
 
 Verdicts (stored, `experiments/kan2/raw/EC3-summary.txt`, `EX-summary.txt`): «H-EC3a [main E<=1e-3]: testable 2/6,
 fails 2, holds 0»; «H-EC3b [main E<=1e-3]: no testable cell (testable 0/12, WIN 0)»; secondary E<=1e-2: H-EC3a

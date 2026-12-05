@@ -19,20 +19,20 @@ def _row(label: str, vals: List[float]) -> str:
     return "  & " + label.ljust(25) + "& " + " & ".join(c.ljust(19) for c in cells[:-1]) + " & " + cells[-1] + " \\\\\n"
 
 
-LT, LH, LB = r"единая $\mathcal T$", r"единая $\mathcal H$", r"единая $\mathcal B$"
+LT, LH, LB = r"common $\mathcal T$", r"common $\mathcal H$", r"common $\mathcal B$"
 BLOCKS = [
-    ("mix2", r"\multicolumn{5}{l}{\textit{компоненты из разных пространств}, $d=2$} \\",
+    ("mix2", r"\multicolumn{5}{l}{\textit{components from different spaces}, $d=2$} \\",
      r"$\rho_{\mathcal T}(u_1)+\rho_{\mathcal H}(u_2)$",
-     [("hetero", "покоординатно"), ("uni-T", LT), ("uni-H", LH), ("uni-B", LB), ("hetero-wrong", "переставленная")]),
-    ("mix3", r"\multicolumn{5}{l}{\textit{три семейства в одном слое}, $d=3$} \\",
+     [("hetero", "per coordinate"), ("uni-T", LT), ("uni-H", LH), ("uni-B", LB), ("hetero-wrong", "swapped")]),
+    ("mix3", r"\multicolumn{5}{l}{\textit{three families in one layer}, $d=3$} \\",
      r"$\rho_{\mathcal T}+\rho_{\mathcal H}+\rho_{\mathcal B}$",
-     [("hetero", "покоординатно"), ("uni-T", LT), ("uni-H", LH), ("uni-B", LB), ("hetero-wrong", "переставленная")]),
-    ("same2", r"\multicolumn{5}{l}{\textit{контроль: обе компоненты в одном пространстве}, $d=2$} \\",
+     [("hetero", "per coordinate"), ("uni-T", LT), ("uni-H", LH), ("uni-B", LB), ("hetero-wrong", "swapped")]),
+    ("same2", r"\multicolumn{5}{l}{\textit{control: both components in one space}, $d=2$} \\",
      r"$\rho_{\mathcal T}(u_1)+\tilde\rho_{\mathcal T}(u_2)$",
-     [("uni-T", LT), ("uni-B", LB), ("hetero-TH", "разные по рёбрам")]),
-    ("none2", r"\multicolumn{5}{l}{\textit{контроль: компоненты вне всех пространств}, $d=2$} \\",
+     [("uni-T", LT), ("uni-B", LB), ("hetero-TH", "different across edges")]),
+    ("none2", r"\multicolumn{5}{l}{\textit{control: components outside all spaces}, $d=2$} \\",
      r"$\frac1{1+25u_1^2}+\frac1{1+16u_2^2}$",
-     [("uni-T", LT), ("uni-B", LB), ("hetero-TH", "разные по рёбрам")]),
+     [("uni-T", LT), ("uni-B", LB), ("hetero-TH", "different across edges")]),
 ]
 SELECT = [("mix2", r"$\rho_{\mathcal T}(u_1)+\rho_{\mathcal H}(u_2)$"),
           ("same2", r"$\rho_{\mathcal T}(u_1)+\tilde\rho_{\mathcal T}(u_2)$"),
@@ -41,46 +41,46 @@ SELECT = [("mix2", r"$\rho_{\mathcal T}(u_1)+\rho_{\mathcal H}(u_2)$"),
 HETERO_HEAD = (
     '\\begin{table}[htbp]\n'
     '\\centering\n'
-    '\\caption{Относительная $L_2$-ошибка наилучшего приближения аддитивной цели\n'
-    'однослойной сетью при равном числе коэффициентов $d(n+2)$. Столбец\n'
-    '«порождающие» указывает выбор на рёбрах: покоординатный отвечает структуре\n'
-    'соответствующей компоненты, единый одинаков для всех рёбер. Величины получены\n'
-    'прямым решением задачи наименьших квадратов, градиентное обучение исключено.\n'
-    'Для покоординатного выбора отношения к единым вариантам не вычисляются:\n'
-    'знаменатель находится на уровне точности вычислений.}\n'
+    '\\caption{Relative $L_2$ best-approximation error for an additive target\n'
+    'using a single-layer network with the same number of coefficients $d(n+2)$. Column\n'
+    '<<generating spaces>> gives the edge choices: per-coordinate selection matches the structure\n'
+    'of the corresponding component; common selection is the same for all edges. Values are obtained by\n'
+    'directly solving the least-squares problem, without gradient training.\n'
+    'Ratios against common-space variants are not evaluated for per-coordinate selection:\n'
+    'the denominator is at numerical precision.}\n'
     '\\label{tab:e12-hetero}\n'
     '\\begin{tabular}{llccc}\n'
     '\\hline\n'
-    'Цель & Порождающие & $n=10$ & $n=20$ & $n=40$ \\\\\n'
+    'Target & Generating spaces & $n=10$ & $n=20$ & $n=40$ \\\\\n'
     '\\hline\n'
 )
 SCAN_HEAD = (
     '\\begin{table}[htbp]\n'
     '\\centering\n'
-    '\\caption{Поведение при измельчении сетки для цели с компонентами из разных\n'
-    'порождающих пространств. Наилучшая из единых порождающих определена на каждом\n'
-    'разрешении сканированием сорока девяти конфигураций: $\\mathcal T_\\gamma$ и\n'
-    '$\\mathcal H_\\varkappa$ с шагом $0{,}25$ на $[0{,}25;\\,6]$ и полиномиальной;\n'
-    'во всех случаях наилучшей оказывается $\\mathcal H_{1{,}75}$, и ни одна единая\n'
-    'порождающая не даёт величины ниже $10^{-12}$.}\n'
+    '\\caption{Grid-refinement behavior for a target with components from different\n'
+    'generating spaces. The best common generating vector function is selected at each\n'
+    'resolution by scanning forty-nine configurations: $\\mathcal T_\\gamma$ and\n'
+    '$\\mathcal H_\\varkappa$ with step $0{,}25$ on $[0{,}25;\\,6]$ and the polynomial space;\n'
+    'in every case the best is $\\mathcal H_{1{,}75}$, and no common\n'
+    'generating vector function gives a value below $10^{-12}$.}\n'
     '\\label{tab:e12-scan}\n'
     '\\begin{tabular}{lccc}\n'
     '\\hline\n'
-    '$n$ & Покоординатно & Наилучшая из единых & Отрыв, порядков \\\\\n'
+    '$n$ & Per coordinate & Best common & Gap, orders \\\\\n'
     '\\hline\n'
 )
 SELECT_HEAD = (
     '\\begin{table}[htbp]\n'
     '\\centering\n'
-    '\\caption{Отбор порождающих по рёбрам из данных при $n=20$: полный перебор\n'
-    'девяти вариантов на ребро по валидационной подвыборке, структура цели в отборе\n'
-    'не используется. Столбец «оракул» указывает конфигурацию, отвечающую известной\n'
-    'структуре компонент; для цели вне всех порождающих пространств такой\n'
-    'конфигурации не существует, и указанная взята условно.}\n'
+    '\\caption{Data-driven selection of generating vector functions per edge at $n=20$: exhaustive search over\n'
+    'nine variants per edge using a validation subset; target structure is\n'
+    'not used for selection. The <<oracle>> column gives the configuration matching the known\n'
+    'component structure; for a target outside all generating spaces, such a\n'
+    'configuration does not exist and the reported one is a convention.}\n'
     '\\label{tab:e12-select}\n'
     '\\begin{tabular}{llcc}\n'
     '\\hline\n'
-    'Цель & Отобрано из данных & Ошибка & Ошибка при оракуле \\\\\n'
+    'Target & Selected from data & Error & Oracle error \\\\\n'
     '\\hline\n'
 )
 TAIL = '\\hline\n\\end{tabular}\n\\end{table}\n'

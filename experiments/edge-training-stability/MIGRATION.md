@@ -1,4 +1,6 @@
 # Migration of EC2 (training part) -> experiments/edge-training-stability
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/kan2/scripts/run_ec2.py, ec2_common.py, ec2_nets.py, summarize_ec2.py (+ es5_models.py, es5_train.py, es5_problems.py, ec1_common.py); raw experiments/kan2/raw/EC2-<cfg>_<variant>.json (read in place), EC2t-*.json (read only)`.
 ## Criterion 1: analysis of the stored raw data
 `mkbench analyse` on the 261 stored records (45 parts `EC2-<cfg>_<variant>.json`, read in place) plus the stored
@@ -8,13 +10,13 @@ raw files are reproduced (compare_json rtol 0). Verdicts: H-EC2a REFUTED (stored
 P2m2 1.183 -- read, not recomputed); H-EC2b PARITY in all four cells (E_B/E_nodal 0.982 / 0.983 / 0.982 / 0.843,
 nodal worse in 7 / 8 / 8 / 10 of 10 seeds, p = 0.344 / 0.109 / 0.109 / 0.00195), 0/261 failures.
 
-**Which raw feeds tab:C-nodal (card left it open).** `tab:C-nodal` (new-kan2 sec8, §«Узловые значения и коэффициенты
-при обучении») is exactly the H-EC2b block of EC2-summary.txt: the theta / interp arms of EC2 at [2,R,1]
-(`EC2-P1k2_{B,theta,interp}.json`, `EC2-P2m2_{B,theta,interp}.json`), no separate run. The manuscript's «первая задача»
-= P1 k=2, «вторая» = P2 m=2, «квазиинтерполяционный» = theta, «интерполяционный» = interp. EQ1 (qi_e) does not feed it.
+**Which raw feeds tab:C-nodal (card left it open).** `tab:C-nodal` (new-kan2 sec8, section "Nodal values and coefficients
+during training") is exactly the H-EC2b block of EC2-summary.txt: the theta / interp arms of EC2 at [2,R,1]
+(`EC2-P1k2_{B,theta,interp}.json`, `EC2-P2m2_{B,theta,interp}.json`), no separate run. The manuscript's "first problem"
+= P1 k=2, "second" = P2 m=2, "quasi-interpolatory" = theta, "interpolatory" = interp. EQ1 (qi_e) does not feed it.
 `tab:C-damped` is NOT fed by EC2: its numbers (6.8e-5 vs 4.43e-2, 12 comparisons, 0.712 / 0.245 ms) come from EX2 (= EC5,
 `EX2-EX2_train_s*.json`, `EX2-timing.json`, `EX-summary.txt`) -- it migrates with EX1+EX2+EC4. The EC2t timing ratios
-1.18-1.23 / 1.93-2.99 (sec1, sec8 «Время шага», sec9) belong to timing_e.
+1.18-1.23 / 1.93-2.99 (sec1, sec8 "Step time", sec9) belong to timing_e.
 ## Criterion 2: resample
 | part | records | beyond | max_rel |
 |---|---|---|---|
@@ -88,9 +90,9 @@ competitor records by rule 3g (trajectory chaos; one job above the 10x margin of
 branch (ii)); verdicts, S_tol counts and the manuscript tables unchanged.
 
 ## Text consequence
-Текстовое следствие: точность цитирования -- только для чисел конкурентов CB3/CHEB/RBF/FOURIER при [2,R,1] в
-raw-сводке EC2 (в рукописи new-kan2 не цитируются). sec8 `tab:C-nodal` и абзац перед ней (0.843-0.983; 7, 8, 8, 10 из 10;
-p=0.00195; отказов нет), sec1/sec9 фраза про узловые значения: **правок нет** -- все 60 записей воспроизведены побитно.
-sec8 `tab:C-damped`: EC2 её не питает (источник EX2 = EC5), проверяется при переносе EX1+EX2+EC4. Времена шага
-1.18-1.23 / 1.93-2.99 (sec1, sec8, sec9; H-EC2a) -- хранимые EC2t, проверка в timing_e. При фазе 5 меняется только путь к
-данным (experiments/kan2 -> experiments/edge-training-stability).
+Text consequence: precision of citation -- only for the CB3/CHEB/RBF/FOURIER competitor numbers at [2,R,1] in
+EC2's raw summary (not cited in the new-kan2 manuscript). sec8 `tab:C-nodal` and its preceding paragraph (0.843-0.983; 7, 8, 8, 10 of 10;
+p=0.00195; no failures), and the sec1/sec9 statement about nodal values: **no corrections** -- all 60 records reproduced bitwise.
+sec8 `tab:C-damped`: EC2 does not feed it (source EX2 = EC5); checked when porting EX1+EX2+EC4. Step times
+1.18-1.23 / 1.93-2.99 (sec1, sec8, sec9; H-EC2a) are stored EC2t, checked in timing_e. Phase 5 changes only the data path
+(experiments/kan2 -> experiments/edge-training-stability).

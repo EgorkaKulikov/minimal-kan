@@ -22,7 +22,7 @@ BUDGET, STOP = 95.0, 143.0  # CPU-h, T-ML-11-p6
 FULL_SEEDS = tuple(range(1, 11))  # T-ML-11-p6, M6
 SUPP = dict(lradj="cosine", epochs=20, datasets=("ETTh1",))  # p2 / p6 conditional supp block
 
-# Published numbers, window 96, MSE/MAE per cell: T-ML-11-p8, section "Опубликованные числа",
+# Published numbers, window 96, MSE/MAE per cell: T-ML-11-p8, section "Published numbers",
 # copied verbatim (rows ETTh1/ETTm1 x H). Context only, never tested (p8d).
 SOURCES = {
     "N": "Nie et al. 2023, PatchTST, arXiv:2211.14730v2, Table 9 (supervised PatchTST/42, column L = 96)",
@@ -45,12 +45,12 @@ REP_COLS = (("PatchTST", "N"), ("PatchTST", "L"), ("PatchTST", "H"), ("iTransfor
 REPORTED = {mc: {c: v[i] for c, v in _REP_ROWS.items()} for i, mc in enumerate(REP_COLS)}
 REP_MAIN = (("PatchTST", "N"), ("PatchTST", "L"), ("iTransformer", "L"), ("TimeKAN", "H"),
             ("DLinear", "L"), ("DLinear", "H"))  # p8: PatchTST[H] only in supplementary
-WORDING = {  # T-ML-11-p2, verbatim (Russian, section 6 of the paper)
-    ("win", "win"): "календарные рёбра, согласованные с суточным/недельным циклом, снижают MSE на X при равном бюджете",
-    ("win", "other"): "при календарном входе T-ребро лучше B-ребра на X; снижение MSE от календаря в этом протоколе не установлено",
-    ("eqne", "win"): "календарный вход снижает MSE на X; преимущество согласованного ребра над B-ребром не установлено",
-    ("eqne", "eqne"): "согласованные календарные рёбра дают X при равном бюджете; механизм, при котором согласование окупается, показан на синтетических целях (§7)",
-    ("loss", "any"): "T-ребро уступает B-ребру на X; C4 сужается до отрицательного результата в одинаковых условиях",
+WORDING = {  # T-ML-11-p2, English translation (section 6 of the paper)
+    ("win", "win"): "calendar edges matched to the daily/weekly cycle reduce MSE on X at equal budget",
+    ("win", "other"): "with calendar inputs, the T edge outperforms the B edge on X; this protocol does not establish an MSE reduction due to calendar inputs",
+    ("eqne", "win"): "calendar inputs reduce MSE on X; an advantage of the matched edge over the B edge is not established",
+    ("eqne", "eqne"): "matched calendar edges give X at equal budget; the mechanism by which matching helps is demonstrated on synthetic targets (§7)",
+    ("loss", "any"): "the T edge loses to the B edge on X; C4 is narrowed to a negative result under identical conditions",
     ("eqne", "loss"): (  # T-ML-11-p9 (added after outcomes were known; disclosed there), English, frozen
         "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more "
         "accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, "
@@ -67,10 +67,10 @@ CAVEAT_P9 = {  # T-ML-11-p9, secondary comparisons: do not rely on them in the t
     "DLinear": "secondary observation; the absolute level of the KAN arms reflects undertraining under type1, "
                "10 epochs (validation M3); our DLinear converges",
 }
-WORDING_AD = ("T-ребро с периодом цикла содержит фурье-признаки календаря как частный случай; выигрыш от "
-              "календаря — свойство согласования пространства ребра с периодичностью данных, что и "
-              "предсказывает закон C2; преимущество T-ребра — единая параметризация с обучаемой формой без "
-              "ручного выбора признаков")
+WORDING_AD = ("a T edge with the cycle period includes calendar Fourier features as a special case; the gain from "
+              "calendar inputs follows from matching the edge space to data periodicity, as "
+              "predicted by law C2; the T edge provides a unified parametrization with trainable shape without "
+              "manual feature selection")
 
 
 def ok(r):
@@ -207,7 +207,7 @@ def full(rows):
     if sec["D"]["outcome"] in ("equivalence", "not established"):
         res["wording_AD"] = WORDING_AD  # p9: the C-2 wording is not used for a win of A over D
     elif sec["D"]["outcome"] == "loss":
-        res["wording_AD"] = "A хуже D — печатается как есть"
+        res["wording_AD"] = "A is worse than D; reported as observed"
     # p8d: A vs reported transformers / DLinear — descriptive only, no test, no p
     desc = {}
     for (m, src), per in REPORTED.items():
@@ -247,7 +247,7 @@ def supp_block(rows):
             "sign_A_vs_B": {"A_better": sum(x > 1 for x in r), "B_better": sum(x < 1 for x in r),
                             "ties": sum(x == 1 for x in r), "ratios_B_over_A": r},
             "median_ratio_B_over_A": st.median(r),
-            "limitation": "длина задана расписанием type1",
+            "limitation": "\u0434\u043b\u0438\u043d\u0430 \u0437\u0430\u0434\u0430\u043d\u0430 \u0440\u0430\u0441\u043f\u0438\u0441\u0430\u043d\u0438\u0435\u043c type1",
             "schedule_text_p9": SUPP_SCHEDULE_P9,
             "note": "descriptive (p2): sign only, no test, no outcome"}
 
@@ -325,6 +325,6 @@ def latex_supp(res):
     lines += [r"\bottomrule", r"\end{tabular}",
               f"% supp (cosine, 20 epochs): median ratio B/A over {len(sb['cells'])} cells = "
               f"{sb['median_ratio_B_over_A']:.5f} (range {min(s['ratios_B_over_A']):.5f}--{max(s['ratios_B_over_A']):.5f}); "
-              f"limitation: {sb['limitation']}",
+              "limitation: duration fixed by the type1 schedule",
               "% " + SUPP_SCHEDULE_P9]
     return "\n".join(lines) + "\n"

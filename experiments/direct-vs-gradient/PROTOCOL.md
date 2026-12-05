@@ -1,19 +1,21 @@
 # direct-vs-gradient (former E13): direct least squares versus gradient training for one layer
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Source of the protocol: the plan written before the runs, `papers/new-kan1/experiments/experiment-plan-E13.md`
 (project Scientific Agents; status draft, agent 13, round 9), the docstrings of the former scripts
 `../paper-ml/E13/scripts/run_e13_direct.py` and `run_e13_matched.py`, and the deviation recorded after the runs in
 `papers/new-kan1/experiments/results-E13.md` §0. E13 has no file among the author's working protocols (not published; README-p8
 lists it only among the rerun experiments). This page restates that design; it adds no hypotheses.
 
-## Question (plan, "Проверяемое положение")
+## Question (plan, "Statement to be tested")
 A reviewer asked whether the minimal-spline layer is practically useful when the training budget hides the
 differences between parametrisations. The question assumes that the coefficients must be found by gradient
 training. For L = 1 the network output is linear in all coefficients, so they are the solution of one linear
 least-squares problem; E_0 is then not only a ceiling but the result of a cheaper procedure. Checked by
 measured time, not by argument.
 
-## Hypotheses (plan, verbatim in substance)
+## Hypotheses (plan, English translation, with substance unchanged)
 - H-A (main). For L = 1 on an additive target the direct least-squares solve gives an error not worse than
   gradient training at a much smaller time; training reaches the level of the direct solve only with a budget
   orders of magnitude larger, or not at all.
@@ -45,7 +47,7 @@ measured time, not by argument.
 ## Deviation recorded after the runs (results-E13.md §0, kept as is)
 In the main run the row 'matched' is mislabelled: the target is in V_{T,8} per coordinate, while the run used
 gamma = 4 (detuned by a factor 2). The run was not rewritten: the gamma = 4 row is kept as a further detuned
-mode ('расстроенная' in the table) and the truly matched configuration was run separately (run 'matched').
+mode ('detuned' in the table) and the truly matched configuration was run separately (run 'matched').
 The plan was not edited.
 
 ## Criteria of interpretation (fixed before the runs)

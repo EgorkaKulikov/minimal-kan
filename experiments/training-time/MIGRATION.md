@@ -1,4 +1,6 @@
 # Migration of E14 -> experiments/training-time
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/paper-ml/E14/scripts/run_e14_timing.py (raw: archive/experiments/raw/E14-timing.json.c61f005.superseded, paper-ml/E14/raw/rerun2-E14-{tdef,t1}/; table: paper-ml/E14/tables/table-e14-timing.tex)`.
 ## Criterion 1: analysis of the stored raw data
 The stored raw data and the stored table (`experiments/paper-ml/E14/tables/table-e14-timing.tex`, tab:e14-timing
@@ -12,7 +14,7 @@ and tab:e14-tolerance) come from **different runs**. Which run gives the stored 
 
 The table has been unchanged since commit c61f005 (`git show c61f005:experiments/tables/table-e14-timing.tex`
 equals the present file). The rerun commits (6b6996c, db7b93e) replaced the raw files but left the table as it was.
-The table's header line "Источник: experiments/raw/E14-timing.{json,txt}" therefore names a file whose content
+The table's header line "Source: experiments/raw/E14-timing.{json,txt}" therefore names a file whose content
 changed later. The card says the table "reads" the root copy of tdef. That holds only for the file name, not for
 the numbers: B at n=10 is 0.2715 ms in the table and in c61f005, and 0.3436 ms in tdef. The c61f005 file has no
 `sign` field and no ceiling fields. The share-of-replicates column of the table equals the sign-test count
@@ -104,7 +106,7 @@ the stored value exactly. Its perturbation shift is 5.2e-4 and its port shift is
    quotes and that the card names. The table is not `\input` in the manuscript, so the manuscript text is not
    affected. Anyone regenerating the table should use `table_run: rerun2-tdef`, which gives the run behind the
    text, and should not take the stored file as the tdef table. Fix the header line of the former table
-   ("Источник: experiments/raw/E14-timing.{json,txt}") in phase 5: that file is now tdef.
+   ("Source: experiments/raw/E14-timing.{json,txt}") in phase 5: that file is now tdef.
 2. The manuscript numbers (sec6-r2-global.tex:69-72; supp-body.tex:327) are reproduced from the stored rerun2
    files by `mkbench analyse`. tdef: eta medians T 2.1-3.1 %, H 4.7-7.0 %, sign test 29-38/40, p <= 6.4e-3.
    t1: H up to 8.7 %, T at n=40 26/40, p = 0.081. Chebyshev reaches the tolerances x1.41-2.37 faster (tdef) and

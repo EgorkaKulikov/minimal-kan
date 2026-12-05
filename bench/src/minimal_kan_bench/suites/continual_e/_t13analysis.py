@@ -7,7 +7,7 @@ Every function below is the former code verbatim; only the loading of the raw fi
 Usage: python analyse_t13.py [--raw raw] [--tag full] [--out results.json] [--md out.md]
 
 Cell value = median over seeds (main seeds 1-10, stage 'main'); ACC_log, BWT_log, F are recomputed
-from the stored R matrices (same formulas as t13core.metrics). Hypotheses (p2 'Гипотезы', p3 minors):
+from the stored R matrices (same formulas as t13core.metrics). Hypotheses (p2 'Hypotheses', p3 minors):
   H1      ms-naive vs {cheb, fourier_per, rbf, mlp}-naive, Holm on 4;
   H1-lok  ms-naive vs {B, bspl3}-naive, Holm on 2;
   H2      ms-naive vs the per-cell best of eight {cheb, fourier_per, rbf, mlp} x {replay, ewc},

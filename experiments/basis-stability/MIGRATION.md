@@ -1,5 +1,7 @@
 # Migration of E15 to the bench (phase 3, 2026-11-11)
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Status: **stopped for the author's decision** -- criterion 1 exact (both raw files at rtol 0, four tables
 byte-identical); criterion 2 (re-computation of all 219 rows on `minimal_kan.basis`) changes **verdicts and three
 of the four tables**: the working range is no longer bounded by the C^1 tolerance (upper bound 5.8 / 4.1 -> none
@@ -40,8 +42,8 @@ at commit 52f7a0e (git-archive copy) rewrite all four raw files and four tables 
 
 ### Effect on the result (analysis and tables from the fresh rows, classical frame)
 - tab:e15-scale: identical (Gram conditioning vs shape scale -- the main stability comparison stands).
-- tab:e15-range: **changed** -- T 5.8 / 6.1 and H 4.1 / 4.7 at C^1 tolerance 1e-11 / 1e-10, limiting "скачок
-  производной" -> no failure up to the end of the scan (12) at both tolerances, no limiting indicator.
+- tab:e15-range: **changed** -- T 5.8 / 6.1 and H 4.1 / 4.7 at C^1 tolerance 1e-11 / 1e-10, limiting "derivative
+  jump" -> no failure up to the end of the scan (12) at both tolerances, no limiting indicator.
 - tab:e15-stability: **changed in the last two columns only** -- eps_PU 4.4e-16..1.8e-15 -> 1.1e-16 for B, T, H;
   eps_phi 4.4e-16..1.5e-15 -> 1.9e-16..2.2e-16; cond Gamma, cond A, delta_min, Delta_min unchanged.
 - tab:e15-shift: **changed** -- "without shift" eps_phi 4.5e-13 / 4.9e-13 / 2.1e-11 / 2.0e-7 -> 1.8e-14 / 4.2e-14 /

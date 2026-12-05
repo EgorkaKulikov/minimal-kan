@@ -1,15 +1,15 @@
-"""Масштабированные функции экспоненциальных интеграторов.
+"""Scaled exponential-integrator functions.
 
 E_k(z, s) = exp(-s) * phi_k(z),  phi_0(z) = e^z,
 phi_1(z) = (e^z - 1)/z,  phi_2(z) = (e^z - 1 - z)/z^2,  phi_k(0) = 1/k!.
 
-z -- вещественный или комплексный тензор, s -- вещественный тензор
-(масштаб интервала, s >= Re z на рабочем отрезке => нет переполнения).
-При |z| < _THR -- ряд phi_k(z) = sum_m z^m/(m+k)!, иначе явная формула.
-Ветви разведены "безопасной подстановкой", чтобы autograd не получал nan
-из неиспользуемой ветви (типовой приём torch.where).
+z -- a real or complex tensor, s -- a real tensor
+(interval scale; s >= Re z on the working interval => no overflow).
+For |z| < _THR, use the series phi_k(z) = sum_m z^m/(m+k)!; otherwise, the explicit formula.
+The branches use safe substituted arguments to prevent autograd from receiving nan
+from the inactive branch (the standard torch.where technique).
 
-Спецификация: `docs/algorithms/basis-algorithm.md` §2. Библиотечный код.
+Specification: `docs/algorithms/basis-algorithm.md` §2. Library implementation.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ _NTERMS = 26
 
 
 def _series(k: int, z: Tensor) -> Tensor:
-    # Горнер для sum_{m=0}^{M-1} z^m/(m+k)!
+    # Horner evaluation of sum_{m=0}^{M-1} z^m/(m+k)!
     acc = torch.full_like(z, 1.0 / math.factorial(_NTERMS - 1 + k))
     for m in range(_NTERMS - 2, -1, -1):
         acc = acc * z + 1.0 / math.factorial(m + k)
@@ -33,7 +33,7 @@ def _series(k: int, z: Tensor) -> Tensor:
 
 
 def ephi(k: int, z: Tensor, s: Tensor) -> Tensor:
-    """exp(-s) * phi_k(z) для k in {0,1,2}; форма -- по broadcasting(z, s)."""
+    """exp(-s) * phi_k(z) for k in {0,1,2}; shape follows broadcasting(z, s)."""
     if k == 0:
         return torch.exp(z - s)
     is_c = torch.is_complex(z)

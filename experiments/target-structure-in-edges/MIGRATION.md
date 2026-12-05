@@ -1,4 +1,6 @@
 # Migration of EC3 + EC3x + EX3 (= EC3y) -> experiments/target-structure-in-edges
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/kan2/scripts/{run_ec3.py, ec3_common.py, ec3_io.py, ec3_nets.py, ec3_sep_extended.py,
 summarize_ec3.py, ex3_extended.py, ex3_ext_lib.py, ex3_rule.py}` (+ `es5_models.py`, `es5_train.py`,
 `es5_problems.py`); raw `experiments/kan2/raw/{EC3-*.json, EC3x-*.json, EC3x-*.npz, ec3-val/}` (read in place).
@@ -39,8 +41,8 @@ max rel 2.8e-16 (`EdgeKANLayer` sums the inputs in one einsum); E differs by rel
 25 LBFGS steps -- rule 3g below: chaotic.
 
 ## The 160 bit-reproduced nets of the manuscript (new-kan2, appendix A)
-Claim (`manuscript.tex`, app. A): «Для целей e^{-(f+g)} и sin(f+g) повторный запуск опыта о структуре на рёбрах
-побитово воспроизвёл тестовые ошибки всех 160 обученных сетей». In the former code this holds: the EX3 rerun of
+Claim (`manuscript.tex`, app. A): "For targets e^{-(f+g)} and sin(f+g), repeating the edge-structure experiment
+reproduced the test errors of all 160 trained networks bitwise". In the former code this holds: the EX3 rerun of
 sepE / comp x [2,2,1], [2,4,1] x {theta*, +-0.05, B} x seeds 1-10 reproduces E of `EC3-*.json` for 160/160 nets
 (`EX3-extended.txt`: «E vs EC3-*.json: equal 160, differ 0»; checked again here on the stored records; the same holds
 for the 40 EC3x sep [2,2,1] nets, which also equal their EC3 records in E, D, D_2).
@@ -90,7 +92,7 @@ including 43 of the 160 nets of appendix A and all verdict cells), 9 competitor 
 verdicts and the cited numbers unchanged.
 
 ## Text consequence
-Текстовое следствие: точность цитирования не затронута. sec8 §«Структура на рёбрах» (медианы 7.62e-2, 7.73e-2, 7.57e-2;
-порог 1e-2), строка `tab:C-classes`, `tab:A-runs` («3 цели, 2 ширины, по 10 зёрен — 2565 с»): правок нет. Фраза
-приложения A о побитовом воспроизведении 160 сетей остаётся верной (старый код 160/160, новый код на выборке 43/43
-побитово, эталонная платформа); уточнение возможно только о платформе (см. NEW-KAN2-CORRECTIONS.md).
+Text consequence: precision of citation is unaffected. sec8 section "Structure on edges" (medians 7.62e-2, 7.73e-2, 7.57e-2;
+threshold 1e-2), the `tab:C-classes` row, `tab:A-runs` ("3 targets, 2 widths, 10 seeds each -- 2565 s"): no corrections. The
+appendix A statement about bitwise reproduction of 160 networks remains true (former code 160/160, new code sample 43/43
+bitwise, reference platform); only a platform qualification is possible (see NEW-KAN2-CORRECTIONS.md).

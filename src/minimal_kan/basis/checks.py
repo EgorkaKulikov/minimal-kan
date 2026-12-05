@@ -1,9 +1,9 @@
-"""Проверка вронскиана W = rho' sigma'' - sigma' rho''.
+"""Wronskian check: W = rho' sigma'' - sigma' rho''.
 
-Встроенные семейства -- аналитическая оценка `wronskian_bound`.
-Пользовательская порождающая -- численно: 16 узлов Гаусса--Лежандра на
-каждом интервале расширенной сетки плюс все узлы. Численная проверка НЕ
-доказывает невырожденность (нуль мог попасть между точками).
+Built-in families use the analytic `wronskian_bound`.
+A custom generating vector function is checked numerically: 16 Gauss--Legendre points
+on each interval of the extended grid, together with all knots. A numerical check does NOT
+prove nondegeneracy (a zero may lie between the sampling points).
 """
 from __future__ import annotations
 
@@ -50,14 +50,14 @@ def chain_denominators(gen, x_ext: Tensor) -> np.ndarray:
 
 
 def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
-    """Проверить W на [x_ext[0], x_ext[-1]].
+    """Check W on [x_ext[0], x_ext[-1]].
 
-    Возврат: {'method', 'sign', 'min_abs', 'max_abs', 'status', 'chain_min'}; status in
-    {'ok','warning','error'}. Дополнительно gen.step_check(h_max) -- вырожденность
-    цепочки при данном шаге (Trig: gamma*h = 2*pi*m); причина -- в 'step_check'; и
-    относительные знаменатели цепочки на КАЖДОЙ паре соседних шагов (`chain_denominators`):
-    min rho_k < CHAIN_ERROR (или nan) -- 'error', < CHAIN_WARN -- 'warning'.
-    При strict и status=='error' -- ValueError.
+    Return {'method', 'sign', 'min_abs', 'max_abs', 'status', 'chain_min'}; status in
+    {'ok','warning','error'}. Also check gen.step_check(h_max) for chain degeneracy
+    at this step size (Trig: gamma*h = 2*pi*m); the reason is stored in 'step_check'.
+    Relative chain denominators are checked on EVERY adjacent pair of steps (`chain_denominators`):
+    min rho_k < CHAIN_ERROR (or nan) means 'error'; < CHAIN_WARN means 'warning'.
+    With strict and status=='error', raise ValueError.
     """
     lo, hi = float(x_ext[0]), float(x_ext[-1])
     b = gen.wronskian_log_bound(lo, hi)

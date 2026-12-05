@@ -21,7 +21,7 @@
 | (0.0001, 32) | 1.0e+00 | 1.7e-14 | 7.4e+41 | 1.0e+00 | 9.6e-01 |
 | (0.0001, 64) | 1.0e+00 | 2.0e-14 | 2.5e+97 | 1.0e+00 | 9.2e-01 |
 
-**f1, quarter, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f1, quarter, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -42,7 +42,7 @@
 | (0.0001, 32) | 7.3e-02 | 1.1e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 3.6e-02 | 1.8e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f1, quarter, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f1, quarter, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -84,7 +84,7 @@
 | (0.0001, 32) | 2.9e+01 | — | — | 9.7e-01 | 9.8e-01 |
 | (0.0001, 64) | 9.3e+00 | — | — | 9.6e-01 | 8.9e-01 |
 
-**f1, mid, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f1, mid, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -105,7 +105,7 @@
 | (0.0001, 32) | 2.9e-02 | — | — | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.0e-02 | — | — | 1.0e+00 | 1.0e+00 |
 
-**f1, mid, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f1, mid, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -147,7 +147,7 @@
 | (0.0001, 32) | 1.0e+00 | 1.8e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.0e+00 | 1.5e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f1, node04, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f1, node04, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -168,7 +168,7 @@
 | (0.0001, 32) | 3.3e-01 | 1.0e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.5e-01 | 2.9e-14 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f1, node04, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f1, node04, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -210,7 +210,7 @@
 | (0.0001, 32) | 1.0e+00 | 2.9e-05 | 2.3e+45 | 1.0e+00 | 9.6e-01 |
 | (0.0001, 64) | 1.0e+00 | 1.4e-05 | 2.2e+96 | 1.0e+00 | 9.2e-01 |
 
-**f2, quarter, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f2, quarter, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -231,7 +231,7 @@
 | (0.0001, 32) | 7.3e-02 | 5.9e-05 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 3.6e-02 | 2.9e-05 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f2, quarter, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f2, quarter, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -273,7 +273,7 @@
 | (0.0001, 32) | 2.9e+01 | — | — | 9.7e-01 | 9.8e-01 |
 | (0.0001, 64) | 9.3e+00 | — | — | 9.6e-01 | 9.2e-01 |
 
-**f2, mid, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f2, mid, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -294,7 +294,7 @@
 | (0.0001, 32) | 2.9e-02 | — | — | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.0e-02 | — | — | 1.0e+00 | 1.0e+00 |
 
-**f2, mid, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f2, mid, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -336,7 +336,7 @@
 | (0.0001, 32) | 1.0e+00 | 1.9e-02 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.0e+00 | 9.4e-03 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f2, node04, shishkin_right; rows (eps, N); CB3 справочно (план §2)**
+**f2, node04, shishkin_right; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|
@@ -357,7 +357,7 @@
 | (0.0001, 32) | 3.3e-01 | 3.7e-02 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 | (0.0001, 64) | 1.5e-01 | 1.9e-02 | 1.0e+00 | 1.0e+00 | 1.0e+00 |
 
-**f2, node04, geometric; rows (eps, N); CB3 справочно (план §2)**
+**f2, node04, geometric; rows (eps, N); CB3 for reference (plan §2)**
 
 | | B | TE | EP | CB3 | CHEB |
 |---|---|---|---|---|---|

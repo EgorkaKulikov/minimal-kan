@@ -60,9 +60,9 @@ def specs(block: str) -> List[Dict[str, Any]]:
     if block == "pi_fine":
         return [dict(scale=s) for s in _pi_fine_scales()]
     if block == "pi_exact":
-        return [dict(label=lab, scale=v, n=n) for lab, v in (("pi (точное)", float(math.pi)),
-                                                             ("3.1416 (усечённое)", 3.1416),
-                                                             ("2pi (точное)", float(2 * math.pi)))
+        return [dict(label=lab, scale=v, n=n) for lab, v in (("pi (\u0442\u043e\u0447\u043d\u043e\u0435)", float(math.pi)),
+                                                             ("3.1416 (\u0443\u0441\u0435\u0447\u0451\u043d\u043d\u043e\u0435)", 3.1416),
+                                                             ("2pi (\u0442\u043e\u0447\u043d\u043e\u0435)", float(2 * math.pi)))
                 for n in (10, 20, 40, 80)]
     if block == "dimensions":
         return [dict(n=n) for n in (10, 40, 80)]
@@ -240,7 +240,7 @@ def _b_ranges(s, frame):
         m = M.measure("B", n)
         rows.append(dict(n=n, gate_ok=m["ok"], repro_err=m["repro_err"], pou_err=m["pou_err"],
                          gram_cond=m["gram_cond"], design_cond=m["design_cond"]))
-    return dict(family="B", note="параметра формы нет", rows=rows)
+    return dict(family="B", note="\u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0430 \u0444\u043e\u0440\u043c\u044b \u043d\u0435\u0442", rows=rows)
 
 
 def _b_scale(s, frame):

@@ -1,7 +1,7 @@
-"""Генераторы сеток x_0 < ... < x_N на [a,b] (docs/algorithms/basis-algorithm.md §1).
+"""Grid generators x_0 < ... < x_N on [a,b] (docs/algorithms/basis-algorithm.md §1).
 
-Все функции возвращают torch.float64 тензор длины N+1 с x_0=a, x_N=b точно.
-Внешние узлы строит `extend_nodes` продолжением крайних шагов.
+All functions return a torch.float64 tensor of length N+1 with exact endpoints x_0=a, x_N=b.
+`extend_nodes` constructs external knots by continuing the first and last steps.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ _DT = torch.float64
 
 
 def affine(x01: Tensor, a: float, b: float) -> Tensor:
-    """Отображение узлов с [0,1] на [a,b]; концы ставятся точно."""
+    """Map knots from [0,1] to [a,b], assigning the endpoints exactly."""
     x = a + (b - a) * x01
     x[0], x[-1] = a, b
     return x
@@ -29,10 +29,10 @@ def uniform(N: int, a: float = 0.0, b: float = 1.0) -> Tensor:
 
 def shishkin_right(N: int, eps: float, C: float = 3.0,
                    a: float = 0.0, b: float = 1.0) -> Tensor:
-    """Кусочно-равномерная сетка со сгущением к правому концу.
+    """Piecewise-uniform grid refined towards the right endpoint.
 
-    sigma = min{1/2, C eps ln N} (на [0,1]); по умолчанию C=3 (корпус,
-    `knowledge/minimal-splines/canonical-results.md`, bvp1/bvp2). N чётно.
+    sigma = min{1/2, C eps ln N} (on [0,1]); default C=3 (corpus,
+    `knowledge/minimal-splines/canonical-results.md`, bvp1/bvp2). N must be even.
     """
     if N % 2:
         raise ValueError("shishkin_right: N must be even")
@@ -51,7 +51,7 @@ def shishkin_left(N: int, eps: float, C: float = 3.0,
 
 def shishkin_both(N: int, eps: float, C: float = 3.0,
                   a: float = 0.0, b: float = 1.0) -> Tensor:
-    """Два слоя: sigma = min{1/4, C eps ln N}; N кратно 4."""
+    """Two layers: sigma = min{1/4, C eps ln N}; N must be divisible by 4."""
     if N % 4:
         raise ValueError("shishkin_both: N must be a multiple of 4")
     s = min(0.25, C * eps * math.log(N))
@@ -65,7 +65,7 @@ def shishkin_both(N: int, eps: float, C: float = 3.0,
 
 def geometric(N: int, q: float, side: str = "right",
               a: float = 0.0, b: float = 1.0) -> Tensor:
-    """Шаги h_i = h_0 q^i (0<q<1), сгущение к `side`."""
+    """Steps h_i = h_0 q^i (0<q<1), refined towards `side`."""
     if not 0 < q < 1:
         raise ValueError("geometric: 0 < q < 1")
     i = torch.arange(N + 1, dtype=_DT)
@@ -79,7 +79,7 @@ def geometric(N: int, q: float, side: str = "right",
 
 def random_perturbed(N: int, seed: int, mu: float = 2.0,
                      a: float = 0.0, b: float = 1.0) -> Tensor:
-    """Случайная сетка: шаги ~ U[1, mu], нормированные (отношение шагов <= mu)."""
+    """Random grid: normalized steps ~ U[1, mu] (step ratio <= mu)."""
     g = torch.Generator().manual_seed(int(seed))
     h = 1.0 + (mu - 1.0) * torch.rand(N, generator=g, dtype=_DT)
     x = torch.cat([torch.zeros(1, dtype=_DT), torch.cumsum(h, 0)]) / h.sum()
@@ -87,7 +87,7 @@ def random_perturbed(N: int, seed: int, mu: float = 2.0,
 
 
 def extend_nodes(x: Tensor, n_ext: int = 2) -> Tensor:
-    """Добавить n_ext внешних узлов с каждой стороны продолжением крайних шагов."""
+    """Add n_ext external knots on each side by continuing the first and last steps."""
     h0, h1 = x[1] - x[0], x[-1] - x[-2]
     k = torch.arange(n_ext, 0, -1, dtype=x.dtype)
     left = x[0] - k * h0

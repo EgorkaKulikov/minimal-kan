@@ -1,13 +1,15 @@
 # trained-edge-structure (former T-ML-3): structure of sep / comp targets in the trained first-layer edges
 
-This experiment was declared under the ID **T-ML-3** (r3, amended r5 -> r7 before the pilot П-5). The binding
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
+This experiment was declared under the ID **T-ML-3** (r3, amended r5 -> r7 before the pilot P-5). The binding
 protocol is an author's working protocol (not published; written in Russian before the run); this page only
 points to it and restates the declared design in one place. Nothing here amends the protocol.
 
 ## Binding files (later amends earlier)
 - `T-ML-3.md` (r3) -- question, targets, foreign set F, measure D, hypothesis H3 / H3b, architectures, families;
   `T-ML-3.dead-ends.md` -- closed routes;
-- `T-ML-3-p5.md`, `T-ML-3-p5-pilot.md`, `T-ML-3-p5-ladder.md` (r5) -- setup with the second layer B, pilot П-5,
+- `T-ML-3-p5.md`, `T-ML-3-p5-pilot.md`, `T-ML-3-p5-ladder.md` (r5) -- setup with the second layer B, pilot P-5,
   admission ladder L1 / L2 / L3;
 - `T-ML-3-p6.md`, `T-ML-3-p6b.md` (r6) -- init B1 (N(0, 0.3^2), no projection), doubling M5, learning criterion
   and E_floor M3 / M4, verdict M2, seeds M6, budget;

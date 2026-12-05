@@ -1,5 +1,7 @@
 # Migration of EC1 -> experiments/coefficients-to-tolerance
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Former source: `experiments/kan2/scripts/{run_ec1.py, ec1_common.py, ec1_util.py, ec1_rules.py, ec1_dense.py,
 summarize_ec1.py}` (batch `rerun_ec.sh`, default group, 20 parts), library `minimal_kan.kan2.{basis, families,
 generating, lsq, grids, competitors}`, helpers `es_common.py`, `es24_common.py`, `es_exact.py`, `search_theta.py`.
@@ -83,8 +85,8 @@ numerics; it remains a substantive caveat for the text (see Text consequence). S
 Migrated. No stop condition: tables and verdicts unchanged, recompute bit-identical.
 
 ## Text consequence
-new-kan2 `sec8-comparison.tex` `tab:C-params` (B half), §«Специальные порождающие и известные параметризации»,
-`tab:A-runs` «32 сравнения, 293 с»: **no correction**. Recommended (author's choice, not a migration finding):
+new-kan2 `sec8-comparison.tex` `tab:C-params` (B half), section "Special generating functions and known parametrizations",
+`tab:A-runs` "32 comparisons, 293 s": **no correction**. Recommended (author's choice, not a migration finding):
 where the text cites the refutation by ET(0.5,3), δ=+0.05, keep/state that it rests on a 1.5 % excess of τ at
 N=22 (the report says so; the outcome itself is reproducible bit for bit). After phase 5 only the path to data
 and scripts changes (experiments/kan2 -> experiments/coefficients-to-tolerance).

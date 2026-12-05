@@ -1,5 +1,7 @@
 # Migration of EC2t, EX2t -> experiments/kan2-step-time
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Former source: `experiments/kan2/scripts/ec2_timing.py`, `ex2_timing.py` (measurement), `summarize_ec2.py`
 (time columns, H-EC2a), `summarize_ex.py` + `ex_sum_lib.t_col` (EX2 t_tol column); stored runs
 `experiments/kan2/raw/EC2t-{f2e2,ET15,EP27,P1k2,P2m2}.json`, `EX2-timing.json` (+ `EX2-timing.stamp.json`), read in place.
@@ -40,8 +42,8 @@ files for its EC2-summary.txt), EX2 -> kan2_compare_e (EX1+EX2+EC4).
 
 ## Text consequence (new-kan2, manuscript not edited)
 
-None: sec1 / sec8 «Время шага» / sec9 ratios 1.18–1.23 ([2,R,1]) and 1.93–2.99 ([1,1]) and H-EC2a REFUTED are
-reproduced; sec8 tab:C-damped row «время до точности» 0 / 3 / 9 and the paragraph numbers 0.712 vs 0.245 ms (×2.9),
+None: sec1 / sec8 "Step time" / sec9 ratios 1.18–1.23 ([2,R,1]) and 1.93–2.99 ([1,1]) and H-EC2a REFUTED are
+reproduced; sec8 tab:C-damped row "time to tolerance" 0 / 3 / 9 and the paragraph numbers 0.712 vs 0.245 ms (×2.9),
 1600 vs 1500 Adam steps (×1.07) are reproduced from the stored EX2-t run and the stored EX2 checkpoints. The other rows
 of tab:C-damped (E, N_tol) belong to the EX2 training part (kan2_compare_e). Note: these times are one machine's
 measurement (macOS arm64, 1 thread); a rerun elsewhere changes them, the ratios are what the text quotes.

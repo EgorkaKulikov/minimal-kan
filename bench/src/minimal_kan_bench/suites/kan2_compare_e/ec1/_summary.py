@@ -12,8 +12,8 @@ from collections import Counter as C
 from . import _classify as D
 from ._summary_tail import tail as _tail
 
-O = {"WIN": "WIN", "A-4": "A-4", "not_comparable": "н/с"}
-PAT = re.compile(r"(WIN|A-4|н/с|—)(?: \(плотн\.→(WIN|A-4|н/с)\))?")
+O = {"WIN": "WIN", "A-4": "A-4", "not_comparable": "NC"}
+PAT = re.compile(r"(WIN|A-4|NC|—)(?: \(dense\.→(WIN|A-4|NC)\))?")
 
 
 def fm(N):
@@ -22,6 +22,8 @@ def fm(N):
 
 def summary(P, LV, partial, stored_censor, forecast_md):
     """P: pairs (target, par, records, dense_n, summary) in the former order. Returns (lines, censor)."""
+    # Accept both the original frozen forecast labels and their English display.
+    forecast_md = forecast_md.replace("\u043d/\u0441", "NC").replace("\u043f\u043b\u043e\u0442\u043d.", "dense.")
     pr = {(p["target"], p["par"]): p for p in P}
     ix = {k: p["summary"] for k, p in pr.items()}
     TS = list(dict.fromkeys(p["target"] for p in P))
@@ -76,4 +78,12 @@ def summary(P, LV, partial, stored_censor, forecast_md):
         w("%-9s %-6s | %s | %s | RBF fc %s fact %s" % (t, c[1], " ".join("%s/%s" % (f, NT(t, s, k)) for f, s in zip(
             c[2:7], sd)), " ; ".join(vs), c[9], r.get("excl") or r.get("outcome")))
     _tail(w, P, pr, ix, TS, EK, NT, cens)
-    return o, cens
+    # The serialized historical analysis is immutable; only its display is localized.
+    legacy = [line.replace("NC", "\u043d/\u0441")
+                  .replace("RBF fc ceiling", "RBF fc \u043f\u043e\u0442\u043e\u043b\u043e\u043a") for line in o]
+    return legacy, cens
+
+
+def english_summary(text):
+    """Translate only the rendered presentation of a historical EC1 summary."""
+    return text.replace("\u043d/\u0441", "NC").replace("RBF fc \u043f\u043e\u0442\u043e\u043b\u043e\u043a", "RBF fc ceiling")

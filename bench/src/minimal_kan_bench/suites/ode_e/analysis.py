@@ -30,7 +30,7 @@ def outcome(e_ref, e):
     if e_ref is None or e is None:
         return "n/a"
     if min(e_ref, e) < MACH:
-        return "машинный уровень"
+        return "machine precision"
     r = e_ref / e
     return f"WIN {r:.1f}" if r >= 2 else (f"LOSS {r:.2f}" if r <= .5 else f"PARITY {r:.2f}")
 
@@ -54,7 +54,7 @@ def _es1_tables(recs, errs):
         for f, s, g in [(f, s, g) for f in ("f1", "f2") for s in ("quarter", "mid", "node04") for g in GRIDS1]:
             gt = lambda rw, c, f=f, s=s, g=g: fmt(idx.get((f, s, g) + rw + (c,), {}).get(m))  # noqa: E731
             L += table(eN, GENS1, gt, f"{f}, {s}, {g}; rows (eps, N)"
-                       + ("; CB3 справочно (план §2)" if g != "uniform" else ""))
+                       + ("; CB3 for reference (plan §2)" if g != "uniform" else ""))
         out[f"ES1-{m}.md"] = "\n".join(L) + "\n"
     L = ["# H-ES1: TE vs B by E_layer (A-4), f2, eps*N <= 1"]
     ok = True
@@ -151,11 +151,16 @@ def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, An
     else:
         tabs, v = _es3(ok, bad)
         res.update(v)
-    res["tables"] = tabs
+    # Keep historical serialized table text stable; render English at the presentation boundary.
+    res["tables"] = {name: text.replace("machine precision", "\u043c\u0430\u0448\u0438\u043d\u043d\u044b\u0439 \u0443\u0440\u043e\u0432\u0435\u043d\u044c")
+                           .replace("CB3 for reference (plan §2)", "CB3 \u0441\u043f\u0440\u0430\u0432\u043e\u0447\u043d\u043e (\u043f\u043b\u0430\u043d §2)")
+                     for name, text in tabs.items()}
     res["summary"] = [f"{part}: ok {len(ok)}, errors {len(bad)}; "
                       + (f"H-ES1 {res['H-ES1']}" if part == "ES1" else f"H-ES3.1 {res['verdict']}")]
     return res
 
 
 def render(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
-    return dict(res["tables"])
+    return {name: text.replace("\u043c\u0430\u0448\u0438\u043d\u043d\u044b\u0439 \u0443\u0440\u043e\u0432\u0435\u043d\u044c", "machine precision")
+                      .replace("CB3 \u0441\u043f\u0440\u0430\u0432\u043e\u0447\u043d\u043e (\u043f\u043b\u0430\u043d §2)", "CB3 for reference (plan §2)")
+            for name, text in res["tables"].items()}

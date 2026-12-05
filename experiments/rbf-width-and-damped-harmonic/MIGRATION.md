@@ -1,4 +1,6 @@
 # Migration of EX1 + EX2 (= EC5) + EC4 -> experiments/rbf-width-and-damped-harmonic
+
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/kan2/scripts/run_ex1.py, ex1_cells.py, ex1_rbfw.py, run_ex2.py, ex2_common.py,
 ex2_interp.py, ex2_io.py, summarize_ex.py, ex_sum_lib.py, ex_sum_ex1.py` (+ run_ec1 / ec1_* / run_ec2 / ec2_* /
 es2_stlsq / stlsq_* / es24_common); raw `experiments/kan2/raw/EX1-all.json, EX2-lsq.json, EX2-EX2_train_s{1-4,5-7,8-10}.json`
@@ -55,8 +57,8 @@ far from any threshold; their outcomes (A-4 ratio 650 >> 2) cannot flip by round
   (A-28 median stays 21, outcome A-4; strict-scan median 21 -> 84, strict outcome WIN, sign 5/5 p = 1/32); tau 1e-6:
   64 -> 194, ill_cond exclusion disappears, outcome WIN. EP(2,7) and TE(20) outcomes unchanged (A-4 / WIN). Noisy
   validation moves c* beyond 16 while the exact-data error grows (former report: ET N = 64, 1.2e-6 -> 3.4e-4): the
-  frozen edge works in favour of RBF-w_n. The manuscript's sentence «При расширении множества значений c до 32 исход
-  одного сравнения (ET(1,5), θ̂ₙ, 1e-4) меняется с отношения меньше 2 на выигрыш» matches the former validation, which
+  frozen edge works in favour of RBF-w_n. The manuscript's sentence "Expanding the set of c values to 32 changes the outcome
+  of one comparison (ET(1,5), θ̂ₙ, 1e-4) from a ratio below 2 to a win" matches the former validation, which
   counted N_x by the strict scan (21 -> 84); with the A-28 N_tol of the protocol the 1e-4 cell stays A-4 and the 1e-6
   cell (now excluded by ill_cond) becomes WIN. Either way the count of wins on the extended grid is 6 instead of 5
   (one cell), H-EC1-RBF stays REFUTED (20 delta+- cells, edge only at N <= 6). See NEW-KAN2-CORRECTIONS.
@@ -73,6 +75,6 @@ unchanged; manuscript tables unchanged.
 ## Text consequence
 new-kan2 sec8 `tab:C-params` (RBF-w column 5 / 23 / 3 / 2 / 1 of 34), `tab:C-damped` (12 / 4+8 / 4+4+4 / 0+3+9;
 6.8e-5 vs 4.43e-2; 1600 vs 1500 steps; 0.712 vs 0.245 ms -- stored EX2t, check in timing_e; direct reading 6.0e-3),
-`tab:C-classes` rows «то же, против гауссова базиса» and «затухающая гармоника, четыре величины» («зависит от
-параметров»): **no correction**. Optional precision: the c = 32 sentence -- see «Risk» above.
+`tab:C-classes` rows "same, versus the Gaussian basis" and "damped harmonic, four quantities" ("depends on
+parameters"): **no correction**. Optional precision: the c = 32 sentence -- see "Risk" above.
 When phase 5 moves the raw, only the data path changes (experiments/kan2 -> experiments/rbf-width-and-damped-harmonic).

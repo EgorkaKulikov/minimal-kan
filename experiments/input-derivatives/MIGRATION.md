@@ -1,5 +1,7 @@
 # Migration of T-ML-6 to the bench (phase 3, 2026-11-11)
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Code: suite `bench/src/minimal_kan_bench/suites/synthetic_tml/tml6.py` -- protocol `tml6` of the task
 `synthetic-jobs` (job plans, part S, gate d/dt, part D worker, LSQ part, supp L = 2 ported from
 `../paper-ml/T-ML-6/{run_tml6_deriv.py, run_tml6_supp.py, tml6_mpref.py}` and `../paper-ml/common/gk_*.py`) and
@@ -108,7 +110,7 @@ Findings:
 - Conclusion: **the published supp e' is a chaotic quantity**, not a defect of the port. The 10^4-step Adam
   trajectories of the L = 2 network amplify rounding-level differences to O(1e-2 .. 1) in the reported minimum.
   The descriptive supp cells (median and range over 10 seeds) are therefore known only to that resolution. Rule
-  (3в)(a) holds: the former code with stable=False is exact, and stable=True differs as much or more. (б) fails
+  (3v)(a) holds: the former code with stable=False is exact, and stable=True differs as much or more. (b) fails
   for the supp only: 6 of 28 descriptive cells change, but the supp has no verdicts. Accepting the supp under
   these terms is the author's/supervisor's decision.
 

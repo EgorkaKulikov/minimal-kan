@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 from . import _cell as G
 from . import _pair as PR
-from ._summary import summary
+from ._summary import summary, english_summary
 
 FRAGILE = ("ET:0.5,3", "spec+0.05", "B", "E@0.0001")
 
@@ -56,4 +56,4 @@ def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, An
 
 
 def render(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
-    return dict(res["tables"])
+    return {name: english_summary(text) for name, text in res["tables"].items()}

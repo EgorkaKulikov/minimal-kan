@@ -1,5 +1,7 @@
 # Migration of E13 to the bench (phase 3, 2026-11-11)
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Code: suite `bench/src/minimal_kan_bench/suites/layers_e/` (shared with E12), modules `_e13.py` (targets, edges,
 direct solve, training, linearity and base-term checks on `minimal_kan.{basis,nn}`: B = `Poly`, T = `LocalTrig`,
 H_{k,k} = `LocalHyp`; layer = `minimal_kan.nn.KANLayer` / `KAN`), `_e13_task.py` (task `direct-vs-grad`: every
@@ -35,9 +37,9 @@ Timings (`sec*`) are not compared. 130 compared, 0 errors, 0 node differences (f
 | base term (H-D) | 3 | 3.8e-13 | (1) |
 | LBFGS (1e2, 3e2, 1e3) | 51 | 1.2e-11 | (1) |
 | Adam <= 3e3 epochs | 33 | 9.1e-10 | (1) |
-| Adam >= 1e4 epochs | 23 | up to 1.0 (17 cells beyond 1e-6) | (3г), below |
+| Adam >= 1e4 epochs | 23 | up to 1.0 (17 cells beyond 1e-6) | (3g), below |
 
-Rule (3а), values below 1e-12 (compared by outcome): direct solve with the truly matched T_8, n = 10/20/40:
+Rule (3a), values below 1e-12 (compared by outcome): direct solve with the truly matched T_8, n = 10/20/40:
 stored 1.07e-15 / 7.28e-16 / 8.49e-16, fresh 9.35e-16 / 7.97e-16 / 7.86e-16 (machine floor either way); L = 1
 scale deviation 0 / 0.
 Rule (3), rank-deficient designs (rank deficiency d - 1 by construction, minimum-norm gelsd): cond2 of all 15
@@ -46,7 +48,7 @@ H_{3,3} designs, the solutions agree to 7e-13); outcome identical. Stored cond2 
 T_4 5.90e15 / 3.18e15 / 9.12e14; H_{3,3} 3.02e15 / 9.53e14 / 2.37e14; B 5.67e15 / 5.18e15 / 5.05e15 (harm and
 runge share the design).
 
-### Adam >= 1e4 epochs: beyond the tolerance, explained by rule (3г) (trajectory sensitivity), not by (3в)
+### Adam >= 1e4 epochs: beyond the tolerance, explained by rule (3g) (trajectory sensitivity), not by (3v)
 17 of 23 cells differ by 1.1e-6 ... 1.0 (e.g. B n = 40, 6e4: 8.17e-4 -> 1.97e-4; T_4 n = 40, 1e4: 1.48e-4 ->
 2.73e-3; T_8 n = 10, 6e4: 3.79e-11 -> 1.63e-4; T_8 n = 40, 6e4: 5.50e-13 -> 8.59e-11). Diagnosis (scripts
 `~/.veai/temp/mkarch/3/layers_e13/diag.py`): one 6e4-epoch Adam trajectory (the stored budgets are prefixes of one
@@ -62,7 +64,7 @@ deterministic trajectory) with (a) old core, classical frames (`stable=False`), 
   stored; (b) 1.13e-8 / 1.44e-16 / 1.26e-7 / 4.01e-10 / 9.08e-5; (c) 1.13e-8 / 1.32e-16 / 1.97e-9 / 3.21e-10 /
   4.84e-6; (d) 1.13e-8 / 1.21e-16 / 2.60e-10 / 3.91e-9 / 1.63e-4.
 So a 2^-50 perturbation of the start in the OLD code moves the late Adam values as much as the port does, and the
-family without a stable switch (B) shows old/new growing from 1e-17 with the epochs: rule (3г). Rule (3в) does
+family without a stable switch (B) shows old/new growing from 1e-17 with the epochs: rule (3g). Rule (3v) does
 not apply (the cause is not the frames: B has none, and stable frames in the old code scatter the same way).
 
 Effect on the outcome (analysis on the stored records with the 130 fresh error values substituted, stored
@@ -70,9 +72,9 @@ timings kept): verdicts H-A ... H-D unchanged; speed-up at 1 %, 5 %, 10 %: 0 of 
 run within the threshold is always an early or LBFGS run); H-B gap 5.770466e-4 -> 5.770466e-4. Table: the
 speed-up column and all direct / LBFGS cells unchanged; three cells of the column "Adam, 6e4" change:
 T_8 n = 10: 3.79e-11 -> 1.63e-4; T_8 n = 40: 5.50e-13 -> 8.59e-11; B n = 40: 8.17e-4 -> 1.97e-4 (the
-direct-solve cells of T_8 are at the machine floor, rule (3а)). The changed cells are late-trajectory values of
+direct-solve cells of T_8 are at the machine floor, rule (3a)). The changed cells are late-trajectory values of
 Adam on a convex quadratic problem driven to (or near) zero loss, not a property of the method.
-Decision (by the rule set of the brief, as instructed for this port): accepted under (3г) -- the change of three
+Decision (by the rule set of the brief, as instructed for this port): accepted under (3g) -- the change of three
 table cells is shown to be rounding growth along the trajectory, verdicts and the speed-up column are unchanged.
 The stored-raw analysis (criterion 1) remains the reference for `results/`.
 

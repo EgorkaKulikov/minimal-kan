@@ -1,5 +1,7 @@
 # forecasting-calendar-edges (former T-ML-11): calendar edges for long-term forecasting (ETTh1, ETTm1)
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 This experiment was declared and frozen before its pilot and its full run under the ID **T-ML-11**. The binding
 protocol is a chain of the author's working protocols (not published; written in Russian before the run); this page only points to them and quotes the hypothesis and the decisions. Nothing here amends the
 protocol.
@@ -16,18 +18,18 @@ protocol.
 - `T-ML-11-p8.md` with section **p8d** (author, 2026-10-23 17:09) -- transformers "as reported" (below);
 - `T-ML-11-p9.md` -- the missing outcome row "A vs B equivalent / not established x A vs C loss" (added after
   the outcomes were known; disclosed there) and the caveats of the secondary comparisons;
-- outcome rule: `README.md` of the protocols ("Правило исходов"), `README-p11.md`.
+- outcome rule: `README.md` of the protocols ("Outcome rule"), `README-p11.md`.
 
 ## Question (`T-ML-11.md`)
 Does a T-edge with a period of 24 h / 7 d on the calendar input improve the TSLib forecast compared with a
 B-edge on the same input and with no calendar input?
 
 ## Hypothesis H11 (`T-ML-11-p2.md:3-8`, quoted)
-"Основные сравнения: A против B и A против C по MSE. Единица -- клетка (набор x H), значение -- медиана MSE по
-сидам 1-5 [p6: 1-10] ... двусторонний знаковый критерий по 8 клеткам, Holm на 2 основных сравнения (первый
-порог 0.025 => нужен знак 8/8, p = 0.0078). Эквивалентность: медиана r и 95 %-й интервал ... внутри
-[0.8; 1.25]. A против D и против баз -- вторичные ... H11: выигрыш A в обоих основных; опровергнута --
-проигрыш A против B. SOTA не утверждается ни при каком исходе."
+"Primary comparisons: A versus B and A versus C in MSE. Unit -- cell (dataset x H), value -- median MSE over
+seeds 1-5 [p6: 1-10] ... two-sided sign test over 8 cells, Holm over 2 primary comparisons (first
+threshold 0.025 => sign 8/8 required, p = 0.0078). Equivalence: median r and its 95 % interval ... inside
+[0.8; 1.25]. A versus D and versus baselines are secondary ... H11: A wins in both primary comparisons; refuted if
+A loses to B. No SOTA claim is made for any outcome."
 r = MSE_rival / MSE_A (> 1 favours A).
 
 ## Design (as run; `T-ML-11.md`, p5, p6, p7, p8d)
@@ -46,10 +48,10 @@ r = MSE_rival / MSE_A (> 1 favours A).
   iTransformer and TimeKAN on ETTh1 x H96, seeds 1-10 (supplementary only).
 
 ## Decisions p8 / p8d / p9 (quoted or summarised from the files)
-- **p8d, item 1:** "в одинаковых условиях -- плечи A-D и DLinear (8 клеток, сиды 1-10); PatchTST,
-  iTransformer, TimeKAN -- 'as reported' на обоих наборах; готовые перепрогоны ETTh1 x H96 (iTransformer и
-  TimeKAN, по 10 сидов) -- сопоставление в supplementary (без допуска, критерия, p и вывода)". The reported
-  numbers (window 96) are copied verbatim from p8, "Опубликованные числа".
+- **p8d, item 1:** "under matched conditions -- arms A-D and DLinear (8 cells, seeds 1-10); PatchTST,
+  iTransformer, TimeKAN -- 'as reported' on both datasets; completed ETTh1 x H96 reruns (iTransformer and
+  TimeKAN, 10 seeds each) -- supplementary comparison (without a tolerance, test, p, or conclusion)". The reported
+  numbers (window 96) are copied verbatim from p8, "Published numbers".
 - **p8d, item 4:** frozen table caption (English), printed by the analysis without its last sentence (removed
   in the manuscript after cold read r2; the former script records this).
 - **p8d, item 6:** models with L >= 2 take part in no comparison with a conclusion.

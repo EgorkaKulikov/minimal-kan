@@ -1,5 +1,7 @@
 # Protocol: coefficient vs nodal parametrisation of one edge (former EQ1)
 
+> Translation note: English translation of the original protocol passages and quotations. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Source protocol: the frozen experiment plan `archive/docs/kan2/plans/experiment-plan-EQ1.md` (sec. 2, 5, 7,
 10/A-18, 11/A-19), the report `archive/docs/kan2/reports/results-EQ1.md` (sec. 7, verdicts) and the
 reproducibility notes `docs/kan2/reproducibility/reproducibility-notes-EQ1.md` (amendments A-18, A-19, v2).
@@ -16,7 +18,7 @@ nodes. Targets f1 = sin 2t, f2 = e^t sin 5t, f3 = tanh 20(t - 0.3), normalised t
   mu in {1e-6, 1e-4, 1e-2}, mu chosen by validation; 108 GD controls.
 - part c: K = N/2 (underdetermined), dist to c_R (+ kernel term for init B).
 
-Verdicts (results-EQ1.md sec. 7, verbatim): «H-Q1, варианты ранга N | не опровергнута (порог 1e-6 — A-18;
-знаменатель 60 — A-19)»; «H-Q2(a), отношение ≥3 | опровергнута: 4/10 клеток <3»; «H-Q2(c), порог шага (A-19) |
-подтверждена»; «H-Q3, проверка c_R (Q5-a) | подтверждена при n=5, 10 … при n=20 не достигнуто за 20000 шагов»;
-«H-Q4, interp и nodes | подтверждена»; «H-Q4, schoenberg | подтверждена».
+Verdicts (results-EQ1.md sec. 7, English translation): "H-Q1, rank-N variants | not refuted (threshold 1e-6 -- A-18;
+denominator 60 -- A-19)"; "H-Q2(a), ratio ≥3 | refuted: 4/10 cells <3"; "H-Q2(c), step threshold (A-19) |
+supported"; "H-Q3, c_R check (Q5-a) | supported at n=5, 10 … not reached at n=20 within 20000 steps";
+"H-Q4, interp and nodes | supported"; "H-Q4, schoenberg | supported".

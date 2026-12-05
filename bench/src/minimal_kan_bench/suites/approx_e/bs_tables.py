@@ -2,7 +2,7 @@
 table-e15-shift.tex (``run_e15_stability.write_table_stability`` / ``write_table_shift``), table-e15-scale.tex and
 table-e15-range.tex (``run_e15_scale.write_table_scale`` / ``write_table_range2``; the latter overwrote the range
 table of the stability script, which is therefore not produced).  Formatting copied verbatim from the former
-scripts; the text after the first line (``% GENERATED ...``) equals the published tables byte for byte.
+scripts; the text after the first line (``% GENERATED ...``) preserves the published numerical values; prose is translated into English.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ REF = 0.4
 
 
 def tex_num(v, prec=1) -> str:
-    """Число в формате $a\\cdot10^{b}$ либо целое, либо прочерк."""
+    """A number in the format $a\\cdot10^{b}$ or an integer, or a dash."""
     if v is None:
         return "---"
     if isinstance(v, float) and v != v:
@@ -32,8 +32,8 @@ LABEL_TEX = {
     "B": r"$\boldsymbol\varphi^{\mathcal B}$",
     "T": r"$\boldsymbol\varphi^{\mathcal T}_\gamma$",
     "H": r"$\boldsymbol\varphi^{\mathcal H}_{\varkappa,\varkappa}$",
-    "Bspl2": r"$B$-сплайны, $k=2$",
-    "Bspl3": r"$B$-сплайны, $k=3$",
+    "Bspl2": r"$B$-splines, $k=2$",
+    "Bspl3": r"$B$-splines, $k=3$",
 }
 
 
@@ -43,19 +43,19 @@ def write_table_stability(res: Dict[str, List[dict]]) -> str:
     by = {(r["family"], r["n"]): r for r in res["rows"]}
 
     L = [r"\begin{table}[htbp]", r"\centering",
-         r"\caption{Индикаторы устойчивости вычислений. Для семейств "
-         r"$\mathcal T$ и $\mathcal H$ безразмерный параметр формы одинаков и "
-         r"равен $" + f"{REF:g}" + r"$. Последние две строки каждого "
-         r"блока отвечают классической $B$-сплайновой схеме, вычисляемой "
-         r"независимой рекурсией. Невязка разбиения единицы приводится вместе "
-         r"с невязкой воспроизведения: первая выполняется автоматически при "
-         r"$[\boldsymbol\varphi]_0\equiv1$ и потому по отдельности признаком "
-         r"исправности не является.}",
+         r"\caption{Numerical stability indicators. For the families "
+         r"$\mathcal T$ and $\mathcal H$ the dimensionless shape-control parameter is the same and "
+         r"equals $" + f"{REF:g}" + r"$. The last two rows of each "
+         r"block correspond to the classical $B$-spline scheme evaluated by an "
+         r"independent recurrence. The partition-of-unity residual is reported together "
+         r"with the reproduction residual: the former holds automatically when "
+         r"$[\boldsymbol\varphi]_0\equiv1$ and therefore is not, on its own, an indicator of "
+         r"correctness.}",
          r"\label{tab:e15-stability}",
          r"\begin{tabular}{llrrrrrr}", r"\toprule",
-         r"Параметризация & $n$ & $\operatorname{cond}\Gamma$ & "
+         r"Parametrization & $n$ & $\operatorname{cond}\Gamma$ & "
          r"$\operatorname{cond}A$ & $\delta_{\min}$ & $\Delta_{\min}$ & "
-         r"$\varepsilon_{\rm ПЕ}$ & $\varepsilon_{\boldsymbol\varphi}$ \\",
+         r"$\varepsilon_{\rm PoU}$ & $\varepsilon_{\boldsymbol\varphi}$ \\",
          r"\midrule"]
     for fam in order:
         for i, n in enumerate(ns_show):
@@ -75,17 +75,17 @@ def write_table_stability(res: Dict[str, List[dict]]) -> str:
 
 def write_table_shift(shift: Dict[str, List[dict]]) -> str:
     L = [r"\begin{table}[htbp]", r"\centering",
-         r"\caption{Перенос начала координат для гиперболической порождающей. "
-         r"Сравниваются два пути вычисления одного и того же базиса при "
-         r"$n=40$; различие определяется только арифметикой. В нижнем блоке "
-         r"$p\ne q$: пространство не инвариантно относительно сдвига, поэтому "
-         r"перенос даёт другой базис, тогда как разбиение единицы при этом "
-         r"по-прежнему выполняется.}",
+         r"\caption{Origin shift for the hyperbolic generating vector function. "
+         r"Two ways of evaluating the same basis are compared at "
+         r"$n=40$; the difference is due only to arithmetic. In the lower block "
+         r"$p\ne q$: the space is not shift-invariant, so "
+         r"the shift produces a different basis, whereas partition of unity "
+         r"still holds.}",
          r"\label{tab:e15-shift}",
          r"\begin{tabular}{rrrrrr}", r"\toprule",
-         r"$\varkappa$ & $\varkappa h$ & $\varepsilon_{\boldsymbol\varphi}$ без "
-         r"переноса & $\varepsilon_{\boldsymbol\varphi}$ с переносом & "
-         r"$\varepsilon_{\rm ПЕ}$ без переноса & $\varepsilon_{\rm ПЕ}$ с переносом \\",
+         r"$\varkappa$ & $\varkappa h$ & $\varepsilon_{\boldsymbol\varphi}$ without "
+         r"shift & $\varepsilon_{\boldsymbol\varphi}$ with shift & "
+         r"$\varepsilon_{\rm PoU}$ without shift & $\varepsilon_{\rm PoU}$ with shift \\",
          r"\midrule"]
     for r in shift["rows"]:
         if r["n"] != 40:
@@ -95,7 +95,7 @@ def write_table_shift(shift: Dict[str, List[dict]]) -> str:
                  f"{tex_num(r['pou_noshift'])} & {tex_num(r['pou_shift'])} \\\\")
     L.append(r"\midrule")
     L.append(r"\multicolumn{6}{l}{$p\ne q$, $n=10$: $\max_j\max_t"
-             r"|\omega_j^{\rm перенос}-\omega_j|$ и невязки с переносом} \\")
+             r"|\omega_j^{\rm shifted}-\omega_j|$ and shifted residuals} \\")
     for r in shift["substitution"]:
         if r["p"] == r["q"]:
             continue
@@ -109,18 +109,18 @@ def write_table_shift(shift: Dict[str, List[dict]]) -> str:
 def write_table_scale(res: dict) -> str:
     rows = [r for r in res["rows"] if r["n"] == 40]
     L = [r"\begin{table}[htbp]", r"\centering",
-         r"\caption{Обусловленность матрицы Грама в зависимости от "
-         r"безразмерного параметра формы, $n=40$. Полиномиальная порождающая "
-         r"параметра формы не имеет и служит точкой отсчёта. Последний "
-         r"столбец --- разброс по трём порождающим. Невязка "
-         r"аппроксимационных соотношений во всех клетках не превосходит "
-         r"$10^{-15}$, поэтому различия относятся именно к обусловленности.}",
+         r"\caption{Gram-matrix conditioning versus the "
+         r"dimensionless shape-control parameter, $n=40$. The polynomial generating vector function "
+         r"has no shape-control parameter and serves as a reference. The last "
+         r"column is the spread across the three generating vector functions. The residual of the "
+         r"approximation relations in all cells does not exceed "
+         r"$10^{-15}$, so the differences are specifically in conditioning.}",
          r"\label{tab:e15-scale}",
          r"\begin{tabular}{rrrrr}", r"\toprule",
          r"$\gamma h$, $\varkappa h$ & $\boldsymbol\varphi^{\mathcal B}$ & "
          r"$\boldsymbol\varphi^{\mathcal T}_\gamma$ & "
          r"$\boldsymbol\varphi^{\mathcal H}_{\varkappa,\varkappa}$ & "
-         r"разброс, \% \\", r"\midrule"]
+         r"spread, \% \\", r"\midrule"]
     for r in rows:
         L.append(f"${r['scale']:g}$ & {tex_num(r['gram_B'])} & "
                  f"{tex_num(r['gram_T'])} & {tex_num(r['gram_H'])} & "
@@ -130,26 +130,26 @@ def write_table_scale(res: dict) -> str:
 
 
 def write_table_range2(thr: dict) -> str:
-    """Границы диапазона при двух допусках на скачок производной."""
+    """Range boundaries for two derivative-jump tolerances."""
     by = {(r["family"], r["c1_tol"]): r for r in thr["rows"]}
     L = [r"\begin{table}[htbp]", r"\centering",
-         r"\caption{Верхняя граница диапазона параметра формы при двух "
-         r"допусках на скачок производной в узлах. Граница задана именно этим "
-         r"допуском: невязка аппроксимационных соотношений при выходе за неё "
-         r"остаётся на уровне машинной точности.}",
+         r"\caption{Upper boundary of the shape-control parameter range at two "
+         r"tolerances on derivative jumps at the knots. The boundary is determined specifically by this "
+         r"tolerance: beyond it, the residual of the approximation relations "
+         r"remains at machine precision.}",
          r"\label{tab:e15-range}",
          r"\begin{tabular}{lrrl}", r"\toprule",
-         r"Порождающая & допуск $10^{-11}$ & допуск $10^{-10}$ & "
-         r"ограничивающий признак \\", r"\midrule"]
-    names = {"T": r"$\boldsymbol\varphi^{\mathcal T}_\gamma$, параметр $\gamma h$",
-             "H": r"$\boldsymbol\varphi^{\mathcal H}_{\varkappa,\varkappa}$, параметр $\varkappa h$"}
+         r"Generating vector function & tolerance $10^{-11}$ & tolerance $10^{-10}$ & "
+         r"limiting indicator \\", r"\midrule"]
+    names = {"T": r"$\boldsymbol\varphi^{\mathcal T}_\gamma$, parameter $\gamma h$",
+             "H": r"$\boldsymbol\varphi^{\mathcal H}_{\varkappa,\varkappa}$, parameter $\varkappa h$"}
     for f in ("T", "H"):
         a, b = by[(f, 1e-11)], by[(f, 1e-10)]
-        lim = {"C1": "скачок производной", "воспр": "воспроизведение",
-               "ПЕ": "разбиение единицы"}.get(a["limiting"], a["limiting"])
+        lim = {"C1": "derivative jump", "\u0432\u043e\u0441\u043f\u0440": "reproduction",
+               "\u041f\u0415": "partition of unity"}.get(a["limiting"], a["limiting"])
         L.append(f"{names[f]} & ${a['upper']:g}$ & ${b['upper']:g}$ & {lim} \\\\")
     L.append(r"$\boldsymbol\varphi^{\mathcal B}$ & --- & --- & "
-             r"отказов нет \\")
+             r"no failures \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     return "\n".join(L) + "\n"
 

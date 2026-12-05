@@ -52,7 +52,7 @@ class GeneratingFunction(nn.Module):
         else:
             self.register_buffer(name, p)
 
-    # -- глобальная порождающая (тесты, общий путь ядер) -------------------
+    # -- global generating vector function (tests, generic kernel path) -------------------
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
         raise NotImplementedError
 
@@ -63,18 +63,18 @@ class GeneratingFunction(nn.Module):
         return any(p.requires_grad for p in self.parameters())
 
     def scale(self) -> Optional[Tensor]:
-        """Характерный масштаб (для диагностики lambda*h), None если нет."""
+        """Characteristic scale (for lambda*h diagnostics), or None if unavailable."""
         return None
 
     def wronskian_bound(self, lo: float, hi: float) -> Optional[Tuple[int, float]]:
-        """(знак W, нижняя оценка |W|) на [lo,hi] аналитически; None -- нет."""
+        """Analytic (sign of W, lower bound on |W|) on [lo,hi]; None if unavailable."""
         return None
 
     def wronskian_log_bound(self, lo: float, hi: float) -> Optional[Tuple[int, float]]:
-        """(знак W, нижняя оценка log|W|) на [lo,hi]; None -- нет аналитической оценки.
+        """(sign of W, lower bound on log|W|) on [lo,hi]; None if no analytic bound is available.
 
-        По умолчанию -- логарифм wronskian_bound; семейства с множителем e^{-c t}
-        переопределяют её явной формулой (нет underflow при больших rate*h).
+        By default, the logarithm of wronskian_bound; families containing e^{-c t}
+        override it with an explicit formula (no underflow for large rate*h).
         """
         b = self.wronskian_bound(lo, hi)
         if b is None:
@@ -94,13 +94,13 @@ class GeneratingFunction(nn.Module):
         """
         return None
 
-    # -- общий путь ядер через определитель --------------------------------
+    # -- generic determinant-based kernel path --------------------------------
     def kernels(self, l: Tensor, r: Tensor, u: Tensor, v: Tensor,
                 deriv: int) -> Tuple[Tensor, Tensor]:
-        """K_L^{(d)}(u), K_R^{(d)}(v). Общий путь: d(x)=phi(x) x phi'(x).
+        """K_L^{(d)}(u), K_R^{(d)}(v). Generic path: d(x)=phi(x) x phi'(x).
 
-        При shift_invariant -- в локальной координате (начало в l и в r),
-        иначе -- в глобальной (как src/minimal_spline_basis.py при shift=False).
+        With shift_invariant, use local coordinates (origins at l and r);
+        otherwise use global coordinates (as in src/minimal_spline_basis.py with shift=False).
         """
         if self.shift_invariant:
             z = torch.zeros_like(u)
@@ -209,11 +209,11 @@ class Trig(GeneratingFunction):
 
 
 class Custom(GeneratingFunction):
-    """Пользовательская порождающая: rho, sigma и их производные -- callables.
+    """Custom generating vector function: rho, sigma and their derivatives are callables.
 
-    Первая компонента тождественно 1 (разбиение единицы). Доказательство
-    W != 0 на [x_{-2}, x_{n+2}] -- обязанность вводящего (docs/math.md);
-    библиотека делает только численную проверку (`check_wronskian`).
+    The first component is identically 1 (partition of unity). The caller must prove
+    W != 0 on [x_{-2}, x_{n+2}] (docs/math.md);
+    the library performs only a numerical check (`check_wronskian`).
     """
 
     family = "CUSTOM"

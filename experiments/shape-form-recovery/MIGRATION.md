@@ -1,5 +1,7 @@
 # Migration of ES2 + ES4 + A-37 xcheck -> experiments/shape-form-recovery
 
+> Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
+
 Former source (experiments/kan2/scripts): `run_es2.py`, `run_es4.py`, `es24_common.py`, `es4_lib.py`, `es2_stlsq.py`,
 `stlsq_dict.py`, `stlsq_select.py`, `search_theta.py`, `summarize_es24.py`, `es24_boundary_stats.py`,
 `es24_extra_stats.py`, `check_es24_integrity.py`, `xcheck_vika.py`, `xcheck_vika_p2.py`; batch `rerun_es24.sh`.
@@ -46,8 +48,8 @@ The sensitivity check (rule 3g) was not needed: no reported quantity differs.
 ## Decision
 Migrated.
 
-## Следствия для рукописи new-kan2
-Нет: sec5 `tab:S-recovery` (304/308, 40/45, 21/23, 7/8 из 315), текст о сравнении способов (паритет 25, проигрыш 8,
-n/a 9 из 42), границы области поиска (96, 114, 181 из 420), расстройка (2 задачи, 6 δ), оценка по невязке (36) и
-строки 3–5 `tab:A-runs` опираются на A-22-тексты, которые воспроизведены побайтно; пересчёт без расхождений.
-При фазе 5 сменится только путь к данным (experiments/shape-form-recovery вместо experiments/kan2).
+## Consequences for the new-kan2 manuscript
+None: sec5 `tab:S-recovery` (304/308, 40/45, 21/23, 7/8 of 315), the method comparison text (parity 25, loss 8,
+n/a 9 of 42), search-range boundaries (96, 114, 181 of 420), detuning (2 problems, 6 δ), residual-based estimation (36), and
+rows 3–5 of `tab:A-runs` rely on A-22 texts reproduced byte for byte; recomputation without discrepancies.
+Phase 5 changes only the data path (experiments/shape-form-recovery instead of experiments/kan2).
