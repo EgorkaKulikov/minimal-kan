@@ -67,7 +67,7 @@ So the statement remains TRUE for the 160 nets on the reference platform; it is 
 ## Historical record (not runnable)
 `ex3_extended.py --probe` and `ex3_probe.py`, `ex3_filter_calib.py`, `ex3_families.py`, `ex3_seed_count.py` read or write
 `raw/probe/` (EC3x-EXprobe_*, EX3-probe.txt, EX3-filter-calib.txt, EX3-seed-count.txt, EX3-identities.txt), absent from
-this repository (copy: Scientific Agents `papers/new-kan2/experiments/raw/probe/`). The EX-p6 prognosis and the
+this repository (copy: an internal historical archive (not included)). The EX-p6 prognosis and the
 calibration line references (L2-L27) refer to those files; they are kept as the protocol text (PROTOCOL.md), not
 migrated as code. The batch log `raw/logs/ec-all.log` (header of EC3-summary.txt) is likewise not in the repository.
 

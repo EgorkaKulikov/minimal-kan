@@ -2,7 +2,7 @@
 
 E12 has no separate frozen protocol file among the author's working protocols (not published; README-p8 lists E12 only among the
 rerun experiments); its plan was an internal document written before the runs, and its design is the docstrings
-and code of the former scripts `../paper-ml/E12/scripts/run_e12_hetero.py` (main run),
+and code of the former scripts `historical external manuscript source (not included)/E12/scripts/run_e12_hetero.py` (main run),
 `run_e12_revision.py` (revision after validation: B-1, M-2, M-3) and `run_e12_scan_all_n.py` (scan over all n,
 table tab:e12-scan); see also `docs/reproduce-paper-ml.md` §3 and `docs/implementation-notes.md` (heterogeneous
 edges, L-22...L-27). This page restates that design; it adds no hypotheses.
@@ -46,5 +46,5 @@ is excluded (except the explicitly marked pilot H-B).
 - run_e12_scan_all_n.py: the M-2 scan at n = 10 ... 320 (table tab:e12-scan).
 
 ## Published outputs
-`../paper-ml/E12/raw/E12-hetero.{json,txt}`, `E12-revision.{json,txt}`, `E12-scan-all-n.json`; tables
+`historical external manuscript source (not included)/E12/raw/E12-hetero.{json,txt}`, `E12-revision.{json,txt}`, `E12-scan-all-n.json`; tables
 `table-e12-hetero.tex`, `table-e12-scan.tex`, `table-e12-select.tex`.

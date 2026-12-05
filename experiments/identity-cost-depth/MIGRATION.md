@@ -21,12 +21,12 @@ is not imported by the new path. The figures fig-E5b-*.pdf of `make_tables_figur
   (`~/.veai/temp/mkarch/3/approx_e/E5b/old_identity.py`). It equals all 60 printed values of
   E5b-identity.txt (and the 30 of the published table) at the printed precision. The same file keeps the values
   with the stable frames: max rel difference plain vs stable above 1e-12 is 1.2e-8 (T_2, n = 160).
-- Part 2: `../paper-ml/E5b/raw/E5b-depth.json` read in place (`task_params.legacy_depth`): 72 cells = 3 targets
+- Part 2: `historical external manuscript source (not included)/E5b/raw/E5b-depth.json` read in place (`task_params.legacy_depth`): 72 cells = 3 targets
   x 2 modes x 3 variants x 4 depths, each the median over seeds 1, 2 (the seeds themselves were not stored).
 
 ## Criterion 1 -- analysis of the stored values: PASSED (exact)
 `mkbench analyse E5b`: `analysis.json` `depth` equals E5b-depth.json with rtol = 0 (same key order);
-`table-E5b-identity.tex` is byte-identical to `../paper-ml/E5/tables/` after the `% GENERATED` line; the
+`table-E5b-identity.tex` is byte-identical to `historical external manuscript source (not included)/E5/tables/` after the `% GENERATED` line; the
 orders in h (T 2.982 ... 3.177, H 2.976 ... 2.960), exponents in gamma/kappa, C (min 0.0093, max 0.0218, mean
 0.0104, spread 134.2 %), practical n and all 12 depth trends equal E5b-identity.txt / E5b-depth.txt as printed
 (checked in the test).
@@ -93,7 +93,7 @@ Part 1 designs are full-rank 1-D collocation matrices (n + 2 columns on 8001 poi
 Part 2 has no least-squares design.
 
 ## Not changed
-`../paper-ml/E5b/`, `../paper-ml/E5/` (table, figures), `../paper-ml/common/` are untouched; they go in phase 5.
+`historical external manuscript source (not included)/E5b/`, `historical external manuscript source (not included)/E5/` (table, figures), `historical external manuscript source (not included)/common/` are untouched; they go in phase 5.
 
 ## Decision needed
 Accept the 23 deep (L = 3, 4) depth cells (rel 9.3e-5 ... 2.7e-2; trends and the table unchanged) as rounding

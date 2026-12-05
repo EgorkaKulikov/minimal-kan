@@ -1,6 +1,6 @@
 {
  "utc": "2026-10-23T06:54:18Z",
- "repo": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/tslib",
+ "repo": "repository checkout-wt/tslib",
  "commit": "a7643d65c6dfcafdc29db92d316bf96760d2d090",
  "branch": "grant-kan-tslib",
  "dirty": true,
@@ -12,10 +12,10 @@
   "?? patches-tslib-seed.tmp"
  ],
  "untracked_code_sha256": {},
- "command": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python experiments/grant_kan/T-ML-11/full_tml11.py --tag full --workers 4 --threads 2 --exclude ETTm1:TimeKAN --supp",
+ "command": "python experiments/grant_kan/T-ML-11/full_tml11.py --tag full --workers 4 --threads 2 --exclude ETTm1:TimeKAN --supp",
  "versions": {
   "python": "3.12.4",
-  "executable": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python",
+  "executable": "python",
   "torch": "2.13.0",
   "numpy": "2.5.2",
   "scipy": "1.18.1",

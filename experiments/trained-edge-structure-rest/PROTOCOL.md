@@ -13,7 +13,7 @@ protocol; this page only records why the run exists and what it is.
 - `T-ML-3-p5-ladder.md`, "Narrowing the target classes": "If fewer than two targets are admitted, H3 is not evaluated, and the paper
   reports this negative result (with per-target and per-stage fractions)."
 - The case "the pilot target of a class is admitted at no stage" is not covered by the protocol (validation
-  `T-ML-3-VALIDATION.md`, item 4b). Rule conflict 2026-10-22 (`reports/rule-conflicts.md` of Scientific Agents),
+  `T-ML-3-VALIDATION.md`, item 4b). Rule conflict 2026-10-22 (historical internal validation record, not part of this repository),
   supervisor decision, variant (ii): ladder stage L2 as in the pilot (seeds 1-2, 3 starts, both widths, init
   variant (b) `random-scaled`, the same code and admission rule) on the three targets outside the pilot, before
   concluding "admitted < 2".
@@ -28,11 +28,11 @@ protocol; this page only records why the run exists and what it is.
 - Learned: RMSE_test <= 1e-3, second-layer clip share <= 1 %, not diverged. Admission: >= 80 % learned over the
   non-excluded pairs and no cell "not training" (0 of 2); the proportional reading (< 0.6) is printed as well
   (`admission_rest.py`, same definitions as the role-12 recompute of the pilot).
-- Former run: `../paper-ml/T-ML-3-rest/run_rest.sh` (byte copy of the pilot's `tml3_p6.py`, commit d1f74ea;
-  torch_threads = 1; `../paper-ml/T-ML-3-rest/PROVENANCE.md`).
+- Former run: `historical external manuscript source (not included)/T-ML-3-rest/run_rest.sh` (byte copy of the pilot's `tml3_p6.py`, commit d1f74ea;
+  torch_threads = 1; `historical external manuscript source (not included)/T-ML-3-rest/PROVENANCE.md`).
 
 ## Published outcome
 0 of 3 targets admitted (sep2d_harm 2/20, sep2d_exp 9/28, comp2d_exp 15/28; 0 diverged; pairs sep2d_harm x {EP, H}
 excluded by E_floor); with the pilot 0 of 6, so by the narrowing rule the negative outcome extends to the target
-classes, H3 / H3b are not evaluated and the full T-ML-3 is not run (`papers/grant-kan/paper-ml/results/
-T-ML-3-rest-verdict.md` of Scientific Agents).
+classes, H3 / H3b are not evaluated and the full T-ML-3 is not run (`historical external manuscript results (not included)/
+T-ML-3-rest-verdict.md` (historical internal validation record, not part of this repository).

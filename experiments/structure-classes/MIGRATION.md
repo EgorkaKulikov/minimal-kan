@@ -16,12 +16,12 @@ part=seeds10 hold the 10-seed L = 2 re-run; the former file keeps only the sorte
 the sorted list. Old code (`core.*`, `common_e56.py`) is not imported by the new path. Shared bench files untouched.
 
 ## Criterion 1 -- analysis of the stored cells: PASSED (exact)
-`mkbench analyse E16` on the stored `../paper-ml/E16/raw/E16-structure.json` (48 ceiling cells; 234 training runs:
+`mkbench analyse E16` on the stored `historical external manuscript source (not included)/E16/raw/E16-structure.json` (48 ceiling cells; 234 training runs:
 8 targets x 6 variants x 3 seeds at L = 1, 5 x 6 x 3 at L = 2) and `E16-l2-seeds.json` (30 cells x 10 seeds), read
 in place: `analysis.json` `structure` equals `data` of the first file and `l2_seeds` equals `data` of the second
 on every key and value with rtol = 0 (0 differences, same order; includes `_recheck` max |dev| 0.0959 %, no
 deviations, spreads, and the 5 x 'indistinguishable' summaries). The three tables are byte-identical to
-`../paper-ml/E16/tables/` after the `% GENERATED` line. Plan (312 jobs) = stored records.
+`historical external manuscript source (not included)/E16/tables/` after the `% GENERATED` line. Plan (312 jobs) = stored records.
 
 ## Criterion 2 -- resample of every record
 `mkbench resample E16 --cells 1000 --steps 3 --sample-seed 2026 --atol 1e-12` (all 312 records, 0 unmatched,
@@ -75,7 +75,7 @@ reproducible only to ~1e-2 relative (third significant digit); the verdict "vari
 (5 of 5 targets) is robust. L = 1 rows and ceilings are reproducible to the printed digits.
 
 ## Not changed
-`../paper-ml/E16/` (scripts, raw, tables), `../paper-ml/common/` are untouched; they go in phase 5.
+`historical external manuscript source (not included)/E16/` (scripts, raw, tables), `historical external manuscript source (not included)/common/` are untouched; they go in phase 5.
 
 ## Decision needed
 Accept the L = 2 rows by verdict (rule 3g extended to a third-digit change of three printed table entries, which a

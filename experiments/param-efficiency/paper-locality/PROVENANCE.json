@@ -34,28 +34,28 @@
   },
   "recovery_sources": [
     {
-      "recovery_source": ".tasks/figgen/gen_tml12L.py",
+      "recovery_source": "historical internal recovery artifact (not included)",
       "source_sha256": "b9da2d19bcddc092e1f81bfb8b2d7c131a57a482a165d980b39e3aae733a717b",
       "destination": "scripts/gen_tml12L.py",
       "destination_sha256": "b9da2d19bcddc092e1f81bfb8b2d7c131a57a482a165d980b39e3aae733a717b",
       "changes": "Unchanged archived generator; no presentation matching applied."
     },
     {
-      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/paper_gen/gen_common.py",
+      "recovery_source": "historical internal recovery artifact (not included)",
       "source_sha256": "3d793972076394c01102af63919133abc709f9edb82aec732837fb7f09d9cbcb",
       "destination": "scripts/gen_common.py",
       "destination_sha256": "3db5b97afe79069b578ea0d74b65db99182d95b5e15e900294e5a118e3d7202a",
       "changes": "Default output path made relative; formatting/statistics unchanged."
     },
     {
-      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/T-ML-12/scripts/analyse_region12.py",
+      "recovery_source": "historical internal recovery artifact (not included)",
       "source_sha256": "4b5cf7a3355bfd2edb57e62404f6488fde3adbb1c46dbab9a83a3ead0da9771f",
       "destination": "scripts/analyse_region12.py",
       "destination_sha256": "45604ae9f520dc1ec24da53fde2aaa7368626c9ef8afdd43dc287600f563e545",
       "changes": "Legacy statistics import replaced with tracked bench ratio/tuple functions; analysis unchanged. Removed an unused sys import after independent lint validation; analysis expressions unchanged."
     },
     {
-      "recovery_source": ".tasks/mlr5-final-ru/figure-work/archive/T-ML-12/raw/L/full-region12.json",
+      "recovery_source": "historical internal recovery artifact (not included)",
       "source_sha256": "1f73a91ee334f365c9a56b0dcd1252b5e4dd817707ebdad2359b072e35129e8d",
       "destination": "reference/full-region12.json",
       "destination_sha256": "1f73a91ee334f365c9a56b0dcd1252b5e4dd817707ebdad2359b072e35129e8d",
@@ -105,7 +105,7 @@
   "protocol_translation": {
     "kind": "English translation, not a new preregistration or a new numerical run",
     "translated_time_utc": "2026-12-04T23:28:41.251853+00:00",
-    "originals_location": "Scientific Agents internal repository; historical source paths are metadata, not runtime dependencies",
+    "originals_location": "internal historical archive; source paths are metadata, not runtime dependencies",
     "ordered_numeric_tokens_preserved": true,
     "files": [
       {

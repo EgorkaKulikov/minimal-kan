@@ -7,7 +7,7 @@
   stored. `ranges.<run>` holds the quantities quoted in the text (eta medians, sign-test counts and p, the
   Chebyshev speed-up to tolerance, the cells where a tolerance is unreachable). `summary` has one line per run.
 - `tables/table-e14-timing.tex`: tab:e14-timing and tab:e14-tolerance from `table_run: c61f005`. After the
-  first line (`% GENERATED ...`) the file is byte-identical to `../../paper-ml/E14/tables/table-e14-timing.tex`.
+  first line (`% GENERATED ...`) the file is byte-identical to `../historical external manuscript source (not included)/E14/tables/table-e14-timing.tex`.
   The stored table was made from the first run (c61f005), not from the rerun2 files (see ../MIGRATION.md).
 - The stored runs are read in place (`task_params.runs`) and move here in phase 5. A stored run is never
   re-measured by `mkbench run`. A new run needs a new entry `runs.<name>: null`.

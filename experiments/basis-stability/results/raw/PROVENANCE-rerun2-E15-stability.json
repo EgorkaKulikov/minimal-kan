@@ -7,7 +7,7 @@
  "porcelain_at_start": [
   "?? experiments/rerun2/logs/"
  ],
- "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e15_stability.py",
+ "command": "cd experiments/scripts && python -u run_e15_stability.py",
  "env": {
   "OMP_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1",

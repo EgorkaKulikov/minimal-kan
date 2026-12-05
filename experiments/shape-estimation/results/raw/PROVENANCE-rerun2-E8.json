@@ -11,7 +11,7 @@
   "?? experiments/raw/PROVENANCE-rerun2-E15-stability.json",
   "?? experiments/rerun2/logs/"
  ],
- "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e8_shape.py",
+ "command": "cd experiments/scripts && python -u run_e8_shape.py",
  "env": {
   "OMP_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1",

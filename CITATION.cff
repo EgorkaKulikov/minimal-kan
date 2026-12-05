@@ -6,6 +6,12 @@ authors:
   - family-names: Kulikov
     given-names: Egor
     email: egor.k.kulikov@gmail.com
+  - family-names: Makarov
+    given-names: Anton
+    email: a.a.makarov@spbu.ru
+  - family-names: Shishin
+    given-names: Kirill
+    email: kirill.a.shishin@gmail.com
 version: 2.1.0
 date-released: "2026-11-12"
 license: MIT

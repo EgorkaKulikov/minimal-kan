@@ -4,8 +4,8 @@
 
 Code: suite `bench/src/minimal_kan_bench/suites/synthetic_tml/tml3.py` -- protocol `tml3` of the task
 `synthetic-jobs` (network [2, w, 1] with a quadratic-B second layer, `train_p6` = Adam cosine + LBFGS, r3 edge
-measure pi, E_floor M4, ladder plans, r3 pilot) ported from `../paper-ml/T-ML-3/{tml3_p6.py, run_tml3_edges.py}`
-and `../paper-ml/common/gk_*.py`, and the analysis kind `tml3-ladder` ported from `analyse_ladder.py`. Minimal-spline
+measure pi, E_floor M4, ladder plans, r3 pilot) ported from `historical external manuscript source (not included)/T-ML-3/{tml3_p6.py, run_tml3_edges.py}`
+and `historical external manuscript source (not included)/common/gk_*.py`, and the analysis kind `tml3-ladder` ported from `analyse_ladder.py`. Minimal-spline
 layers: `minimal_kan.nn.KANLayer`; controls: `minimal_kan.baselines.{structured_kan_layer, bspline_kan_layer}`;
 old code is not imported by the new path. The protocol is shared with T-ML-3-rest (same setup, other targets:
 `task_params.targets`, own `legacy_raw`), which is not ported here.
@@ -19,7 +19,7 @@ LAST epoch, no stop rule; `epochs_to` on test RMSE is a diagnostic only, it sele
 
 ## Criterion 1 -- analysis of the stored raw rows: PASSED (exact)
 `mkbench analyse T-ML-3` on the 293 records: `results/analysis.json["analysis"]` equals the published
-`../paper-ml/T-ML-3/raw/ladder-analysis.json` byte for byte after `json.dumps` (compare_json rtol = 0: 0 differences):
+`historical external manuscript source (not included)/T-ML-3/raw/ladder-analysis.json` byte for byte after `json.dumps` (compare_json rtol = 0: 0 differences):
 0/3 targets admitted at L1, L2 and L3-equiv. `mkbench verify T-ML-3`: identical. `results/tables/ladder.md` and
 `floor.md` are new renderings of that JSON / of `p6-floor.json` (the former script only printed them).
 
@@ -47,7 +47,7 @@ L1-scaled, L2-scaled, L3-equiv), one E_floor row, one r3-pilot job.
 
 ## Sensitivity check of the reported RMSE (former code, 2026-11-11)
 Question: are the resample differences a defect of the port, or is the published training RMSE itself chaotic?
-Four of the resampled jobs were re-run with the FORMER code (HEAD copy of `tml3_p6.py` + `../paper-ml/common/gk_*.py`
+Four of the resampled jobs were re-run with the FORMER code (HEAD copy of `tml3_p6.py` + `historical external manuscript source (not included)/common/gk_*.py`
 + `minimal_kan.core`, `torch.set_num_threads(1)`; L1-scaled with the pre-fix LBFGS tolerances) in the modes
 `stable=False` (classical T/H frames, as published), `stable=False` with every initial parameter multiplied by
 (1 + 2^-50) (a last-digit change, same mathematics), `stable=True` (local T/H frames; T only) and the port with the
@@ -80,6 +80,6 @@ Findings:
   significant figures.
 
 ## Not changed
-`../paper-ml/T-ML-3/` (scripts, raw) is untouched (phase 5); raw rows stay in place. T-ML-3-rest is not ported here
+`historical external manuscript source (not included)/T-ML-3/` (scripts, raw) is untouched (phase 5); raw rows stay in place. T-ML-3-rest is not ported here
 (separate task); it can use the protocol `tml3` with its own `targets` and `legacy_raw` (its `tml3_p6.py` and
-`run_tml3_edges.py` are byte-identical to the pilot's, `../paper-ml/T-ML-3-rest/PROVENANCE.md`).
+`run_tml3_edges.py` are byte-identical to the pilot's, `historical external manuscript source (not included)/T-ML-3-rest/PROVENANCE.md`).

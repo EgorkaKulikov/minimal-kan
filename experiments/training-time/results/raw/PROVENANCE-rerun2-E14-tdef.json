@@ -32,7 +32,7 @@
   "?? experiments/raw/rerun2-E14-t1/",
   "?? experiments/rerun2/logs/"
  ],
- "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e14_timing.py",
+ "command": "cd experiments/scripts && python -u run_e14_timing.py",
  "env": {
   "OMP_NUM_THREADS": null,
   "MKL_NUM_THREADS": null,

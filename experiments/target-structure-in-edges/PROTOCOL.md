@@ -37,5 +37,5 @@ Report `results-EC3.md`: the verdicts are formal, relative to the frozen set of 
 Not migrated as runnable (historical record): the probe path `ex3_extended.py --probe` and the scripts
 `ex3_probe.py`, `ex3_filter_calib.py`, `ex3_families.py`, `ex3_seed_count.py` read / write `raw/probe/`
 (EC3x-EXprobe_*, EX3-probe.txt, EX3-filter-calib.txt, ...), which is absent from this repository (a copy is in
-Scientific Agents `papers/new-kan2/experiments/raw/probe/`); the prognosis of `experiment-plan-EX-p6.md` and the
+an internal historical archive (not included)); the prognosis of `experiment-plan-EX-p6.md` and the
 calibration line numbers cited there refer to those files. No new hypotheses are introduced by the migration.

@@ -9,7 +9,7 @@ python3 experiments/param-efficiency/paper-locality/reproduce.py --out /path/to/
 The output path must not exist. No file in the experiment or manuscript is
 overwritten. The command uses only Python's standard library and the
 tracked `bench/src/minimal_kan_bench/stats.py`; it does not require PyTorch,
-NumPy, a bench installation, `Scientific Agents`, `.tasks`, or a historical
+NumPy, a bench installation, internal project archives or a historical
 worktree. It can also be launched by absolute path from another directory.
 The addendum belongs to the repository snapshot that contains it; its raw
 input and statistics dependency were recovered against base v2.1.0, commit

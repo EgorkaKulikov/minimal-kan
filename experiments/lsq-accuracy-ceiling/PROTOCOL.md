@@ -1,7 +1,7 @@
 # lsq-accuracy-ceiling (former E0): approximation ceiling without training
 
 E0 was run in the first study of the minimal-spline layer. It has no separate frozen protocol file among the author's working protocols (not published); its design is the docstring and code of the former script
-`../paper-ml/E0/scripts/run_E0.py` with the shared protocol helpers `../paper-ml/common/common.py`, and its
+`historical external manuscript source (not included)/E0/scripts/run_E0.py` with the shared protocol helpers `historical external manuscript source (not included)/common/common.py`, and its
 role is described in `docs/implementation-notes.md` (E0 = direct least squares without training, separation of
 approximation from optimisation; §3.4, §5.4, L-13) and `docs/reproduce-paper-ml.md` §3. This page restates
 that design; it adds no hypotheses.
@@ -27,5 +27,5 @@ approximation power of the basis.
   is exact knowledge of the target structure needed, or does closeness suffice?
 
 ## Published outputs
-`../paper-ml/E0/raw/E0-matrix.json`, `E0-run.txt`; tables `table-E0-matrix.tex`, `table-E0-diagonal.tex`,
+`historical external manuscript source (not included)/E0/raw/E0-matrix.json`, `E0-run.txt`; tables `table-E0-matrix.tex`, `table-E0-diagonal.tex`,
 `table-E0-gamma-window.tex` (former `make_tables.py`, blocks T1-T3).

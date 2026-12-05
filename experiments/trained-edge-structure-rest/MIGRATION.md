@@ -6,16 +6,16 @@ Code: the protocol `tml3` of the task `synthetic-jobs` (suite `bench/src/minimal
 tml3.py`, ported with T-ML-3, `../trained-edge-structure/MIGRATION.md`) is reused unchanged: `task_params.targets` =
 the three rest targets, `task_params.batches` = [floor, L2-scaled] (the only stages `run_rest.sh` ran), own
 `legacy_raw`. New: analysis kind `tml3-admission-rest` (`suites/synthetic_tml/tml3_rest.py`) = the former
-`../paper-ml/T-ML-3-rest/admission_rest.py` verbatim (learned flag recomputed, record checks of starts / init /
+`historical external manuscript source (not included)/T-ML-3-rest/admission_rest.py` verbatim (learned flag recomputed, record checks of starts / init /
 chosen start, two readings of "not training", per-width shares). The former `tml3_p6.py` / `run_tml3_edges.py` of
-T-ML-3-rest are byte copies of the pilot's (`../paper-ml/T-ML-3-rest/PROVENANCE.md`), so no other code is needed.
+T-ML-3-rest are byte copies of the pilot's (`historical external manuscript source (not included)/T-ML-3-rest/PROVENANCE.md`), so no other code is needed.
 
 Records: 105 stored = floor (21) + L2-scaled (84); plan 105 nodes; every stored job is in the plan with the stored
 job dict (105/105).
 
 ## Criterion 1 -- analysis of the stored raw rows: PASSED (exact)
 `mkbench analyse trained-edge-structure-rest`: `results/analysis.json["admission"]` equals the published
-`../paper-ml/T-ML-3-rest/raw/admission-rest.json` byte for byte after `json.dumps` (compare_json rtol = 0:
+`historical external manuscript source (not included)/T-ML-3-rest/raw/admission-rest.json` byte for byte after `json.dumps` (compare_json rtol = 0:
 0 differences): 0/3 admitted (comp2d_exp 15/28, sep2d_exp 9/28, sep2d_harm 2/20), 0 diverged, 0 record issues,
 pairs excluded by E_floor sep2d_harm x {EP, H}. `mkbench verify`: identical. `results/tables/{admission,floor}.md`
 are new renderings (the former script printed only the JSON; `raw/floor.log` printed the E_floor list).
@@ -62,6 +62,6 @@ reproduced exactly and may be quoted as they are; individual run RMSE values of 
 at 1e-5 .. 1e-2 (relative) and must not be quoted to more than two significant figures.
 
 ## Not changed
-`../paper-ml/T-ML-3-rest/` (scripts, raw) is untouched (phase 5); raw rows stay in place. Protocol `tml3` and the
+`historical external manuscript source (not included)/T-ML-3-rest/` (scripts, raw) is untouched (phase 5); raw rows stay in place. Protocol `tml3` and the
 T-ML-3 experiment are unchanged (`tests/bench_pkg/test_trained_edge_structure.py`, `test_ep_et_transfer.py`,
 `test_input_derivatives.py`: 15 passed).

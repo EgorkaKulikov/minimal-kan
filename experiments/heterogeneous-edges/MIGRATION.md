@@ -14,7 +14,7 @@ Old code (`core.{kan_layer,minimal_spline_basis,gate}`) is not imported by the n
 `mkbench analyse E12` on the stored raw files (read in place, 136 units): `results/analysis.json` equals
 `E12-hetero.json` (H_A, stability, verdicts, H_C, H_B_pilot), `E12-revision.json` (B1_n_extension, B1_cause,
 M2_dense_scan, M3_stability) and `E12-scan-all-n.json` (`scan_all_n`) with rtol = 0 (0 differences; `meta` is
-not part of the analysis); the three tables are byte-identical to `../paper-ml/E12/tables/` after the
+not part of the analysis); the three tables are byte-identical to `historical external manuscript source (not included)/E12/tables/` after the
 `% GENERATED` line.
 
 ## Criterion 2 -- resample of every cell
@@ -62,7 +62,7 @@ difference appears after ~1000 epochs (4.3e-7 at epoch 2000, seed 3) -- rounding
 amplified by the late Adam trajectory. The pilot has no verdict in the plan and enters no table.
 
 ## Not changed
-`../paper-ml/E12/` (scripts, raw, tables), `tools/reproduce_paper.py` are untouched; removed in phase 5.
+`historical external manuscript source (not included)/E12/` (scripts, raw, tables), `tools/reproduce_paper.py` are untouched; removed in phase 5.
 
 ## Decision (2026-11-11)
 

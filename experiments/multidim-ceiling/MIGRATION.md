@@ -13,10 +13,10 @@ Old code (`core.*`, `common_e56.py`) is not imported by the new path. The former
 (part 5 spread, part 4 verdicts) are in `analysis.json` (`spread`, `separation`).
 
 ## Criterion 1 -- analysis of the stored cells: PASSED (exact)
-`mkbench analyse E5` on the stored `../paper-ml/E5/raw/E5-multidim.json` (48 ceiling cells, 180 training runs:
+`mkbench analyse E5` on the stored `historical external manuscript source (not included)/E5/raw/E5-multidim.json` (48 ceiling cells, 180 training runs:
 8 targets x 6 variants x 3 seeds at L = 1, 2 targets x 6 x 3 at L = 2, read in place): `analysis.json`
 `results` equals the stored JSON on every key and value with rtol = 0 (0 differences, same target order); both
-tables are byte-identical to `../paper-ml/E5/tables/` after the `% GENERATED` line. Part 4 verdicts equal the
+tables are byte-identical to `historical external manuscript source (not included)/E5/tables/` after the `% GENERATED` line. Part 4 verdicts equal the
 stored `E5-multidim.txt`: add2d_harm divergence -> optimisation, add4d_harm approximation, the other five no gain.
 
 ## Criterion 2 -- resample of every cell
@@ -54,7 +54,7 @@ cubic x add4d_harm). gelsd returns the minimum-norm solution; the residual is un
 ceiling still agrees within rel 3.8e-13, so the outcomes are compared at rel 1e-6 anyway.
 
 ## Not changed
-`../paper-ml/E5/` (scripts, raw, tables, figures), `../paper-ml/common/` are untouched; they go in phase 5. E5b
+`historical external manuscript source (not included)/E5/` (scripts, raw, tables, figures), `historical external manuscript source (not included)/common/` are untouched; they go in phase 5. E5b
 and E6 (other blocks of `make_tables_figures_e56.py`) are not part of this port.
 
 ## Decision needed

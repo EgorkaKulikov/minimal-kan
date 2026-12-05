@@ -1,11 +1,11 @@
 # Migration of E8 -> experiments/shape-estimation
 Former source: `experiments/paper-ml/E8/scripts/{run_e8_shape.py,run_e810_fixups.py,make_tables_figures_e810.py}; raw rerun2 (commit 52f7a0e)`.
 ## Criterion 1: analysis of the stored raw data
-`mkbench analyse shape-estimation` on the 250 stored cells (read in place from `../paper-ml/E8/raw/E8-shape.json`
+`mkbench analyse shape-estimation` on the 250 stored cells (read in place from `historical external manuscript source (not included)/E8/raw/E8-shape.json`
 and `E810-fixups.json`) rebuilds every section of both former raw files at rtol 0: `grad_path`, `q1_two_stage`
 (60), `q2_joint` (144), `practicality` (12), `cost`, `failure_modes` (12), `A_e8_aggregates`, `B_H1_multiseed`
 (8 rows; stored only), `C_eval_grid`, `C_ratio_stability`, `D_layer_scan` (empty, GRANT_Y1_ONLY), `E_grad_decay`.
-Tables `table-e8-{estimate,practicality,failure}.tex` are byte-identical to `../paper-ml/E8/tables/` after the
+Tables `table-e8-{estimate,practicality,failure}.tex` are byte-identical to `historical external manuscript source (not included)/E8/tables/` after the
 `% GENERATED` line.  Manuscript numbers (`statements`): Q1 median deviation 1.913 % (true median, part A), max
 2.841 %; practicality gain 17.27-741.8, median 27.58, all above B; Q2 converged 59/144 (T 55/96, H 4/48);
 failure modes at the range edge 7/12.  Part B of the fixups (E10 H1 multi-seed) is checked by criterion 1 only:

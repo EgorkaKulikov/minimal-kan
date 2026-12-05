@@ -41,7 +41,7 @@ r = MSE_rival / MSE_A (> 1 favours A).
 - Training (arms): TSLib `Exp_Long_Term_Forecast`, Adam, lr 1e-4, batch 32, patience 3, `lradj type1`,
   10 epochs; baselines with the official hyperparameters of the pinned scripts.
 - Pinned code: TSLib `4e938a1767106324dd753b2a44832bf870a0252e`, TimeKAN
-  `3a7c366a9e8547fd8840c5d27f25ee3e30615e33`, patches `../paper-ml/T-ML-11/patches/` (seed, CalendarKAN
+  `3a7c366a9e8547fd8840c5d27f25ee3e30615e33`, patches `historical external manuscript source (not included)/T-ML-11/patches/` (seed, CalendarKAN
   wrapper, instrumentation, TimeKAN seed + test drop_last); data sha256 in `../DATA-MANIFEST.sha256`.
 - Full run (tag `full`): 8 cells x {A, B, C, D, DLinear} x seeds 1-10 (type1, 10 epochs); supp block
   (length check of the pilot triggered): ETTh1 x 4 H x A-D x seeds 1-10, cosine, 20 epochs; rerun of

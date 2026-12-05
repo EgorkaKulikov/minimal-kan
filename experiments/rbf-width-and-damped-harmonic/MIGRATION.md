@@ -64,7 +64,7 @@ far from any threshold; their outcomes (A-4 ratio 650 >> 2) cannot flip by round
   (one cell), H-EC1-RBF stays REFUTED (20 delta+- cells, edge only at N <= 6). See NEW-KAN2-CORRECTIONS.
 - Probe / forecast (`ex_probe.py`, `ex12_smoke.py`, `ex1_forecast*.py`, `ex1_m3_check.py`, `ex2_stlsq_check.py`,
   `ex_sum_sign_synth.py`, `summarize_ex.py --probe`): `raw/probe/` absent in the repository -> historical record, not
-  recomputed. A copy of the probe outputs exists in Scientific Agents `papers/new-kan2/experiments/raw/probe/`
+  recomputed. A copy of the probe outputs exists in an internal historical archive (not included)
   (EX-summary-probe.txt, EX1-forecast*.txt, EX2-probe-*.json ...); not needed for criterion 1 (stored tables exist).
 
 ## Decision

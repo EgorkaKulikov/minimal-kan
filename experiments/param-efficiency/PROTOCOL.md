@@ -38,4 +38,4 @@ established"; otherwise "difference not established". The word "parity" is not a
 24 targets (classes P, G, E, C = 12 mixed targets, A = 3 additive); 7 methods; P grid 8 ... 1536 (x2 for
 two variables), sweep stops when eps = 1e-5 holds at the last three nodes for every final seed; selection
 seeds 101-103, final seeds 1-10; declared rcond 1e-12. Run: 1870 node rows, commit 4317720 (r13 code);
-raw rows `../paper-ml/T-ML-12/raw/L/full.jsonl`.
+raw rows `historical external manuscript source (not included)/T-ML-12/raw/L/full.jsonl`.

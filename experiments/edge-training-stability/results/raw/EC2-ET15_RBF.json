@@ -55,9 +55,9 @@
  "stamp": {
   "timestamp_utc": "2026-10-03T13:08:52+00:00",
   "repo": {
-   "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
-   "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
-   "name": "Scientific Agents",
+   "path": "historical external worktree (not included)",
+   "toplevel": "historical external worktree (not included)",
+   "name": "historical external worktree",
    "head": "dd34f5b23d239fe6abc324631aa3ca14915f57a5",
    "head_short": "dd34f5b",
    "branch": "main",
@@ -68,7 +68,7 @@
   "python": {
    "version": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
    "version_short": "3.12.4",
-   "executable": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.venv-kan/bin/python",
+   "executable": "python",
    "implementation": "CPython"
   },
   "packages": {

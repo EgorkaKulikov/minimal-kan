@@ -2,11 +2,11 @@
 Former source: `experiments/paper-ml/T-ML-11 (run_tml11.py, full_tml11.py, analyse_tml11.py, stats11.py; src/minimal_kan/bench/calendar_kan.py)`.
 ## Criterion 1: analysis of the stored raw data
 PASSED (exact). `mkbench analyse forecasting-calendar-edges` on the 580 stored rows of the published run
-(`../paper-ml/T-ML-11/raw/full.jsonl`, read in place via `task_params.legacy_raw`; all rc 0, tag `full`):
+(`historical external manuscript source (not included)/T-ML-11/raw/full.jsonl`, read in place via `task_params.legacy_raw`; all rc 0, tag `full`):
 - `results/analysis.json` without the added keys (`kind`, `experiment`, `cell_stats`) equals the former
   `raw/full-analysis.json` exactly (Python `==`; `compare_json` rtol 0: 0 differences). Outcomes: A vs B
   equivalence (5/3, median r 1.0001), A vs C loss (0/8, p = 0.0078), wording key (eqne, loss) of p9, X = 1.4 %;
-- `tab_tml11_arms.tex`, `tab_tml11_bases.tex`, `tab_tml11_supp.tex` byte-identical to `../paper-ml/T-ML-11/
+- `tab_tml11_arms.tex`, `tab_tml11_bases.tex`, `tab_tml11_supp.tex` byte-identical to `historical external manuscript source (not included)/T-ML-11/
   tables/` after the first line (`% GENERATED ...`; `compare_tables`: 0 differences).
 `cell_stats` (per-cell medians / quartiles of MSE and MAE) is added because the former script wrote the tables
 from in-memory medians that were not in its JSON; the tables are now written from analysis.json.
@@ -51,7 +51,7 @@ in total on the loaded machine (stored wall 28-118 s per run).
 ## Decision
 Migrated. Former `experiments/paper-ml/T-ML-11/` (scripts, raw, tables, patches) untouched; raw read in
 place until phase 5. The TSLib / TimeKAN checkouts stay external (`tools/setup_tslib.sh` still reads the patches
-from `../paper-ml/T-ML-11/patches/`; moving them is phase 5). Recomputing the baselines through the bench is
+from `historical external manuscript source (not included)/T-ML-11/patches/`; moving them is phase 5). Recomputing the baselines through the bench is
 possible (`task_params.recompute_baselines: true`) but was not done. CI: the quick resample test is marked
 reference_platform and skips without the TSLib checkout.
 

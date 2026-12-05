@@ -14,7 +14,7 @@
   "?? experiments/raw/PROVENANCE-rerun2-E16-structure.json",
   "?? experiments/rerun2/logs/"
  ],
- "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e16_l2_seeds.py",
+ "command": "cd experiments/scripts && python -u run_e16_l2_seeds.py",
  "env": {
   "OMP_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1",

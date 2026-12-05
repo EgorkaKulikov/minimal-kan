@@ -1,9 +1,9 @@
 # identity-cost-depth (former E5b): cost of the identity for non-polynomial spaces; depth as a factor
 
 E5b was run in the first study of the minimal-spline layer and re-run on the published code (rerun2,
-2026-10-23, `../paper-ml/E5b/raw/PROVENANCE-rerun2-E5b.json`). It has no separate frozen protocol file among the author's working protocols (not published); its design is the docstrings and code of the former scripts
-`../paper-ml/E5b/scripts/run_e5b_identity.py` and `run_e5b_depth.py` with the shared helpers
-`../paper-ml/common/common_e56.py`; the table comes from `../paper-ml/E5/scripts/make_tables_figures_e56.py`
+2026-10-23, `historical external manuscript source (not included)/E5b/raw/PROVENANCE-rerun2-E5b.json`). It has no separate frozen protocol file among the author's working protocols (not published); its design is the docstrings and code of the former scripts
+`historical external manuscript source (not included)/E5b/scripts/run_e5b_identity.py` and `run_e5b_depth.py` with the shared helpers
+`historical external manuscript source (not included)/common/common_e56.py`; the table comes from `historical external manuscript source (not included)/E5/scripts/make_tables_figures_e56.py`
 (`table_e5b_identity`), and its role is in `docs/reproduce-paper-ml.md` (row E5b: "depth as a factor; identity
 not in the T/H spaces"). This page restates that design; it adds no hypotheses.
 

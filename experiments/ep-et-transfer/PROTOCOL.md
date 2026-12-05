@@ -44,7 +44,7 @@ Aggregation per RQ: "transfers" (all criteria) / "partially" (>= 1) / "does not 
 
 ## As run (published)
 `config.yaml` reproduces the published runs: full (490 jobs + LSQ part) and declared controls (280 jobs + LSQ
-part); provenance in `../paper-ml/T-ML-8/PROVENANCE.md`. The protocol text says "stop at tolerance 1e-12"
+part); provenance in `historical external manuscript source (not included)/T-ML-8/PROVENANCE.md`. The protocol text says "stop at tolerance 1e-12"
 without naming the split; the published code (former `gk_harness.train_tol`, `metric="test"` by default)
 stopped on the **test** RMSE: 118 of 460 full runs and 62 of 280 controls ended by that rule. The migration
 keeps this (`legacy_stop_on_test: true`) only to reproduce the published numbers.

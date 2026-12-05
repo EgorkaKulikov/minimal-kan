@@ -3,7 +3,7 @@
 > Translation note: Russian passages and quotations from the original migration record are rendered in English. Cyrillic rule sublabels are transliterated (a, b, v, g, d); experiment IDs, numeric values, and formulas are retained.
 Former source: `experiments/paper-ml/T-ML-10/scripts/{run_pilot.py, analyse_pilot.py, check_n5_rbf.py} (code states afa269c / a9be61b)`.
 ## Criterion 1: analysis of the stored raw data
-`mkbench analyse equal-budget-baselines` on the stored rows (`../paper-ml/T-ML-10/raw/pilot.jsonl` 768 rows,
+`mkbench analyse equal-budget-baselines` on the stored rows (`historical external manuscript source (not included)/T-ML-10/raw/pilot.jsonl` 768 rows,
 `pilot_timings.json` 16, `n5_rbf.jsonl` 320; read in place) reproduces the stored `pilot_summary.json` and
 `n5_rbf_summary.json` with **0 differences at rtol 0** (`compare_json`; all keys, ranking order, ties). The former
 directory has no stored tables; `results/tables/pilot-ranking.md` is the Markdown printed by `analyse_pilot.py`.

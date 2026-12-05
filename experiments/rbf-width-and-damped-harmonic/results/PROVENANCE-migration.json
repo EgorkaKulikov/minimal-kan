@@ -2,6 +2,6 @@
  "former_raw": ["experiments/kan2/raw/EX1-all.json", "experiments/kan2/raw/EX2-lsq.json", "experiments/kan2/raw/EX2-EX2_train_s1-4.json", "experiments/kan2/raw/EX2-EX2_train_s5-7.json", "experiments/kan2/raw/EX2-EX2_train_s8-10.json"],
  "read_only_inputs": {"ec1": "experiments/kan2/raw/EC1-all.json", "ex2_timing": "experiments/kan2/raw/EX2-timing.json (EX2t, migrates to timing_e; t_tol column only)", "ex3": "experiments/kan2/raw/EX3-extended.json (section EX3 only; migrated in target-structure-in-edges)"},
  "former_tables": "experiments/kan2/raw/EX-summary.txt",
- "probe": "raw/probe/ absent in the repository; a copy exists in Scientific Agents papers/new-kan2/experiments/raw/probe/ (historical, not used for criterion 1)",
+ "probe": "raw/probe/ absent in the repository; a copy exists in historical external worktree papers/new-kan2/experiments/raw/probe/ (historical, not used for criterion 1)",
  "migrated_from_commit": "b392ee1", "suite": "minimal_kan_bench.suites.kan2_compare_e.ex",
  "resample_platform": "macOS arm64, Python 3.12.4, torch 2.13.0, numpy 2.5.2, 2 torch threads"}

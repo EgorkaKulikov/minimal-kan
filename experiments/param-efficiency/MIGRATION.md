@@ -6,7 +6,7 @@ targets12, modeL12, modeL12_cfg, additive12, region12, peps12}`, `experiments/pa
 analyse_tml12_L.py` and `paper_gen/gen_tml12.py`), task `lsq-sweep`. Old code is not imported by the new path.
 
 ## Criterion 1 -- analysis of the stored raw rows: PASSED (exact)
-`mkbench analyse T-ML-12` on the 1870 stored node rows (`../paper-ml/T-ML-12/raw/L/full.jsonl`, read in place):
+`mkbench analyse T-ML-12` on the 1870 stored node rows (`historical external manuscript source (not included)/T-ML-12/raw/L/full.jsonl`, read in place):
 - `results/analysis.json` equals the stored `full-analysis.json` of the published run with rtol = 0
   (`compare_json`: 0 differences; extra keys `kind`, `n_nodes`, `summary` only);
 - `tml12_hb.tex`, `tml12_hg.tex`, `tml12_superseded.tex` are byte-identical to the published tables after
@@ -47,7 +47,7 @@ numpy column formulas of the former `edges12` for these three kinds instead of `
 Until then `results/` holds the analysis of the stored published rows (criterion 1).
 
 ## Not changed
-`../paper-ml/T-ML-12/` (scripts, raw, tables, PROVENANCE) and `tools/reproduce_paper.py` are untouched; they
+`historical external manuscript source (not included)/T-ML-12/` (scripts, raw, tables, PROVENANCE) and `tools/reproduce_paper.py` are untouched; they
 are removed in phase 5. Raw rows stay in place (`task_params.legacy_raw`).
 
 ## Author's decision (2026-11-11)

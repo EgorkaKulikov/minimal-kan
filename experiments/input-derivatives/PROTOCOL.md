@@ -43,7 +43,7 @@ Nothing here amends the protocol.
   f in V_phi (measured outside the compared runs).
 - **Supp** (descriptive, no hypothesis): L = 2, network [2, 5, 1], comp2d_harm = sin(2(t1 + t2) + 4),
   e'_i for dN/dt_i on the 2000 test points, e' = max(e'_1, e'_2); seeds 1-10; declared reading in the docstring
-  of `../paper-ml/T-ML-6/run_tml6_supp.py` (written before the run).
+  of `historical external manuscript source (not included)/T-ML-6/run_tml6_supp.py` (written before the run).
 
 ## Published outcome (stored `raw/analysis.json`, reproduced by `mkbench analyse`)
 Part S and the gate passed; H6(b) win (20 of 24 cells, p = 1.5e-3, median r = 2.68); H6(c) difference not

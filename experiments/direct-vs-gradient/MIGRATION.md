@@ -17,7 +17,7 @@ models had drawn their initial coefficients; `_e13.stream_points` replays that s
 ## Criterion 1 -- analysis of the stored units: PASSED (exact)
 `mkbench analyse E13` on the stored raw (read in place, 158 units): `E13_direct` equals `E13-direct.json` and
 `E13_matched` equals `E13-matched.json` with rtol = 0 (0 differences, timings included).
-Table: the published `../paper-ml/E13/tables/table-e13-direct.tex` was made from the first run (commit c61f005;
+Table: the published `historical external manuscript source (not included)/E13/tables/table-e13-direct.tex` was made from the first run (commit c61f005;
 the raw kept as `archive/experiments/raw/E13-*.json.c61f005.superseded`). On that raw the generated table is
 byte-identical after the `% GENERATED` line. On the current raw (rerun2, db7b93e) every error cell is identical;
 only the speed-up column differs (timings of another run: e.g. 149/87/253 -> 109/76/191; starred
@@ -88,4 +88,4 @@ manuscript (sec6-r4-arch.tex, supp-body.tex) cites only the speed-up ranges (39-
 timing-dependent and unaffected by this port; tab:e13-direct itself is not \input in the current manuscript.
 
 ## Not changed
-`../paper-ml/E13/` (scripts, raw, table) untouched; raw read in place (`task_params.legacy_raw`).
+`historical external manuscript source (not included)/E13/` (scripts, raw, table) untouched; raw read in place (`task_params.legacy_raw`).

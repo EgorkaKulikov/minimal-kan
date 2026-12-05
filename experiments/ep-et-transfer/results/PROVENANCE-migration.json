@@ -9,7 +9,7 @@
   "table_identical_after_header": [
    "tab_tml8.tex"
   ],
-  "table_reference": "Scientific Agents/papers/grant-kan/paper-ml/manuscript/tables/tab_tml8.tex"
+  "table_reference": "historical manuscript output (not included)"
  },
  "criterion_2": {
   "command": "mkbench resample ep-et-transfer --cells 40 --sample-seed 2026",

@@ -22,7 +22,7 @@
   "?? experiments/raw/PROVENANCE-rerun2-E810.json",
   "?? experiments/rerun2/logs/"
  ],
- "command": "cd experiments/scripts && /Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -u run_e5b_depth.py",
+ "command": "cd experiments/scripts && python -u run_e5b_depth.py",
  "env": {
   "OMP_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1",

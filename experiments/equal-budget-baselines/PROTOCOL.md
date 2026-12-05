@@ -19,7 +19,7 @@ any baseline. (b) expected equivalence with B; no sign predicted versus Chebyshe
 applied to equivalence."
 
 ## What was run and is reproduced here
-Only the parts below have stored data (`../paper-ml/T-ML-10/raw/`); the full run has none.
+Only the parts below have stored data (`historical external manuscript source (not included)/T-ML-10/raw/`); the full run has none.
 
 1. **Pilot = ranking check 2000 vs 10000 epochs** (T-ML-10-p3.md, "Pilot (P-4)"): cells a1 x P = 100 ([1,1])
    and comp2d_harm x P = 100 ([2,5,1]); all 8 methods x 16 configurations x selection seeds 101-103, training
@@ -43,7 +43,7 @@ in 14 of 16 (cell, method) pairs, passing only for mlp and rbf on comp2d_harm; t
 a1 (22.7), which p5 does not list -- the decision "cap 10000 for all" is the same either way.
 
 ## Not run (no data)
-The full run of `../paper-ml/T-ML-10/scripts/run_full.py` -- stages select (72 cells x 8 methods x 16
+The full run of `historical external manuscript source (not included)/T-ML-10/scripts/run_full.py` -- stages select (72 cells x 8 methods x 16
 configurations x seeds 101-103), refit (seeds 1-10), double (rule 12, cap 20000), lr slice -- and the r11 re-check
 of RBF-KAN with the architecture-dependent grid (T-ML-10-p7.md, `check_n5_rbf.py --r11`, `n5_rbf_r11.jsonl`) have
 no stored raw data in the repository. Status in T-ML-10-p6.md: "ready for the full run after the LayerNorm correction and
@@ -51,7 +51,7 @@ completion of the pilot (analyse_pilot.py)". This experiment therefore states no
 only the pilot, the timings and N5.
 
 ## Code
-Former: `../paper-ml/T-ML-10/scripts/{run_pilot.py, analyse_pilot.py, check_n5_rbf.py}` on
+Former: `historical external manuscript source (not included)/T-ML-10/scripts/{run_pilot.py, analyse_pilot.py, check_n5_rbf.py}` on
 `minimal_kan.bench.grant_bench.{methods, budget, targets10, train, edges_own, edges_ext}`.
 Now: suite `bench/src/minimal_kan_bench/suites/baselines_e/` (task `equal-budget`, analysis kind
 `equal-budget-pilot`); see `MIGRATION.md`.

@@ -1,6 +1,6 @@
 # minimal-kan
 
-Legacy README path (English): [README.ru.md](README.ru.md)
+Project documentation: [README.ru.md](README.ru.md) (legacy filename; contents are English)
 
 Kolmogorov–Arnold networks (KAN) whose edge functions are **quadratic minimal splines**. An edge is a
 linear combination of a minimal-spline basis built from a generating vector function (1, ρ, σ): the
@@ -108,7 +108,7 @@ produced them; see [docs/reproduce.md](docs/reproduce.md).
 
 ## Papers
 
-* E. Kulikov, A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the edge
+* E. Kulikov, A. Makarov, K. Shishin. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
   space to the target.* Manuscript in preparation. Reproduction guide: [`docs/reproduce-paper-ml.md`](docs/reproduce-paper-ml.md).
 * The properties of the basis used here (existence on the grids in use, closed-form derivatives,
   identification of the shape parameter) are proved in companion papers by the same authors.
@@ -117,5 +117,4 @@ Citation information: [CITATION.cff](CITATION.cff).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party code fetched by `tools/setup_tslib.sh` (Time-Series-Library,
-TimeKAN) and the patches applied to it remain under the licenses of those projects.
+MIT, see [LICENSE](LICENSE). Institutional context is recorded in [NOTICE.md](NOTICE.md). Third-party code fetched by `tools/setup_tslib.sh` (Time-Series-Library, TimeKAN) and the patches applied to it remain under the licenses of those projects.

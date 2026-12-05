@@ -1,6 +1,6 @@
 {
  "utc": "2026-10-22T16:15:05Z",
- "repo": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan-wt/p8",
+ "repo": "repository checkout-wt/p8",
  "commit": "51af73d67cfcc4114845eee1c38bc9448229469f",
  "branch": "grant-kan-p8",
  "dirty": true,
@@ -18,10 +18,10 @@
   "?? experiments/grant_kan/T-ML-12c/smoke-p4/"
  ],
  "untracked_code_sha256": {},
- "command": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30",
+ "command": "python time12c.py --modes 1:f64,4:f64,1:f32,4:f32 --reps 30",
  "versions": {
   "python": "3.12.4",
-  "executable": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python",
+  "executable": "python",
   "torch": "2.13.0",
   "numpy": "2.5.2",
   "scipy": "1.18.1",

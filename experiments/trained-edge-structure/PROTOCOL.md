@@ -15,8 +15,8 @@ points to it and restates the declared design in one place. Nothing here amends 
   and E_floor M3 / M4, verdict M2, seeds M6, budget;
 - `T-ML-3-p7.md` (r7) -- N1 cell threshold >= 6/10, N2 scale of the initial edge function (stop rule pending the
   human decision), N3 pairs excluded by E_floor;
-- decision of the author 2026-10-21 (`reports/rule-conflicts.md` of Scientific Agents, variant (b)): init
-  `random-scaled`, first-layer sigma_phi = sigma_0 / s_phi (code `../paper-ml/T-ML-3/tml3_p6.py`, docstring);
+- decision of the author 2026-10-21 (an internal historical rule-conflict record, variant (b)): init
+  `random-scaled`, first-layer sigma_phi = sigma_0 / s_phi (code `historical external manuscript source (not included)/T-ML-3/tml3_p6.py`, docstring);
 - LBFGS-fix 2026-10-21 (commit d1f74ea): LBFGS tolerances set to zero (the old 1e-14 / 1e-16 stopped LBFGS after
   one evaluation at |g|^2 ~ 1e-18); the L1-scaled pilot ran before the fix, L2 / L3 after it.
 
@@ -40,7 +40,7 @@ points to it and restates the declared design in one place. Nothing here amends 
   >= 80 % of its runs learned and no cell (width, variant) is "not training" (pilot: 0 of 2 learned). Stages:
   L1 one start, L2 best of starts s, s+100, s+200 by training RMSE, L3 = L2 on width 5 only. H3 is analysed
   only on admitted targets (>= 2 admitted targets needed).
-- **Pilot outcome (published)**: 0 of 3 targets admitted at L1, L2 and L3 (`../paper-ml/T-ML-3/raw/
+- **Pilot outcome (published)**: 0 of 3 targets admitted at L1, L2 and L3 (`historical external manuscript source (not included)/T-ML-3/raw/
   ladder-analysis.json`); H3 not reached. With T-ML-3-rest: 0 of 6.
 
 ## Stored runs ported here (batches of the task `synthetic-jobs`, protocol `tml3`)

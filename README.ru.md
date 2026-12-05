@@ -77,7 +77,7 @@ and reproduction in [docs/reproduce.md](docs/reproduce.md).
 
 ## Papers
 
-* E. K. Kulikov, A. A. Makarov. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
+* E. K. Kulikov, A. A. Makarov, K. A. Shishin. *Kolmogorov–Arnold networks with minimal-spline edges: matching the
   edge space to the target* — manuscript in preparation for submission.
 * The basis properties used by the code are proved in companion works by the same authors.
 

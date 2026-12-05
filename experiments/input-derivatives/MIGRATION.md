@@ -4,9 +4,9 @@
 
 Code: suite `bench/src/minimal_kan_bench/suites/synthetic_tml/tml6.py` -- protocol `tml6` of the task
 `synthetic-jobs` (job plans, part S, gate d/dt, part D worker, LSQ part, supp L = 2 ported from
-`../paper-ml/T-ML-6/{run_tml6_deriv.py, run_tml6_supp.py, tml6_mpref.py}` and `../paper-ml/common/gk_*.py`) and
-the analysis kind `tml6` (ported from `analyse_tml6.py`; supp summary from Scientific Agents
-`papers/grant-kan/paper-ml/results/T-ML-6-supp-summarise.py`). Derivatives in t: `minimal_kan.nn.KANLayer.derivative`
+`historical external manuscript source (not included)/T-ML-6/{run_tml6_deriv.py, run_tml6_supp.py, tml6_mpref.py}` and `historical external manuscript source (not included)/common/gk_*.py`) and
+the analysis kind `tml6` (ported from `analyse_tml6.py`; supp summary from an internal historical source (not included)
+`historical external manuscript results (not included)/T-ML-6-supp-summarise.py`). Derivatives in t: `minimal_kan.nn.KANLayer.derivative`
 (explicit basis derivative) for minimal splines, autograd for the controls; derivatives in s:
 `minimal_kan.fit.dbasis_dshape` (forward-mode AD of the kernel formulas) instead of the former `eq:ds-omega`
 formula of `core.shape_derivative`. Old code is not imported by the new path. Records: 1962 = part S (1) + LSQ (1)
@@ -14,7 +14,7 @@ formula of `core.shape_derivative`. Old code is not imported by the new path. Re
 
 ## Stop rule of the published run (uncommitted edit, reproduced)
 `full-meta.json` records commit `aeea296` with `dirty: true`; the run imported `run_tml6_deriv.py` as edited 8 min
-before the start and committed 1.5 min after it as `06732b3` (`../paper-ml/T-ML-6/PROVENANCE.md`,
+before the start and committed 1.5 min after it as `06732b3` (`historical external manuscript source (not included)/T-ML-6/PROVENANCE.md`,
 `PROVENANCE-full.diff`): `train_tol(..., metric="train")` -- stop at TRAINING RMSE <= 1e-12 and `epochs_to` on
 training RMSE. The committed `aeea296` would have stopped on TEST RMSE. The port reproduces the behaviour of the
 published run (`metric="train"` in `worker_full` and `worker_supp`; `config.yaml: stop.metric: train`), so no legacy
@@ -23,11 +23,11 @@ test-stop switch is needed. The supp run (commit `2b78e2f`, `PROVENANCE-supp.md`
 
 ## Criterion 1 -- analysis of the stored raw rows: PASSED (exact)
 `mkbench analyse T-ML-6` on the 1962 stored records:
-- `results/analysis.json["analysis"]` equals the published `../paper-ml/T-ML-6/raw/analysis.json` with rtol = 0
+- `results/analysis.json["analysis"]` equals the published `historical external manuscript source (not included)/T-ML-6/raw/analysis.json` with rtol = 0
   (`compare_json`: 0 differences);
 - `results/tables/tab_tml6_H6b.tex`, `tab_tml6_H6c.tex` are byte-identical after the first line to
-  `../paper-ml/T-ML-6/tables/`; `results/tables/supp-summary.md`: all 54 table rows identical to
-  `../paper-ml/T-ML-6/raw/supp-summary.md` (header lines differ: source path / commit line dropped);
+  `historical external manuscript source (not included)/T-ML-6/tables/`; `results/tables/supp-summary.md`: all 54 table rows identical to
+  `historical external manuscript source (not included)/T-ML-6/raw/supp-summary.md` (header lines differ: source path / commit line dropped);
 - `mkbench verify T-ML-6`: identical.
 
 ## Criterion 2 -- resample (40 of 1962 jobs + part S + LSQ part, ~15 min)
@@ -75,7 +75,7 @@ supp L = 2 reproduced only bitwise for the controls and qualitatively for minima
 minimal-spline columns.
 
 ## Not changed
-`../paper-ml/T-ML-6/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
+`historical external manuscript source (not included)/T-ML-6/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
 
 ## Supp L = 2: sensitivity check (2026-11-11)
 Question: are the supp differences a defect of the port, or is the published value itself chaotic? The 6

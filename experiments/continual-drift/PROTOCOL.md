@@ -41,7 +41,7 @@ selection of space / buffer / lambda on validation data only (seeds 1-3); main s
 seeds 1-3, descriptive); doubled budget (15 hypothesis variants, seeds 1-3).
 
 ## Former code and data
-`../paper-ml/T-ML-13/` (`t13core.py`, `t13select.py`, `t13run.py`, `t13stats.py`, `analyse_t13.py`,
+`historical external manuscript source (not included)/T-ML-13/` (`t13core.py`, `t13select.py`, `t13run.py`, `t13stats.py`, `analyse_t13.py`,
 `make_tables_t13.py`, `run_full.sh`; raw `raw/full_*.jsonl` + `full_*_state.json`, provenance
 `PROVENANCE-full.*`). Port: suite `minimal_kan_bench.suites.continual_e` (task `continual`, analysis kind
 `continual-t13`); see `MIGRATION.md`.

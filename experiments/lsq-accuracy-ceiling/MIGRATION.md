@@ -10,10 +10,10 @@ Fits: `minimal_kan.fit.lsq_fit_function` (minimal splines), the same protocol fo
 points. Old code (`core.{minimal_spline_basis,gate,lsq_fit}`, `common.py`) is not imported by the new path.
 
 ## Criterion 1 -- analysis of the stored cells: PASSED (exact)
-`mkbench analyse E0` on the stored `../paper-ml/E0/raw/E0-matrix.json` (405 matrix cells, 48 scan cells, read
+`mkbench analyse E0` on the stored `historical external manuscript source (not included)/E0/raw/E0-matrix.json` (405 matrix cells, 48 scan cells, read
 in place): `results/analysis.json` equals the stored JSON on all its keys (`ns`, `targets`, `gamma0`, `kappa0`,
 `matrix`, `gamma_scan`, `gate_log`, `diag_ok`) with rtol = 0 (0 differences); the three tables are
-byte-identical to `../paper-ml/E0/tables/` after the `% GENERATED` line; `mkbench verify E0`: identical.
+byte-identical to `historical external manuscript source (not included)/E0/tables/` after the `% GENERATED` line; `mkbench verify E0`: identical.
 
 ## Criterion 2 -- resample of every cell: PASSED within the rounding rule
 `mkbench resample E0 --cells 1000 --steps 1 --sample-seed 2026` (all 453 cells, ~40 s):
@@ -41,7 +41,7 @@ no cell is compared by outcomes only for rank deficiency. The 28 cells above are
 rounding rule (`docs/reproduce-paper-ml.md` §4: errors 1e-16...1e-12 in E0 -- compare by order of magnitude).
 
 ## Not changed
-`../paper-ml/E0/` (script, raw, tables), `../paper-ml/common/` and `tools/reproduce_paper.py` are untouched;
+`historical external manuscript source (not included)/E0/` (script, raw, tables), `historical external manuscript source (not included)/common/` and `tools/reproduce_paper.py` are untouched;
 they are removed in phase 5. The raw cells stay in place (`task_params.legacy_raw`).
 
 ## Author's decision (2026-11-11)

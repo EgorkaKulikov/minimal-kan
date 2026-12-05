@@ -19,11 +19,11 @@ lines. Metric `gram_cond` registered in the suite. Old code (`core.*`) is not im
 bench files untouched.
 
 ## Criterion 1 -- analysis of the stored rows: PASSED (exact)
-`mkbench analyse E15` on the stored `../paper-ml/E15/raw/E15-stability.json` (families 25, scale_scan 70,
+`mkbench analyse E15` on the stored `historical external manuscript source (not included)/E15/raw/E15-stability.json` (families 25, scale_scan 70,
 scale_invariance 20 + 4 derived, shift 12 + substitution 4, ranges 3, mp_control 4) and `E15-scale.json` (scale
 21, thresholds 4, repro_far 20, pi window 21 + 12, dimensions 3), read in place: `analysis.json` `stability` and
 `scale` equal the two files on every key and value with rtol = 0 (0 differences, same key order). Tables
-`table-e15-{stability,shift,scale,range}.tex` are byte-identical to `../paper-ml/E15/tables/` after the
+`table-e15-{stability,shift,scale,range}.tex` are byte-identical to `historical external manuscript source (not included)/E15/tables/` after the
 `% GENERATED` line. Plan (219 jobs) = stored records. The former run itself is reproducible: the rerun2 scripts
 at commit 52f7a0e (git-archive copy) rewrite all four raw files and four tables byte for byte (cmp).
 

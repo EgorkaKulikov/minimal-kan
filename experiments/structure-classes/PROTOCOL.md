@@ -1,10 +1,10 @@
 # structure-classes (former E16): structural classes of targets
 
 E16 was run in the first study of the minimal-spline layer and re-run on the published code (rerun2,
-2026-10-23, `../paper-ml/E16/raw/PROVENANCE-rerun2-E16-structure.json`, `PROVENANCE-rerun2-E16-l2.json`). It has
+2026-10-23, `historical external manuscript source (not included)/E16/raw/PROVENANCE-rerun2-E16-structure.json`, `PROVENANCE-rerun2-E16-l2.json`). It has
 no separate frozen protocol file among the author's working protocols (not published); its design is the docstrings and code of the
-former scripts `../paper-ml/E16/scripts/run_e16_structure.py` and `run_e16_l2_seeds.py` with the shared helpers
-`../paper-ml/common/common_e56.py`; the tables come from `../paper-ml/E16/scripts/make_tables_e16.py`, and its
+former scripts `historical external manuscript source (not included)/E16/scripts/run_e16_structure.py` and `run_e16_l2_seeds.py` with the shared helpers
+`historical external manuscript source (not included)/common/common_e56.py`; the tables come from `historical external manuscript source (not included)/E16/scripts/make_tables_e16.py`, and its
 role is in `docs/reproduce-paper-ml.md` (row E16: "structural classes of targets; two layers on more seeds").
 This page restates that design; it adds no hypotheses.
 

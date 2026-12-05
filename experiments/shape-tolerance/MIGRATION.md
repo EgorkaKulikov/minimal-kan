@@ -24,12 +24,12 @@ boundary 13, L8 9, tolerance 126 (120 + 6 baselines), lower edge 11, two regimes
 plan (test).
 
 ## Criterion 1 -- analysis of the stored cells: PASSED (exact)
-`mkbench analyse E4` on the stored `../paper-ml/E4/raw/{e4-shape,e4-tolerance,e4-tolerance-lower,e4-two-regimes,
+`mkbench analyse E4` on the stored `historical external manuscript source (not included)/E4/raw/{e4-shape,e4-tolerance,e4-tolerance-lower,e4-two-regimes,
 e4b-init}.json` (read in place, `task_params.legacy_raw`): `results/analysis.json` keys `shape`, `tolerance`,
 `tolerance_lower`, `two_regimes`, `init` equal the five stored files on every key and value with rtol = 0 and no
 ignored keys (0 differences: widths, tolerance summary, observed orders, contamination flags, E4b spreads). The
 five tables `table-e4-{detune,width,tolerance,two-regimes}.tex`, `table-e4b-init.tex` are byte-identical to
-`../paper-ml/E4/tables/` after the `% GENERATED` line. The summary reproduces the printed verdicts of the former
+`historical external manuscript source (not included)/E4/tables/` after the `% GENERATED` line. The summary reproduces the printed verdicts of the former
 logs: tolerance [0.400, 1.350] for T and H at n = 10, 20, 40; E4b 'coef' vs 'function' best family equal on 4/4
 targets; g_0 class trig / poly / piecewise 'stable' on 4/4.
 
@@ -125,7 +125,7 @@ stored by the former code; the gate excludes gamma h in pi Z where the computed 
   artefact of the plain frames.
 
 ## Not changed
-`../paper-ml/E4/` (scripts, raw, tables, figures) and `../paper-ml/common/` are untouched; they go in phase 5.
+`historical external manuscript source (not included)/E4/` (scripts, raw, tables, figures) and `historical external manuscript source (not included)/common/` are untouched; they go in phase 5.
 
 ## Decision
 Accepted by verdicts under rules 3a (machine-level matched E0 and one E4b median at 4.3e-13), 3v (three gate outcomes

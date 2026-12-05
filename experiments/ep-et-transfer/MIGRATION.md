@@ -1,8 +1,8 @@
 # Migration of T-ML-8 to the bench (phase 3, 2026-11-11)
 
 Code: suite `bench/src/minimal_kan_bench/suites/synthetic_tml/` -- task `synthetic-jobs` (protocol `tml8`: job
-plan, worker, two-stage RQ2, LSQ parts ported from `../paper-ml/T-ML-8/run_tml8_ep_et.py` and
-`../paper-ml/common/gk_{harness,targets,runner}.py`), analysis kind `tml8` (ported from `analyse_tml8.py`).
+plan, worker, two-stage RQ2, LSQ parts ported from `historical external manuscript source (not included)/T-ML-8/run_tml8_ep_et.py` and
+`historical external manuscript source (not included)/common/gk_{harness,targets,runner}.py`), analysis kind `tml8` (ported from `analyse_tml8.py`).
 Networks on `minimal_kan.nn` / `minimal_kan.baselines`, training `minimal_kan_bench.training.train`.
 The suite is generic for the synthetic training protocols (T-ML-3, T-ML-3-rest, T-ML-6 will add their
 protocols); only `tml8` is registered now. Old code is not imported by the new path.
@@ -19,10 +19,10 @@ validation (`PROTOCOL.md`, "Future runs").
 ## Criterion 1 -- analysis of the stored raw rows: PASSED (exact)
 `mkbench analyse T-ML-8` on the 772 stored records (490 `full` + 280 `controls` jobs + 2 LSQ parts, read in place
 via `task_params.legacy_raw`):
-- `results/analysis.json["analysis"]` equals the published `../paper-ml/T-ML-8/raw/analysis.json` with rtol = 0
+- `results/analysis.json["analysis"]` equals the published `historical external manuscript source (not included)/T-ML-8/raw/analysis.json` with rtol = 0
   (`compare_json`: 0 differences; the wrapper adds `kind`, `experiment`, `n_records`, `summary`);
 - `results/tables/tab_tml8.tex` is byte-identical after the first line to the table of the manuscript
-  (`Scientific Agents/papers/grant-kan/paper-ml/manuscript/tables/tab_tml8.tex`, 2026-10-21);
+  (`historical external manuscript table source (not included)`, 2026-10-21);
 - `mkbench verify T-ML-8`: identical. The job plan of the task equals the stored jobs (772 / 772 ids, job dicts).
 
 ## Criterion 2 -- resample: NOT MET at rel 1e-6 on secondary fields; reported values and verdicts unchanged
@@ -67,7 +67,7 @@ one RQ2 value at 2.2e-6, same stop epochs, same verdicts and table), or require 
 training trajectories, which needs the former core chain formulas for the minimal-spline columns.
 
 ## Not changed
-`../paper-ml/T-ML-8/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
+`historical external manuscript source (not included)/T-ML-8/` (scripts, raw, PROVENANCE) is untouched (phase 5); raw rows stay in place.
 
 ## Author's decision (2026-11-11)
 
