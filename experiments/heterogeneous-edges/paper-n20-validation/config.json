@@ -1,0 +1,52 @@
+{
+  "n": 20,
+  "fit_points": 6000,
+  "validation_points": 6000,
+  "test_points": 20000,
+  "seeds": [
+    20240101,
+    20240102,
+    20240103
+  ],
+  "candidates": [
+    [
+      "B",
+      null
+    ],
+    [
+      "T",
+      1.0
+    ],
+    [
+      "T",
+      2.0
+    ],
+    [
+      "T",
+      3.0
+    ],
+    [
+      "T",
+      4.0
+    ],
+    [
+      "H",
+      1.0
+    ],
+    [
+      "H",
+      2.0
+    ],
+    [
+      "H",
+      3.0
+    ],
+    [
+      "H",
+      4.0
+    ]
+  ],
+  "solver": "torch.linalg.lstsq(driver=gelsd)",
+  "selection": "strict validation relative L2 minimum; first tie; common candidates have equal spaces",
+  "source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2"
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "kind": "compact public derivative; not original serialized records",
+  "full_export_revision": "170cd021ed1b71f58ffa61bd61d5eebec13e26b3",
+  "original_source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "full_export_source_sha256": {
+    "reference/analysis.json": "23219c5960533af048ae5f2c6402671855592eb4c9e3c42b16f92ec8c6e14c85",
+    "export-manifest.json": "52af570c843e8e02421f1b3a1cad22d8b02d126e0f7338e285df80f75f309a77"
+  },
+  "acceptance": "accepted-results.json identifies independent acceptance of original scientific results; this compact layout requires separate acceptance",
+  "retained_reference_sha256": {
+    "reference/accepted-summary.json": "a21c149d5d0c94b6abee5363631fe5fe434b4d3da356fe308cd3aa7e0b06ee6d"
+  },
+  "excluded": "Intermediate checkpoints, per-epoch training losses, progress logs, stored predictions and private oversight metadata are not needed for replay. Full historical export remains unchanged separately."
+}

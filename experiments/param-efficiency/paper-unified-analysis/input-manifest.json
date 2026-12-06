@@ -1,0 +1,35 @@
+{
+  "git_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "git_status_porcelain": "",
+  "v2.1.0_commit": "6b8064fae75898316fc09feddc9a4dde9599c030",
+  "files": {
+    "experiments/param-efficiency/results/raw/L/full.jsonl": {
+      "sha256": "87956961ed8543dde82bc606c6ea9aafe84b641ca2068df454619dcde49956ce",
+      "bytes": 13888267
+    },
+    "experiments/param-efficiency/results/analysis.json": {
+      "sha256": "85c6af510d54ce4c94d0e8346b4f10d4f43d3d6554e04280c71cd15e303d5261",
+      "bytes": 728373
+    },
+    "experiments/param-efficiency/results/reference/full-analysis.json": {
+      "sha256": "cf11ca722966f942138b54995bd7095110e4199597c9e0420b1c9a3117d830fd",
+      "bytes": 474485
+    },
+    "experiments/param-efficiency/PROTOCOL.md": {
+      "sha256": "42f6e293d5cd60ef25d32a8f6518bd168674cbece11d713ca31c6f818b3b108e",
+      "bytes": 3060
+    },
+    "bench/src/minimal_kan_bench/lsq/peps.py": {
+      "sha256": "be1501d1193eaf698212a9c9a82d967b34818f19e45bb4f18f43f016f7b4793a",
+      "bytes": 5686
+    },
+    "bench/src/minimal_kan_bench/lsq/analysis.py": {
+      "sha256": "ca2e96f37b48cb6dd20ae181e68b0e91e268d250d383d0a6bf682ee28712db58",
+      "bytes": 20668
+    },
+    "bench/src/minimal_kan_bench/lsq/sweep.py": {
+      "sha256": "246c8d1d9bb8a0aa2f7acef13345ee1265f4ffbe66d2a2da67f1efe5a66300bb",
+      "bytes": 10760
+    }
+  }
+}

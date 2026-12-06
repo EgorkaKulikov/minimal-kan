@@ -1,0 +1,442 @@
+{
+  "provenance": "Hand-derived synthetic cases; not fitted experiment results.",
+  "cases": [
+    {
+      "id": "finite_tie",
+      "ours": [
+        9,
+        9
+      ],
+      "base": [
+        11,
+        11
+      ],
+      "outcome": "T",
+      "lower": 1.2222222222222223,
+      "upper": 1.2222222222222223
+    },
+    {
+      "id": "finite_win",
+      "ours": [
+        8,
+        8
+      ],
+      "base": [
+        24,
+        24
+      ],
+      "outcome": "W",
+      "lower": 3,
+      "upper": 3
+    },
+    {
+      "id": "finite_loss",
+      "ours": [
+        24,
+        24
+      ],
+      "base": [
+        8,
+        8
+      ],
+      "outcome": "L",
+      "lower": 0.3333333333333333,
+      "upper": 0.3333333333333333
+    },
+    {
+      "id": "only_base_cap",
+      "ours": [
+        16,
+        16
+      ],
+      "base": [
+        "cap",
+        "cap"
+      ],
+      "outcome": "W",
+      "lower": 96,
+      "upper": "inf"
+    },
+    {
+      "id": "only_ours_cap",
+      "ours": [
+        "cap",
+        "cap"
+      ],
+      "base": [
+        16,
+        16
+      ],
+      "outcome": "L",
+      "lower": 0,
+      "upper": 0.010416666666666666
+    },
+    {
+      "id": "both_cap",
+      "ours": [
+        "cap",
+        "cap"
+      ],
+      "base": [
+        "cap",
+        "cap"
+      ],
+      "outcome": "X",
+      "reason": "both_censored"
+    },
+    {
+      "id": "missing_base",
+      "ours": [
+        16,
+        16
+      ],
+      "base": [
+        "missing",
+        "missing"
+      ],
+      "outcome": "X",
+      "reason": "censored_with_missing"
+    },
+    {
+      "id": "missing_ours",
+      "ours": [
+        "missing",
+        "missing"
+      ],
+      "base": [
+        16,
+        16
+      ],
+      "outcome": "X",
+      "reason": "censored_with_missing"
+    },
+    {
+      "id": "mixed_censor_median",
+      "ours": [
+        8,
+        8
+      ],
+      "base": [
+        16,
+        "cap"
+      ],
+      "outcome": "W",
+      "lower": 97,
+      "upper": "inf"
+    }
+  ],
+  "no_name_exception": [
+    "B",
+    "bspl3",
+    "cheb",
+    "fourier",
+    "fourier_per",
+    "rbf"
+  ],
+  "median_cases": [
+    {
+      "id": "median_bound",
+      "intervals": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          "inf"
+        ],
+        [
+          3,
+          "inf"
+        ]
+      ],
+      "status": "lower_bound",
+      "lower": 1.5,
+      "upper": "inf"
+    },
+    {
+      "id": "median_exact_despite_one_cap",
+      "intervals": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          "inf"
+        ]
+      ],
+      "status": "exact",
+      "lower": 1,
+      "upper": 1
+    }
+  ],
+  "best_polynomial_cases": [
+    {
+      "id": "best_preserves_ambiguous_candidate",
+      "ours": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "B": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        "cap",
+        "cap",
+        "cap",
+        "cap",
+        "cap"
+      ],
+      "bspl3": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "outcome": "X",
+      "lower": 0.798,
+      "upper": 1.2,
+      "realization_cap": 1540,
+      "realized_B_rho": 0.8,
+      "realized_B_outcome": "T"
+    },
+    {
+      "id": "best_preserves_ambiguous_candidate_swapped",
+      "ours": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "B": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "bspl3": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        "cap",
+        "cap",
+        "cap",
+        "cap",
+        "cap"
+      ],
+      "outcome": "X",
+      "lower": 0.798,
+      "upper": 1.2
+    },
+    {
+      "id": "best_ours_censored_symmetric",
+      "ours": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        "cap",
+        "cap",
+        "cap",
+        "cap",
+        "cap"
+      ],
+      "B": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "bspl3": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "outcome": "X",
+      "lower": 0,
+      "upper": 1.2531328320802004,
+      "realization_cap": 1540,
+      "realized_B_rho": 1.25,
+      "realized_B_outcome": "T"
+    },
+    {
+      "id": "best_finite_loss_preserved",
+      "ours": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "B": [
+        600,
+        600,
+        600,
+        600,
+        600,
+        600,
+        600,
+        600,
+        600,
+        600
+      ],
+      "bspl3": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "outcome": "L",
+      "lower": 0.6,
+      "upper": 0.6
+    },
+    {
+      "id": "best_finite_tie_preserved",
+      "ours": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "B": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "bspl3": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "outcome": "T",
+      "lower": 1.1111111111111112,
+      "upper": 1.1111111111111112
+    },
+    {
+      "id": "best_missing_not_converted_to_censor",
+      "ours": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "B": [
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing",
+        "missing"
+      ],
+      "bspl3": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "outcome": "W",
+      "lower": 1.2,
+      "upper": 1.2
+    }
+  ]
+}
