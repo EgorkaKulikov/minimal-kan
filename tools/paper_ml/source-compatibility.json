@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "per-edge-clipped-residual-pr2",
+      "path": "src/minimal_kan/nn/layer.py",
+      "original_sha256": "9392eeecd2bb90da2698d50821f5621644c26292ad324c13b4068aadc5798476",
+      "runtime_sha256": "95e63660ae24d6fdcb8c3a243612363ed57780c9dbeaa6f797902ab215ff2c22",
+      "original_source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+      "fix_commit": "569e41a70895fcd0f897c2e200fceea03943d252",
+      "merge_commit": "2721876f5cbe2d0b247a7b5d9955c422a3103131",
+      "packages": [
+        "experiments/heterogeneous-edges/paper-n20-validation",
+        "experiments/structure-classes/paper-validation80"
+      ],
+      "scope": "Only the exact per-edge clipped residual change is permitted. These addenda use no residual or the preserved shared-interval path. Every other historical source fingerprint remains exact.",
+      "verification_basis": "Independent static review of the preserved paths; saved-data replay must still pass for the executing source. This record does not claim fresh training or runtime regression acceptance."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "finite_tie",
+    "status": "PASS"
+  },
+  {
+    "id": "finite_win",
+    "status": "PASS"
+  },
+  {
+    "id": "finite_loss",
+    "status": "PASS"
+  },
+  {
+    "id": "only_base_cap",
+    "status": "PASS"
+  },
+  {
+    "id": "only_ours_cap",
+    "status": "PASS"
+  },
+  {
+    "id": "both_cap",
+    "status": "PASS"
+  },
+  {
+    "id": "missing_base",
+    "status": "PASS"
+  },
+  {
+    "id": "missing_ours",
+    "status": "PASS"
+  },
+  {
+    "id": "mixed_censor_median",
+    "status": "PASS"
+  },
+  {
+    "id": "median_bound",
+    "status": "PASS"
+  },
+  {
+    "id": "median_exact_despite_one_cap",
+    "status": "PASS"
+  },
+  {
+    "id": "best_preserves_ambiguous_candidate",
+    "status": "PASS"
+  },
+  {
+    "id": "best_preserves_ambiguous_candidate_swapped",
+    "status": "PASS"
+  },
+  {
+    "id": "best_ours_censored_symmetric",
+    "status": "PASS"
+  },
+  {
+    "id": "best_finite_loss_preserved",
+    "status": "PASS"
+  },
+  {
+    "id": "best_finite_tie_preserved",
+    "status": "PASS"
+  },
+  {
+    "id": "best_missing_not_converted_to_censor",
+    "status": "PASS"
+  },
+  {
+    "id": "original_peps_hold_interpolation",
+    "status": "PASS"
+  }
+]

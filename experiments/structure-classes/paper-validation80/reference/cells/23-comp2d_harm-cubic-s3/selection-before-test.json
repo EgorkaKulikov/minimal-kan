@@ -1,0 +1,24 @@
+{
+  "cell": {
+    "index": 23,
+    "seed": 3,
+    "target": "comp2d_harm",
+    "variant": "cubic",
+    "params": {
+      "family": "cubic"
+    }
+  },
+  "selected_utc": "2026-12-06T12:54:34.591224+00:00",
+  "selected_epoch": 1199,
+  "epochs_completed": 1200,
+  "optimizer_steps_completed": 1200,
+  "validation_rmse": 0.001780222476408479,
+  "parameter_count": 72,
+  "best_at_budget_edge": true,
+  "training_seconds": 2.3728397500235587,
+  "same_step_validation_rmse": 0.001780222476408479,
+  "checkpoint_sha256": "8a553b752cbed652e3e3c4f44ed913ece9888f9d5b4c72a9e9f729744cbeb4b6",
+  "validation_history_sha256": "eae47b76916b53cb0c723679f93d41b1c513b42af276a1c3512a363aff980cfd",
+  "train_history_sha256": "5616efba1ac99ec2f115a68b4d3361ace04089f748380221e364c0135a55d3f4",
+  "test_evaluations_so_far": 0
+}

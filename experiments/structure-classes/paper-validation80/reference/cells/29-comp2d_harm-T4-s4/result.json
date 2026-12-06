@@ -1,0 +1,25 @@
+{
+  "cell": {
+    "index": 29,
+    "seed": 4,
+    "target": "comp2d_harm",
+    "variant": "T4",
+    "params": {
+      "family": "T",
+      "gamma": 4.0
+    }
+  },
+  "test_started_utc": "2026-12-06T12:57:10.729184+00:00",
+  "test_completed_utc": "2026-12-06T12:57:10.736858+00:00",
+  "test_evaluations": 1,
+  "test_rmse": 0.0031070121516141073,
+  "test_linf": 0.01632131303549622,
+  "validation_rmse": 0.003187877029219473,
+  "same_step_validation_rmse": 0.003187877029219473,
+  "selected_epoch": 1199,
+  "best_at_budget_edge": true,
+  "n_parameters": 72,
+  "checkpoint_sha256": "a63aa7675b910c9458b7f3d0cf3456755e61f2324c7f255ee530b18f84e5e859",
+  "test_arrays_sha256": "207079174f3824c5b9d24230cd8c77a38ec428d349ac0d8ccbd8fa52a1da4a3c",
+  "seal_sha256": "3b56c953d2975427776bdcc456e3bfce4f1597da056f85bc8ef453140674a299"
+}

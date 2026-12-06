@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "original_experiment": "mlr19-unified-analysis",
+  "files": [
+    {
+      "path": "protocol.py",
+      "original_sha256": "439f03416b6d8705f5b25dd4a4bf3d731efa4debc6dc6830007126f1b15b1d98",
+      "export_sha256": "439f03416b6d8705f5b25dd4a4bf3d731efa4debc6dc6830007126f1b15b1d98",
+      "transformation": "none"
+    },
+    {
+      "path": "aggregation.py",
+      "original_sha256": "ddc03723b8c373ef3730c918559ac73427a62836ce126985c4aae05d2211631c",
+      "export_sha256": "ddc03723b8c373ef3730c918559ac73427a62836ce126985c4aae05d2211631c",
+      "transformation": "none"
+    },
+    {
+      "path": "selfcheck.py",
+      "original_sha256": "04e61d147cb6b59662db58f146f0ad1981a3efc5a3b745921c70491a2e96b59b",
+      "export_sha256": "04e61d147cb6b59662db58f146f0ad1981a3efc5a3b745921c70491a2e96b59b",
+      "transformation": "none"
+    },
+    {
+      "path": "reference/selfchecks.json",
+      "original_sha256": "8aa2ce409acd152644855a4dc0fff4bb11229e3904a6144667e1f0cc8beebf81",
+      "export_sha256": "8aa2ce409acd152644855a4dc0fff4bb11229e3904a6144667e1f0cc8beebf81",
+      "transformation": "none"
+    },
+    {
+      "path": "reference/analysis.json",
+      "original_sha256": "7f873b8d1a224df8e88a62268cfe09df5efa69ab1716ccdeac3a00cd0d6c64cf",
+      "export_sha256": "23219c5960533af048ae5f2c6402671855592eb4c9e3c42b16f92ec8c6e14c85",
+      "transformation": "Removed private Python executable path; numerical fields unchanged"
+    },
+    {
+      "path": "controls.json",
+      "original_sha256": "6659231d983ec1a80dd212af58c9d8dc6b1d90cea1ce0c9f3f7c3c724fe0135a",
+      "export_sha256": "6659231d983ec1a80dd212af58c9d8dc6b1d90cea1ce0c9f3f7c3c724fe0135a",
+      "transformation": "none"
+    }
+  ],
+  "note": "Historical checkpoint/selection seal hashes refer to originals, not reserialized public checkpoints. Export hashes and tensor digests are recorded separately.",
+  "original_preparation_hashes": {
+    "config.json": "8a8b6bafc8a7ce411ef01d71430dc1f4c79059710c3da95eb81c7af094557f6c",
+    "freeze.json": "fac82f716fea5a66e9a78b0614e9c6b6742ba88c6bb8b834ebf5b8e8ad48aeaa"
+  }
+}

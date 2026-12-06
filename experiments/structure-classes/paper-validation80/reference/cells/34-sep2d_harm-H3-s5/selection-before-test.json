@@ -1,0 +1,25 @@
+{
+  "cell": {
+    "index": 34,
+    "seed": 5,
+    "target": "sep2d_harm",
+    "variant": "H3",
+    "params": {
+      "family": "H",
+      "kappa": 3.0
+    }
+  },
+  "selected_utc": "2026-12-06T12:55:05.957527+00:00",
+  "selected_epoch": 1199,
+  "epochs_completed": 1200,
+  "optimizer_steps_completed": 1200,
+  "validation_rmse": 0.016522260659645887,
+  "parameter_count": 72,
+  "best_at_budget_edge": true,
+  "training_seconds": 3.7411139589967206,
+  "same_step_validation_rmse": 0.016522260659645887,
+  "checkpoint_sha256": "97a94dc0dbec061479dc8e64951467a1bc0600e68fe498cc99ea4e78f8ab1351",
+  "validation_history_sha256": "62835fcdc0574922538c62eea5589218714572f8977697b575694790490ea276",
+  "train_history_sha256": "a294066dfa048891c16585b26364c5fbfd4582ab1551109b1a902b35be6910ea",
+  "test_evaluations_so_far": 0
+}

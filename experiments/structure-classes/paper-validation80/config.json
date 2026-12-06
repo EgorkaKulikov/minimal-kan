@@ -1,0 +1,90 @@
+{
+  "experiment": "mlr18-training80",
+  "purpose": "Fixed-budget descriptive validation-selected L2 comparison, not a convergence or speed claim",
+  "source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "versions": {
+    "torch": "2.13.0",
+    "numpy": "2.5.2"
+  },
+  "targets": [
+    "sep2d_harm",
+    "comp2d_harm"
+  ],
+  "normalization": "e56",
+  "variants": [
+    {
+      "id": "B",
+      "params": {
+        "family": "B"
+      }
+    },
+    {
+      "id": "T4",
+      "params": {
+        "family": "T",
+        "gamma": 4.0
+      }
+    },
+    {
+      "id": "H3",
+      "params": {
+        "family": "H",
+        "kappa": 3.0
+      }
+    },
+    {
+      "id": "cubic",
+      "params": {
+        "family": "cubic"
+      }
+    }
+  ],
+  "widths": [
+    2,
+    2,
+    1
+  ],
+  "n": 10,
+  "cubic_grid_size": 9,
+  "cubic_degree": 3,
+  "coefficients_per_edge": 12,
+  "model_parameter_count": 72,
+  "residual": false,
+  "sigma_c": 0.1,
+  "init_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "data_seed": 20240101,
+  "data_draw_order": [
+    "train",
+    "test",
+    "validation"
+  ],
+  "n_train": 1200,
+  "n_val": 300,
+  "n_test": 3000,
+  "dtype": "float64",
+  "device": "cpu",
+  "torch_threads": 1,
+  "torch_interop_threads": 1,
+  "optimizer": "Adam",
+  "lr": 0.01,
+  "epochs": 1200,
+  "check_every": 25,
+  "selection": "strict minimum validation RMSE; first exact tie",
+  "cell_order": "seed, target, variant; all training precedes any test evaluation",
+  "expected_cells": 80,
+  "timeout_seconds": 1200,
+  "output_directory": "caller-supplied",
+  "aggregation": "median, IQR (linear quantiles), min and max on ten seeds per target/variant",
+  "inferential_claims": "none; no p-values, speedup, convergence or approximation-ceiling claim"
+}

@@ -1,159 +1,180 @@
-# Checking the ML paper's reported results
+# Reproducing the current ML paper
 
-This document is for a reader who wants to check whether the numerical claims in
-*Kulikov, Makarov, and Shishin, “Kolmogorov–Arnold networks with minimal-spline edges:
-matching the edge space to the target”* are supported by the stored experiment
-records. It is not a claim that every historical training trajectory can be
-replayed bit for bit, and it is not a proof of mathematical correctness or
-scientific novelty.
+This guide corresponds to the standalone, ten-section paper **without supplementary
+materials**. It distinguishes its current four tables and two figures from older
+experiment tables retained for provenance. Everything below starts at the repository
+root. No manuscript checkout is needed.
 
-## Five-minute route
+## One offline command: current tables and figures
 
-Start with the row closest to the claim you want to inspect. Every row gives one
-read-only command and links the four places to inspect: protocol, stored raw
-records, stored analysis, and printed output or limitation.
-
-| Question in the paper | Experiment and command | Raw records | Analysis | Table/output | Limitation |
-|---|---|---|---|---|---|
-| Do different edges benefit from different spaces? (E12) | `mkbench verify experiments/heterogeneous-edges` | [raw](../experiments/heterogeneous-edges/results/raw/) | [analysis](../experiments/heterogeneous-edges/results/analysis.json) | [tables](../experiments/heterogeneous-edges/results/tables/) | [protocol](../experiments/heterogeneous-edges/PROTOCOL.md) |
-| Does matching the space reduce parameters? (T-ML-12) | `mkbench verify experiments/param-efficiency` | [raw](../experiments/param-efficiency/results/raw/) | [analysis](../experiments/param-efficiency/results/analysis.json) | [tables](../experiments/param-efficiency/results/tables/) | [migration](../experiments/param-efficiency/MIGRATION.md) |
-| Are input derivatives accurate? (T-ML-6) | `mkbench verify experiments/input-derivatives` | [raw](../experiments/input-derivatives/results/raw/) | [analysis](../experiments/input-derivatives/results/analysis.json) | [tables](../experiments/input-derivatives/results/tables/) | [migration](../experiments/input-derivatives/MIGRATION.md) |
-| Is an edge cheaper at a matched accuracy? (T-ML-12c) | `mkbench verify experiments/edge-evaluation-cost` | [raw](../experiments/edge-evaluation-cost/results/raw/) | [analysis](../experiments/edge-evaluation-cost/results/analysis.json) | [tables](../experiments/edge-evaluation-cost/results/tables/) | [protocol](../experiments/edge-evaluation-cost/PROTOCOL.md) |
-| Is the locality effect present away from peaks and breaks? (T-ML-12L) | `NEW_OUTPUT_DIR=/path/to/new/locality-output
-python3 experiments/param-efficiency/paper-locality/reproduce.py --out "$NEW_OUTPUT_DIR"` | existing [raw](../experiments/param-efficiency/results/raw/L/) | generated in the new output directory | [recovery notes](../experiments/param-efficiency/paper-locality/RECOVERY.md) | recovered pipeline; no new model fitting |
-| Do calendar-edge arms change forecasting results? (T-ML-11) | `mkbench verify experiments/forecasting-calendar-edges` | [raw](../experiments/forecasting-calendar-edges/results/raw/) | [analysis](../experiments/forecasting-calendar-edges/results/analysis.json) | [tables](../experiments/forecasting-calendar-edges/results/tables/) | [protocol](../experiments/forecasting-calendar-edges/PROTOCOL.md) |
-| What happens under continual drift? (T-ML-13) | `mkbench verify experiments/continual-drift` | [raw](../experiments/continual-drift/results/raw/) | [analysis](../experiments/continual-drift/results/analysis.json) | [tables](../experiments/continual-drift/results/tables/) | [protocol](../experiments/continual-drift/PROTOCOL.md) |
-| Do trained edges pass the structural admission test? (T-ML-3) | `mkbench verify experiments/trained-edge-structure && mkbench verify experiments/trained-edge-structure-rest` | [main raw](../experiments/trained-edge-structure/results/raw/) | [main analysis](../experiments/trained-edge-structure/results/analysis.json) | [main tables](../experiments/trained-edge-structure/results/tables/) | [protocol](../experiments/trained-edge-structure/PROTOCOL.md) |
-| What is the EP/ET transfer result? (T-ML-8) | `mkbench verify experiments/ep-et-transfer` | [raw](../experiments/ep-et-transfer/results/raw/) | [analysis](../experiments/ep-et-transfer/results/analysis.json) | [tables](../experiments/ep-et-transfer/results/tables/) | [migration](../experiments/ep-et-transfer/MIGRATION.md) |
-| Does the independent RQ2 check reproduce its saved statuses? | `python3 experiments/ep-et-transfer/rq2-archive/verify_archive.py` | [archive README](../experiments/ep-et-transfer/rq2-archive/README.md) | checker output | saved archive | checks integrity/counts; does not train models |
-
-The stable IDs are aliases used in the paper and in the repository. The
-experiment names are the commands and directories a reader should use.
-
-## What these commands do not do
-
-> **Important.** `mkbench verify` re-runs analysis on stored raw records. It does
-> not retrain models, replay historical optimizer trajectories, or perform a
-> fresh timing campaign. Forecasting baselines marked “as reported” are not
-> recomputed by this guide. The timing result is stored. The locality and RQ2
-> commands check saved data or rebuild analysis from saved data; they do not
-> constitute new scientific training. `mkbench resample` and full runs are
-> optional, more expensive checks described below.
-
-## Install the exact revision
-
-The stored data originate from `v2.1.0` (`6b8064fae75898316fc09feddc9a4dde9599c030`). The guide and recovered addenda are in the subsequent repository revision containing this file. Use the commit printed in the paper or record the current revision with `git rev-parse HEAD`.
+Install the source and analysis environment as in [installation.md](installation.md).
+Then choose an output directory that does not yet exist and is outside this checkout:
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements-paper.lock.txt
-.venv/bin/pip install --no-deps -e .
-.venv/bin/pip install --no-deps -e bench
-export PATH="$PWD/.venv/bin:$PATH"
+python -B tools/reproduce_paper_ml.py --out ../paper-ml-output
 ```
 
-Forecasting additionally needs the pinned Time-Series-Library/TimeKAN setup and
-external ETTh1/ETTm1 data; see [installation](installation.md). Those data are
-not redistributed here.
+The command checks the three current-paper addenda, replays all 80 saved networks,
+recalculates the uniform descriptive analysis from saved errors, and renders:
 
-## First checks
+- `tables/table-{1,2,3,4}.{json,csv,tex}`: unrounded values, printable values and English captions;
+- `figures/figure-{1,2}.{json,csv,pdf,png}`: plotted arrays, filters, units and rendered figures;
+- `verification/`: the numerical replay/reanalysis reports and execution logs;
+- `provenance.json`: source identities, package versions and input SHA256 hashes;
+- `ARTIFACTS.sha256`: hashes of every output file other than the manifest itself.
 
-```bash
-mkbench verify --all
-python tools/data_manifest.py --check --strict
-```
+It **does not** fit new coefficients, train models, tune spaces, measure time, download
+anything, or invoke TeX. Stored forecasting results need neither the ETT CSV files nor
+Time-Series-Library/TimeKAN. Rendering uses Matplotlib's noninteractive Agg backend.
+Use normal Python, not `python -O`: the retained verification scripts use assertions.
+The saved-data unified-analysis wrapper uses a portable subprocess controller with a
+120-second deadline. The complete route has been checked on macOS; Windows execution
+has not been runtime-tested. Optional fresh fitting and training commands have separate
+POSIX requirements, documented in their packages.
 
-At the verified snapshot these checks report 29/29 identical analyses and 369
-listed files present with no mismatch, missing, absent, or unlisted files. A
-failure means that the checkout or environment differs from the verified
-snapshot; it is not silently ignored.
+The JSON/CSV values, not pixel-identical historical PDFs, are the numerical reproduction
+targets. Font layout and PDF metadata can vary across Matplotlib versions. TeX files
+are generated table environments, usable in a normal LaTeX document without compiling
+anything during reproduction. Output directories are never overwritten.
 
-## How to read a result
+## Which records generate each current output?
 
-For each claim, follow this chain:
-
-```text
-paper sentence → experiment PROTOCOL → results/raw → results/analysis.json → results/tables → MIGRATION/limitation
-```
-
-A stored analysis is the primary reproducibility object here. Raw records and
-analysis are versioned; table generation may have presentation-only differences
-in recovered historical addenda. The experiment's `MIGRATION.md` records such
-cases rather than hiding them.
-
-### Label glossary
-
-- **E0/E4/E8/E12/E13/E14/E15/E16:** accuracy ceilings, shape tolerance, shape estimation, heterogeneous edges, direct-vs-gradient, training time, stability, and architecture/seed controls.
-- **T-ML-6:** input derivatives; **T-ML-8:** EP/ET transfer; **T-ML-11:** forecasting; **T-ML-12:** parameter efficiency; **T-ML-12c:** evaluation cost; **T-ML-12L:** locality; **T-ML-13:** continual drift.
-- **T-ML-3:** trained-edge structural admission; **RQ2:** the independent saved-model check described in the archive README.
-
-The full 18-package map is retained below for readers who need every control.
-
-## Full experiment map
-
-The repository contains 29 experiments; the following 18 packages are the ones
-used by the paper or its supporting checks. The descriptions answer “what was
-measured?”; the protocol and migration links answer “under which conditions?”.
-
-| Block | Package | Stored check and limitation |
+| Current paper item | Source and calculation | Protocol distinction |
 |---|---|---|
-| E0 exact-representation control | `lsq-accuracy-ceiling` | stored least-squares analysis; see [protocol](../experiments/lsq-accuracy-ceiling/PROTOCOL.md) |
-| E4 shape tolerance | `shape-tolerance` | stored outcome; [protocol](../experiments/shape-tolerance/PROTOCOL.md) |
-| E8 shape estimation | `shape-estimation` | data-based and trainable-shape controls; [protocol](../experiments/shape-estimation/PROTOCOL.md) |
-| E12 heterogeneous edges | `heterogeneous-edges` | 49-candidate scan and 81-pair selection; [protocol](../experiments/heterogeneous-edges/PROTOCOL.md) |
-| E15 stability | `basis-stability` | stored conditioning plus separate current-grid regression; [protocol](../experiments/basis-stability/PROTOCOL.md) |
-| E14 training time | `training-time` | stored timing; machine-dependent; [migration](../experiments/training-time/MIGRATION.md) |
-| E5b identity/depth | `identity-cost-depth` | stored identity and depth outcomes; [protocol](../experiments/identity-cost-depth/PROTOCOL.md) |
-| E5 multidimensional ceilings | `multidim-ceiling` | stored additive/separable/compositional controls; [protocol](../experiments/multidim-ceiling/PROTOCOL.md) |
-| E16 structure classes | `structure-classes` | stored one-/two-layer controls; [protocol](../experiments/structure-classes/PROTOCOL.md) |
-| E13 direct versus gradient | `direct-vs-gradient` | stored comparison; [protocol](../experiments/direct-vs-gradient/PROTOCOL.md) |
-| T-ML-12 parameter efficiency | `param-efficiency` | stored raw-to-analysis results; [protocol](../experiments/param-efficiency/PROTOCOL.md) |
-| T-ML-12c cost | `edge-evaluation-cost` | stored timing, no fresh timing; [protocol](../experiments/edge-evaluation-cost/PROTOCOL.md) |
-| T-ML-11 forecasting | `forecasting-calendar-edges` | stored own arms and as-reported baselines; [protocol](../experiments/forecasting-calendar-edges/PROTOCOL.md) |
-| T-ML-13 continual drift | `continual-drift` | stored/migrated outcomes; [protocol](../experiments/continual-drift/PROTOCOL.md) |
-| T-ML-3 structure | `trained-edge-structure` + `trained-edge-structure-rest` | stored six-target admission; [protocol](../experiments/trained-edge-structure/PROTOCOL.md) |
-| T-ML-8 EP/ET transfer | `ep-et-transfer` | outcome-level stored table; [migration](../experiments/ep-et-transfer/MIGRATION.md) |
-| T-ML-6 derivatives | `input-derivatives` | stored analysis; L=2 remains trajectory-sensitive; [migration](../experiments/input-derivatives/MIGRATION.md) |
-| T-ML-12L locality | `paper-locality` addendum | rebuilds three table bodies from saved raw; [recovery](../experiments/param-efficiency/paper-locality/RECOVERY.md) |
+| Table 1, common versus independent spaces, section 6.1 | [Historical n=10 raw data](../experiments/heterogeneous-edges/results/raw/) and [validation-selected n=20 addendum](../experiments/heterogeneous-edges/paper-n20-validation/) | The n=10 common space is selected on the evaluation points. At n=20 both choices use the same independent validation data, 9 common and 81 paired candidates, then one final test evaluation without refitting. Do not mix in the older n=20 table. |
+| Table 2, coefficient counts, section 7.1 | [Uniform descriptive reanalysis](../experiments/param-efficiency/paper-unified-analysis/) of [saved error curves](../experiments/param-efficiency/results/raw/L/) | This subsequent analysis applies the same censoring/missing-data rules to all methods, including Chebyshev. It is not the historical `mkbench` analysis. Lower-bound medians are printed with `>=`, rounded **down**, not as exact medians. `P` counts expansion coefficients, not every trainable parameter. |
+| Table 3, two-layer networks, section 8.1 | [80 validation-selected models and histories](../experiments/structure-classes/paper-validation80/) | Two targets, four variants, ten seeds, architecture [2,2,1], 1200-epoch cap. States are chosen by validation before the global seal and test evaluation. The older `table-e16-l2` is test-selected and is not this table. Quartiles are also exported in JSON/CSV; the printed table matches the paper's medians. |
+| Table 4, forecasting, section 8.2 | [Forecasting raw results](../experiments/forecasting-calendar-edges/results/raw/full.jsonl) | Median MSE across ten seeds for type1/10-epoch A-D and DLinear runs, eight dataset/horizon cells. No cosine20 supplementary runs or as-reported baselines are inserted. |
+| Figure 1, input derivatives, section 6.4 | [Stored derivative results](../experiments/input-derivatives/results/raw/full.jsonl) | Median of five seeds per cell. Panel (a) shows +/-5% detuning. Panel (b) uses the **ratio of median errors**, not the median of seedwise ratios; the error is normalized by the maximum absolute target derivative. |
+| Figure 2, edge timing, section 7.2 | [Stored timing records](../experiments/edge-evaluation-cost/results/raw/time12c.jsonl) | Curves use the stored median of 30 wall-time repetitions, converted from seconds to milliseconds. Dotted crossover locations are separately recomputed from **minimum** forward+backward times. They are upper bounds where smaller planned sizes were rejected as noisy. |
 
-## Independent RQ2 and locality addenda
+### Timing is a cost-proxy experiment
 
-```bash
-python3 experiments/ep-et-transfer/rq2-archive/verify_archive.py
-NEW_OUTPUT_DIR=/path/to/new/locality-output
-python3 experiments/param-efficiency/paper-locality/reproduce.py --out "$NEW_OUTPUT_DIR"
-```
+Reproducing the stored approximately 12-fold median cost ratio is **not** a new check
+that every exact timed feature configuration reaches the requested approximation error.
+The sizes were selected from least-squares error curves, rounded to feasible nodes, and
+used to time representative kernels with newly initialized coefficients. For some
+baselines the representations differ: timed Chebyshev uses tanh rather than the LSQ
+affine input map, timed Fourier uses a fixed frequency rather than a selected period,
+and RBF width settings differ. A two-input minimal-spline timing representative can
+also substitute the coordinate with the greatest transcendental-operation cost.
+See [MIGRATION.md](../experiments/edge-evaluation-cost/MIGRATION.md).
 
-The first command checks archive integrity, IDs, saved checkpoint hashes, and
-status counts without loading checkpoints or importing PyTorch. The second
-rebuilds the locality analysis and table bodies from saved raw records into a
-new output directory. It does not fit new models. The recovered generator and
-the manuscript may differ in captions or legends; `RECOVERY.md` documents that
-presentation-only distinction.
+Thus saved timings and their analysis can be reproduced, but this route does not certify
+matched accuracy for the exact timed bases. No coefficients are refitted and no
+unfavorable cases are dropped to preserve the historical speedup. Any future matched-
+accuracy control must be a separate, explicitly frozen experiment. The historical
+minimum-based ratio and wall-median sensitivity are distinct statistics.
 
-The historical `fig_tml8.pdf` is not used by the current paper and is not
-regenerated by the T-ML-8 table pipeline.
+The representative-family rule is retained in
+[`_t12c_plan.py`](../bench/src/minimal_kan_bench/suites/timing_e/_t12c_plan.py): modal
+family among saved selections at the chosen size, alphabetical ties, first saved
+shape in that family; for multiple inputs the most transcendental coordinate determines
+the cost class. This bookkeeping is not an extra selection by measured speed.
 
-## Optional checks
+## Run the three new checks separately
+
+Every output argument must name a **new external** directory:
 
 ```bash
-mkbench resample param-efficiency --cells 8 --seeds 1
-pytest -q
+python -B experiments/heterogeneous-edges/paper-n20-validation/verify.py --output ../n20-replay
+python -B experiments/structure-classes/paper-validation80/verify.py --output ../validation80-replay
+python -B experiments/param-efficiency/paper-unified-analysis/run.py --verify --output ../uniform-analysis
 ```
 
-`resample` compares a sample of recomputed jobs with stored records. Full
-training, timing, forecasting and resampling can take minutes or hours and may
-require external data or a reference platform. Do not treat a fresh run as a
-replacement for the stored provenance; record its commit and configuration.
+The first command validates all 81 stored candidates and replays the two selected
+predictions without solving a new least-squares problem. The second loads the exported
+weights safely, checks all validation selections/histories, and reproduces all test
+predictions and eight groups. It does not choose states again. The third executes the
+frozen aggregation controls and reanalyses saved errors, comparing all numerical fields
+with the independently accepted reference.
 
-## Tests, data integrity and licenses
+Each package has `PROTOCOL.md`, `PROVENANCE.md`, `accepted-results.json`, an
+`export-manifest.json`, source fingerprints and `ARTIFACTS.sha256`. Acceptance of the
+original experiment is separate from checking the portable export. The 80 checkpoints
+were reserialized to remove private path metadata; original and exported file hashes
+therefore differ. Their tensor-content identities and the original selection seals
+are retained explicitly, not rewritten to pretend that exported files were original.
+Historical `RAW_UNVALIDATED` status fields are preserved; separate acceptance records
+identify the independent reviews of the numerical results.
+
+## Revisions and archives
+
+- The numerical source of these addenda is
+  **`4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2`**. Its numerical source-file fingerprints
+  are preserved and checked against actual execution sources. The only permitted
+  difference is the exact PR #2 `layer.py` fix registered in
+  [`source-compatibility.json`](../tools/paper_ml/source-compatibility.json), which
+  preserves the paths used by these addenda. Unknown changes to that file and
+  changes to any other frozen file are rejected. The `v2.1.0` tag is an earlier library snapshot and is not
+  silently moved or used as the current runner revision.
+- The current rendering/replay commands belong to the subsequent commit containing this
+  guide. Record `git rev-parse HEAD`; `provenance.json` records that revision when `.git`
+  exists. A copied source archive works too and reports `runner_revision: null`.
+- `runtime_source_identity` records all actual source hashes and their digest, the
+  compatibility entry used (if any), and the actual Git revision when available.
+  A fresh run using the registered fix is not described as an original-source run;
+  its results still require independent acceptance.
+- Original source identities and current wrapper identities serve different purposes.
+  The addenda include original-to-export hashes; they do not depend on a particular
+  local folder, virtual environment or private manuscript repository.
+
+## Remaining controls and historical analyses
+
+These routes preserve the original protocols and results. They are not substitutes for
+current Tables 1-4. `mkbench verify` recalculates analysis from saved records, **not**
+training or timing. Install the bench package for the `mkbench` command.
+
+| Current-paper evidence | Retained package |
+|---|---|
+| Exact representation and coefficient fitting | `lsq-accuracy-ceiling`, `direct-vs-gradient` |
+| Shape mismatch, estimation and joint optimization | `shape-tolerance`, `shape-estimation` |
+| EP/ET transfer and independently checked saved statuses | `ep-et-transfer`; `python experiments/ep-et-transfer/rq2-archive/verify_archive.py` |
+| Training time and Gram-matrix conditioning | `training-time`, `basis-stability` |
+| Derivative errors and their controls | `input-derivatives` |
+| Historical depth/residual controls | `identity-cost-depth`, `multidim-ceiling`, `structure-classes` |
+| Local errors away from features (a short current-paper observation) | `python experiments/param-efficiency/paper-locality/reproduce.py --out ../locality-output` |
+
+For example:
+
+```bash
+mkbench verify shape-estimation
+mkbench verify input-derivatives
+mkbench verify edge-evaluation-cost
+mkbench verify forecasting-calendar-edges
+```
+
+Historical depth/residual series selected states by test error and remain **preliminary**;
+the new validation80 addendum fixes only its two-target two-layer comparison. It does not
+retroactively validate every older depth series. The new comparison also retains the
+negative result favoring cubic B-splines and the fixed-budget, high-variability limitation.
+
+`continual-drift`, `trained-edge-structure`, and `trained-edge-structure-rest` remain in
+the research archive but are **not sections of the current paper**. Historical
+supplementary tables/figures are not required to reproduce the standalone paper. The
+old uniform-rule exception, original inferential results and original timing analysis
+remain available rather than being overwritten by the subsequent descriptive analysis.
+
+## Integrity, optional fresh runs and external data
 
 ```bash
 python tools/data_manifest.py --check --strict
-pytest -q
 ```
 
-The complete reproduction levels are described in [docs/reproduce.md](reproduce.md).
-Third-party licenses are listed in [LICENSE](../LICENSE), [bench/LICENSE](../bench/LICENSE),
-and the relevant `third_party/*/LICENSE` files. Institutional context is in
-[NOTICE](../NOTICE.md).
+This checks listed raw JSON/JSONL and optional ETT files; missing external ETT data are
+reported as absent, not a failure. The three addenda are outside that legacy manifest's
+raw-path coverage. Their own `ARTIFACTS.sha256` and export/source manifests cover NPZ,
+PT, histories, code and metadata and are checked by the commands above. The renderer
+also writes an output SHA256 manifest. No generated experiment index is edited by hand.
+
+Fresh fitting/training commands are deliberately **not** invoked by the quick route.
+The n20 and validation80 package READMEs describe explicit optional `run.py` commands.
+These make new records, can depend on numerical platform and take longer; they do not
+replace the preserved experiment or promise bit-identical optimizer trajectories.
+Full historical runs and resampling are described in [reproduce.md](reproduce.md).
+
+Only new forecasting runs need the pinned external code and original ETT data. They
+are not needed to regenerate Table 4 or its raw-record analysis. No ETT data are
+redistributed. Third-party licensing and installation are in
+[installation.md](installation.md), [LICENSE](../LICENSE), [bench/LICENSE](../bench/LICENSE)
+and [NOTICE](../NOTICE.md).

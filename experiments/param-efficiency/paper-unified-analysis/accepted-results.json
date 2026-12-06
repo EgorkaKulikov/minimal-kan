@@ -1,0 +1,9 @@
+{
+  "status": "accepted",
+  "scope": "Independent numerical acceptance of the original results, not acceptance of these portable wrappers",
+  "original_source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "raw_status_policy": "Original RAW_UNVALIDATED records retain their historical status; acceptance is a separate record.",
+  "original_review_hashes": {
+    "mlr19-numerical-review.md": "3d7fdfbf9f28d89271f69c6d8c459a0c0107554a8fe1dab2ac3df5fe3ae819e3"
+  }
+}
