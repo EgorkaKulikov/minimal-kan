@@ -39,6 +39,15 @@ Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes
 
 KAN layers and networks. `EdgeSpec(generating, n=..., param="coef" | "nodal")` describes one edge; `KANLayer(n_in, n_out, edges)` takes one spec, one per input or an `n_out x n_in` matrix, so edges of one layer may use different generating spaces and grids. With `param="nodal"` the edge is stored by its values at the points of a quasi-interpolation operator (`c = Lambda v`).
 
+With `base="silu", base_clamp=True`, the residual on edge `(q, p)` uses
+`w_base[q, p] * SiLU(clamp(z_p, a_qp, b_qp))`, with that edge's own endpoints. Different
+outgoing edges may use different intervals. Shared intervals retain the existing per-input
+matrix-product path and checkpoint buffer shapes. With different intervals, the base module is
+evaluated once per output row; custom stateful modules observe these separate calls.
+With `base_clamp=False`, the residual uses the raw input; with `base=None`, it is absent.
+Clamped residual derivatives use the interior derivative at either endpoint and zero strictly
+outside, consistently with the autograd convention of `forward`.
+
 | Name | Kind | Description |
 |---|---|---|
 | `EdgeSpec` | class | Edge function f in S(phi, nodes). |
