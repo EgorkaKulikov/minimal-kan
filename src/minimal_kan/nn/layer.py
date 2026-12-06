@@ -58,7 +58,9 @@ class KANLayer(nn.Module):
       n_in, n_out  : widths.
       edges        : EdgeSpec | list of n_in EdgeSpec | n_out x n_in matrix of EdgeSpec.
       base         : None (no base term), 'silu' or an nn.Module b(.); the term w_{q,p} b(z_p).
-      base_clamp   : apply b to the input clamped to the edge interval (True) or to the raw input.
+      base_clamp   : apply b to the input clamped to each edge's interval (True) or to the raw input.
+                     With different intervals per output, b is evaluated separately for each output
+                     row; custom stateful modules therefore receive separate calls.
       base_init    : 'xavier' (uniform, gain 1) or 'normal' (N(0, sigma^2)) for w.
       init         : InitConfig; default InitConfig('coef', 0.1, layout='edge').
       basis_cache  : dict shared between layers: equal (generating object, nodes) -> one basis object
@@ -111,8 +113,9 @@ class KANLayer(nn.Module):
             hi = [self.grid[0][p].b for p in range(self.n_in)]
             if self.base_clamp and any(self.grid[q][p].a != lo[p] or self.grid[q][p].b != hi[p]
                                        for q in range(self.n_out) for p in range(self.n_in)):
-                raise ValueError("base_clamp=True needs one interval per input (all edges of an "
-                                 "input must share [a, b])")
+                lo = [[self.grid[q][p].a for p in range(self.n_in)] for q in range(self.n_out)]
+                hi = [[self.grid[q][p].b for p in range(self.n_in)] for q in range(self.n_out)]
+            # Keep the original vector buffers and matrix-product path when intervals are shared.
             self.register_buffer("_lo", torch.tensor(lo, dtype=_DT))
             self.register_buffer("_hi", torch.tensor(hi, dtype=_DT))
         else:
@@ -229,13 +232,15 @@ class KANLayer(nn.Module):
             self.w_base.zero_()
 
     # -- evaluation -----------------------------------------------------------------------
-    def _base(self, z: Tensor, d: int) -> Tensor:
-        """b^{(d)} applied to z (..., n_in), clamped to the edge intervals if base_clamp."""
+    def _base(self, z: Tensor, d: int, q: int = 0) -> Tensor:
+        """b^{(d)} on z (..., n_in), using output row q's intervals if not shared."""
         if self.base_clamp:
-            inside = (z >= self._lo) & (z <= self._hi)
+            lo = self._lo if self._lo.ndim == 1 else self._lo[q]
+            hi = self._hi if self._hi.ndim == 1 else self._hi[q]
+            inside = (z >= lo) & (z <= hi)
             # gradient 1 on [lo, hi] including the ends, 0 outside, independently of how torch.clamp
             # splits the gradient at ties (it differs between torch versions; review NU-07)
-            z = torch.where(inside, z, torch.clamp(z.detach(), min=self._lo, max=self._hi))
+            z = torch.where(inside, z, torch.clamp(z.detach(), min=lo, max=hi))
         if d == 0:
             out = self.base_fun(z)
         elif isinstance(self.base_fun, nn.SiLU):
@@ -264,7 +269,15 @@ class KANLayer(nn.Module):
             out = contract(self._coef(g), k[..., c], vals[..., c, :])
             y = y.index_add(y.dim() - 1, getattr(self, f"_q{g}"), out)
         if self.has_base:
-            y = y + self._base(z, d) @ self.w_base.T
+            if not self.base_clamp or self._lo.ndim == 1:
+                y = y + self._base(z, d) @ self.w_base.T
+            else:
+                # Process one output row at a time instead of expanding to (..., n_out, n_in).
+                residual = torch.stack([
+                    (self._base(z, d, q) * self.w_base[q]).sum(-1)
+                    for q in range(self.n_out)
+                ], dim=-1)
+                y = y + residual
         return y
 
     def forward(self, z: Tensor) -> Tensor:
@@ -293,7 +306,7 @@ class KANLayer(nn.Module):
         f = (self._coef(g)[r][k.unsqueeze(-1) + _OFF] * vals).sum(-1)
         if self.has_base:
             zz = t.unsqueeze(-1).expand(*t.shape, self.n_in)
-            f = f + self.w_base[q, p] * self._base(zz, deriv)[..., p]
+            f = f + self.w_base[q, p] * self._base(zz, deriv, q)[..., p]
         return f
 
     def edge_functions(self, t: Tensor) -> Tensor:
