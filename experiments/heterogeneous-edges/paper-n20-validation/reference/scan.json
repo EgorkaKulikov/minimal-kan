@@ -1,0 +1,1666 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "candidate_indices": [
+        0,
+        0
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 3.504601109054745e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 1,
+      "candidate_indices": [
+        0,
+        1
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.2772503718665374e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 2,
+      "candidate_indices": [
+        0,
+        2
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.663563534350112e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 3,
+      "candidate_indices": [
+        0,
+        3
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010720770445974727,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 4,
+      "candidate_indices": [
+        0,
+        4
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016456927826366213,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 5,
+      "candidate_indices": [
+        0,
+        5
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 2.7588749453413785e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 6,
+      "candidate_indices": [
+        0,
+        6
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 1.2768324635974787e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 7,
+      "candidate_indices": [
+        0,
+        7
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.2798705160638986e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 8,
+      "candidate_indices": [
+        0,
+        8
+      ],
+      "specs": [
+        [
+          "B",
+          null
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 9.861658383081635e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 9,
+      "candidate_indices": [
+        1,
+        0
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 3.402898722901444e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 10,
+      "candidate_indices": [
+        1,
+        1
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.1946315347503055e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 11,
+      "candidate_indices": [
+        1,
+        2
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.611419152187167e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 12,
+      "candidate_indices": [
+        1,
+        3
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010689040538461826,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 13,
+      "candidate_indices": [
+        1,
+        4
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016436824914068312,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 14,
+      "candidate_indices": [
+        1,
+        5
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 2.627985987425622e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 15,
+      "candidate_indices": [
+        1,
+        6
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 9.578679680661642e-06,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 16,
+      "candidate_indices": [
+        1,
+        7
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.194242259431372e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 17,
+      "candidate_indices": [
+        1,
+        8
+      ],
+      "specs": [
+        [
+          "T",
+          1.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 9.823886647915094e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 18,
+      "candidate_indices": [
+        2,
+        0
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 3.270030851440006e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 19,
+      "candidate_indices": [
+        2,
+        1
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.088526010640879e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 20,
+      "candidate_indices": [
+        2,
+        2
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.546386492990429e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 21,
+      "candidate_indices": [
+        2,
+        3
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010650756646472487,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 22,
+      "candidate_indices": [
+        2,
+        4
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016413608524541509,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 23,
+      "candidate_indices": [
+        2,
+        5
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 2.4519309910908063e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 24,
+      "candidate_indices": [
+        2,
+        6
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 2.2081894323476033e-15,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 25,
+      "candidate_indices": [
+        2,
+        7
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.078675507605593e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 26,
+      "candidate_indices": [
+        2,
+        8
+      ],
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 9.772348008416791e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 27,
+      "candidate_indices": [
+        3,
+        0
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 3.647438511997742e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 28,
+      "candidate_indices": [
+        3,
+        1
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.3976897409684616e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 29,
+      "candidate_indices": [
+        3,
+        2
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.7466734379116e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 30,
+      "candidate_indices": [
+        3,
+        3
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010778023137692913,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 31,
+      "candidate_indices": [
+        3,
+        4
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016499227577110233,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 32,
+      "candidate_indices": [
+        3,
+        5
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 2.934237767180405e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 33,
+      "candidate_indices": [
+        3,
+        6
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 1.5997026825837795e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 34,
+      "candidate_indices": [
+        3,
+        7
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.37380383216453e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 35,
+      "candidate_indices": [
+        3,
+        8
+      ],
+      "specs": [
+        [
+          "T",
+          3.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 9.894606730270875e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 36,
+      "candidate_indices": [
+        4,
+        0
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 5.060663767548883e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 37,
+      "candidate_indices": [
+        4,
+        1
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 5.627110109742943e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 38,
+      "candidate_indices": [
+        4,
+        2
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 7.608999811011536e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 39,
+      "candidate_indices": [
+        4,
+        3
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00011341787349160866,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 40,
+      "candidate_indices": [
+        4,
+        4
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016876688522395996,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 41,
+      "candidate_indices": [
+        4,
+        5
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.571442206001376e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 42,
+      "candidate_indices": [
+        4,
+        6
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 3.84615159754693e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 43,
+      "candidate_indices": [
+        4,
+        7
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 5.592251144631284e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 44,
+      "candidate_indices": [
+        4,
+        8
+      ],
+      "specs": [
+        [
+          "T",
+          4.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010484253939684683,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 45,
+      "candidate_indices": [
+        5,
+        0
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 3.631488069349564e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 46,
+      "candidate_indices": [
+        5,
+        1
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.38152682565918e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 47,
+      "candidate_indices": [
+        5,
+        2
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.730398992665918e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 48,
+      "candidate_indices": [
+        5,
+        3
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010761841694311286,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 49,
+      "candidate_indices": [
+        5,
+        4
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016483165195033112,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 50,
+      "candidate_indices": [
+        5,
+        5
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 2.9188074495784723e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 51,
+      "candidate_indices": [
+        5,
+        6
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 1.59563476154236e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 52,
+      "candidate_indices": [
+        5,
+        7
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.3870107954873975e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 53,
+      "candidate_indices": [
+        5,
+        8
+      ],
+      "specs": [
+        [
+          "H",
+          1.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 9.90953062495757e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 54,
+      "candidate_indices": [
+        6,
+        0
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 4.13749260260908e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 55,
+      "candidate_indices": [
+        6,
+        1
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.80845287872051e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 56,
+      "candidate_indices": [
+        6,
+        2
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 7.014171743595773e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 57,
+      "candidate_indices": [
+        6,
+        3
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010939790333283076,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 58,
+      "candidate_indices": [
+        6,
+        4
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016598265877247866,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 59,
+      "candidate_indices": [
+        6,
+        5
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 3.5296276989614834e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 60,
+      "candidate_indices": [
+        6,
+        6
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 2.5510697629247154e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 61,
+      "candidate_indices": [
+        6,
+        7
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 4.8214288792629286e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 62,
+      "candidate_indices": [
+        6,
+        8
+      ],
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010112011642875891,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 63,
+      "candidate_indices": [
+        7,
+        0
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 5.263200254332527e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 64,
+      "candidate_indices": [
+        7,
+        1
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 5.8043831095387314e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 65,
+      "candidate_indices": [
+        7,
+        2
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 7.728509752759585e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 66,
+      "candidate_indices": [
+        7,
+        3
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00011408164400621987,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 67,
+      "candidate_indices": [
+        7,
+        4
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00016907980125291193,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 68,
+      "candidate_indices": [
+        7,
+        5
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 4.801404727617699e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 69,
+      "candidate_indices": [
+        7,
+        6
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 4.1402295271648136e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 70,
+      "candidate_indices": [
+        7,
+        7
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 5.826106916718081e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 71,
+      "candidate_indices": [
+        7,
+        8
+      ],
+      "specs": [
+        [
+          "H",
+          3.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00010631993368061315,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 72,
+      "candidate_indices": [
+        8,
+        0
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "validation_rel_l2": 7.135577089794987e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 73,
+      "candidate_indices": [
+        8,
+        1
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "T",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 7.542428735729763e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 74,
+      "candidate_indices": [
+        8,
+        2
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "T",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 9.103502171154283e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 75,
+      "candidate_indices": [
+        8,
+        3
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "T",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 0.00012377433635446124,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 76,
+      "candidate_indices": [
+        8,
+        4
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "T",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.00017572970054482688,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 77,
+      "candidate_indices": [
+        8,
+        5
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "H",
+          1.0
+        ]
+      ],
+      "validation_rel_l2": 6.80341685856141e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 78,
+      "candidate_indices": [
+        8,
+        6
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "validation_rel_l2": 6.358293155336052e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 79,
+      "candidate_indices": [
+        8,
+        7
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "H",
+          3.0
+        ]
+      ],
+      "validation_rel_l2": 7.570918078086953e-05,
+      "rank": 43,
+      "n_coefficients": 44
+    },
+    {
+      "index": 80,
+      "candidate_indices": [
+        8,
+        8
+      ],
+      "specs": [
+        [
+          "H",
+          4.0
+        ],
+        [
+          "H",
+          4.0
+        ]
+      ],
+      "validation_rel_l2": 0.0001168498075943856,
+      "rank": 43,
+      "n_coefficients": 44
+    }
+  ],
+  "selected_indices": {
+    "common": 60,
+    "independent": 24
+  },
+  "selection_frozen_utc": "2026-12-06T12:33:10.936822+00:00",
+  "test_generated_at_selection": false,
+  "evaluation": {
+    "common": {
+      "refit_after_selection": false,
+      "selected_index": 60,
+      "specs": [
+        [
+          "H",
+          2.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "test_evaluations": 1,
+      "test_rel_l2": 2.5558833666164217e-05,
+      "validation_rel_l2": 2.5510697629247154e-05
+    },
+    "independent": {
+      "refit_after_selection": false,
+      "selected_index": 24,
+      "specs": [
+        [
+          "T",
+          2.0
+        ],
+        [
+          "H",
+          2.0
+        ]
+      ],
+      "test_evaluations": 1,
+      "test_rel_l2": 2.2034256751704933e-15,
+      "validation_rel_l2": 2.2081894323476033e-15
+    }
+  }
+}

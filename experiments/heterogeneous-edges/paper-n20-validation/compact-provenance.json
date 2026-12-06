@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "compact public derivative; not original serialized records",
+  "full_export_revision": "170cd021ed1b71f58ffa61bd61d5eebec13e26b3",
+  "original_source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "full_export_source_sha256": {
+    "reference/validation-scan.json": "e0e42e4b945f28a3f7ba281317ed259a4ed8e1a829687c338010583bc53028fb",
+    "reference/selected-before-test.json": "0e7cb4adc7453f65490c9e9a2c31afe09f2695175f551fad6f2d765ee022523e",
+    "reference/result.json": "440c5b1722281da74516850d5ce013c3bd69ccc613bef9516235792ce2c639d7"
+  },
+  "acceptance": "accepted-results.json identifies independent acceptance of original scientific results; this compact layout requires separate acceptance",
+  "retained_reference_sha256": {
+    "reference/arrays.npz": "378ddd276b5eca2fc859ff6c614d167bb3900adf22ee36f667817415a931710f",
+    "reference/scan.json": "fca39e80063592e82972f399015cba9f65d9e360a2a7f2564848c1d7d965a669"
+  },
+  "excluded": "Intermediate checkpoints, per-epoch training losses, progress logs, stored predictions and private oversight metadata are not needed for replay. Full historical export remains unchanged separately."
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "posthoc_descriptive_saved_data_reanalysis",
+  "epsilons": [
+    0.001,
+    1e-05
+  ],
+  "target_prefix": "c_",
+  "n_targets": 12,
+  "methods": [
+    "B",
+    "best_poly",
+    "cheb",
+    "fourier",
+    "fourier_per",
+    "rbf"
+  ],
+  "seed_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "grid": [
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96,
+    128,
+    192,
+    256,
+    384,
+    512,
+    768,
+    1024,
+    1536
+  ],
+  "parameter_metric": "cond2_nz (reporting only; no conditioning gate)",
+  "input_manifest": "input-manifest.json",
+  "raw": "experiments/param-efficiency/results/raw/L/full.jsonl",
+  "timeout_seconds": 120,
+  "no_training": true,
+  "no_new_hypothesis_tests": true
+}

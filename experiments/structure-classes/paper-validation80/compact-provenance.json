@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "compact public derivative; not original serialized records",
+  "full_export_revision": "170cd021ed1b71f58ffa61bd61d5eebec13e26b3",
+  "original_source_commit": "4f5f0d1ea2be8d155c6e345e569e6f92ce4ee3e2",
+  "full_export_source_sha256": {
+    "reference/all-selected-before-test.json": "3b56c953d2975427776bdcc456e3bfce4f1597da056f85bc8ef453140674a299",
+    "reference/result.json": "49655098abe5445aef10d8ad21bff75bdab75073b94745da75ac75429df7a58f",
+    "export-manifest.json": "f5e882ccbe8f17270a67b64840ddcfdc0b455e8c494b15464262860940d98ca1"
+  },
+  "acceptance": "accepted-results.json identifies independent acceptance of original scientific results; this compact layout requires separate acceptance",
+  "retained_reference_sha256": {
+    "reference/arrays.npz": "8031d6e494dfc1bd14d903fd01a2ac05887f0d892f7fb4987a5cf4693b3df5e1",
+    "reference/result.json": "50a0e73c99480f55055e2175cba08498649cc83366810a2d209156319de38c6b",
+    "reference/selected-states.pt": "fcc8b766d469806214108475b7d3ec275fbe4538a661165bb6c7195be9a74970",
+    "reference/tensor-identities.json": "853b365a53165855b1100142b468fd8c0c47a5d8930f1575e7b4103352ec841b"
+  },
+  "excluded": "Intermediate checkpoints, per-epoch training losses, progress logs, stored predictions and private oversight metadata are not needed for replay. Full historical export remains unchanged separately."
+}
