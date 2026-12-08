@@ -27,11 +27,11 @@ Medians in units of 1e-3, 10 splits per regime. The relative reduction is the me
 
 | Scale | k | B2 | MS common | MS independent | Tri297 | Tri refined | Reduction vs common | Reduction vs refined |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Equal variance | 0.5 | 0.963 | 0.963 | 0.603 | 0.676 | 0.676 | 37.15% | 10.93% |
+| Equal variance | 0.5 | 0.963 | 0.963 | 0.603 | 0.676 | 0.675 | 37.15% | 10.93% |
 | Equal variance | 1 | 1.039 | 1.039 | 0.603 | 0.781 | 0.780 | 42.10% | 23.28% |
-| Equal variance | 2 | 1.308 | 1.308 | 0.675 | 1.115 | 1.115 | 48.83% | 39.84% |
-| Original | 0.5 | 0.935 | 0.820 | 0.603 | 0.635 | 0.635 | 26.84% | 5.29% |
+| Equal variance | 2 | 1.308 | 1.308 | 0.675 | 1.116 | 1.115 | 48.83% | 39.84% |
+| Original | 0.5 | 0.935 | 0.820 | 0.603 | 0.635 | 0.634 | 26.84% | 5.29% |
 | Original | 1 | 0.967 | 0.887 | 0.604 | 0.681 | 0.681 | 32.61% | 11.56% |
 | Original | 2 | 1.088 | 1.079 | 0.633 | 0.849 | 0.849 | 41.82% | 26.08% |
 
-The largest selected-model prediction discrepancy versus SVD is 9.40e-14 (960 checks across two series). The maximum basis discrepancy against the full Tri recurrence is 1.78e-15, normalized basis discrepancy against the repository is 1.73e-15, and the maximum finite-difference gradient discrepancy is 1.69e-15. The 65x65 grid tests and refinement produce errors close to Tri297, with all refinement optimizations reporting success. This supports the interpretation that the difference on this specific target is not explained solely by too short Adam trajectories. It does not establish global optimum, general superiority, or equal computational cost. For an exact extension of Table 4, the original archive must be supplied and replayed with the same controls.
+The largest selected-model prediction discrepancy versus SVD is 9.40e-14 (960 checks across two series). The maximum basis discrepancy against the full Tri recurrence is 1.78e-15, normalized basis discrepancy against the repository is 1.73e-15, and the maximum finite-difference gradient discrepancy is 1.69e-15. The 65x65 grid tests and refinement produce errors close to Tri297, with all refinement optimizations reporting success in the confirmatory series and one non-success status in the initial series (the endpoint was retained as a candidate). This supports the interpretation that the difference on this specific target is not explained solely by too short Adam trajectories. It does not establish global optimum, general superiority, or equal computational cost. For an exact extension of Table 4, the original archive must be supplied and replayed with the same controls.
