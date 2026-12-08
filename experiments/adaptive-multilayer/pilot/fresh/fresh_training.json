@@ -1,0 +1,134 @@
+[
+  {
+    "cell": {
+      "index": 0,
+      "seed": 1,
+      "target": "sep2d_harm",
+      "variant": "B",
+      "params": {
+        "family": "B"
+      }
+    },
+    "test_rmse": 0.01632061729745708,
+    "reference_test_rmse": 0.016320617297633455,
+    "selected_epoch": 1199,
+    "reference_epoch": 1199,
+    "delta": -1.7637627469646588e-13
+  },
+  {
+    "cell": {
+      "index": 1,
+      "seed": 1,
+      "target": "sep2d_harm",
+      "variant": "T4",
+      "params": {
+        "family": "T",
+        "gamma": 4.0
+      }
+    },
+    "test_rmse": 0.015172079112679872,
+    "reference_test_rmse": 0.015172079109135454,
+    "selected_epoch": 1199,
+    "reference_epoch": 1199,
+    "delta": 3.54441823113838e-12
+  },
+  {
+    "cell": {
+      "index": 2,
+      "seed": 1,
+      "target": "sep2d_harm",
+      "variant": "H3",
+      "params": {
+        "family": "H",
+        "kappa": 3.0
+      }
+    },
+    "test_rmse": 0.017058945219812115,
+    "reference_test_rmse": 0.017058945213785443,
+    "selected_epoch": 1199,
+    "reference_epoch": 1199,
+    "delta": 6.026672216830065e-12
+  },
+  {
+    "cell": {
+      "index": 3,
+      "seed": 1,
+      "target": "sep2d_harm",
+      "variant": "cubic",
+      "params": {
+        "family": "cubic"
+      }
+    },
+    "test_rmse": 0.007656884193111604,
+    "reference_test_rmse": 0.0076568841931116,
+    "selected_epoch": 1199,
+    "reference_epoch": 1199,
+    "delta": 4.336808689942018e-18
+  },
+  {
+    "cell": {
+      "index": 4,
+      "seed": 1,
+      "target": "comp2d_harm",
+      "variant": "B",
+      "params": {
+        "family": "B"
+      }
+    },
+    "test_rmse": 0.2129965448095365,
+    "reference_test_rmse": 0.21299654480953645,
+    "selected_epoch": 225,
+    "reference_epoch": 225,
+    "delta": 5.551115123125783e-17
+  },
+  {
+    "cell": {
+      "index": 5,
+      "seed": 1,
+      "target": "comp2d_harm",
+      "variant": "T4",
+      "params": {
+        "family": "T",
+        "gamma": 4.0
+      }
+    },
+    "test_rmse": 0.21499040908334593,
+    "reference_test_rmse": 0.21499040908334593,
+    "selected_epoch": 225,
+    "reference_epoch": 225,
+    "delta": 0.0
+  },
+  {
+    "cell": {
+      "index": 6,
+      "seed": 1,
+      "target": "comp2d_harm",
+      "variant": "H3",
+      "params": {
+        "family": "H",
+        "kappa": 3.0
+      }
+    },
+    "test_rmse": 0.21193632303860319,
+    "reference_test_rmse": 0.2119363230386032,
+    "selected_epoch": 225,
+    "reference_epoch": 225,
+    "delta": -2.7755575615628914e-17
+  },
+  {
+    "cell": {
+      "index": 7,
+      "seed": 1,
+      "target": "comp2d_harm",
+      "variant": "cubic",
+      "params": {
+        "family": "cubic"
+      }
+    },
+    "test_rmse": 0.0065553960239133485,
+    "reference_test_rmse": 0.0065553960239133485,
+    "selected_epoch": 1199,
+    "reference_epoch": 1199,
+    "delta": 0.0
+  }
+]
