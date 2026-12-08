@@ -203,3 +203,14 @@ are not needed to regenerate Table 4 or its raw-record analysis. No ETT data are
 redistributed. Third-party licensing and installation are in
 [installation.md](installation.md), [LICENSE](../LICENSE), [bench/LICENSE](../bench/LICENSE)
 and [NOTICE](../NOTICE.md).
+
+## Tri-KAN test-accuracy comparison (thermal task)
+
+The test-accuracy comparison of MS-KAN against B2-KAN and Tri-KAN (81 and 297
+least-squares solves) on the damped-oscillation thermal task is archived in
+[experiments/tri-kan-comparison](../experiments/tri-kan-comparison/README.md).
+Preserved selection and test records (`select-01/results.json`,
+`test-01/results.json`, `test-01/frozen-selection.json`) are the source of the
+paper's table; `run_fit.py select` / `run_fit.py test` regenerate them against the
+Tri-KAN upstream at revision `b50f9df`. Per-point prediction arrays are regenerated
+by those runs and are not redistributed.

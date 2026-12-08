@@ -1,0 +1,100 @@
+{
+  "blas_threads": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "command": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python -B papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/run_fit.py test --profile primary --tri .tasks/paper-ml-trikan-upstream --minimal-kan ../minimal-kan --selection papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/select-01/results.json --approval papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/approval-test.json --approval-sha256 67e294562c53b51a4b1449d04ecc6ba36b1cea38b28dd7018ffa7d9491314623 --out papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01",
+  "extra_repos": {
+    "minimal-kan": {
+      "branch": "main",
+      "changed_paths": 0,
+      "dirty": false,
+      "head": "ab9fc0e5e3c2880c2864d4679b486aedd22c1dd9",
+      "head_short": "ab9fc0e",
+      "name": "minimal-kan",
+      "path": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan",
+      "toplevel": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan"
+    },
+    "tri": {
+      "branch": "HEAD",
+      "changed_paths": 0,
+      "dirty": false,
+      "head": "b50f9df366015ef155510d8f1bdedd4b15e08cce",
+      "head_short": "b50f9df",
+      "name": "paper-ml-trikan-upstream",
+      "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.tasks/paper-ml-trikan-upstream",
+      "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents/.tasks/paper-ml-trikan-upstream"
+    }
+  },
+  "files": [
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/execution-start.json",
+      "sha256": "a305f98263e483f23ac6256b641272b124c342a7478f7e67258e062ba8980e3d",
+      "size": 2694
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/protocol.md",
+      "sha256": "a1df31c09a9ac618c4d0e9c5e0c55586f4e2e89ed68a2cea9b5bdec06d82c01e",
+      "size": 9055
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/approval.json",
+      "sha256": "67e294562c53b51a4b1449d04ecc6ba36b1cea38b28dd7018ffa7d9491314623",
+      "size": 4386
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/results.json",
+      "sha256": "78bb4146d99916bf3c0b3e2a07d237f1da46841da99472050af48cd965b89ba8",
+      "size": 358889
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/predictions.npz",
+      "sha256": "9b7eb6464d3aa2b2f10c4a2fc146e1226421ff710e6d3f9b1185023eaa4416de",
+      "size": 10134430
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/table.md",
+      "sha256": "92913c048ce2a5bc232129f893adac0b5451dc86a10c1b4c8807e43f8e79e452",
+      "size": 2075
+    },
+    {
+      "path": "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/test-01/frozen-selection.json",
+      "sha256": "c3fc6a7dd599dbfda831ae21503b9038413bf5bf385ec5292f540834c1196cec",
+      "size": 348963
+    }
+  ],
+  "java": null,
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "torch": "2.13.0"
+  },
+  "partial": false,
+  "platform": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "processor": "arm"
+  },
+  "python": {
+    "executable": "/Users/egorkulikov/Documents/CourseWorks/minimal-kan/.venv/bin/python",
+    "implementation": "CPython",
+    "version": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
+    "version_short": "3.12.4"
+  },
+  "repo": {
+    "branch": "issue-95-isolated-evaluator",
+    "changed_paths": 2,
+    "dirty": true,
+    "head": "88f79de0ea1f97e051d996c4a2c6eb944d4979bd",
+    "head_short": "88f79de",
+    "name": "Scientific Agents",
+    "path": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents",
+    "toplevel": "/Users/egorkulikov/Documents/CourseWorks/Scientific Agents"
+  },
+  "seeds": "(29001, 29002, 29003, 29004, 29005, 29006, 29007, 29008, 29009, 29010)",
+  "timestamp_utc": "2026-12-08T13:52:48+00:00"
+}

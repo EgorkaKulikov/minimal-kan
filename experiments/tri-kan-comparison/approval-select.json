@@ -1,0 +1,52 @@
+{
+  "identity": {
+    "machine": "arm64",
+    "pins": {
+      "ms": "ab9fc0e5e3c2880c2864d4679b486aedd22c1dd9",
+      "tri": "b50f9df366015ef155510d8f1bdedd4b15e08cce"
+    },
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "runtime": {
+      "blas": {
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1"
+      },
+      "device": "cpu",
+      "dtype": "float64",
+      "torch_threads": 1
+    },
+    "sources": {
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/compare.py": "f8690cb05b55e84756c47444142370ec6311f246271339a72ddda20f860a3265",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-02/quadratic.py": "1ec6d4af5ead91e217162c038b7ae56fb6b08791bcd86e80e9f8626951f61411",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-02/qualification.json": "bdb023a07aed0c029ee7a155e0185b7a6c14c98042f1ebb900f5a0799015103c",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-03/PROTOCOL.md": "8749c456c62ab72342cb22db52db37ad3fa88dede02485014d58cf918a894c2b",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-03/pilot.py": "3b8f76902ff6b4ac14779767248ce92e18921a1861557219662748d8b35bfe3c",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-03/provenance.py": "d215b8cbb1ee1da3fb85ae25502b33647cf8df7263a0d959e2d84f084f818fd5",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-03/run_pilot.py": "27894fe37d74e05411447c389554381b338bebb0de7dbc395a99f4fe1a3eadeb",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-04/screen-01/results.json": "cb65449d407174e0eeb1afe7ebcd1449ef312891f98ccebf90555095fc18f28c",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-04/screen.py": "caeb25f5da95bd44fdbd2c76faf48c611fbc4bc2d6c885df3ed00a9b8321c20d",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-05/balanced-sensitivity.md": "e51e00d09c31f1380491306be66af55d93eeb7f4741671f0f03cd20dddc0db48",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/fit_gate.py": "1dfe5918410752151317bf733e23afb64f01cdb26670be8b057a363edef47a8b",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/fit_metrics.py": "608bda7c397cef3f988161ad1d32c25124dda305b1efcb29147eab6e885f8daf",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/fit_model.py": "80aad230862685e10d9d7a75225fd28625fef89b05c862e2f498fff51c43dc59",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/fit_smoke.py": "a590caf6a754538179ea3b76e4dc9dc6543c05057aa69b1c9f94cf26ff09232f",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/run_fit.py": "5edbdd5f190ac4df4dc6c98e48a81f6f06b8baf33892e036b9c2d5a8f70a65e4",
+      "papers/grant-kan/paper-ml/experiments/tri-kan-comparison/development-06/thermal-fit-method.md": "a1df31c09a9ac618c4d0e9c5e0c55586f4e2e89ed68a2cea9b5bdec06d82c01e",
+      "tools/repro_stamp.py": "519b5d4791bdc4e6c962e74a105c81d917c8f56e62ef361701fd0cf7692ef1bd"
+    },
+    "versions": {
+      "numpy": "2.5.2",
+      "python": "3.12.4 (main, Jun  7 2024, 04:28:19) [Clang 14.0.0 (clang-1400.0.29.202)]",
+      "scipy": "1.18.1",
+      "torch": "2.13.0"
+    }
+  },
+  "profile": "primary",
+  "reviewer": "ml-r29-independent-select-numerical-audit",
+  "schema": "ml-r29-review-v1",
+  "stage": "select",
+  "verdict": "GO"
+}
