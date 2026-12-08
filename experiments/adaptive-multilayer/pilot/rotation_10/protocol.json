@@ -1,0 +1,81 @@
+{
+  "status": "exploratory",
+  "n": 10,
+  "dictionary": [
+    [
+      "B",
+      null
+    ],
+    [
+      "T",
+      2.0
+    ],
+    [
+      "T",
+      4.0
+    ],
+    [
+      "H",
+      1.0
+    ],
+    [
+      "H",
+      3.0
+    ]
+  ],
+  "seeds": [
+    20260101,
+    20260102,
+    20260103,
+    20260104,
+    20260105,
+    20260106,
+    20260107,
+    20260108,
+    20260109,
+    20260110
+  ],
+  "targets": {
+    "matched": {
+      "alpha": 0.37,
+      "gamma": 4.0,
+      "kappa": 3.0
+    },
+    "detuned": {
+      "alpha": 0.57,
+      "gamma": 3.4,
+      "kappa": 2.7
+    }
+  },
+  "sizes": [
+    1200,
+    300,
+    3000
+  ],
+  "grid_angles": [
+    0.0,
+    0.09817477042468103,
+    0.19634954084936207,
+    0.2945243112740431,
+    0.39269908169872414,
+    0.4908738521234052,
+    0.5890486225480862,
+    0.6872233929727672,
+    0.7853981633974483,
+    0.8835729338221293,
+    0.9817477042468103,
+    1.0799224746714913,
+    1.1780972450961724,
+    1.2762720155208536,
+    1.3744467859455345,
+    1.4726215563702154,
+    1.5707963267948966
+  ],
+  "local_refine": "bounded scalar search on best grid angle adjacent interval",
+  "selection": "validation RMSE, candidates fit only on train",
+  "solver": "SVD gelsd rcond 1e-12",
+  "architecture": "structured [2,2,1], first layer restricted to a normalized rotation; independently selected output spaces",
+  "free_continuous_parameters": 25,
+  "stored_spline_coefficients_in_equivalent_KAN": 72,
+  "test_policy": "all choices sealed first"
+}

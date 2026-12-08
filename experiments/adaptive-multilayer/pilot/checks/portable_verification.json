@@ -1,0 +1,50 @@
+{
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "numpy": "2.3.5"
+  },
+  "replay80": {
+    "cells": 80,
+    "max_metric_abs_delta": 4.440892098500626e-16,
+    "max_regenerated_target_abs_delta": 2.220446049250313e-16,
+    "all_tensor_hashes_match": true,
+    "all_validation_argmins_match": true
+  },
+  "n20": {
+    "candidates": 81,
+    "max_replay_validation_abs_delta": 1.2671612890924333e-17,
+    "max_regenerated_target_abs_delta": 2.220446049250313e-16,
+    "selected": {
+      "common": {
+        "specs": [
+          [
+            "H",
+            2.0
+          ],
+          [
+            "H",
+            2.0
+          ]
+        ],
+        "fresh_test_rel_l2": 2.55588336661445e-05,
+        "replay_test_rel_l2": 2.5558833666163292e-05,
+        "reference_test_rel_l2": 2.5558833666164217e-05
+      },
+      "independent": {
+        "specs": [
+          [
+            "T",
+            2.0
+          ],
+          [
+            "H",
+            2.0
+          ]
+        ],
+        "fresh_test_rel_l2": 2.1110142607584633e-15,
+        "replay_test_rel_l2": 2.202827170154605e-15,
+        "reference_test_rel_l2": 2.2034256751704933e-15
+      }
+    }
+  }
+}

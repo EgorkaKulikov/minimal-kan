@@ -1,0 +1,9 @@
+{
+  "weighted_fit_coef_max_delta": 1.8318679906315083e-15,
+  "weighted_fit_rmse_delta": 2.168404344971009e-18,
+  "ode_coef_max_delta": 8.548717289613705e-15,
+  "theta_matrix_max_delta": 2.220446049250313e-16,
+  "schoenberg_matrix_max_delta": 0.0,
+  "interp_matrix_max_delta": 7.105427357601002e-15,
+  "nodes_matrix_max_delta": 2.7755575615628914e-15
+}
