@@ -26,7 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,bench]"
+          pip install -e ".[dev,bench]" "coverage>=7.10,<8"
           pip install -e ./bench
       - name: Lint (definite errors, unused imports and variables)
         run: ruff check src tests tools examples bench
@@ -36,7 +36,21 @@ jobs:
         # tests/conftest.py and tests/bench_pkg/conftest.py. The computational code of every suite is
         # exercised by tests/bench_pkg/test_review_v2_ci_smoke_suites.py (one small cell per suite: finite
         # numbers, same result on a rerun; no comparison with stored numbers).
-        run: pytest -q -m "not slow and not reference_platform"
+        run: |
+          mkdir -p ci-results
+          python -m coverage run --branch --source=bench/src/minimal_kan_bench -m pytest -q -ra -m "not slow and not reference_platform" -o junit_family=xunit1 --junitxml=ci-results/pytest.xml
+          python tools/ci_test_audit.py ci-results/pytest.xml
+      - name: Benchmark package coverage (report only)
+        if: always() && hashFiles('.coverage') != ''
+        run: |
+          python -m coverage json -o ci-results/bench-coverage.json
+          python -m coverage report -m
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-test-results
+          path: ci-results/
+          if-no-files-found: warn
       - name: Verify experiments (analysis of every experiment on its stored raw)
         # Re-runs the analysis of all experiments on results/raw and compares numbers and verdicts with
         # results/analysis.json (rtol 1e-12, atol 1e-14). Rendered tables are skipped: they print
@@ -69,4 +83,10 @@ jobs:
           pip install -e ".[dev,bench]"
           pip install -e ./bench
       - name: Slow tests
-        run: pytest -q -m "slow and not reference_platform"
+        run: pytest -q -ra -m "slow and not reference_platform" --junitxml=slow-tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slow-test-results
+          path: slow-tests.xml
+          if-no-files-found: warn
