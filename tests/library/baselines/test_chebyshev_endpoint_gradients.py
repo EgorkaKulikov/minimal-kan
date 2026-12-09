@@ -41,10 +41,10 @@ def test_vectorized_chebyshev_backpropagates_through_saturated_tanh():
 
 
 def test_trig_chebyshev_supports_func_transforms_at_endpoints():
-    x = torch.tensor([-1., -.3, .4, 1.], dtype=torch.float64)
-    basis = ChebyshevBasis(4, method="trig")
-    ref = ChebyshevBasis(4)
-    torch.testing.assert_close(torch.func.jvp(basis, (x,), (torch.ones_like(x),))[1], ref(x, 1))
-    expected = torch.vmap(torch.func.jacrev(ref))(x)
+    x = torch.tensor([-1e200, -1.2, -1., -.3, .4, 1., 1.2, 1e200], dtype=torch.float64)
+    basis = ChebyshevBasis(4, method="trig", input_map="identity")
+    ref = ChebyshevBasis(4, input_map="identity")
+    expected = ref(x.clamp(-1, 1), 1) * (x.abs() <= 1)[:, None]
+    torch.testing.assert_close(torch.func.jvp(basis, (x,), (torch.ones_like(x),))[1], expected)
     torch.testing.assert_close(torch.vmap(torch.func.jacrev(basis))(x), expected)
     torch.testing.assert_close(torch.vmap(torch.func.jacfwd(basis))(x), expected)

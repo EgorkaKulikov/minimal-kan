@@ -45,14 +45,28 @@ def _chebyshev_poly_slope(s, k):
     return torch.stack(values, dim=-1)
 
 
+def _chebyshev_clamped_slope(s, k, *, polynomial):
+    """Differentiate the mapped-input clamp with the interior endpoint convention.
+
+    Strict comparisons explicitly select the polynomial at +/-1 and zero
+    derivatives outside. Do not differentiate torch.clamp: its endpoint
+    subgradient is an implementation detail of PyTorch. Using a safe argument
+    also prevents overflow in the polynomial recurrence for large outside inputs.
+    """
+    outside = (s < -1.0) | (s > 1.0)
+    safe = torch.where(outside, torch.zeros_like(s), s)
+    slope = _chebyshev_poly_slope(safe, k) if polynomial else _chebyshev_trig_slope(safe, k)
+    return torch.where(outside[..., None], torch.zeros_like(slope), slope)
+
+
 class _ChebyshevTrig(torch.autograd.Function):
-    """Keep the original vectorized forward; differentiate the polynomial, not acos."""
+    """Keep the original vectorized forward; differentiate the clamped polynomial."""
 
     generate_vmap_rule = True
 
     @staticmethod
     def forward(s, k):
-        return torch.cos(k * torch.acos(s)[..., None])
+        return torch.cos(k * torch.acos(s.clamp(-1.0, 1.0))[..., None])
 
     @staticmethod
     def setup_context(ctx, inputs, output):
@@ -65,7 +79,7 @@ class _ChebyshevTrig(torch.autograd.Function):
         s, k = ctx.saved_tensors
         # create_graph=True needs the stable polynomial derivative, not a
         # derivative of the potentially ill-conditioned trigonometric ratio.
-        slope = _chebyshev_poly_slope(s, k) if torch.is_grad_enabled() else _chebyshev_trig_slope(s, k)
+        slope = _chebyshev_clamped_slope(s, k, polynomial=torch.is_grad_enabled())
         grad_s = (grad_output * slope).sum(-1)
         # k is the fixed buffer of integer polynomial degrees.
         return grad_s, None
@@ -73,7 +87,7 @@ class _ChebyshevTrig(torch.autograd.Function):
     @staticmethod
     def jvp(ctx, s_tangent, k_tangent):
         s, k = ctx.saved_tensors
-        return s_tangent[..., None] * _chebyshev_poly_slope(s, k)
+        return s_tangent[..., None] * _chebyshev_clamped_slope(s, k, polynomial=True)
 
 
 class ChebyshevBasis(EdgeBasis):
@@ -81,7 +95,9 @@ class ChebyshevBasis(EdgeBasis):
 
     method="recurrence": three-term recurrence T_{k+1} = 2 s T_k - T_{k-1}; derivatives 1, 2 by the
         differentiated recurrence times (ds/dt)^deriv.
-    method="trig": T_k(s) = cos(k arccos s) with s clamped to [-1, 1]; values only.
+    method="trig": T_k(s) = cos(k arccos s) with s clamped to [-1, 1]; explicit deriv=0 only.
+        Autograd for this mapped-input clamp uses the interior polynomial derivative at the
+        endpoints and zero strictly outside; any separate domain clamp precedes this map.
     """
 
     def __init__(self, deg: int, a: float = -1.0, b: float = 1.0, *, method: str = "recurrence",
@@ -106,7 +122,6 @@ class ChebyshevBasis(EdgeBasis):
         if self.method == "trig":
             if d != 0:
                 raise ValueError("ChebyshevBasis(method='trig'): only deriv=0")
-            s = s.clamp(-1.0, 1.0)
             return _ChebyshevTrig.apply(s, self.k)
         o, z = torch.ones_like(s), torch.zeros_like(s)
         T, D1, D2 = [o, s], [z, o], [z, z]
