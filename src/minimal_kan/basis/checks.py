@@ -64,8 +64,14 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
     if b is not None:
         sign, log_low = b                      # log form: no underflow at large rate*h
         st = "ok" if np.isfinite(log_low) else "error"
+        # The log bound is the authoritative diagnostic. A nonzero Wronskian
+        # can exceed float64 while the normalized local kernels remain finite.
+        lower = 0.0
+        if np.isfinite(log_low):
+            lower = (math.inf if log_low > math.log(np.finfo(np.float64).max)
+                     else math.exp(log_low))
         rep = {"method": "analytic", "sign": sign,
-               "min_abs": math.exp(log_low) if np.isfinite(log_low) else 0.0,
+               "min_abs": lower,
                "log_min_abs": log_low, "max_abs": float("nan"), "status": st}
     else:
         g, _ = np.polynomial.legendre.leggauss(16)
