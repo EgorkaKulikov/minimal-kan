@@ -1,6 +1,6 @@
 # Reproducing the MS-KAN manuscript
 
-This guide is for reviewers of **Minimal splines in Kolmogorov–Arnold networks: choice of the generating space on each edge**, manuscript v6 (the conceptual reorganization of v4.1). It covers Sections 3.4, 5 and 6 and Tables 2–6. The numerical experiments and their reference records have not changed. All targets are synthetic; no external datasets, GPU, or private manuscript files are required.
+This guide is for reviewers of **Minimal splines in Kolmogorov–Arnold networks: choice of the generating space on each edge**, manuscript v6 (the conceptual reorganization of v4.1). It covers Sections 3.4, 5 and 6 and Tables 2–6. The existing synthetic experiments and their reference records have not changed. Section 4 additionally documents the compact additive real-data follow-up for incorporation into the manuscript; its section/table numbers are not yet assigned. The synthetic experiments require no external datasets; the real-data replay uses two pinned public CSV mirrors. No GPU or private manuscript files are required.
 
 For manuscript v4/v4.1: Table 2 (common/independent spaces) is now Table 3; Table 3 (coefficient counts) is now Table 2. Former Sections 7, 8.1, 8.2 and 8.3 are now Sections 5.3, 3.4, 6.1 and 6.2, respectively. The commands below apply to both versions.
 
@@ -13,6 +13,7 @@ Use a terminal on Linux or macOS. Copy this guide before checking out the numeri
 ```sh
 git clone https://github.com/EgorkaKulikov/minimal-kan.git
 cd minimal-kan
+GUIDE_REV=$(git rev-parse HEAD)
 git checkout c6a38f91d4ae9b5fad591af295dabd96abc4c181
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -129,3 +130,125 @@ This is the longest experiment: twenty splits and 3860 nonlinear fits. Run the f
 Compare the new `reference/results.csv` and `summary.json` with the committed results. Table 6 uses the rows with `rule=coverage`, `kind=jump` and modes `alternating_common_output`, `alternating_fixed_hidden`, `alternating_all`, `frozen_output_budget`. Expect 80 primary evaluations (four models across twenty splits). All other controls and refit paths are retained. The audits check the saved choices and numerical predictions independently. Equal limits on nonlinear starts do not imply equal computation time. [Experiment instructions](../experiments/adaptive-multilayer/nonlinear/README.md).
 
 The later exploratory transfer and pooled-start investigations are not part of this manuscript. The guide does not require reproducing them or any historical forecasting or timing experiment.
+
+## 4. Real-data regression: compact additive follow-up
+
+This study was merged in [PR #14](https://github.com/EgorkaKulikov/minimal-kan/pull/14), experiment snapshot `2587bbdaf94617d955c9da558d3e6c64b4b4546e`. See the [frozen protocol](../experiments/real-data-regression/compact/PROTOCOL_RESERVE.md), [full study](../experiments/real-data-regression/compact/README.md), and [pre-test selection seal](https://github.com/EgorkaKulikov/minimal-kan/commit/ab6d553eaf1cfeeaee4f2aaaa1daab48d0f998a4). This is a reserved-group evaluation on pinned CSV mirrors, not yet verified against the original UCI archives. Report both datasets and all planned comparisons; the exploratory pilot and earlier nonlinear pilot are not independent confirmation.
+
+### 4.1. Saved results (no data download or fitting)
+
+Use a checkout containing this updated guide and its two verification helpers, not the older synthetic snapshot. If you followed Section 1, create a separate worktree from the guide revision captured before checkout:
+
+```sh
+git -C "$REPO" worktree add --detach "$OUT/real-data-checkout" "$GUIDE_REV"
+cd "$OUT/real-data-checkout"
+D="$PWD/experiments/real-data-regression"
+C="$D/compact"
+node "$C/verify_reserve.mjs"
+```
+
+Alternatively start in a fresh clone containing this guide and set `D` and `C` as above, with `OUT="$(mktemp -d)"`. Node.js with ES module support is required (no npm dependencies). The checker recomputes summaries from all 300 unique outer evaluations in ten cells and checks the original pre-test seal, counts, weights, spaces, medians, pooled RMSE, paired relative improvements and solve counts against the committed summary. This verifies arithmetic and record consistency, not predictions.
+
+Primary raw-input jump-penalty results (median outer-fold RMSE, Concrete in MPa and CCPP in MW):
+
+| Dataset | Intervals | Stored coefficients | B2 | Common | Independent | Refined trig | Independent vs common wins |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Concrete | 2 | 32 | 7.9924 | 7.3603 | 7.4571 | 7.9635 | 1/5 |
+| Concrete | 3 | 40 | 7.7971 | 7.2959 | 7.1938 | 7.8443 | 5/5 |
+| CCPP | 2 | 16 | 4.3268 | 4.2903 | 4.2895 | 4.2925 | 5/5 |
+| CCPP | 3 | 20 | 4.2738 | 4.2736 | 4.2634 | 4.2738 | 4/5 |
+
+For Concrete with 40 coefficients, median paired improvements relative to B2/common/refined trig are 4.99%/1.55%/2.39%; pooled improvements are 3.38%/1.67%/2.67%. These are distinct statistics. Common wins four of five folds at 32 coefficients. CCPP gains against common are less than 0.1% pooled. Log-age and ridge sensitivities, including reversals, are part of the full summary. Folds are dependent; wins are descriptive. Equal coefficient counts do not imply equal search effort.
+
+### 4.2. Download the exact input mirrors
+
+```sh
+DATA="$OUT/real-data-inputs"
+mkdir "$DATA"
+curl -fL --retry 2 'https://raw.githubusercontent.com/ashanaka/Combined-Cycle-Power-Plant/f7e8f796be2af3cdb8c3ea48904aec7f5d3e4acf/dataSet.csv' -o "$DATA/ccpp.csv"
+curl -fL --retry 2 'https://raw.githubusercontent.com/HansenHan/ML_UCI_Concrete_Compressive_Strength/105792bdae94c122f7e5bab77d1085f00c840e7b/Concrete_Data.csv' -o "$DATA/concrete.csv"
+test "$(git hash-object "$DATA/ccpp.csv")" = e1ce541fbb298951827e86081148615ce0e83e3b
+test "$(git hash-object "$DATA/concrete.csv")" = 97cc8ffa7e0f128e0cc46ad25be1329d3beb2912
+```
+
+Keep the original row order and bytes. The runner accepts the original headers/BOM. The hashes identify the pinned Git blobs, not the original UCI files. Dataset citations: [CCPP, DOI 10.24432/C5002N](https://doi.org/10.24432/C5002N) and [Concrete, DOI 10.24432/C5PK67](https://doi.org/10.24432/C5PK67), CC BY 4.0. CCPP's five original sheets are permutations of the same measurements, not independent samples. The reserved groups contain 7,178 CCPP rows and 704 Concrete rows; Concrete excludes 43 quarantined rows linked to pilot recipes. Do not replace the mirrors or indices with a new random split.
+
+### 4.3. Replay all saved predictions and independent QR checks
+
+```sh
+(
+  set -e
+  RUN="$OUT/real-data-replay"
+  mkdir "$RUN"
+  for d in concrete ccpp; do
+    if [ "$d" = concrete ]; then
+      REF="$D/reference/concrete_groups_tol1.json"
+    else
+      REF="$D/reference/mirror_ccpp.json"
+    fi
+    for f in 0 1 2 3 4; do
+      node "$C/reserve_fast.mjs" evaluate "$d" "$DATA/$d.csv" "$REF" "$f" \
+        "$C/reserve_selected/${d}_${f}.json" "$RUN/${d}_${f}.json"
+    done
+  done
+  node "$C/verify_reserve.mjs" --results "$RUN"
+)
+```
+
+The replay uses the ten sealed selections and train-only normalization, without tuning; all 300 outer evaluations are recomputed and independently checked using augmented Householder QR. Compare all metrics and selected spaces/weights, excluding runtime; QR discrepancies must remain within the runner's tolerance. The stored maximum standardized prediction discrepancy is about 1.892e-10. All 300 records were replayed with exact metric agreement in the follow-up verification environment. Cross-platform agreement need only be numerical.
+
+### 4.4. Fresh nested training (all selections before any evaluation)
+
+```sh
+(
+  set -e
+  SEL="$OUT/real-data-fresh-selected"
+  RUN="$OUT/real-data-fresh-results"
+  mkdir "$SEL" "$RUN"
+  for d in concrete ccpp; do
+    if [ "$d" = concrete ]; then REF="$D/reference/concrete_groups_tol1.json"
+    else REF="$D/reference/mirror_ccpp.json"; fi
+    for f in 0 1 2 3 4; do
+      SCRIPT=reserve_fast.mjs
+      if [ "$d" = concrete ] && [ "$f" = 0 ]; then SCRIPT=reserve.mjs; fi
+      node "$C/$SCRIPT" fit "$d" "$DATA/$d.csv" "$REF" "$f" - "$SEL/${d}_${f}.json"
+    done
+  done
+  # Keep all ten selection records before the evaluation loop.
+  for d in concrete ccpp; do
+    if [ "$d" = concrete ]; then REF="$D/reference/concrete_groups_tol1.json"
+    else REF="$D/reference/mirror_ccpp.json"; fi
+    for f in 0 1 2 3 4; do
+      node "$C/reserve_fast.mjs" evaluate "$d" "$DATA/$d.csv" "$REF" "$f" \
+        "$SEL/${d}_${f}.json" "$RUN/${d}_${f}.json"
+    done
+  done
+  node "$C/verify_reserve.mjs" --results "$RUN"
+)
+```
+
+This reproduces the historical solver schedule, including the original first Concrete fold. The accelerated solver was checked on 9,387 validation scores with maximum difference 8.43e-11 and identical selections and coefficients; see [parity](../experiments/real-data-regression/compact/reserve_selected/fast_parity.json). The selection JSON files contain all candidate validation paths and fold plans. Retain them even if a different platform produces a near-tie selection or a verifier failure; investigate, do not discard unfavorable results. A fresh run is substantially more expensive than replay.
+
+### 4.5. Native Python checks and optional exploratory pilot
+
+From the real-data checkout root, use the compatible Python environment described in Section 1 (reference Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, PyTorch 2.10.0+cpu; use the checkout's source via PYTHONPATH). Set `PYTHONPATH="$PWD/src"` and the single-thread environment variables from Section 1. The native checks require no data download:
+
+```sh
+python "$C/pilot/native_basis_check.py" "$C/reference/native_basis_fixture.json" "$OUT/native-basis-audit.json"
+python "$C/pilot/native_prediction_check.py" "$C/reference/native_prediction_fixture.json" "$OUT/native-prediction-audit.json"
+```
+
+Expected: 84 grid/space combinations, 3,640 rounded basis/jump entries, four selected network states at six probes each. This is not a complete independent Python retraining of the reserve.
+
+The exploratory Concrete pilot is optional for checking the primary table. To reproduce its inputs exactly from the pinned mirror, without needing the separately archived raw pilot:
+
+```sh
+node "$C/prepare_pilot.mjs" "$DATA/concrete.csv" "$OUT/compact-pilot-data"
+for seed in 720001 720002; do
+  python "$C/pilot/run.py" --data "$OUT/compact-pilot-data" --out "$OUT/compact-pilot-$seed" --seed "$seed"
+done
+```
+
+The input helper restores the historical row order and verifies all three SHA-256 hashes before writing 150/77/56 rows. Compare the resulting 600 outer metrics with [pilot metrics](../experiments/real-data-regression/compact/pilot/pilot_metrics.csv) and [pilot summary](../experiments/real-data-regression/compact/pilot/pilot_summary.json). The earlier 126-coefficient nonlinear pilot and its unfavorable outcomes remain [separately documented](../experiments/real-data-regression/README.md); they do not establish a two-layer advantage.
+
+The original data provenance check, a compute-matched comparison, and broader external validation remain outstanding. Do not describe this frequency-refined comparator as the exact original Tri-KAN optimizer, or infer a coefficient reduction at a fixed accuracy threshold from these results.
