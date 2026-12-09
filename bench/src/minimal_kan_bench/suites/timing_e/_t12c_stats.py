@@ -49,8 +49,11 @@ def median(v):
 
 def cost(times, base, K, d, family=None, which=1):
     vals = [times.get((m, family if m.startswith("phi_hat") else None, K, d)) for m in TIMING_OF[base]]
-    vals = [v[which] for v in vals if v is not None]
-    return min(vals) if vals else None
+    # A minimum over competing implementations is unknown if even one
+    # required implementation was not measured or has an invalid duration.
+    if any(v is None or not math.isfinite(v[which]) or v[which] <= 0 for v in vals):
+        return None
+    return min(v[which] for v in vals)
 
 
 def analyse(times, cells, fam_of, eps, which, block_times=None) -> List[Dict]:
@@ -66,7 +69,7 @@ def analyse(times, cells, fam_of, eps, which, block_times=None) -> List[Dict]:
             continue
         Kp = k_per_edge("phi_hat", cp["node"], cp["dim"])
         c_phi = cost(times, "phi_hat", Kp, cp["dim"], fam_of.get((t, cp["node"]), "T"), which)
-        rivals = {}
+        rivals, missing = {}, []
         for b in GLOBAL:
             cb = cells.get((t, b, eps))
             if cb is None or cb["node"] is None:
@@ -75,9 +78,15 @@ def analyse(times, cells, fam_of, eps, which, block_times=None) -> List[Dict]:
             cc = cost(times, b, Kb, cb["dim"], None, which)
             if cc is not None:
                 rivals[b] = (cc, Kb, cb["node"])
+            else:
+                missing.append(b)
         row.update({"phi_node": cp["node"], "phi_K": Kp, "phi_cost": c_phi, "per_base": {
             b: {"cost": v[0], "K": v[1], "P": v[2], "r": (v[0] / c_phi if c_phi else None)}
             for b, v in rivals.items()}})
+        if missing:
+            row["note"] = "rival timing missing (excluded): " + ", ".join(missing)
+            rows.append(row)
+            continue
         if not rivals:
             row["note"] = "no global base reached eps (excluded, conservative)"
             rows.append(row)
