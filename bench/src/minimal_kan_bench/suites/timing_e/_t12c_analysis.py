@@ -39,8 +39,14 @@ def hc_verdicts(times, cells, fam_of, eps_H, block_times):
            for name, w in (("HC-train", 1), ("HC-inf", 0))}
     vs = {k: S.verdict(v["rows"], 0.05) for k, v in hyp.items()}
     order = sorted(vs, key=lambda k: vs[k]["p"] if vs[k]["p"] is not None else 1.0)
+    advance = True
     for i, k in enumerate(order):
-        hyp[k]["verdict"] = S.verdict(hyp[k]["rows"], 0.05 / (2 - i))
+        # Holm is step-down: the more lenient threshold is available only
+        # after all preceding hypotheses have been rejected.
+        alpha = 0.05 / (2 - i) if advance else 0.025
+        v = S.verdict(hyp[k]["rows"], alpha)
+        hyp[k]["verdict"] = v
+        advance = advance and v["outcome"] in ("win", "loss")
     return hyp
 
 
@@ -72,9 +78,9 @@ def apply_noise_rule(hyp, ns):
 
 def crossover(times, base, d=1):
     for K in sorted({k for (m, f, k, dd) in times if m == "phi_hat" and f == "T" and dd == d}):
-        a = times.get(("phi_hat", "T", K, d))
+        a = S.cost(times, "phi_hat", K, d, "T", 1)
         b = S.cost(times, base, K, d, None, 1)
-        if a and b and a[1] < b:
+        if a is not None and b is not None and a < b:
             return K
     return None
 
@@ -82,13 +88,14 @@ def crossover(times, base, d=1):
 def crossover_report(times, plan_blocks, d=1):
     planned = sorted({b["K"] for b in plan_blocks if b["kind"] == "curve" and b["d_in"] == d})
     timed = {k for (m, f, k, dd) in times if m == "phi_hat" and f == "T" and dd == d}
-    dropped = [K for K in planned if K not in timed]
+    dropped = [K for K in planned if K not in timed or S.cost(times, "phi_hat", K, d, "T", 1) is None]
     out = {}
     for b in GLOBAL:
         if b == "fourier_per":
             continue
         ks = crossover(times, b, d)
-        below = [K for K in dropped if ks is not None and K < ks]
+        below = [K for K in planned if ks is not None and K < ks
+                 and (K in dropped or S.cost(times, b, K, d, None, 1) is None)]
         out[b] = {"K_star": ks, "dropped_K_below": below, "K_star_is_upper_bound": bool(below)}
     return {"d_in": d, "dropped_K": dropped, "bases": out}
 
