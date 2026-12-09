@@ -37,25 +37,25 @@ def _em1z(z: Tensor) -> Tensor:
 
 
 class Hyp(GeneratingFunction):
-    """#
-    H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
+    """
+    #//H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
 
-    p == q (fixed shape): инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
-    Trainable p, q: always the global frame below (``shift_invariant`` is decided on every call from
-    the current p, q and their trainability), so the basis follows any step of p or q and autograd
-    gives both partial derivatives (the closed p == q kernels depend on p only).
-    p != q: НЕ инвариантно (thm:L1 первой статьи) -- глобальные координаты, ядро
-    K = d(x0).(phi(x0+w) - phi(x0) - w phi'(x0)) раскрыт в сумму четырёх слагаемых
-    e^{(+-p +-q) x0} G(w), каждое G -- без сокращения (E(z) = e^z - 1 - z, `_em1z`;
-    p E(qw) - q E(pw), `_fdiff`): нет потери O(1)-величин (находка F1 валидации r1)
-    и величин ~e^{q|w|} (ревью 2026-11-10: прежняя форма sh*(ch-1) + ch*(sh-z) давала
-    ошибку 1e-3 при q h = 30 и 1e4 при q h = 50). Ядро в узле x0 нормировано множителем
-    e^{-(p+q)|x0|} (нормировка ядра произвольна): переполнения нет и при q|x| > 700.
-    Значения базиса совпадают с reference_mp до 1e-14 при q h <= 50, p/q in [0.1, 0.9]
-    (tests/library/basis).
+    #//p == q (fixed shape): инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
+    #//Trainable p, q: always the global frame below (``shift_invariant`` is decided on every call from
+    #//the current p, q and their trainability), so the basis follows any step of p or q and autograd
+    #//gives both partial derivatives (the closed p == q kernels depend on p only).
+    #//p != q: НЕ инвариантно (thm:L1 первой статьи) -- глобальные координаты, ядро
+    #//K = d(x0).(phi(x0+w) - phi(x0) - w phi'(x0)) раскрыт в сумму четырёх слагаемых
+    #//e^{(+-p +-q) x0} G(w), каждое G -- без сокращения (E(z) = e^z - 1 - z, `_em1z`;
+    #//p E(qw) - q E(pw), `_fdiff`): нет потери O(1)-величин (находка F1 валидации r1)
+    #//и величин ~e^{q|w|} (ревью 2026-11-10: прежняя форма sh*(ch-1) + ch*(sh-z) давала
+    #//ошибку 1e-3 при q h = 30 и 1e4 при q h = 50). Ядро в узле x0 нормировано множителем
+    #//e^{-(p+q)|x0|} (нормировка ядра произвольна): переполнения нет и при q|x| > 700.
+    #//Значения базиса совпадают с reference_mp до 1e-14 при q h <= 50, p/q in [0.1, 0.9]
+    #//(tests/library/basis).
 
     #* Счиитаем ядра для базисных функций (1, sinh pt, cosh qt)
-
+    Более подробно в docs/algorithm должно быть напсиано, потому что тут нормально не прочитать
     """
 
     family = "H"
