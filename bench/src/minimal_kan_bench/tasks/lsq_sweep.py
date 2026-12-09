@@ -24,6 +24,7 @@ import statistics
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from ..config import ConfigError
 from ..registry import register
 from .base import Cell, Task
 
@@ -76,6 +77,12 @@ class LsqSweepTask(Task):
         super().__init__(config)
         from ..lsq import sweep as ML, targets as T
         self.ML, self.T = ML, T
+        selection, final = self._selection_seeds(), self._final_seeds()
+        for name, seeds in (("selection_seeds", selection), ("final_seeds", final)):
+            if not seeds or len(set(seeds)) != len(seeds):
+                raise ConfigError(f"task_params.{name}: must be nonempty and unique")
+        if set(selection) & set(final):
+            raise ConfigError("task_params.selection_seeds and final_seeds must be disjoint")
 
     def _mid(self, cell: Cell) -> str:
         spec = next(m for m in self.config.methods if m.key == cell.method)
@@ -92,11 +99,14 @@ class LsqSweepTask(Task):
         tp = self.config.task_params
         return tuple(int(s) for s in tp.get("final_seeds", self.config.seeds.data))
 
+    def _selection_seeds(self) -> Tuple[int, ...]:
+        return tuple(int(s) for s in self.config.task_params.get("selection_seeds", self.ML.SEL_SEEDS))
+
     def _history(self, records: List[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
         return [r["node"].get("final", []) if r["node"].get("status") == "ok" else [] for r in records]
 
     def stop(self, cell: Cell, seed: int, history: List[Dict[str, Any]]) -> bool:
-        return self.ML.holds_all(self._history(history), 1e-5)
+        return self.ML.holds_all(self._history(history), 1e-5, final_seeds=self._final_seeds())
 
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
         import torch
@@ -106,11 +116,10 @@ class LsqSweepTask(Task):
         name, P, method = cell.target, int(step), self._mid(cell)
         tgt = self.T.get(name)
         t0 = time.perf_counter()
-        sel = self.ML.select(method, name, P, seeds=tuple(int(s) for s in
-                                                          tp.get("selection_seeds", self.ML.SEL_SEEDS)))
+        sel = self.ML.select(method, name, P, seeds=self._selection_seeds())
         node: Dict[str, Any] = {"target": name, "cls": tgt.cls, "method": cell.method, "P_budget": P}
         if sel is None:
-            node["status"] = "no admissible configuration"
+            node["status"] = "no valid selection"
         else:
             extra = RG.extra_for(tgt) if tp.get("region_errors") else None
             fin = self.ML.final(name, P, sel, seeds=self._final_seeds(), extra=extra)
