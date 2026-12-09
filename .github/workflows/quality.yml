@@ -1,0 +1,92 @@
+name: Regression quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '47 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
+jobs:
+  coverage:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install library and coverage tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'torch>=2.13.0' --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[dev]' 'coverage>=7.10,<8'
+      - name: Library coverage (statements and branches)
+        run: |
+          python -m coverage run --branch --source=src/minimal_kan -m pytest tests/library -q -m 'not slow and not reference_platform'
+          python -m coverage json -o coverage.json
+          python -m coverage report -m
+          python tools/regression_quality.py coverage coverage.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library-coverage
+          path: coverage.json
+          if-no-files-found: ignore
+
+  differential:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .quality-base
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install shared CPU environment
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'torch>=2.13.0' --index-url https://download.pytorch.org/whl/cpu
+          pip install -e .
+      - name: Numerical parity and coarse performance regression
+        run: python tools/regression_quality.py compare .quality-base/src --performance
+
+  mutation:
+    # Curated source anchors may need updating after legitimate refactors.
+    # Do not make this source-coupled check a blocking PR gate.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install library and tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'torch>=2.13.0' --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[dev]'
+      - name: Curated mutation smoke
+        run: python tools/regression_quality.py mutate
