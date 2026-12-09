@@ -1,0 +1,402 @@
+[
+  {
+    "regime": "ridge_mix",
+    "seed": 520001,
+    "nfev": 10677,
+    "calls": 10677,
+    "njev": 7363,
+    "jcalls": 7363,
+    "cap_terminations": 58,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520002,
+    "nfev": 11702,
+    "calls": 11702,
+    "njev": 8644,
+    "jcalls": 8644,
+    "cap_terminations": 96,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520003,
+    "nfev": 10629,
+    "calls": 10629,
+    "njev": 7346,
+    "jcalls": 7346,
+    "cap_terminations": 55,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520004,
+    "nfev": 12634,
+    "calls": 12634,
+    "njev": 9351,
+    "jcalls": 9351,
+    "cap_terminations": 109,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520005,
+    "nfev": 11353,
+    "calls": 11353,
+    "njev": 8241,
+    "jcalls": 8241,
+    "cap_terminations": 75,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520006,
+    "nfev": 11607,
+    "calls": 11607,
+    "njev": 8256,
+    "jcalls": 8256,
+    "cap_terminations": 82,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520007,
+    "nfev": 10744,
+    "calls": 10744,
+    "njev": 7154,
+    "jcalls": 7154,
+    "cap_terminations": 65,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520008,
+    "nfev": 10753,
+    "calls": 10753,
+    "njev": 7375,
+    "jcalls": 7375,
+    "cap_terminations": 65,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520009,
+    "nfev": 11368,
+    "calls": 11368,
+    "njev": 7862,
+    "jcalls": 7862,
+    "cap_terminations": 71,
+    "total_fits": 193
+  },
+  {
+    "regime": "ridge_mix",
+    "seed": 520010,
+    "nfev": 10346,
+    "calls": 10346,
+    "njev": 7024,
+    "jcalls": 7024,
+    "cap_terminations": 49,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521001,
+    "nfev": 12087,
+    "calls": 12087,
+    "njev": 9253,
+    "jcalls": 9253,
+    "cap_terminations": 117,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521002,
+    "nfev": 12031,
+    "calls": 12031,
+    "njev": 9215,
+    "jcalls": 9215,
+    "cap_terminations": 122,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521003,
+    "nfev": 12997,
+    "calls": 12997,
+    "njev": 10461,
+    "jcalls": 10461,
+    "cap_terminations": 170,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521004,
+    "nfev": 12878,
+    "calls": 12878,
+    "njev": 10861,
+    "jcalls": 10861,
+    "cap_terminations": 168,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521005,
+    "nfev": 11099,
+    "calls": 11099,
+    "njev": 7937,
+    "jcalls": 7937,
+    "cap_terminations": 88,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521006,
+    "nfev": 11651,
+    "calls": 11651,
+    "njev": 8617,
+    "jcalls": 8617,
+    "cap_terminations": 76,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521007,
+    "nfev": 12763,
+    "calls": 12763,
+    "njev": 10766,
+    "jcalls": 10766,
+    "cap_terminations": 155,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521008,
+    "nfev": 10760,
+    "calls": 10760,
+    "njev": 8331,
+    "jcalls": 8331,
+    "cap_terminations": 83,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521009,
+    "nfev": 11580,
+    "calls": 11580,
+    "njev": 9270,
+    "jcalls": 9270,
+    "cap_terminations": 121,
+    "total_fits": 193
+  },
+  {
+    "regime": "rational_product",
+    "seed": 521010,
+    "nfev": 11501,
+    "calls": 11501,
+    "njev": 8682,
+    "jcalls": 8682,
+    "cap_terminations": 108,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522001,
+    "nfev": 12134,
+    "calls": 12134,
+    "njev": 10075,
+    "jcalls": 10075,
+    "cap_terminations": 113,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522002,
+    "nfev": 10581,
+    "calls": 10581,
+    "njev": 7921,
+    "jcalls": 7921,
+    "cap_terminations": 70,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522003,
+    "nfev": 11544,
+    "calls": 11544,
+    "njev": 8582,
+    "jcalls": 8582,
+    "cap_terminations": 94,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522004,
+    "nfev": 11704,
+    "calls": 11704,
+    "njev": 9066,
+    "jcalls": 9066,
+    "cap_terminations": 98,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522005,
+    "nfev": 11683,
+    "calls": 11683,
+    "njev": 9535,
+    "jcalls": 9535,
+    "cap_terminations": 123,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522006,
+    "nfev": 11583,
+    "calls": 11583,
+    "njev": 9813,
+    "jcalls": 9813,
+    "cap_terminations": 118,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522007,
+    "nfev": 9394,
+    "calls": 9394,
+    "njev": 7602,
+    "jcalls": 7602,
+    "cap_terminations": 21,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522008,
+    "nfev": 9709,
+    "calls": 9709,
+    "njev": 7548,
+    "jcalls": 7548,
+    "cap_terminations": 63,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522009,
+    "nfev": 11452,
+    "calls": 11452,
+    "njev": 9397,
+    "jcalls": 9397,
+    "cap_terminations": 93,
+    "total_fits": 193
+  },
+  {
+    "regime": "localized",
+    "seed": 522010,
+    "nfev": 12933,
+    "calls": 12933,
+    "njev": 11506,
+    "jcalls": 11506,
+    "cap_terminations": 162,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523001,
+    "nfev": 8073,
+    "calls": 8073,
+    "njev": 7644,
+    "jcalls": 7644,
+    "cap_terminations": 31,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523002,
+    "nfev": 6352,
+    "calls": 6352,
+    "njev": 5886,
+    "jcalls": 5886,
+    "cap_terminations": 34,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523003,
+    "nfev": 6934,
+    "calls": 6934,
+    "njev": 6259,
+    "jcalls": 6259,
+    "cap_terminations": 13,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523004,
+    "nfev": 6562,
+    "calls": 6562,
+    "njev": 4944,
+    "jcalls": 4944,
+    "cap_terminations": 23,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523005,
+    "nfev": 5849,
+    "calls": 5849,
+    "njev": 5456,
+    "jcalls": 5456,
+    "cap_terminations": 4,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523006,
+    "nfev": 10358,
+    "calls": 10358,
+    "njev": 7855,
+    "jcalls": 7855,
+    "cap_terminations": 58,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523007,
+    "nfev": 8222,
+    "calls": 8222,
+    "njev": 7000,
+    "jcalls": 7000,
+    "cap_terminations": 23,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523008,
+    "nfev": 10186,
+    "calls": 10186,
+    "njev": 8088,
+    "jcalls": 8088,
+    "cap_terminations": 53,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523009,
+    "nfev": 9523,
+    "calls": 9523,
+    "njev": 7950,
+    "jcalls": 7950,
+    "cap_terminations": 43,
+    "total_fits": 193
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 523010,
+    "nfev": 10170,
+    "calls": 10170,
+    "njev": 8783,
+    "jcalls": 8783,
+    "cap_terminations": 46,
+    "total_fits": 193
+  }
+]

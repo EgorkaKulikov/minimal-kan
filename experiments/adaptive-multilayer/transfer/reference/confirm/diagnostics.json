@@ -1,0 +1,1293 @@
+{
+  "ridge_mix": {
+    "seeds": [
+      520001,
+      520002,
+      520003,
+      520004,
+      520005,
+      520006,
+      520007,
+      520008,
+      520009,
+      520010
+    ],
+    "models": {
+      "alternating_common_output": {
+        "mixed_hidden": 7,
+        "mixed_output": 0,
+        "output_pairs": {
+          "1/1": 10
+        },
+        "hidden_patterns": {
+          "0/0/0/0": 3,
+          "3/4/3/3": 1,
+          "0/0/3/0": 1,
+          "0/0/0/1": 1,
+          "0/3/2/0": 1,
+          "3/0/0/0": 1,
+          "0/0/3/1": 1,
+          "0/1/3/0": 1
+        },
+        "weights": {
+          "1e-05": 2,
+          "1e-06": 4,
+          "1e-08": 2,
+          "1e-07": 2
+        },
+        "coverage_weight_changes": 2,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 1,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.75
+        },
+        "outside_sse_fraction": {
+          "median": 0.013442977803646974,
+          "q1": 0.010042101735380995,
+          "q3": 0.05891800855928005,
+          "max": 0.25526980527233584
+        },
+        "validation_rmse": {
+          "median": 0.00046394508601489595,
+          "q1": 0.000457146383120636,
+          "q3": 0.00048523323135014673,
+          "max": 0.0006867505063391048
+        },
+        "test_train_ratio": {
+          "median": 1.1739115810863185,
+          "q1": 1.1514763510253867,
+          "q3": 1.2110932931434708,
+          "max": 1.3307532818966825
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0055349671587108,
+          "q1": 0.9927872392916723,
+          "q3": 1.0103407411886123,
+          "max": 1.0340175899903488
+        },
+        "max_grid_seed": 520004
+      },
+      "alternating_fixed_hidden": {
+        "mixed_hidden": 0,
+        "mixed_output": 0,
+        "output_pairs": {
+          "1/1": 10
+        },
+        "hidden_patterns": {
+          "0/0/0/0": 10
+        },
+        "weights": {
+          "1e-06": 3,
+          "1e-07": 5,
+          "1e-05": 1,
+          "0.0": 1
+        },
+        "coverage_weight_changes": 2,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 1,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.75
+        },
+        "outside_sse_fraction": {
+          "median": 0.014752069229531366,
+          "q1": 0.012463546313359476,
+          "q3": 0.04948562767007601,
+          "max": 0.15377312504691637
+        },
+        "validation_rmse": {
+          "median": 0.0004438557670270923,
+          "q1": 0.00043185109483092184,
+          "q3": 0.0004663824143829846,
+          "max": 0.0006485306055779694
+        },
+        "test_train_ratio": {
+          "median": 1.1853442916424353,
+          "q1": 1.1716644944069643,
+          "q3": 1.202469564983558,
+          "max": 1.2540810816048196
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0054223254784929,
+          "q1": 0.9983045243785689,
+          "q3": 1.0147195906514026,
+          "max": 1.0224045164327515
+        },
+        "max_grid_seed": 520004
+      },
+      "alternating_all": {
+        "mixed_hidden": 8,
+        "mixed_output": 0,
+        "output_pairs": {
+          "1/1": 10
+        },
+        "hidden_patterns": {
+          "0/0/3/0": 2,
+          "0/3/3/0": 1,
+          "0/0/0/0": 2,
+          "3/4/0/0": 1,
+          "0/0/0/1": 1,
+          "3/0/0/0": 1,
+          "3/1/3/0": 1,
+          "0/1/3/0": 1
+        },
+        "weights": {
+          "1e-06": 4,
+          "1e-07": 3,
+          "1e-05": 1,
+          "1e-08": 2
+        },
+        "coverage_weight_changes": 3,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 7,
+          "losses": 3,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.021177926143636165,
+          "q1": 0.013579415886760943,
+          "q3": 0.04026467375158513,
+          "max": 0.15160432161955795
+        },
+        "validation_rmse": {
+          "median": 0.00046186309057693345,
+          "q1": 0.0004472570997265242,
+          "q3": 0.0004850299946356619,
+          "max": 0.0006436268744554726
+        },
+        "test_train_ratio": {
+          "median": 1.1534155591705317,
+          "q1": 1.1458802190082378,
+          "q3": 1.1996696460083474,
+          "max": 1.2524574607698677
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0050447060983339,
+          "q1": 0.9969630163623338,
+          "q3": 1.0119386853895256,
+          "max": 1.0177703128697633
+        },
+        "max_grid_seed": 520002
+      },
+      "frozen_output_budget": {
+        "mixed_hidden": 7,
+        "mixed_output": 5,
+        "output_pairs": {
+          "1/0": 3,
+          "1/1": 5,
+          "0/3": 1,
+          "1/3": 1
+        },
+        "hidden_patterns": {
+          "0/0/3/0": 1,
+          "0/0/0/0": 3,
+          "1/0/0/0": 1,
+          "3/0/0/0": 3,
+          "0/0/0/1": 1,
+          "0/1/3/0": 1
+        },
+        "weights": {
+          "0.0001": 2,
+          "1e-06": 4,
+          "1e-07": 2,
+          "0.0": 1,
+          "1e-08": 1
+        },
+        "coverage_weight_changes": 3,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 7,
+          "losses": 3,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.01476383575397114,
+          "q1": 0.0052426355543053384,
+          "q3": 0.06294230407673973,
+          "max": 0.15882900541389092
+        },
+        "validation_rmse": {
+          "median": 0.0004617275910644861,
+          "q1": 0.00044304278598818214,
+          "q3": 0.0004994947561409232,
+          "max": 0.000638068956091593
+        },
+        "test_train_ratio": {
+          "median": 1.191191668929153,
+          "q1": 1.1652324488079189,
+          "q3": 1.202106104167845,
+          "max": 1.2631267891875138
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0005025272967463,
+          "q1": 0.9950182770120869,
+          "q3": 1.0120373934168372,
+          "max": 1.039746302466388
+        },
+        "max_grid_seed": 520001
+      }
+    },
+    "stage1_independent_vs_common_validation": {
+      "wins": 3,
+      "ties": 4,
+      "losses": 3,
+      "median_relative_reduction": 0.0,
+      "sign_p": 0.65625
+    },
+    "stage2_all_vs_common_validation": {
+      "wins": 3,
+      "ties": 4,
+      "losses": 3,
+      "median_relative_reduction": 0.0,
+      "sign_p": 0.65625
+    },
+    "stage3_all_vs_common_validation": {
+      "wins": 4,
+      "ties": 3,
+      "losses": 3,
+      "median_relative_reduction": 0.0,
+      "sign_p": 0.5
+    },
+    "output_pair_changes": 5,
+    "frozen_vs_controls": {
+      "alternating_common_output": {
+        "test": {
+          "wins": 7,
+          "ties": 0,
+          "losses": 3,
+          "median_relative_reduction": 0.016817338416767413,
+          "sign_p": 0.171875
+        },
+        "grid_rmse": {
+          "wins": 7,
+          "ties": 0,
+          "losses": 3,
+          "median_relative_reduction": 0.01728471060985537,
+          "sign_p": 0.171875
+        },
+        "grid_max_abs": {
+          "wins": 5,
+          "ties": 0,
+          "losses": 5,
+          "median_relative_reduction": -0.034603570419705576,
+          "sign_p": 0.623046875
+        }
+      },
+      "alternating_fixed_hidden": {
+        "test": {
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "median_relative_reduction": -0.02318858919093958,
+          "sign_p": 0.9990234375
+        },
+        "grid_rmse": {
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "median_relative_reduction": -0.02564268591335217,
+          "sign_p": 0.9990234375
+        },
+        "grid_max_abs": {
+          "wins": 6,
+          "ties": 0,
+          "losses": 4,
+          "median_relative_reduction": 0.010517751138146458,
+          "sign_p": 0.376953125
+        }
+      }
+    },
+    "unique_fits": {
+      "count": 1930,
+      "cap_terminations": 725,
+      "nfev": 111813
+    }
+  },
+  "rational_product": {
+    "seeds": [
+      521001,
+      521002,
+      521003,
+      521004,
+      521005,
+      521006,
+      521007,
+      521008,
+      521009,
+      521010
+    ],
+    "models": {
+      "alternating_common_output": {
+        "mixed_hidden": 9,
+        "mixed_output": 0,
+        "output_pairs": {
+          "2/2": 10
+        },
+        "hidden_patterns": {
+          "0/3/3/3": 2,
+          "0/3/0/0": 5,
+          "0/3/0/1": 1,
+          "0/0/0/0": 1,
+          "0/0/0/3": 1
+        },
+        "weights": {
+          "0.0": 3,
+          "1e-05": 4,
+          "1e-07": 1,
+          "0.0001": 2
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.0015745400154309672,
+          "q1": 0.0009836534353616668,
+          "q3": 0.008923838280075438,
+          "max": 0.013218730728404212
+        },
+        "validation_rmse": {
+          "median": 7.579296854239129e-05,
+          "q1": 7.326076906301161e-05,
+          "q3": 7.860696915426017e-05,
+          "max": 8.274718788903667e-05
+        },
+        "test_train_ratio": {
+          "median": 1.1020393038286866,
+          "q1": 1.081920924680698,
+          "q3": 1.1194410199976093,
+          "max": 1.1705709369762924
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0081024382386454,
+          "q1": 1.0031956867733998,
+          "q3": 1.010472491187163,
+          "max": 1.0283398724138897
+        },
+        "max_grid_seed": 521003
+      },
+      "alternating_fixed_hidden": {
+        "mixed_hidden": 0,
+        "mixed_output": 7,
+        "output_pairs": {
+          "3/2": 1,
+          "1/2": 3,
+          "2/1": 3,
+          "2/2": 3
+        },
+        "hidden_patterns": {
+          "0/0/0/0": 10
+        },
+        "weights": {
+          "1e-08": 3,
+          "1e-05": 5,
+          "1e-07": 1,
+          "0.0": 1
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.0036737582412629858,
+          "q1": 0.0009370268473340188,
+          "q3": 0.004710147429037938,
+          "max": 0.00754335833076636
+        },
+        "validation_rmse": {
+          "median": 8.853265563930446e-05,
+          "q1": 8.009333609354692e-05,
+          "q3": 9.140933270880161e-05,
+          "max": 0.00044577146774238505
+        },
+        "test_train_ratio": {
+          "median": 1.1016055654041637,
+          "q1": 1.0851645703600385,
+          "q3": 1.1374798139693305,
+          "max": 1.1703986898496739
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0047648347090408,
+          "q1": 1.0009357591351369,
+          "q3": 1.016874753040083,
+          "max": 1.0207902968958977
+        },
+        "max_grid_seed": 521001
+      },
+      "alternating_all": {
+        "mixed_hidden": 9,
+        "mixed_output": 5,
+        "output_pairs": {
+          "4/4": 2,
+          "1/2": 2,
+          "2/1": 3,
+          "2/2": 3
+        },
+        "hidden_patterns": {
+          "2/2/4/2": 1,
+          "1/3/3/3": 1,
+          "0/4/2/0": 1,
+          "2/2/4/4": 1,
+          "0/0/0/0": 1,
+          "3/0/0/3": 1,
+          "0/3/0/0": 1,
+          "0/3/0/1": 1,
+          "0/3/3/3": 1,
+          "0/0/3/0": 1
+        },
+        "weights": {
+          "1e-08": 2,
+          "0.0": 3,
+          "1e-07": 1,
+          "1e-06": 2,
+          "1e-05": 2
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.0037917463985450628,
+          "q1": 0.0032332605774670568,
+          "q3": 0.009788735816892772,
+          "max": 0.14757466034200795
+        },
+        "validation_rmse": {
+          "median": 8.434172128286575e-05,
+          "q1": 7.855176569206927e-05,
+          "q3": 0.017321533057851484,
+          "max": 0.0257239952901282
+        },
+        "test_train_ratio": {
+          "median": 1.1321518811226405,
+          "q1": 1.1057432203568285,
+          "q3": 1.2094702813522464,
+          "max": 1.2481218735013717
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0109399950082643,
+          "q1": 1.002525446404153,
+          "q3": 1.0156068946411914,
+          "max": 1.020220407155711
+        },
+        "max_grid_seed": 521004
+      },
+      "frozen_output_budget": {
+        "mixed_hidden": 9,
+        "mixed_output": 6,
+        "output_pairs": {
+          "1/1": 2,
+          "3/2": 1,
+          "4/0": 1,
+          "3/0": 2,
+          "2/1": 2,
+          "2/2": 2
+        },
+        "hidden_patterns": {
+          "2/2/4/0": 1,
+          "1/3/3/3": 1,
+          "0/4/2/0": 1,
+          "2/2/0/0": 1,
+          "3/3/3/3": 1,
+          "3/0/0/3": 1,
+          "0/3/0/0": 2,
+          "0/3/3/3": 1,
+          "0/0/3/3": 1
+        },
+        "weights": {
+          "1e-08": 1,
+          "0.0": 4,
+          "1e-06": 2,
+          "1e-07": 2,
+          "0.0001": 1
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.007285602483299599,
+          "q1": 0.003742582134623526,
+          "q3": 0.01407695726435504,
+          "max": 0.028343171770470993
+        },
+        "validation_rmse": {
+          "median": 0.00017412064152054886,
+          "q1": 7.874708257005436e-05,
+          "q3": 0.0004857328031781376,
+          "max": 0.022599614955637105
+        },
+        "test_train_ratio": {
+          "median": 1.1497794381723918,
+          "q1": 1.1336983823660374,
+          "q3": 1.1781487662383416,
+          "max": 1.284716636973719
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0044208775052588,
+          "q1": 0.9975542721630377,
+          "q3": 1.016543745536398,
+          "max": 1.027847509269948
+        },
+        "max_grid_seed": 521001
+      }
+    },
+    "stage1_independent_vs_common_validation": {
+      "wins": 2,
+      "ties": 2,
+      "losses": 6,
+      "median_relative_reduction": -0.8646653558924035,
+      "sign_p": 0.96484375
+    },
+    "stage2_all_vs_common_validation": {
+      "wins": 3,
+      "ties": 2,
+      "losses": 5,
+      "median_relative_reduction": -0.9204893859496555,
+      "sign_p": 0.85546875
+    },
+    "stage3_all_vs_common_validation": {
+      "wins": 1,
+      "ties": 2,
+      "losses": 7,
+      "median_relative_reduction": -0.071914325326495,
+      "sign_p": 0.99609375
+    },
+    "output_pair_changes": 6,
+    "frozen_vs_controls": {
+      "alternating_common_output": {
+        "test": {
+          "wins": 3,
+          "ties": 0,
+          "losses": 7,
+          "median_relative_reduction": -1.2371877386865795,
+          "sign_p": 0.9453125
+        },
+        "grid_rmse": {
+          "wins": 3,
+          "ties": 0,
+          "losses": 7,
+          "median_relative_reduction": -1.2575049524529511,
+          "sign_p": 0.9453125
+        },
+        "grid_max_abs": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 8,
+          "median_relative_reduction": -2.4474338111909315,
+          "sign_p": 0.9892578125
+        }
+      },
+      "alternating_fixed_hidden": {
+        "test": {
+          "wins": 4,
+          "ties": 0,
+          "losses": 6,
+          "median_relative_reduction": -1.0469877844227145,
+          "sign_p": 0.828125
+        },
+        "grid_rmse": {
+          "wins": 4,
+          "ties": 0,
+          "losses": 6,
+          "median_relative_reduction": -1.0617108726501492,
+          "sign_p": 0.828125
+        },
+        "grid_max_abs": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 8,
+          "median_relative_reduction": -1.7441340414808597,
+          "sign_p": 0.9892578125
+        }
+      }
+    },
+    "unique_fits": {
+      "count": 1930,
+      "cap_terminations": 1208,
+      "nfev": 119347
+    }
+  },
+  "localized": {
+    "seeds": [
+      522001,
+      522002,
+      522003,
+      522004,
+      522005,
+      522006,
+      522007,
+      522008,
+      522009,
+      522010
+    ],
+    "models": {
+      "alternating_common_output": {
+        "mixed_hidden": 9,
+        "mixed_output": 0,
+        "output_pairs": {
+          "2/2": 8,
+          "1/1": 1,
+          "4/4": 1
+        },
+        "hidden_patterns": {
+          "3/2/2/1": 1,
+          "2/2/2/0": 2,
+          "4/4/2/2": 1,
+          "4/2/2/4": 2,
+          "0/0/0/0": 1,
+          "2/4/4/2": 1,
+          "2/2/1/2": 1,
+          "4/2/3/2": 1
+        },
+        "weights": {
+          "1e-06": 4,
+          "1e-08": 2,
+          "1e-05": 3,
+          "1e-07": 1
+        },
+        "coverage_weight_changes": 2,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 1,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.75
+        },
+        "outside_sse_fraction": {
+          "median": 0.006986723795659847,
+          "q1": 0.0020605935813849748,
+          "q3": 0.012865560626354734,
+          "max": 0.015103564222351084
+        },
+        "validation_rmse": {
+          "median": 0.02022680386975289,
+          "q1": 0.018759818294572135,
+          "q3": 0.020423724423510783,
+          "max": 0.029056894305696506
+        },
+        "test_train_ratio": {
+          "median": 1.187320602252417,
+          "q1": 1.1308874528620338,
+          "q3": 1.2273769171863587,
+          "max": 1.2859669532459186
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0238565487265645,
+          "q1": 1.0035155836140934,
+          "q3": 1.026142249120789,
+          "max": 1.0399612709329118
+        },
+        "max_grid_seed": 522009
+      },
+      "alternating_fixed_hidden": {
+        "mixed_hidden": 0,
+        "mixed_output": 7,
+        "output_pairs": {
+          "0/2": 1,
+          "1/0": 1,
+          "2/2": 3,
+          "1/4": 1,
+          "3/2": 1,
+          "4/2": 1,
+          "2/1": 1,
+          "2/4": 1
+        },
+        "hidden_patterns": {
+          "0/0/0/0": 10
+        },
+        "weights": {
+          "1e-07": 2,
+          "1e-08": 2,
+          "1e-05": 2,
+          "0.0": 4
+        },
+        "coverage_weight_changes": 3,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 7,
+          "losses": 2,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.875
+        },
+        "outside_sse_fraction": {
+          "median": 0.0056828909931625395,
+          "q1": 0.001914882337706448,
+          "q3": 0.01280193568245239,
+          "max": 0.03500152016378372
+        },
+        "validation_rmse": {
+          "median": 0.02937543635129558,
+          "q1": 0.02607593535379918,
+          "q3": 0.03306120244765139,
+          "max": 0.06503085331563066
+        },
+        "test_train_ratio": {
+          "median": 1.1829066233395014,
+          "q1": 1.15984202372611,
+          "q3": 1.2097216016573649,
+          "max": 1.3085685925272343
+        },
+        "grid_to_test_ratio": {
+          "median": 0.9956527979683886,
+          "q1": 0.9856677851863436,
+          "q3": 1.0054905789577644,
+          "max": 1.0317471527177935
+        },
+        "max_grid_seed": 522004
+      },
+      "alternating_all": {
+        "mixed_hidden": 8,
+        "mixed_output": 8,
+        "output_pairs": {
+          "1/4": 1,
+          "3/4": 1,
+          "4/2": 4,
+          "2/2": 1,
+          "2/0": 1,
+          "2/4": 1,
+          "4/4": 1
+        },
+        "hidden_patterns": {
+          "4/4/4/4": 2,
+          "2/2/4/4": 1,
+          "4/3/1/4": 1,
+          "3/4/2/4": 1,
+          "4/2/4/2": 1,
+          "4/4/2/2": 2,
+          "4/2/4/4": 1,
+          "4/2/2/4": 1
+        },
+        "weights": {
+          "0.0": 4,
+          "1e-08": 3,
+          "1e-06": 1,
+          "1e-07": 2
+        },
+        "coverage_weight_changes": 2,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 1,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.75
+        },
+        "outside_sse_fraction": {
+          "median": 0.0036138963695120513,
+          "q1": 0.002380340346839036,
+          "q3": 0.016407939466913463,
+          "max": 0.037476963445209795
+        },
+        "validation_rmse": {
+          "median": 0.049263680848917794,
+          "q1": 0.030054185645761768,
+          "q3": 0.06405277257338182,
+          "max": 0.06494886467971948
+        },
+        "test_train_ratio": {
+          "median": 1.2098915733107014,
+          "q1": 1.1695603958068272,
+          "q3": 1.2639873465269034,
+          "max": 1.5385209894312815
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0010894135287514,
+          "q1": 0.9939339512435761,
+          "q3": 1.0250153437860092,
+          "max": 1.0337494646667005
+        },
+        "max_grid_seed": 522005
+      },
+      "frozen_output_budget": {
+        "mixed_hidden": 7,
+        "mixed_output": 8,
+        "output_pairs": {
+          "0/1": 1,
+          "3/2": 1,
+          "1/2": 2,
+          "4/2": 1,
+          "2/4": 1,
+          "1/1": 1,
+          "3/4": 1,
+          "4/1": 1,
+          "4/4": 1
+        },
+        "hidden_patterns": {
+          "4/4/4/4": 1,
+          "2/2/4/0": 1,
+          "4/4/0/0": 1,
+          "0/0/0/0": 2,
+          "3/4/2/0": 1,
+          "4/2/4/0": 1,
+          "4/4/2/2": 1,
+          "4/4/2/0": 1,
+          "4/2/2/4": 1
+        },
+        "weights": {
+          "1e-07": 2,
+          "1e-08": 3,
+          "1e-05": 1,
+          "0.0": 3,
+          "1e-06": 1
+        },
+        "coverage_weight_changes": 2,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 1,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.75
+        },
+        "outside_sse_fraction": {
+          "median": 0.005122230311275382,
+          "q1": 0.002596165469328437,
+          "q3": 0.013141092269166686,
+          "max": 0.0385497424505805
+        },
+        "validation_rmse": {
+          "median": 0.03517093766610273,
+          "q1": 0.026828307802281022,
+          "q3": 0.04247105655402106,
+          "max": 0.0649095155420912
+        },
+        "test_train_ratio": {
+          "median": 1.224426586393745,
+          "q1": 1.1480282233123338,
+          "q3": 1.294136412554209,
+          "max": 1.4327610234549475
+        },
+        "grid_to_test_ratio": {
+          "median": 0.9987955422196011,
+          "q1": 0.9832820882645327,
+          "q3": 1.0136041196613728,
+          "max": 1.0329671786765335
+        },
+        "max_grid_seed": 522010
+      }
+    },
+    "stage1_independent_vs_common_validation": {
+      "wins": 0,
+      "ties": 0,
+      "losses": 10,
+      "median_relative_reduction": -1.3049999280661337,
+      "sign_p": 1.0
+    },
+    "stage2_all_vs_common_validation": {
+      "wins": 0,
+      "ties": 0,
+      "losses": 10,
+      "median_relative_reduction": -1.294406252829005,
+      "sign_p": 1.0
+    },
+    "stage3_all_vs_common_validation": {
+      "wins": 0,
+      "ties": 0,
+      "losses": 10,
+      "median_relative_reduction": -1.2881791161628453,
+      "sign_p": 1.0
+    },
+    "output_pair_changes": 9,
+    "frozen_vs_controls": {
+      "alternating_common_output": {
+        "test": {
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "median_relative_reduction": -0.6409567683358636,
+          "sign_p": 0.9990234375
+        },
+        "grid_rmse": {
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "median_relative_reduction": -0.5850508377437215,
+          "sign_p": 0.9990234375
+        },
+        "grid_max_abs": {
+          "wins": 1,
+          "ties": 0,
+          "losses": 9,
+          "median_relative_reduction": -1.2337508580292724,
+          "sign_p": 0.9990234375
+        }
+      },
+      "alternating_fixed_hidden": {
+        "test": {
+          "wins": 0,
+          "ties": 0,
+          "losses": 10,
+          "median_relative_reduction": -0.028294628941143873,
+          "sign_p": 1.0
+        },
+        "grid_rmse": {
+          "wins": 2,
+          "ties": 0,
+          "losses": 8,
+          "median_relative_reduction": -0.01922688502040637,
+          "sign_p": 0.9892578125
+        },
+        "grid_max_abs": {
+          "wins": 3,
+          "ties": 0,
+          "losses": 7,
+          "median_relative_reduction": -0.13054806418507325,
+          "sign_p": 0.9453125
+        }
+      }
+    },
+    "unique_fits": {
+      "count": 1930,
+      "cap_terminations": 955,
+      "nfev": 112717
+    }
+  },
+  "cross_chirp": {
+    "seeds": [
+      523001,
+      523002,
+      523003,
+      523004,
+      523005,
+      523006,
+      523007,
+      523008,
+      523009,
+      523010
+    ],
+    "models": {
+      "alternating_common_output": {
+        "mixed_hidden": 10,
+        "mixed_output": 0,
+        "output_pairs": {
+          "2/2": 7,
+          "4/4": 2,
+          "1/1": 1
+        },
+        "hidden_patterns": {
+          "2/2/3/4": 1,
+          "4/2/2/0": 1,
+          "4/2/1/2": 1,
+          "4/2/2/4": 2,
+          "4/4/2/0": 1,
+          "2/2/2/4": 1,
+          "3/2/1/2": 1,
+          "2/4/2/4": 1,
+          "1/1/2/1": 1
+        },
+        "weights": {
+          "0.0": 4,
+          "1e-06": 3,
+          "1e-08": 2,
+          "1e-07": 1
+        },
+        "coverage_weight_changes": 1,
+        "coverage_vs_validation": {
+          "wins": 1,
+          "ties": 9,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 0.5
+        },
+        "outside_sse_fraction": {
+          "median": 0.07568667963589643,
+          "q1": 0.05690207470289165,
+          "q3": 0.10940956211532409,
+          "max": 0.22894407023966906
+        },
+        "validation_rmse": {
+          "median": 0.014544557316141186,
+          "q1": 0.013794297478220629,
+          "q3": 0.01499860090943906,
+          "max": 0.017150108808063023
+        },
+        "test_train_ratio": {
+          "median": 1.2177192604992015,
+          "q1": 1.1905894280115668,
+          "q3": 1.312986833221689,
+          "max": 1.3928928745799987
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0290165377611693,
+          "q1": 1.0267053298988278,
+          "q3": 1.040414631884527,
+          "max": 1.063438476094657
+        },
+        "max_grid_seed": 523002
+      },
+      "alternating_fixed_hidden": {
+        "mixed_hidden": 0,
+        "mixed_output": 6,
+        "output_pairs": {
+          "2/2": 4,
+          "4/1": 1,
+          "3/2": 1,
+          "2/1": 1,
+          "4/0": 1,
+          "4/2": 2
+        },
+        "hidden_patterns": {
+          "0/0/0/0": 10
+        },
+        "weights": {
+          "0.0": 6,
+          "1e-07": 3,
+          "1e-06": 1
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.07204147659773677,
+          "q1": 0.05105200236663425,
+          "q3": 0.10394652235708268,
+          "max": 0.19089162738875923
+        },
+        "validation_rmse": {
+          "median": 0.014286698491813436,
+          "q1": 0.013752453843590601,
+          "q3": 0.014903222847619083,
+          "max": 0.016499804158650096
+        },
+        "test_train_ratio": {
+          "median": 1.214711868365134,
+          "q1": 1.169400576286983,
+          "q3": 1.2935915176271913,
+          "max": 1.3414266767229277
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0313008934503451,
+          "q1": 1.0200092120137179,
+          "q3": 1.0358567827066527,
+          "max": 1.0442726400366213
+        },
+        "max_grid_seed": 523003
+      },
+      "alternating_all": {
+        "mixed_hidden": 10,
+        "mixed_output": 7,
+        "output_pairs": {
+          "2/2": 3,
+          "4/2": 1,
+          "1/2": 4,
+          "0/2": 1,
+          "3/2": 1
+        },
+        "hidden_patterns": {
+          "2/2/3/4": 1,
+          "4/2/2/4": 2,
+          "4/4/2/2": 1,
+          "4/4/2/4": 1,
+          "2/2/2/4": 1,
+          "1/0/0/0": 1,
+          "4/1/4/4": 1,
+          "2/2/2/0": 1,
+          "2/3/2/1": 1
+        },
+        "weights": {
+          "0.0": 5,
+          "1e-08": 3,
+          "1e-06": 1,
+          "1e-07": 1
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.06261019485830407,
+          "q1": 0.03570470157858598,
+          "q3": 0.10565764976413229,
+          "max": 0.18161549453628778
+        },
+        "validation_rmse": {
+          "median": 0.014963558750737245,
+          "q1": 0.013861660663603177,
+          "q3": 0.01590530999674496,
+          "max": 0.01892643327555568
+        },
+        "test_train_ratio": {
+          "median": 1.269074658821168,
+          "q1": 1.1978471119910608,
+          "q3": 1.3297244932420953,
+          "max": 1.414479078700247
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0288148836880828,
+          "q1": 1.0273112862926836,
+          "q3": 1.0342163801725344,
+          "max": 1.043125617049875
+        },
+        "max_grid_seed": 523008
+      },
+      "frozen_output_budget": {
+        "mixed_hidden": 9,
+        "mixed_output": 7,
+        "output_pairs": {
+          "2/2": 3,
+          "4/1": 1,
+          "4/3": 1,
+          "4/2": 1,
+          "2/3": 1,
+          "2/4": 1,
+          "0/2": 1,
+          "2/1": 1
+        },
+        "hidden_patterns": {
+          "2/2/3/4": 1,
+          "4/2/2/4": 2,
+          "4/4/2/0": 1,
+          "4/4/2/4": 1,
+          "2/0/0/0": 1,
+          "1/1/1/0": 1,
+          "4/1/4/4": 1,
+          "2/2/2/0": 1,
+          "0/0/0/0": 1
+        },
+        "weights": {
+          "0.0": 6,
+          "1e-08": 2,
+          "1e-07": 2
+        },
+        "coverage_weight_changes": 0,
+        "coverage_vs_validation": {
+          "wins": 0,
+          "ties": 10,
+          "losses": 0,
+          "median_relative_reduction": 0.0,
+          "sign_p": 1.0
+        },
+        "outside_sse_fraction": {
+          "median": 0.07146633647084935,
+          "q1": 0.02105077670113518,
+          "q3": 0.10461589627780564,
+          "max": 0.1680429181627664
+        },
+        "validation_rmse": {
+          "median": 0.014509713493422715,
+          "q1": 0.01388836111505497,
+          "q3": 0.014848793597403001,
+          "max": 0.016508663865553743
+        },
+        "test_train_ratio": {
+          "median": 1.2077708843436068,
+          "q1": 1.1860271347106133,
+          "q3": 1.2417329388808656,
+          "max": 1.4098652954063806
+        },
+        "grid_to_test_ratio": {
+          "median": 1.0283849419068596,
+          "q1": 1.0190093788328813,
+          "q3": 1.037234751526551,
+          "max": 1.0397315827319504
+        },
+        "max_grid_seed": 523004
+      }
+    },
+    "stage1_independent_vs_common_validation": {
+      "wins": 2,
+      "ties": 2,
+      "losses": 6,
+      "median_relative_reduction": -0.0091891202259764,
+      "sign_p": 0.96484375
+    },
+    "stage2_all_vs_common_validation": {
+      "wins": 2,
+      "ties": 2,
+      "losses": 6,
+      "median_relative_reduction": -0.009829337431386587,
+      "sign_p": 0.96484375
+    },
+    "stage3_all_vs_common_validation": {
+      "wins": 2,
+      "ties": 1,
+      "losses": 7,
+      "median_relative_reduction": -0.0029100040798043514,
+      "sign_p": 0.98046875
+    },
+    "output_pair_changes": 7,
+    "frozen_vs_controls": {
+      "alternating_common_output": {
+        "test": {
+          "wins": 5,
+          "ties": 0,
+          "losses": 5,
+          "median_relative_reduction": 0.0008450774565909036,
+          "sign_p": 0.623046875
+        },
+        "grid_rmse": {
+          "wins": 6,
+          "ties": 0,
+          "losses": 4,
+          "median_relative_reduction": 0.00017867584516600976,
+          "sign_p": 0.376953125
+        },
+        "grid_max_abs": {
+          "wins": 7,
+          "ties": 0,
+          "losses": 3,
+          "median_relative_reduction": 0.05340035290601047,
+          "sign_p": 0.171875
+        }
+      },
+      "alternating_fixed_hidden": {
+        "test": {
+          "wins": 5,
+          "ties": 0,
+          "losses": 5,
+          "median_relative_reduction": -0.003211120938239498,
+          "sign_p": 0.623046875
+        },
+        "grid_rmse": {
+          "wins": 4,
+          "ties": 0,
+          "losses": 6,
+          "median_relative_reduction": -0.004408962103739977,
+          "sign_p": 0.828125
+        },
+        "grid_max_abs": {
+          "wins": 6,
+          "ties": 0,
+          "losses": 4,
+          "median_relative_reduction": 0.11129055726634074,
+          "sign_p": 0.376953125
+        }
+      }
+    },
+    "unique_fits": {
+      "count": 1930,
+      "cap_terminations": 328,
+      "nfev": 82229
+    }
+  }
+}

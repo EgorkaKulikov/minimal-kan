@@ -1,0 +1,195 @@
+{
+  "base": {
+    "complete": true,
+    "missing_seeds": [],
+    "candidate_count": 856,
+    "screen_count": 1500,
+    "max_screen_delta": 1.582067810090848e-15,
+    "selected_count": 52,
+    "max_test_rmse_delta": 1.3877787807814457e-17,
+    "max_svd_prediction_delta": 4.7608803557411545e-14,
+    "max_candidate_validation_rmse_delta": 4.3021142204224816e-16,
+    "max_candidate_training_rmse_delta": 3.0531133177191805e-16,
+    "max_jac_error": 9.859077481061938e-08
+  },
+  "coverage": {
+    "complete": true,
+    "missing": [],
+    "score_candidates_checked": 832,
+    "coverage_states_checked": 104,
+    "max_q_delta": 3.3697281076605634e-11,
+    "max_score_delta": 5.004633860106189e-14,
+    "max_svd_prediction_delta": 5.728043122098102e-14,
+    "max_test_delta": 1.3877787807814457e-17,
+    "max_native_delta": 4.218847493575595e-15,
+    "max_independent_ls_delta": 4.23256642277313e-14
+  },
+  "numpy_replay": {
+    "states": 20,
+    "max_metric_delta": 6.661338147750939e-15,
+    "max_svd_prediction_delta": 2.6489570969315864e-14,
+    "max_hidden_abs": 0.9761236494799651,
+    "checks": [
+      {
+        "regime": "ridge_mix",
+        "seed": 530001,
+        "mode": "alternating_common_output",
+        "max_metric_delta": 2.220446049250313e-16,
+        "svd_prediction_delta": 2.373990408140661e-15,
+        "max_hidden_abs": 0.9051727549698447
+      },
+      {
+        "regime": "ridge_mix",
+        "seed": 530001,
+        "mode": "alternating_fixed_hidden",
+        "max_metric_delta": 2.220446049250313e-16,
+        "svd_prediction_delta": 3.4606800163286974e-15,
+        "max_hidden_abs": 0.9053013692104446
+      },
+      {
+        "regime": "ridge_mix",
+        "seed": 530001,
+        "mode": "alternating_all",
+        "max_metric_delta": 4.440892098500626e-16,
+        "svd_prediction_delta": 2.075199702865099e-15,
+        "max_hidden_abs": 0.9013074083205737
+      },
+      {
+        "regime": "ridge_mix",
+        "seed": 530001,
+        "mode": "frozen_output_budget",
+        "max_metric_delta": 4.440892098500626e-16,
+        "svd_prediction_delta": 2.4757759715177882e-15,
+        "max_hidden_abs": 0.9017051901585238
+      },
+      {
+        "regime": "ridge_mix",
+        "seed": 530001,
+        "mode": "pooled_all",
+        "max_metric_delta": 2.220446049250313e-16,
+        "svd_prediction_delta": 2.373990408140661e-15,
+        "max_hidden_abs": 0.9051727549698447
+      },
+      {
+        "regime": "rational_product",
+        "seed": 531001,
+        "mode": "alternating_common_output",
+        "max_metric_delta": 2.220446049250313e-16,
+        "svd_prediction_delta": 1.4557252926203283e-15,
+        "max_hidden_abs": 0.620120188331973
+      },
+      {
+        "regime": "rational_product",
+        "seed": 531001,
+        "mode": "alternating_fixed_hidden",
+        "max_metric_delta": 1.1102230246251565e-16,
+        "svd_prediction_delta": 3.105072208822137e-15,
+        "max_hidden_abs": 0.7562574717318784
+      },
+      {
+        "regime": "rational_product",
+        "seed": 531001,
+        "mode": "alternating_all",
+        "max_metric_delta": 2.7755575615628914e-17,
+        "svd_prediction_delta": 1.7215668142597103e-15,
+        "max_hidden_abs": 0.8453137774735822
+      },
+      {
+        "regime": "rational_product",
+        "seed": 531001,
+        "mode": "frozen_output_budget",
+        "max_metric_delta": 8.326672684688674e-17,
+        "svd_prediction_delta": 1.9658486315394455e-15,
+        "max_hidden_abs": 0.8812652324214127
+      },
+      {
+        "regime": "rational_product",
+        "seed": 531001,
+        "mode": "pooled_all",
+        "max_metric_delta": 2.7755575615628914e-17,
+        "svd_prediction_delta": 1.7215668142597103e-15,
+        "max_hidden_abs": 0.8453137774735822
+      },
+      {
+        "regime": "localized",
+        "seed": 532001,
+        "mode": "alternating_common_output",
+        "max_metric_delta": 1.1102230246251565e-16,
+        "svd_prediction_delta": 1.931694407408018e-15,
+        "max_hidden_abs": 0.7718302440438853
+      },
+      {
+        "regime": "localized",
+        "seed": 532001,
+        "mode": "alternating_fixed_hidden",
+        "max_metric_delta": 2.220446049250313e-16,
+        "svd_prediction_delta": 1.1409865751780446e-15,
+        "max_hidden_abs": 0.9761236494799651
+      },
+      {
+        "regime": "localized",
+        "seed": 532001,
+        "mode": "alternating_all",
+        "max_metric_delta": 1.1102230246251565e-16,
+        "svd_prediction_delta": 1.859112698544397e-15,
+        "max_hidden_abs": 0.9592009726948431
+      },
+      {
+        "regime": "localized",
+        "seed": 532001,
+        "mode": "frozen_output_budget",
+        "max_metric_delta": 6.661338147750939e-15,
+        "svd_prediction_delta": 1.3261667990940054e-14,
+        "max_hidden_abs": 0.8309904484324002
+      },
+      {
+        "regime": "localized",
+        "seed": 532001,
+        "mode": "pooled_all",
+        "max_metric_delta": 1.1102230246251565e-16,
+        "svd_prediction_delta": 1.931694407408018e-15,
+        "max_hidden_abs": 0.7718302440438853
+      },
+      {
+        "regime": "cross_chirp",
+        "seed": 533001,
+        "mode": "alternating_common_output",
+        "max_metric_delta": 6.106226635438361e-16,
+        "svd_prediction_delta": 1.1129935330000855e-14,
+        "max_hidden_abs": 0.9282181792350149
+      },
+      {
+        "regime": "cross_chirp",
+        "seed": 533001,
+        "mode": "alternating_fixed_hidden",
+        "max_metric_delta": 1.4155343563970746e-15,
+        "svd_prediction_delta": 4.769312069691594e-15,
+        "max_hidden_abs": 0.885616823267298
+      },
+      {
+        "regime": "cross_chirp",
+        "seed": 533001,
+        "mode": "alternating_all",
+        "max_metric_delta": 1.582067810090848e-15,
+        "svd_prediction_delta": 1.4557064225526436e-14,
+        "max_hidden_abs": 0.88567457993164
+      },
+      {
+        "regime": "cross_chirp",
+        "seed": 533001,
+        "mode": "frozen_output_budget",
+        "max_metric_delta": 1.1379786002407855e-15,
+        "svd_prediction_delta": 2.6489570969315864e-14,
+        "max_hidden_abs": 0.8994710063908402
+      },
+      {
+        "regime": "cross_chirp",
+        "seed": 533001,
+        "mode": "pooled_all",
+        "max_metric_delta": 9.992007221626409e-16,
+        "svd_prediction_delta": 9.21806708340043e-15,
+        "max_hidden_abs": 0.9262462288307677
+      }
+    ]
+  }
+}

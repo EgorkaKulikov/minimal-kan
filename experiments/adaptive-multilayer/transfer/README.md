@@ -1,11 +1,18 @@
-# Transfer of nonlinear six-edge MS-KAN (unexecuted protocol)
+# Transfer of nonlinear six-edge MS-KAN
 
-The protocol and implementation are proposed work, not a new empirical result. Original PR #9 code is never overwritten. See PROTOCOL.md and transfer_targets.py. The driver checks frozen Git blob hashes and the library tree, writes isolated adapted copies, runs the unchanged training method, and invokes both audits. Python 3.13.5 / torch 2.10.0+cpu / numpy 2.3.5 / scipy 1.17.0 recommended (PR #9 reference environment). Run on a checkout or ZIP snapshot of the frozen parent; the actual src tree is verified by Git object hash.
+The prospective v1.1 protocol (1fef4626) is complete: four pilot splits and all forty confirmatory splits are retained and audited. The result is mixed/negative for general transfer, with no systematic advantage of the original fully adaptive search over the strong common-output or polynomial-hidden controls. See reference/confirm/README.md, results.csv (2200 records), primary_selected.jsonl (160 states), primary_summary.json, diagnostics.json and audits. The pilot is separate in reference/pilot.
+
+The driver uses verified frozen PR #9 sources, with only target dispatch, seed and audit adaptations. No mandatory old-split retraining; no change to the library or optimizer. Run from this directory on a checkout or ZIP of the frozen library, with Python 3.13.5, torch 2.10.0+cpu, NumPy 2.3.5 and SciPy 1.17.0:
 
 ```sh
-cd experiments/adaptive-multilayer/transfer
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 python transfer.py --series pilot --workers 4 --out /tmp/mskan-pilot
+python export_transfer.py --runs /tmp/mskan-pilot --out /tmp/mskan-pilot-reference
 python transfer.py --series confirm --workers 4 --pilot-dir /tmp/mskan-pilot --out /tmp/mskan-confirm
+python export_transfer.py --runs /tmp/mskan-confirm --out /tmp/mskan-confirm-reference
+python diagnose_transfer.py --runs /tmp/mskan-confirm --out /tmp/mskan-diagnostics.json
 ```
 
-Use new output directories. `--prepare-only` compiles and hashes the staged scripts without training. The driver preserves failed jobs and logs, rejects incomplete confirmation, and keeps pilot and confirmatory runs separate. Original runs count shared initial candidates once in physical execution but attribute them to each model for per-model cap accounting. Total split time is NOT model-specific time. No test or grid labels are used for fitting/selection. Both audits operate after selection. Optional reference replay requires all 55 records and exact selected spaces/weights, not bitwise equality; it is not a confirmation gate. All actual results must be reviewed before opening a result PR; no result claims are made here.
+Full raw candidate logs and the original independent audits can be regenerated; raw hashes are stored with the reference. `resume_transfer.py` can resume an interrupted original confirmatory series after verifying the exact sources and archiving incomplete logs, not after changing the protocol. CHECKS.md describes the earlier independent reference-state audit.
+
+An additional 66-fit pooled-start search was prespecified in 65d751a to test a search-budget hypothesis motivated by the transfer failures. See pooled_search/PROTOCOL.md, README.md and reference/pilot. This is a distinct method experiment; no claims of confirmed improvement from its four pilot splits. Neither the original nor the pooled comparison is an equal-runtime comparison.

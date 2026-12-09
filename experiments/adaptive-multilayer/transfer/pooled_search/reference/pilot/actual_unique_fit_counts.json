@@ -1,0 +1,42 @@
+[
+  {
+    "regime": "ridge_mix",
+    "seed": 530001,
+    "nfev": 12440,
+    "calls": 12440,
+    "njev": 8731,
+    "jcalls": 8731,
+    "cap_terminations": 76,
+    "total_fits": 214
+  },
+  {
+    "regime": "rational_product",
+    "seed": 531001,
+    "nfev": 11681,
+    "calls": 11681,
+    "njev": 8651,
+    "jcalls": 8651,
+    "cap_terminations": 82,
+    "total_fits": 214
+  },
+  {
+    "regime": "localized",
+    "seed": 532001,
+    "nfev": 11255,
+    "calls": 11255,
+    "njev": 8905,
+    "jcalls": 8905,
+    "cap_terminations": 62,
+    "total_fits": 214
+  },
+  {
+    "regime": "cross_chirp",
+    "seed": 533001,
+    "nfev": 9818,
+    "calls": 9818,
+    "njev": 8356,
+    "jcalls": 8356,
+    "cap_terminations": 27,
+    "total_fits": 214
+  }
+]

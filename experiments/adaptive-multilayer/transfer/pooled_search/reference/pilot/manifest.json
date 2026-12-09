@@ -1,0 +1,33 @@
+{
+  "series": "pilot",
+  "pin": "c6a38f91d4ae9b5fad591af295dabd96abc4c181",
+  "identity": {
+    "pooled.py": "395eab12c51efb4331e3a0e6e65b4e64d4a630e62c53aa17c2563ef19f82ffe7",
+    "PROTOCOL.md": "a44c176b365d66dacda480fcaef9eb29f235e6d89357219e3487c51b62d29741",
+    "transfer.py": "7e7e70cf21767eaeac50ecedd3ca33d92ca8c294b663791bd38cf74a0cba49c9",
+    "transfer_targets.py": "a6eb9f1f33e4700e89bd000596a0047db96b04520f69f08cb54668856069df72",
+    "pooled_protocol": "5926ea61f36d5ef0ac46e268f7c42c5b19e51da1f948bc795b4b49c9eee60b0b",
+    "transfer_protocol": "a44c176b365d66dacda480fcaef9eb29f235e6d89357219e3487c51b62d29741"
+  },
+  "original_source_hashes": {
+    "audit_base.py": "eb8fb4ff3498ad2f54be5d48f0de307e3f1ef6520e57b0c4418bae26679dcf63",
+    "audit_coverage.py": "feef7dab8f7b086cb02079f622ec266e0cecf4c0b41600ac0377047361006732",
+    "coverage.py": "4ca8685a1792045c82701ae37bc6c8473fa7b180211e5d78a788d49b7ee71318",
+    "run.py": "c408b712af0fa58ebe844b94e30e4aa95908f788a08e4d94e1c6aa7dbc478824",
+    "tail_regularizer.py": "c3a5ed49dc1c83993185d25d42864df8b4297d0e5d14ec92745a1c40a8304cb3",
+    "transfer_targets.py": "a6eb9f1f33e4700e89bd000596a0047db96b04520f69f08cb54668856069df72"
+  },
+  "source_hashes": {
+    "audit_base.py": "ab7b6a80270900529fb4cef182d881e197a79e1963e3d66b11130471f7561d05",
+    "audit_coverage.py": "feef7dab8f7b086cb02079f622ec266e0cecf4c0b41600ac0377047361006732",
+    "coverage.py": "4ca8685a1792045c82701ae37bc6c8473fa7b180211e5d78a788d49b7ee71318",
+    "run.py": "cb1e7198cb9b0a1efc0bb4e598d197f71372e2592a7769a6c765ff0b05346dbf",
+    "tail_regularizer.py": "c3a5ed49dc1c83993185d25d42864df8b4297d0e5d14ec92745a1c40a8304cb3",
+    "transfer_targets.py": "a6eb9f1f33e4700e89bd000596a0047db96b04520f69f08cb54668856069df72"
+  },
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "torch": "2.10.0+cpu"
+}
