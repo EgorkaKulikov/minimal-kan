@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "dataset": "concrete",
+      "n": 2,
+      "arm": "independent",
+      "probe_count": 6,
+      "max_error": 4.440892098500626e-16
+    },
+    {
+      "dataset": "concrete",
+      "n": 3,
+      "arm": "trig_refined",
+      "probe_count": 6,
+      "max_error": 1.3322676295501878e-15
+    },
+    {
+      "dataset": "ccpp",
+      "n": 2,
+      "arm": "independent",
+      "probe_count": 6,
+      "max_error": 4.440892098500626e-16
+    },
+    {
+      "dataset": "ccpp",
+      "n": 3,
+      "arm": "trig_refined",
+      "probe_count": 6,
+      "max_error": 4.440892098500626e-16
+    }
+  ]
+}
