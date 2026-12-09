@@ -97,6 +97,9 @@ def _run_job(job: Dict[str, Any], data_seed: int) -> Dict[str, Any]:
     torch.manual_seed(int(job["seed"]))
     model = M.build(job["method"], job["cfg"], widths, size, layernorm=ln)
     rec["P_model"] = M.n_trainable(model)
+    if rec["P_model"] != p_act:
+        raise ValueError(f"{job['method']}: actual parameter count {rec['P_model']} "
+                         f"does not match planned count {p_act}")
     marks = sorted(int(k) for k in job["epochs"])
     loop = _train_state_at if job["part"] == "pilot" else _train_best
     rec.update(loop(model, data, marks, float(job["lr"])))

@@ -30,41 +30,78 @@ def _former_row(r: Dict[str, Any]) -> Dict[str, Any]:
 
 def _med(rs, ep):
     v = [r.get(f"rmse_val_{ep}", float("nan")) for r in rs]
-    v = [x if (x is not None and math.isfinite(x)) else float("inf") for x in v]
+    v = [x if (x is not None and math.isfinite(x) and x >= 0) else float("inf") for x in v]
     return st.median(v) if v else float("inf")
 
 
-def pilot_summary(recs: List[Dict[str, Any]], tim: List[Dict[str, Any]], tol: float = 1.10) -> Dict[str, Any]:
+def pilot_summary(recs: List[Dict[str, Any]], tim: List[Dict[str, Any]], tol: float = 1.10,
+                  *, expected_jobs=None) -> Dict[str, Any]:
+    """Compare complete seed groups within each (target, budget, method) cell.
+
+    Directory analysis supplies the configured job plan; standalone callers
+    without a plan infer the required seed set from each observed (target, P).
+    """
     by = defaultdict(list)
-    for r in recs:
-        by[(r["target"], r["method"], r["cfg_id"])].append(r)
+    seeds = defaultdict(set)
+    observed = set()
     status = defaultdict(int)
     for r in recs:
+        key = (r["target"], r["P"], r["method"], r["cfg_id"], r["seed"])
+        if key in observed:
+            raise ValueError(f"duplicate pilot job {key}")
+        observed.add(key)
+        by[key[:4]].append(r)
+        seeds[key[:2]].add(key[-1])
         status[r["status"]] += 1
+    plan = (set(expected_jobs) if expected_jobs is not None else
+            {(*key, seed) for key in by for seed in seeds[key[:2]]})
+    if observed - plan:
+        raise ValueError("pilot records contain jobs outside the configured plan")
+    missing = plan - observed
+    required = defaultdict(set)
+    for *key, seed in plan:
+        required[tuple(key)].add(seed)
+    cells = sorted({key[:3] for key in required})
+    budgets = defaultdict(set)
+    for target, P, _ in cells:
+        budgets[target].add(P)
     ok = [r for r in recs if r["status"] == "ok"]
     div = [r for r in ok if r["diverged"]]
     nonfin = [r for r in ok if r.get("nonfinite_at")]
     rank = []
-    for target in sorted({r["target"] for r in recs}):
-        for m in sorted({r["method"] for r in recs}):
-            cfgs = {c: rs for (t, mm, c), rs in by.items() if t == target and mm == m
-                    and all(x["status"] == "ok" for x in rs)}
-            if not cfgs:
-                continue
-            m2 = {c: _med(rs, 2000) for c, rs in cfgs.items()}
-            m10 = {c: _med(rs, 10000) for c, rs in cfgs.items()}
-            c2, c10 = min(m2, key=m2.get), min(m10, key=m10.get)
-            ratio = m10[c2] / m10[c10] if m10[c10] > 0 else float("inf")
-            rank.append({"target": target, "method": m, "K_eff": len(cfgs), "cfg_2000": c2, "cfg_10000": c10,
-                         "val10_of_c2000": m10[c2], "val10_best": m10[c10], "ratio": ratio,
-                         "pass": ratio <= tol})
+    unranked = []
+    for target, P, m in cells:
+        # Keep stored candidate order for the historical tie convention.
+        cfgs = {key[3]: rs for key, rs in by.items() if key[:3] == (target, P, m)
+                and {x["seed"] for x in rs} == required[key]
+                and all(x["status"] == "ok" for x in rs)}
+        m2 = {c: _med(rs, 2000) for c, rs in cfgs.items()}
+        m10 = {c: _med(rs, 10000) for c, rs in cfgs.items()}
+        if not m2 or not any(map(math.isfinite, m2.values())) or not any(map(math.isfinite, m10.values())):
+            unranked.append([target, P, m])
+            continue
+        c2, c10 = min(m2, key=m2.get), min(m10, key=m10.get)
+        ratio = (m10[c2] / m10[c10] if m10[c10] > 0 else
+                 (1.0 if m10[c2] == 0 else float("inf")))
+        r = {"target": target, "method": m, "K_eff": len(cfgs), "cfg_2000": c2, "cfg_10000": c10,
+             "val10_of_c2000": m10[c2], "val10_best": m10[c10], "ratio": ratio, "pass": ratio <= tol}
+        # Preserve the historical single-budget schema, but identify budgets
+        # explicitly when multiple budgets for the same target are compared.
+        if len(budgets[target]) > 1:
+            r["P"] = P
+        rank.append(r)
     ep_t = defaultdict(list)
     for r in ok:
         ep_t[r["method"]].append(r["s_per_epoch"])
-    return {"n_jobs": len(recs), "status": dict(status), "n_diverged": len(div), "n_nonfinite": len(nonfin),
-            "share_diverged": len(div) / max(len(ok), 1), "ranking": rank,
-            "all_pass": all(x["pass"] for x in rank), "timings_seq": tim,
-            "pool_s_per_epoch_median": {m: st.median(v) for m, v in ep_t.items()}}
+    out = {"n_jobs": len(recs), "status": dict(status), "n_diverged": len(div), "n_nonfinite": len(nonfin),
+           "share_diverged": len(div) / max(len(ok), 1), "ranking": rank,
+           "all_pass": bool(rank) and not missing and not unranked and all(x["pass"] for x in rank),
+           "timings_seq": tim, "pool_s_per_epoch_median": {m: st.median(v) for m, v in ep_t.items()}}
+    if missing:
+        out["missing_jobs"] = len(missing)
+    if unranked:
+        out["unranked_cells"] = unranked
+    return out
 
 
 def n5_summary(recs: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -93,7 +130,15 @@ def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, An
            for r in parts["timing"]]
     out: Dict[str, Any] = {"kind": "equal-budget-pilot"}
     if parts["pilot"]:
-        out["pilot_summary"] = pilot_summary(parts["pilot"], tim, float(spec.get("ranking_tol", 1.10)))
+        plan = None
+        if spec.get("_exp_dir"):
+            from ...config import load_config
+            from ...tasks.base import get_task
+            task = get_task(load_config(spec["_exp_dir"]))
+            plan = {(j["target"], j["P"], j["method"], j["cfg_id"], seed)
+                    for cell, seed, j in task.nodes() if dict(cell.factors)["part"] == "pilot"}
+        out["pilot_summary"] = pilot_summary(parts["pilot"], tim, float(spec.get("ranking_tol", 1.10)),
+                                             expected_jobs=plan)
     if parts["n5"]:
         out["n5_summary"] = n5_summary(parts["n5"])
     return out
@@ -112,7 +157,8 @@ def tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
                  "| cell | method | K | cfg@2000 | cfg@10000 | val10(c2000) | val10(best) | ratio | pass |",
                  "|---|---|---|---|---|---|---|---|---|"]
         for x in s["ranking"]:
-            lines.append(f"| {x['target']} | {x['method']} | {x['K_eff']} | {x['cfg_2000']} | {x['cfg_10000']} | "
+            cell = f"{x['target']} (P={x['P']})" if "P" in x else x["target"]
+            lines.append(f"| {cell} | {x['method']} | {x['K_eff']} | {x['cfg_2000']} | {x['cfg_10000']} | "
                          f"{_e(x['val10_of_c2000'])} | {_e(x['val10_best'])} | {x['ratio']:.3f} | {x['pass']} |")
         out["pilot-ranking.md"] = "\n".join(lines) + "\n"
     n = res.get("n5_summary")
