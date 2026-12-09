@@ -22,6 +22,7 @@ from minimal_kan.baselines import (BSplineBasis, ChebyshevBasis, EdgeKANLayer, F
 
 from ...lsq import configs as C
 from ...lsq import edges as E
+from ...metrics import predict as aligned_prediction
 
 
 DT = torch.float64
@@ -308,7 +309,9 @@ def predict(model: nn.Module, x: np.ndarray) -> np.ndarray:
 
 
 def rmse(model: nn.Module, x: np.ndarray, y: np.ndarray) -> float:
-    return float(np.sqrt(np.mean((predict(model, x) - y) ** 2)))
+    with torch.no_grad():
+        X, Y = torch.as_tensor(x, dtype=DT), torch.as_tensor(y, dtype=DT)
+        return float(np.sqrt(np.mean((aligned_prediction(model, X, Y).numpy() - y) ** 2)))
 
 
 def train_task(model, x, y, lr, steps=STEPS, buffer=None, ewc=None) -> Dict:
@@ -324,7 +327,7 @@ def train_task(model, x, y, lr, steps=STEPS, buffer=None, ewc=None) -> Dict:
     best, best_state, first, diverged = math.inf, None, None, False
     for _ in range(steps):
         opt.zero_grad()
-        loss = torch.mean((model(X) - Y) ** 2)
+        loss = torch.mean((aligned_prediction(model, X, Y) - Y) ** 2)
         if ewc is not None and ewc.terms:
             loss = loss + ewc.penalty(model)
         v = float(loss.detach())
@@ -392,4 +395,7 @@ def val_criterion(seq: Dict) -> float:
     """Selection criterion on VALIDATION data only: mean log10 RMSE of the last row over trained tasks."""
     Rv = seq["Rval"]
     k = Rv.shape[0]
-    return float(np.mean(np.log10(np.maximum(Rv[k - 1, :k], 1e-300))))
+    errors = Rv[k - 1, :k]
+    if not np.isfinite(errors).all() or (errors < 0).any():
+        return math.inf
+    return float(np.mean(np.log10(np.maximum(errors, 1e-300))))

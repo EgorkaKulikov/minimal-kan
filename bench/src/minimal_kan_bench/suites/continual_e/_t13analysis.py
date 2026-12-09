@@ -69,16 +69,20 @@ def runs(cell: Dict, stage: str) -> Dict[Tuple[str, str], Dict[int, Dict]]:
         if r.get("stage") != stage or "R" not in r:
             continue
         R = [[_num(x) for x in row] for row in r["R"]]
-        m = metrics(R)
+        invalid = any(not math.isfinite(x) or x < 0 for row in R for x in row)
+        diverged = bool(r.get("diverged", False)) or invalid
+        m = (dict(ACC_log=math.inf, ACC=math.inf, BWT_log=math.inf, F=math.nan)
+             if diverged else metrics(R))
         out.setdefault((r["method"], r["variant"]), {})[int(r["seed"])] = {
-            "m": m, "R": R, "diverged": bool(r.get("diverged", False))}
+            "m": m, "R": R, "diverged": diverged}
     return out
 
 
 def cell_stat(rs: Dict[int, Dict], key: str, seeds=None) -> float:
     """Median over seeds. ACC_log / ACC / BWT_log: a non-finite value (diverged run) counts as the
     worst value (+inf), not dropped. F: 'not computed' (denominator < 1e-13, rule 7) is dropped."""
-    raw_vals = [v["m"][key] for s, v in rs.items() if seeds is None or s in seeds]
+    raw_vals = [(math.inf if v["diverged"] else v["m"][key])
+                for s, v in rs.items() if seeds is None or s in seeds]
     if key == "F":
         vals = [v for v in raw_vals if math.isfinite(v)]
     else:
@@ -88,7 +92,7 @@ def cell_stat(rs: Dict[int, Dict], key: str, seeds=None) -> float:
 
 def is_verification(rs: Dict[int, Dict], seeds=None) -> bool:
     """All final-row errors < 1e-13 in the median over seeds."""
-    if not rs:
+    if not rs or any(v["diverged"] for s, v in rs.items() if seeds is None or s in seeds):
         return False
     T = len(next(iter(rs.values()))["R"])
     for j in range(T):
@@ -102,10 +106,17 @@ def is_verification(rs: Dict[int, Dict], seeds=None) -> bool:
 def best_remedy(M: Dict, seeds=None) -> Optional[Tuple[str, str]]:
     """argmin median ACC_log over the 8 remedy variants; ties (|diff| < 1e-12): smaller median ACC,
     then order cheb, fourier, rbf, mlp; replay before ewc (p3 minor 1)."""
+    if any(not M.get(mv) for mv in REMEDY):
+        return None
+    expected = set(seeds) if seeds is not None else set(M[REMEDY[0]])
+    if not expected or any(not expected <= set(M[mv]) or (seeds is None and set(M[mv]) != expected)
+                           for mv in REMEDY):
+        return None
     cands = []
     for idx, mv in enumerate(REMEDY):
-        if mv in M and M[mv]:
-            cands.append((cell_stat(M[mv], "ACC_log", seeds), cell_stat(M[mv], "ACC", seeds), idx, mv))
+        score = cell_stat(M[mv], "ACC_log", expected)
+        if math.isfinite(score):
+            cands.append((score, cell_stat(M[mv], "ACC", expected), idx, mv))
     if not cands:
         return None
     cands.sort(key=lambda c: (c[0], c[1], c[2]))
@@ -120,13 +131,21 @@ def delta(M: Dict, comp: Tuple[str, str], seeds=None) -> Optional[float]:
     theirs = M.get(comp)
     if not ours or not theirs:
         return None
+    expected = set(seeds) if seeds is not None else set(ours)
+    if not expected or not expected <= set(ours) or not expected <= set(theirs):
+        return None
+    if seeds is None and set(theirs) != expected:
+        return None
     if is_verification(ours, seeds) and is_verification(theirs, seeds):
         return None   # verification cell, excluded (rules 7, 20)
-    return cell_stat(theirs, "ACC_log", seeds) - cell_stat(ours, "ACC_log", seeds)
+    d = cell_stat(theirs, "ACC_log", seeds) - cell_stat(ours, "ACC_log", seeds)
+    return None if math.isnan(d) else d
 
 
 def collect(cells: Dict[str, Dict], stage: str, seeds=None) -> Dict[str, Dict]:
     """Per hypothesis cell: Delta for every comparison of H1, H1-lok, H2 (+ pairwise)."""
+    if seeds is None:
+        seeds = set(range(1, 11)) if stage == "main" else {1, 2, 3}
     out = {}
     for c in HYP_CELLS:
         if c not in cells or cells[c] is None:

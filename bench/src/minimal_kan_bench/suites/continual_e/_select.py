@@ -62,6 +62,17 @@ def _admissible(method: str, cfg: Dict, cell: Dict) -> bool:
     return C.admissible(cfg, cell["K"])
 
 
+def _finite_candidates(rows):
+    return [r for r in rows if r["crit"] is not None and np.isfinite(r["crit"])]
+
+
+def _best_score(scores):
+    valid = [k for k, v in scores.items() if np.isfinite(v)]
+    if not valid:
+        raise RuntimeError("continual selection: no finite validation score")
+    return min(valid, key=lambda k: (scores[k], k))
+
+
 def select_space(method: str, cell: Dict, lr: float, n_tasks: int = 1, log=None) -> Dict:
     """10 + 6 scheme (MLP: 16 architectures); criterion: median over seeds 1-3 of validation
     log10 RMSE after training n_tasks (1 = space on task 1; 4 = ms-oracle). Ties: earlier config."""
@@ -83,10 +94,14 @@ def select_space(method: str, cell: Dict, lr: float, n_tasks: int = 1, log=None)
     else:
         m = "phi_hat" if method == "phi_hat" else method
         evaluate(C.stage1(m))
-        ok = [r for r in rows if r["crit"] is not None]
+        ok = _finite_candidates(rows)
+        if not ok:
+            raise RuntimeError("continual space selection: no finite validation score in stage 1")
         win = min(ok, key=lambda r: r["crit"])["cfg"]
         evaluate(C.stage2(m, win))
-    ok = [r for r in rows if r["crit"] is not None and np.isfinite(r["crit"])]
+    ok = _finite_candidates(rows)
+    if not ok:
+        raise RuntimeError("continual space selection: no finite validation score")
     best = min(ok, key=lambda r: r["crit"])
     return {"cfg": best["cfg"], "crit": best["crit"], "K_eff": len(ok), "rows": rows}
 
@@ -98,7 +113,7 @@ def select_buffer(method: str, cfg: Dict, cell: Dict, lr: float, log=None) -> Di
         res[B], _ = _median_crit(method, cfg, cell, lr, 2, "replay", B=B)
         if log:
             log({"stage": "buffer", "method": method, "B": B, "crit": res[B]})
-    best = min(T.BUFFER_GRID, key=lambda b: (res[b], b))
+    best = _best_score(res)
     return {"B": best, "crits": res}
 
 
@@ -109,6 +124,6 @@ def select_lambda(method: str, cfg: Dict, cell: Dict, lr: float, log=None) -> Di
         res[lam], _ = _median_crit(method, cfg, cell, lr, 2, "ewc", lam=lam)
         if log:
             log({"stage": "lambda", "method": method, "lam": lam, "crit": res[lam]})
-    best = min(T.LAMBDA_GRID, key=lambda l: (res[l], l))
+    best = _best_score(res)
     edge = best in (T.LAMBDA_GRID[0], T.LAMBDA_GRID[-1])
     return {"lam": best, "crits": res, "edge": edge}
