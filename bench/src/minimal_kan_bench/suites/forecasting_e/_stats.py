@@ -56,7 +56,7 @@ def outcome(r, rejected):
     lo, hi, cov = median_ci(r)
     if rejected:
         res = "win" if pos > neg else "loss"
-    elif BAND[0] <= lo and hi <= BAND[1]:
+    elif cov >= 0.95 and BAND[0] <= lo and hi <= BAND[1]:
         res = "equivalence"
     else:
         res = "not established"

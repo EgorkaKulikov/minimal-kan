@@ -14,6 +14,7 @@ seed patch stay the ones of the pinned TSLib.
 """
 from __future__ import annotations
 
+import math
 import os
 import re
 import shutil
@@ -26,6 +27,17 @@ from typing import Any, Dict, List, Optional, Tuple
 TSLIB_COMMIT = "4e938a1767106324dd753b2a44832bf870a0252e"
 TIMEKAN_COMMIT = "3a7c366a9e8547fd8840c5d27f25ee3e30615e33"
 DATA = {"ETTh1": ("ETTh1.csv", "h"), "ETTm1": ("ETTm1.csv", "t")}
+# The fixed ETT test split contains four 30-day months. The history
+# overlaps the preceding split, but every forecast target lies in test.
+TEST_LENGTH = {"ETTh1": 2880, "ETTm1": 11520}
+
+
+def valid_error(v):
+    return isinstance(v, (int, float)) and math.isfinite(v) and v >= 0
+
+
+def expected_windows(dataset, horizon):
+    return TEST_LENGTH[dataset] - horizon + 1
 ARMS = ("A", "B", "C", "D")
 SHIM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tslib_shim", "CalendarKAN.py")
 
@@ -109,18 +121,24 @@ def build_cmd(a) -> Tuple[List[str], str]:
 
 def parse_log(text: str) -> Dict[str, Any]:
     n_test = re.findall(r"^test (\d+)$", text, re.M)
-    mse = re.findall(r"mse:([0-9.eE+-]+), mae:([0-9.eE+-]+)", text)
+    scores = re.findall(r"mse:\s*([^,\s]+),\s*mae:\s*(\S+)", text)
     nparams = re.findall(r"^PARAMS (\d+)$", text, re.M)
-    vali = re.findall(r"Vali Loss: ([0-9.eE+-]+|nan)", text)
+    vali = re.findall(r"Vali Loss:\s*(\S+)", text)
     epochs = re.findall(r"^Epoch: (\d+) cost time", text, re.M)
+    def number(v):
+        try:
+            return float(v)
+        except ValueError:
+            return float("nan")
+
+    mse, mae = (tuple(map(number, scores[-1])) if scores else (None, None))
+    validation = [number(v) for v in vali]
+    invalid = not (valid_error(mse) and valid_error(mae)) or any(not valid_error(v) for v in validation)
     return dict(n_test=int(n_test[-1]) if n_test else None,
-                mse=float(mse[-1][0]) if mse else None,
-                mae=float(mse[-1][1]) if mse else None,
-                params=int(nparams[-1]) if nparams else None,
+                mse=mse, mae=mae, params=int(nparams[-1]) if nparams else None,
                 vali_last=vali[-1] if vali else None,
-                vali_min=min((float(v) for v in vali if v != "nan"), default=None),
-                epochs_run=int(epochs[-1]) if epochs else 0,
-                nan=("nan" in "".join(vali)) or (mse and "nan" in mse[-1][0]))
+                vali_min=min((v for v in validation if valid_error(v)), default=None),
+                epochs_run=int(epochs[-1]) if epochs else 0, nan=invalid)
 
 
 # --------------------------------------------------------------------------- scratch tree and one run
@@ -185,6 +203,11 @@ def run_one(root: str, dataset: str, horizon: int, method: str, seed: int, lradj
             fh.write(" ".join(cmd) + "\n" + pr.stdout + "\n--- STDERR ---\n" + pr.stderr)
     if pr.returncode != 0:
         raise RuntimeError(f"{mid}: rc={pr.returncode}\n{pr.stderr[-2000:]}")
+    parsed = parse_log(pr.stdout)
+    if parsed["nan"] or parsed["n_test"] != expected_windows(dataset, horizon):
+        raise RuntimeError(f"{mid}: invalid forecasting metrics or test window count: {parsed}")
+    if not isinstance(parsed["params"], int) or parsed["params"] <= 0:
+        raise RuntimeError(f"{mid}: missing or invalid parameter count")
     return dict(dataset=dataset, horizon=int(horizon), method=method, seed=int(seed), lradj=lradj,
                 epochs=int(epochs), returncode=pr.returncode, wall_s=round(wall, 1),
-                tslib_commit=TIMEKAN_COMMIT if timekan else TSLIB_COMMIT, **parse_log(pr.stdout))
+                tslib_commit=TIMEKAN_COMMIT if timekan else TSLIB_COMMIT, **parsed)
