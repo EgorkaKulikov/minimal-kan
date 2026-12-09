@@ -1,0 +1,51 @@
+{
+  "seed": 441010,
+  "all_equal": true,
+  "files": [
+    {
+      "file": "candidates_before_test.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "coverage_before_test.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "coverage_results.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "protocol.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "regularization_before_test.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "regularization_results.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "results.json",
+      "equal_except_seconds": true,
+      "byte_equal": false
+    },
+    {
+      "file": "screen_before_test.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    },
+    {
+      "file": "selected_before_test.json",
+      "equal_except_seconds": true,
+      "byte_equal": true
+    }
+  ]
+}
