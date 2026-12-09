@@ -146,7 +146,9 @@ class KANLayer(nn.Module):
         bi, param, kind = self._meta[g]
         if param != "nodal":
             return
-        with torch.no_grad():
+        # Cache tensors outlive the forward pass. Inference tensors cannot be
+        # saved for backward when the model subsequently resumes training.
+        with torch.inference_mode(False), torch.no_grad():
             Q = make_qi(kind, self.bases[bi])
             setattr(self, f"_lam{g}", Q.matrix().detach().clone())
             setattr(self, f"_tau{g}", Q.points().detach().clone())
