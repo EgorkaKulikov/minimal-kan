@@ -10,6 +10,7 @@ import statistics as st
 from collections import defaultdict
 
 from . import _stats as S
+from ._external import expected_windows, valid_error
 
 DATASETS = ("ETTh1", "ETTm1")
 HORIZONS = (96, 192, 336, 720)
@@ -17,7 +18,7 @@ CELLS = [(d, h) for d in DATASETS for h in HORIZONS]
 ARMS = ("A", "B", "C", "D")
 OUR_BASES = ("DLinear",)  # T-ML-11-p8d: the only baseline rerun under the same conditions
 RERUN_H96 = ("iTransformer", "TimeKAN")  # p8d: ETTh1 x H96 rerun, supplementary only
-TEST_WINDOWS = {("ETTh1", 96): 2785, ("ETTm1", 720): 10801}  # T-ML-11-p5
+TEST_WINDOWS = {(d, h): expected_windows(d, h) for d, h in CELLS}  # fixed ETT split, T-ML-11-p5
 BUDGET, STOP = 95.0, 143.0  # CPU-h, T-ML-11-p6
 FULL_SEEDS = tuple(range(1, 11))  # T-ML-11-p6, M6
 SUPP = dict(lradj="cosine", epochs=20, datasets=("ETTh1",))  # p2 / p6 conditional supp block
@@ -74,7 +75,8 @@ WORDING_AD = ("a T edge with the cycle period includes calendar Fourier features
 
 
 def ok(r):
-    return r.get("returncode") == 0 and r.get("mse") is not None and not r.get("nan")
+    return (r.get("returncode") == 0 and not r.get("nan")
+            and valid_error(r.get("mse")) and valid_error(r.get("mae")))
 
 
 OUTCOMES = ("win", "loss", "equivalence", "not established")
@@ -160,14 +162,23 @@ def completeness(rows):
         dup = sorted(x for x, c in s.items() if c > 1)
         if dup:
             probs.append(f"{'|'.join(map(str, k))}: duplicate ok rows for seeds {dup}")
-    win = defaultdict(set)
+    win, counts = defaultdict(set), defaultdict(set)
     for r in rows:
-        if ok(r) and r.get("n_test") is not None:
-            win[(r["dataset"], r["horizon"])].add(r["n_test"])
+        if not ok(r):
+            continue
+        c = (r["dataset"], r["horizon"])
+        if c not in TEST_WINDOWS:
+            continue
+        win[c].add(r.get("n_test"))
+        if r["method"] in ("A", "B"):
+            counts[c].add(r.get("params"))
     for c, vals in sorted(win.items()):
-        exp = TEST_WINDOWS.get(c)
-        if len(vals) > 1 or (exp is not None and vals != {exp}):
-            probs.append(f"{c[0]}|{c[1]}: test windows {sorted(vals)} (expected {exp})")
+        exp = TEST_WINDOWS[c]
+        if vals != {exp}:
+            probs.append(f"{c[0]}|{c[1]}: test windows {sorted(vals, key=str)} (expected {exp})")
+    for c, vals in sorted(counts.items()):
+        if len(vals) != 1 or any(not isinstance(v, int) or v <= 0 for v in vals):
+            probs.append(f"{c[0]}|{c[1]}: unequal or invalid A/B parameter counts {sorted(vals, key=str)}")
     return probs
 
 
