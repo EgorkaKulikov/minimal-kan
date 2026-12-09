@@ -1,0 +1,28 @@
+{
+  "base": {
+    "complete": true,
+    "missing_seeds": [],
+    "candidate_count": 3860,
+    "screen_count": 5000,
+    "max_screen_delta": 1.0499413838349625e-15,
+    "selected_count": 220,
+    "max_test_rmse_delta": 2.2768245622195593e-17,
+    "max_svd_prediction_delta": 1.123817578330353e-13,
+    "max_candidate_validation_rmse_delta": 1.1102230246251565e-16,
+    "max_candidate_training_rmse_delta": 2.220446049250313e-16,
+    "max_jac_error": 1.0230330129192554e-07
+  },
+  "coverage": {
+    "complete": true,
+    "missing": [],
+    "score_candidates_checked": 3520,
+    "coverage_states_checked": 440,
+    "max_q_delta": 4.976279111001958e-11,
+    "max_score_delta": 2.5587171270657905e-16,
+    "max_svd_prediction_delta": 1.1744896015104776e-13,
+    "max_test_delta": 2.0816681711721685e-17,
+    "max_native_delta": 3.1086244689504383e-15,
+    "max_independent_ls_delta": 2.227467944581601e-14
+  },
+  "evaluation_records": 1100
+}
