@@ -38,7 +38,7 @@ Start here before launching the longer fresh experiments.
 | Section 8.2, Table 5: structured two-layer network | [All 60 evaluations and summary](../experiments/adaptive-multilayer/pilot/rotation_10/results.json) |
 | Section 8.3, Table 6: nonlinear two-layer network | [All 1100 evaluation records](../experiments/adaptive-multilayer/nonlinear/reference/results.csv), [selected states](../experiments/adaptive-multilayer/nonlinear/reference/primary_selected.jsonl), [audit summary](../experiments/adaptive-multilayer/nonlinear/reference/audit_summary.json) |
 
-**Table 2.** Replay the 81 candidate coefficient vectors and independently refit all candidates using the stored training/validation/test points:
+**Table 2.** Replay the 81 candidate coefficient vectors and independently refit all candidates on the stored training points; select on validation and evaluate only the selected models on test points:
 
 ```sh
 python experiments/adaptive-multilayer/pilot/verify_portable.py --repo "$REPO" --out "$OUT/n20"
