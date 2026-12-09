@@ -45,7 +45,8 @@ def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
     """sha1 (12 hex digits) of the part of the config that defines the jobs of ``cell``.
 
     Covers the cell's method spec (name, params, label), target and factors, the task and its
-    task_params, the data seeds, budget, stop rule and metrics.  Not covered: the init seed (part of
+    task_params, the data seeds, non-factored mini-batch seeds, budget, stop rule and metrics.
+    Not covered: the init seed (part of
     the key), the experiment name, aliases, description and output directory.
     """
     d = cfg.to_dict()
@@ -53,6 +54,11 @@ def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
     payload = {"method": spec, "target": cell.target, "factors": [list(f) for f in cell.factors],
                "task": d["task"], "task_params": d["task_params"], "data_seeds": d["seeds"]["data"],
                "budget": d["budget"], "stop": d["stop"], "metrics": d["metrics"]}
+    # A singleton batch seed is not a cell factor, but it still changes the
+    # mini-batch trajectory. Include the implicit (init-seed) case as None so
+    # older ambiguous hashes cannot be reused when switching between the two.
+    if cfg.budget and cfg.budget.batch_size and "batch_seed" not in dict(cell.factors):
+        payload["batch_seeds"] = d["seeds"]["batch"]
     blob = json.dumps(payload, sort_keys=True, default=str)
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
 
