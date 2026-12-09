@@ -1,4 +1,4 @@
-# Prospective transfer experiment (protocol v1; no outcome data)
+# Prospective transfer experiment (protocol v1.1; no outcome data)
 
 Frozen parent: `c6a38f91d4ae9b5fad591af295dabd96abc4c181` (merged PR #9). Goal: transfer the six-edge quadratic MS-KAN algorithm to different nonadditive targets without selecting targets or seeds based on fitted errors. This is a local prospective specification, not external preregistration. The original training and audit files and library remain untouched.
 
@@ -27,10 +27,10 @@ All four use coverage-selected jump refit as primary measurement; retain base, v
 
 ## Verification and endpoints
 
-Before confirmation: reproduce seed 441010 against the committed reference CSV (55 records; compare metrics with atol=1e-9, rtol=1e-5, exact selected families and regularization weights); run both original independent audits. On every new split run adapted audit_base and audit_coverage: verify selection, SVD re-solves, native forward, gauge/range, finite-difference Jacobian, all 250 screen scores, all 176 regularizer candidates and all 55 final records. Use the original tolerance checks. Pilot and replay must finish successfully before confirmation. Save versions, source hashes, exact jobs, stdout/stderr, selections, full candidate logs, audits and results. No selection using labeled evaluation grid.
+Before confirmation: verify the frozen Git source tree and training/audit blob hashes, and complete the four new pilot jobs with both independent audits. Repeating old nonlinear training is optional, not required: PR #9 has already rerun seed 441010, and the independent reference-state replay in CHECKS.md has passed. On every new split run adapted audit_base and audit_coverage: verify selection, SVD re-solves, native forward, gauge/range, finite-difference Jacobian, all 250 screen scores, all 176 regularizer candidates and all 55 final records. Use the original tolerance checks. Pilot and both audits must finish successfully before confirmation. Save versions, source hashes, exact jobs, stdout/stderr, selections, full candidate logs, audits and results. No selection using labeled evaluation grid.
 
 Primary per-family contrasts: alternating_all vs alternating_common_output and vs alternating_fixed_hidden on random-test RMSE (8 contrasts, no selection of favorable method). Report per-method median, Q1/Q3, maximum split RMSE; test max absolute error; 201x201 inclusive uniform-grid RMSE and max absolute error (summaries across all splits), paired wins/ties/losses (absolute RMSE tie tolerance 1e-13) and median paired relative reduction. One-sided exact sign tests on non-ties, Holm-adjusted across all 8 contrasts, as descriptive inferential support; do not pool different families or treat 4096 points as independent replicates. Frozen-pair vs repeat-search is secondary and both retained. Secondary paths and grid comparisons are descriptive. Report effect sizes and failures regardless of p-values. An advantage only on some families supports a bounded claim, not universal transfer.
 
 ## Execution
 
-See README.md. No new training results were available when v1 was specified.
+See README.md. No new training results were available when v1 or v1.1 was specified. Amendment v1.1 removes redundant mandatory replay (per user request) and supports the uploaded ZIP through exact source tree verification. Targets, seeds, training and statistical analysis are unchanged.

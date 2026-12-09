@@ -14,6 +14,6 @@ Run from this directory. The script defaults to committed PR #9 reference inputs
 - First derivative finite differences: max absolute difference 3.1727953597737724e-10.
 - 24 directional finite differences of the complete SVD-solved reduced residual versus the analytic QR-based Jacobian; 0 and 2 active range-retracted hidden nodes; max relative error 5.0553561975234906e-09.
 - All four new targets finite on the inclusive 201x201 grid and nonzero rectangular differences (max absolute: 1.66958, 0.33333, 0.76509, 2.64136 in protocol order). 192 distinct old/pilot/confirmation RNG seed identifiers. These are definition checks, not model-error evaluation.
-- No native KAN.forward check was possible locally; the full frozen-source replay and its native audit remain mandatory before confirmation.
+- No native KAN.forward check was possible locally; native forward checks on the four new pilot jobs are mandatory before confirmation.
 
-Network access to GitHub from the numerical container failed, although repository browsing via the GitHub connector succeeded. No current manuscript/archive was present as an attachment. No new training results are claimed and no article changes are made. The experiment branch is not a result PR.
+Network access to GitHub from the numerical container failed, although repository browsing via the GitHub connector succeeded. The manuscript and exact repository ZIP snapshot subsequently became available; the v1.1 amendment permits verified ZIP execution. No new training results are claimed and no article changes are made. The experiment branch is not a result PR.

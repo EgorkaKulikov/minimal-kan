@@ -39,6 +39,21 @@ def blob(data):
     return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\x00"+data).hexdigest()
 
 
+def tree_hash(folder):
+    entries = []
+    for item in folder.iterdir():
+        if item.name == "__pycache__":
+            continue
+        if item.is_symlink():
+            raise RuntimeError("Unexpected symlink in src")
+        if item.is_dir():
+            entries.append((item.name+"/", b"40000 ", tree_hash(item)))
+        else:
+            entries.append((item.name, b"100755 " if item.stat().st_mode & 0o111 else b"100644 ", blob(item.read_bytes())))
+    data = b"".join(mode+name.rstrip("/").encode()+b"\x00"+bytes.fromhex(digest) for name, mode, digest in sorted(entries))
+    return hashlib.sha1(b"tree "+str(len(data)).encode()+b"\x00"+data).hexdigest()
+
+
 def write(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False)+"\n")
 
@@ -56,10 +71,10 @@ def replace(source, old, new):
 def prepare(repo, stage, series):
     src = repo/"experiments/adaptive-multilayer/nonlinear"
     # No changes to the installed library or the checked-out frozen sources.
-    subprocess.run(["git", "-C", str(repo), "cat-file", "-e", PIN+"^{commit}"], check=True)
-    subprocess.run(["git", "-C", str(repo), "diff", "--quiet", PIN, "--", "src"], check=True)
-    if subprocess.check_output(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all", "--", "src"]).strip():
-        raise RuntimeError("Dirty src tree")
+    # Also accept the uploaded ZIP snapshot: verify the actual source tree
+    # using Git object hashes, independent of the presence of .git.
+    if tree_hash(repo/"src") != "23c95f5e079950f069ae0a012673bea555922b69":
+        raise RuntimeError("Frozen library tree mismatch")
     for line in (src/"protocol.sha256").read_text().splitlines():
         digest, name = line.split()
         if sha((src/name).read_bytes()) != digest:
@@ -181,7 +196,6 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--series",choices=("replay","pilot","confirm"),required=True)
     p.add_argument("--workers",type=int,default=1)
-    p.add_argument("--replay-dir",type=Path)
     p.add_argument("--pilot-dir",type=Path)
     p.add_argument("--prepare-only",action="store_true")
     a=p.parse_args()
@@ -202,11 +216,11 @@ def main():
         (root/"jobs.txt").write_text("".join(f"{r} {s}\n" for r,s in plan))
     if a.prepare_only: return
     if a.series=="confirm":
-        for folder,series in ((a.replay_dir,"replay"),(a.pilot_dir,"pilot")):
-            if folder is None: raise RuntimeError("Confirmation requires successful replay and pilot")
-            prior=read(folder/"manifest.json"); done=read(folder/"complete.json")
-            assert prior["series"]==series and prior["identity"]==identity and prior["pin"]==PIN and done["passed"]
-            if series=="pilot": assert prior["source_hashes"]==hashes
+        folder=a.pilot_dir
+        if folder is None: raise RuntimeError("Confirmation requires successful audited pilot")
+        prior=read(folder/"manifest.json"); done=read(folder/"complete.json")
+        assert prior["series"]=="pilot" and prior["identity"]==identity and prior["pin"]==PIN and done["passed"]
+        assert prior["source_hashes"]==hashes and done["splits"]==len(jobs("pilot"))
     env=os.environ.copy()
     env.update(OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1",NUMEXPR_NUM_THREADS="1")
     def one(job):
