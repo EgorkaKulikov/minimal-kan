@@ -21,6 +21,7 @@ import importlib.util
 import math
 import os
 import statistics
+import warnings
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
@@ -104,15 +105,31 @@ def _ratio(e_r: float, e_o: float) -> float:
 
 def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, Any]]:
     """Records of an experiment: stored records of the task (e.g. a former raw format, read in place)
-    overlaid by results/raw (a record with the same (cell, seed[, step]) key replaces the stored one)."""
+    overlaid by results/raw (a record with the same (cell, seed[, step]) key replaces the stored one).
+    Hashed raw records must match a job of the current configuration, as in runner resume. Unhashed
+    historical records retain their legacy key-only semantics.
+    """
     from .compare import record_key
-    from .runner import read_records
+    from .runner import job_hash, read_records
     from .tasks.base import get_task
+    task = get_task(cfg)
     merged: Dict[tuple, Dict[str, Any]] = {}
-    for r in get_task(cfg).stored_records():
+    for r in task.stored_records():
         merged[record_key(r)] = r
-    for r in read_records(raw_path or cfg.raw_path):
-        merged[record_key(r)] = r
+    raw = read_records(raw_path or cfg.raw_path)
+    current = {}
+    if any(r.get("job_hash") for r in raw):
+        current = {(cell.key, seed): job_hash(cfg, cell) for cell, seed in task.jobs()}
+    stale = 0
+    for r in raw:
+        key = record_key(r)
+        if r.get("job_hash") and current.get(key[:2]) != r["job_hash"]:
+            stale += 1
+            continue
+        merged[key] = r
+    if stale:
+        warnings.warn(f"{cfg.name}: ignored {stale} raw record(s) from another configuration; "
+                      "run pending jobs before comparing results", RuntimeWarning, stacklevel=2)
     return list(merged.values())
 
 
