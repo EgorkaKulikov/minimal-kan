@@ -42,33 +42,45 @@ def group(rows):
     return by
 
 
-def sweep_state(nodes, dim):
-    """r12 (M-A): 'complete' | 'stopped' (declared rule on the last three nodes) | 'partial'."""
+def sweep_state(nodes, dim, final_seeds=None):
+    """r12 (M-A): 'complete' | 'stopped' | 'partial'."""
     hist = [n.get("final", []) if n.get("status") == "ok" else [] for n in nodes]
-    return ML.sweep_state([n["P_budget"] for n in nodes], hist, dim)
+    return ML.sweep_state([n["P_budget"] for n in nodes], hist, dim, final_seeds=final_seeds)
 
 
-def curves(nodes, dim):
-    """Per final seed: list of (P_budget, E or None) and the 'complete' flag for peps12.p_eps.
-    r12 (M-A): a complete or stopped sweep is passed as is (a stopped sweep held eps = 1e-5 at its
-    last three nodes for every seed, so the remaining grid is treated as holding); a partial sweep
-    (crash / kill) gets None at every missing grid node, so the curve has a failed / not-computed
-    node and N1(c) excludes a censored cell; it is never treated as stopped."""
+def _observed_seeds(nodes):
+    return {f["seed"] for n in nodes if n.get("status") == "ok" for f in n.get("final", [])}
+
+
+def curves(nodes, dim, final_seeds=None):
+    """Build each seed curve on the declared budget grid, inserting None at every missing node.
+
+    Only a genuinely stopped prefix can omit the remaining budget nodes. Missing or invalid seed
+    results count as failures, and are never silently removed from the denominator.
+    """
     grid = ML.p_grid(dim)
-    state = sweep_state(nodes, dim)
-    seeds = sorted({f["seed"] for n in nodes if n.get("status") == "ok" for f in n["final"]})
-    if not seeds:
-        seeds = list(ML.FINAL_SEEDS)
+    seeds = sorted(set(final_seeds) if final_seeds is not None else
+                   (_observed_seeds(nodes) or set(ML.FINAL_SEEDS)))
+    by_p = {}
+    for n in nodes:
+        p = n["P_budget"]
+        if p not in grid or p in by_p:
+            raise ValueError(f"invalid or duplicate sweep budget {p}")
+        rows = n.get("final", []) if n.get("status") == "ok" else []
+        by_seed = {f["seed"]: f for f in rows}
+        if len(by_seed) != len(rows) or not set(by_seed) <= set(seeds):
+            raise ValueError(f"invalid or duplicate final seeds at budget {p}")
+        by_p[p] = by_seed
+    ordered = sorted(nodes, key=lambda n: n["P_budget"])
+    state = sweep_state(ordered, dim, final_seeds=seeds)
+    budgets = grid[:len(nodes)] if state == "stopped" else grid
     out = {}
-    for s in seeds:
+    for seed in seeds:
         cv = []
-        for n in nodes:
-            f = next((x for x in n.get("final", []) if x["seed"] == s), None)
-            ok = f is not None and f.get("status") == "ok"     # r10 (N1): no cond gate
-            cv.append((n["P_budget"], f["rmse"] if ok else None))
-        if state == "partial":
-            cv += [(P, None) for P in grid[len(nodes):]]
-        out[s] = (cv, True)
+        for p in budgets:
+            f = by_p.get(p, {}).get(seed)
+            cv.append((p, f["rmse"] if f is not None and ML.counts(f, math.inf) else None))
+        out[seed] = (cv, True)
     return out
 
 
@@ -313,8 +325,10 @@ def hypotheses_p14(ratios, cheb, target_prefix="c_"):
 
 
 
-def analyse(rows, hypotheses_flag: bool = True):
+def analyse(rows, hypotheses_flag: bool = True, final_seeds=None):
     """Analysis dict of node rows (former ``main`` without printing and file output)."""
+    final_seeds = sorted(set(final_seeds) if final_seeds is not None else
+                         (_observed_seeds(rows) or set(ML.FINAL_SEEDS)))
     by = group(rows)
     targets = sorted({t for t, _ in by})
     res = {"cells": {}, "ratios": {}, "k_eff": {}, "cond": {}, "m1": {}, "rank": {}, "state": {}}
@@ -324,7 +338,7 @@ def analyse(rows, hypotheses_flag: bool = True):
                 nodes = by[(t, m)]
                 dim = 2 if nodes[0]["cls"] == "additive" else 1
                 for eps in EPS:
-                    cv = curves(nodes, dim)
+                    cv = curves(nodes, dim, final_seeds=final_seeds)
                     pe = [PE.p_eps(c, eps, comp) for c, comp in cv.values()]
                     med = PE.median([x.value for x in pe])
                     res["cells"][f"{cond_key}|{t}|{m}|{eps:g}"] = {
@@ -346,10 +360,10 @@ def analyse(rows, hypotheses_flag: bool = True):
     for (t, m), nodes in by.items():
         res["k_eff"][f"{t}|{m}"] = [(n["P_budget"], n.get("K_eff"), n.get("n_admissible"))
                                     for n in nodes]
-        res["cond"][f"{t}|{m}"] = [(n["P_budget"], max((f.get("cond2_nz") or 0) for f in n["final"]))
+        res["cond"][f"{t}|{m}"] = [(n["P_budget"], max((f.get("cond2_nz") or 0 for f in n.get("final", [])), default=None))
                                    for n in nodes if n.get("status") == "ok"]
         res["rank"][f"{t}|{m}"] = rank_rows(nodes)
-        res["state"][f"{t}|{m}"] = sweep_state(nodes, 2 if nodes[0]["cls"] == "additive" else 1)
+        res["state"][f"{t}|{m}"] = sweep_state(nodes, 2 if nodes[0]["cls"] == "additive" else 1, final_seeds=final_seeds)
         if m == "phi_hat":
             res["m1"][t] = [(n["P_budget"], [e["val"] for e in n["sel_log"]][-6:])
                             for n in nodes if n.get("status") == "ok"]
@@ -368,7 +382,12 @@ def analyse_records(records, spec=None):
     ``n_nodes`` and printable ``summary`` lines (headline outcomes)."""
     spec = spec or {}
     rows = [r["node"] for r in records if r.get("status") == "ok" and "node" in r]
-    res = analyse(rows, hypotheses_flag=bool(spec.get("hypotheses", True)))
+    final_seeds = spec.get("final_seeds")
+    if final_seeds is None and spec.get("_exp_dir"):
+        from ..config import load_config
+        cfg = load_config(spec["_exp_dir"])
+        final_seeds = tuple(int(s) for s in cfg.task_params.get("final_seeds", cfg.seeds.data))
+    res = analyse(rows, hypotheses_flag=bool(spec.get("hypotheses", True)), final_seeds=final_seeds)
     res["kind"] = "lsq-sweep"
     res["n_nodes"] = len(rows)
     summary = []

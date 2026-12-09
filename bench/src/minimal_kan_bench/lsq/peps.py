@@ -27,13 +27,13 @@ class PEps:
 
 
 def _ok(E: Optional[float], eps: float) -> bool:
-    return E is not None and math.isfinite(E) and E <= eps
+    return E is not None and math.isfinite(E) and 0 <= E <= eps
 
 
 def p_eps(curve: Sequence[Tuple[float, Optional[float]]], eps: float,
           complete: bool = True) -> PEps:
     r = _p_eps(curve, eps, complete)
-    r.has_fail = any(E is None for _, E in curve)
+    r.has_fail = any(not _ok(E, math.inf) for _, E in curve)
     return r
 
 

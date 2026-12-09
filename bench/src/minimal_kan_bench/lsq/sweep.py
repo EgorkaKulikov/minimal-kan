@@ -125,13 +125,13 @@ def _stage(cands, cur, i, K, data, log):
         v = _val(trial, K, data)
         log.append({"cfg": C.describe(c), "coord": i, "val": v, "admissible": True,
                     "mult": c.get("delta", None)})
-        if best is None or v < best[0]:
+        if math.isfinite(v) and (best is None or v < best[0]):
             best = (v, c)
     return best
 
 
 def select(method: str, name: str, P: int, seeds: Sequence[int] = SEL_SEEDS) -> Optional[Dict]:
-    """Equal 10 + 6 selection of one method at budget P; None if no admissible configuration."""
+    """Equal 10 + 6 selection of one method at budget P; None if no admissible configuration has a finite validation score."""
     tgt = T.get(name)
     K = C.K_for_budget(method, P, tgt.dim)
     if K is None:
@@ -158,7 +158,7 @@ def select(method: str, name: str, P: int, seeds: Sequence[int] = SEL_SEEDS) -> 
             if C.admissible(c, K):
                 v = _val([c] * tgt.dim, K, data)
                 log.append({"cfg": C.describe(c), "coord": "all", "val": v, "admissible": True})
-                if common is None or v < common[0]:
+                if math.isfinite(v) and (common is None or v < common[0]):
                     common = (v, c)
         if common is None:
             return None
@@ -193,6 +193,8 @@ def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS,
         try:
             f, cond, cond_nz = fit(sel["chosen"], sel["K"], X, y, rcond=RCOND)
             e = A.errors(f, Xte, yte)
+            if not all(math.isfinite(e[k]) and e[k] >= 0 for k in ("rmse", "max")):
+                raise FloatingPointError("invalid final error")
         except (np.linalg.LinAlgError, ValueError, RuntimeError, FloatingPointError) as ex:
             out.append({"seed": s, "status": f"fail: {type(ex).__name__}"})
             continue
@@ -214,27 +216,33 @@ def final(name: str, P: int, sel: Dict, seeds: Sequence[int] = FINAL_SEEDS,
 def counts(r: Dict, eps: float) -> bool:
     """r10 (finding N1): a final row counts for P_eps iff the fit is ok, finite and rmse <= eps.
     cond2_nz is printed (stability, section 4.11 item 5) but never censors a method."""
-    return r.get("status") == "ok" and math.isfinite(r["rmse"]) and r["rmse"] <= eps
+    e = r.get("rmse")
+    return r.get("status") == "ok" and e is not None and math.isfinite(e) and 0 <= e <= eps
 
 
 def sweep_state(computed: Sequence[int], history: List[List[Dict]], dim: int,
-                eps: float = 1e-5) -> str:
-    """r12 (M-A): state of a (target, method) sweep from its computed nodes (increasing P, the
-    grid prefix) and their final rows. 'complete': the last grid node was computed; 'stopped': the
-    declared stop rule held at the last three computed nodes; otherwise 'partial' (crashed or killed),
-    which is resumed by the driver and, if analysed, gets None for every missing grid node."""
+                eps: float = 1e-5, *, final_seeds: Optional[Sequence[int]] = None) -> str:
+    """A complete or stopped sweep must cover a consecutive prefix of the declared grid."""
     grid = p_grid(dim)
-    if computed and computed[-1] == grid[-1]:
+    if len(computed) != len(history) or list(computed) != grid[:len(computed)]:
+        return "partial"
+    if len(computed) == len(grid):
         return "complete"
-    if holds_all(history, eps):
+    if holds_all(history, eps, final_seeds=final_seeds):
         return "stopped"
     return "partial"
 
 
-def holds_all(history: List[List[Dict]], eps: float = 1e-5) -> bool:
-    """Stop rule: eps holds at the last three computed nodes for every final seed."""
+def holds_all(history: List[List[Dict]], eps: float = 1e-5, *,
+              final_seeds: Optional[Sequence[int]] = None) -> bool:
+    """Stop only when each of the last three nodes contains exactly one valid row per final seed.
+
+    Without an explicit plan, use every seed observed anywhere in the history.
+    """
     if len(history) < 3:
         return False
-    # stop when the RMSE holds for every final seed at the last three nodes (saves budget only)
-    return all(node and all(r.get("status") == "ok" and r["rmse"] <= eps for r in node)
-               for node in history[-3:])
+    expected = (set(final_seeds) if final_seeds is not None
+                else {r["seed"] for node in history for r in node})
+    return bool(expected) and all(
+        len(node) == len(expected) and {r["seed"] for r in node} == expected
+        and all(counts(r, eps) for r in node) for node in history[-3:])
