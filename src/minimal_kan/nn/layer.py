@@ -122,6 +122,7 @@ class KANLayer(nn.Module):
             self.register_parameter("w_base", None)
         self.init_projection_resid: Optional[float] = None
         self.reset_parameters()
+        self.register_load_state_dict_post_hook(self._invalidate_qi_after_load)
 
     @property
     def has_base(self) -> bool:
@@ -129,10 +130,17 @@ class KANLayer(nn.Module):
 
     # -- quasi-interpolation for 'nodal' -------------------------------------------------
     def _shape_key(self, bi: int):
-        gen = self.bases[bi].gen
-        if not gen.is_trainable():
+        basis = self.bases[bi]
+        # A basis constructed with trainable shape parameters stays dynamic
+        # even when those parameters are subsequently frozen.
+        if basis.is_static:
             return None
-        return tuple(float(v.detach()) for v in gen.shape_params().values())
+        return tuple(float(v.detach()) for v in basis.gen.shape_params().values())
+
+    def _invalidate_qi_after_load(self, module, incompatible_keys) -> None:
+        # Checkpoints may contain Lambda from before the last shape update.
+        # The Python cache keys and QI templates are not serialized with it.
+        self._qi_key.clear()
 
     def _set_qi(self, g: int):
         bi, param, kind = self._meta[g]
@@ -151,16 +159,23 @@ class KANLayer(nn.Module):
         for g in range(len(self._meta)):
             self._set_qi(g)
 
+    def _refresh_qi(self, g: int) -> bool:
+        bi, param, _ = self._meta[g]
+        if param != "nodal":
+            return False
+        key = self._shape_key(bi)
+        if key is not None and key != self._qi_key.get(g):
+            self._set_qi(g)
+        return key is not None
+
     def _coef(self, g: int) -> Tensor:
         P = self.params[g]
-        if self._meta[g][1] != "nodal":
+        bi, param, _ = self._meta[g]
+        if param != "nodal":
             return P
-        key = self._shape_key(self._meta[g][0])
-        if key is not None:
-            if key != self._qi_key.get(g):
-                self._set_qi(g)                   # the shape parameter moved: Lambda is stale
-            if torch.is_grad_enabled():           # trainable shape: Lambda in the graph (d Lambda/d shape)
-                return P @ self._qi_ops[g].differentiable_matrix().T
+        if (self._refresh_qi(g) and torch.is_grad_enabled()
+                and self.bases[bi].gen.is_trainable()):
+            return P @ self._qi_ops[g].differentiable_matrix().T
         return P @ getattr(self, f"_lam{g}").T
 
     # -- initialisation -------------------------------------------------------------------
@@ -346,6 +361,7 @@ class KANLayer(nn.Module):
 
     def lam_matrix(self, q: int, p: int) -> Tensor:
         g, _ = self._where[(q, p)]
+        self._refresh_qi(g)
         return getattr(self, f"_lam{g}")
 
     def edge_spec(self, q: int, p: int) -> EdgeSpec:
