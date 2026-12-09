@@ -17,7 +17,8 @@ def problem(pid, eps=None):
         g = lambda t: np.exp(-t / eps) + np.exp(-(1 - t) / eps)  # noqa: E731
         tl = min(0.5, 3 * eps * math.log(1 / eps))
         return dict(a=0., b=1., co=lambda t: (1.0, 0.0, -eps * eps), f=lambda t: 1.0 + 0 * t,
-                    bc=[(0., 0, 0.), (1., 0, 0.)], u=lambda t: 1 - g(t) / (1 + e1),
+                    bc=[(0., 0, 0.), (1., 0, 0.)],
+                    u=lambda t: np.expm1(-t / eps) * np.expm1(-(1 - t) / eps) / (1 + e1),
                     du=lambda t: (np.exp(-t / eps) - np.exp(-(1 - t) / eps)) / (eps * (1 + e1)),
                     d2u=lambda t: -g(t) / (eps * eps * (1 + e1)), gens=["H"] + COMP,
                     grids=["uniform", "shishkin_both"], prm={"lam": 1 / eps},
@@ -51,11 +52,19 @@ def es1_exact(fid, eps):
     k, pi = (1.0 if fid == "f2" else 0.0), math.pi
     d = 1 + (eps * pi) ** 2
     A, B = k * eps / d, k / (pi * d)
-    e1 = math.exp(-1 / eps)
-    C2 = (2 * A - 1) / (1 - e1)
-    C1 = -A - C2 * e1
+    C2 = (2 * A - 1) / -math.expm1(-1 / eps)
     E = lambda t: np.exp(-(1 - t) / eps)  # noqa: E731
-    u = lambda t: t + A * np.cos(pi * t) + B * np.sin(pi * t) + C1 + C2 * E(t)  # noqa: E731
+
+    def u(t):
+        # Subtract the exact boundary value at the nearest endpoint using
+        # expm1 and cos(z)-1=-2*sin(z/2)**2, avoiding cancellation.
+        t = np.asarray(t)
+        s = 1 - t
+        left = t - 2 * A * np.sin(pi * t / 2)**2 + B * np.sin(pi * t)
+        left += C2 * E(t) * -np.expm1(-t / eps)
+        right = -s + 2 * A * np.sin(pi * s / 2)**2 + B * np.sin(pi * s) + C2 * np.expm1(-s / eps)
+        return np.where(t <= .5, left, right)
+
     du = lambda t: 1 - A * pi * np.sin(pi * t) + B * pi * np.cos(pi * t) + C2 * E(t) / eps  # noqa: E731
     f = lambda t: 1 + k * np.cos(pi * t)  # noqa: E731
     return u, du, f
