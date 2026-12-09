@@ -121,6 +121,8 @@ class KANLinear(nn.Module):
 
         ``new_grid_size`` must be a multiple of ``grid_size`` (nested grids); otherwise ValueError.
         ``n_sample`` is accepted for compatibility and ignored (``fit.refine`` samples every interval).
+        Spline parameters are replaced; recreate an optimizer that holds them. The residual module,
+        its weights, training mode and parameter freeze flags are preserved.
         """
         n_old, n_new = self.grid_size, int(new_grid_size)
         if n_new < n_old or n_new % n_old != 0:
@@ -135,8 +137,14 @@ class KANLinear(nn.Module):
         resid = refine_residual(old_basis, coef, new_basis, new_c)
         for (qq, pp), (g, r) in new_layer._where.items():      # rows of a group are in (p, q) order
             new_layer.params[g][r].copy_(new_c[qq, pp])
+        # Refinement replaces only the spline parameters. Keep the learned
+        # residual module (including its state and mode) and weights intact.
+        new_layer.train(self.layer.training)
+        for old_param, new_param in zip(self.layer.params, new_layer.params):
+            new_param.requires_grad_(old_param.requires_grad)
         if self.use_base:
-            new_layer.w_base.copy_(self.layer.w_base)
+            new_layer.base_fun = self.layer.base_fun
+            new_layer.w_base = self.layer.w_base
         self.layer, self.grid_size = new_layer, n_new
         return resid
 
