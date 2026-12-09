@@ -1,0 +1,15 @@
+{
+  "arm": "independent",
+  "fit_count": 89,
+  "all_records_equal_except_runtime": true,
+  "max_delta": {
+    "h": 0.0,
+    "c": 0.0,
+    "raw": 0.0,
+    "val": 0.0,
+    "train": 0.0,
+    "bound": 0.0
+  },
+  "regularization_candidates": 16,
+  "regularization_records_equal": true
+}

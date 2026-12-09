@@ -1,0 +1,3 @@
+{
+  "reason": "tool execution timeout after b2/global/layer complete; independent arm may have been partially executed but not retained by original per-arm checkpoint. Resume exactly same protocol from completed arms. No test evaluation had occurred. Unknown partial fit count and wall time not included in completed-arm costs."
+}

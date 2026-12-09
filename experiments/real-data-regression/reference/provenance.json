@@ -1,0 +1,32 @@
+{
+  "base_commit": "faa4ad215e890489391234aed8e359f06dac49c6",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "torch": "2.10.0+cpu",
+    "sklearn": "1.8.0",
+    "catboost": "1.2.8"
+  },
+  "environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "source": "https://raw.githubusercontent.com/HansenHan/ML_UCI_Concrete_Compressive_Strength/105792bdae94c122f7e5bab77d1085f00c840e7b/Concrete_Data.csv",
+  "license": "UCI DOI 10.24432/C5PK67, CC BY 4.0; mirror identity to original UCI file unverified",
+  "input_sha256": {
+    "test.csv": "6c7ff1b235324ac46c591fa369a559a9672fe44f00af2341d84fbab40b173316",
+    "validation.csv": "289bd5103f5c584f85f8c9d41f29cc1156bf4fcb1e3188c929578ac3fb6b6bc6",
+    "train.csv": "32785c5ff08e2825dd8b288b10149f6c5fc10d488bf7a211dd24f34968775e35"
+  },
+  "source_sha256": {
+    "pilot.py": "4881d806d097f7692a0ff19f377acf393fac9587626a8abf6bb5287c8057b970",
+    "audit.py": "56522b8ba2a67cdfbdb7047c8c8d8dc5f0bdc6f588132ced638985ee3d5bc963",
+    "varpro.py": "86105d98ddd4af21607cb3a487c3905ccb9843b052b440529ca89b991d5b8299"
+  },
+  "test_seal": "063fa781bc584b1fcb31dc75164bf7cb284fc00dce8fbd54d9892651f4b9939e",
+  "mlp_convergence_warnings": 11,
+  "interruption": "Unknown partial work for independent arm before timeout; completed records preserved; full retry and independent full-arm replay are retained separately in provenance."
+}
