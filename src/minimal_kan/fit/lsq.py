@@ -159,6 +159,8 @@ def fit_edge(basis_like, t, y, weights=None, rcond: float = _RCOND):
     """min ||W^{1/2}(A c - y)||_2, A = B(t). Returns (c, residual norm)."""
     A = design(basis_like, t, 0)
     yv = _np(y).reshape(-1)
+    if yv.size != A.shape[0]:
+        raise ValueError("fit_edge requires one target per sample")
     if weights is not None:
         s = np.sqrt(_np(weights).reshape(-1))
         A, yv = A * s[:, None], yv * s
@@ -186,11 +188,14 @@ def solve_linear_ode(basis_like, coeffs_fn, f_fn, colloc, bc_rows,
     a = [np.broadcast_to(_np(v), (M,)) for v in coeffs_fn(t)]
     A = sum(a[k][:, None] * design(basis_like, t, k) for k in range(3))
     rhs = np.broadcast_to(_np(f_fn(t)), (M,)).astype(np.float64)
-    Ab = np.stack([design(basis_like, [t0], int(k))[0] for t0, k, _ in bc_rows])
+    Ab = np.asarray([design(basis_like, [t0], int(k))[0] for t0, k, _ in bc_rows],
+                    dtype=np.float64).reshape(-1, basis_like.n_basis)
     rb = np.array([float(v) for _, _, v in bc_rows])
     Mat = np.vstack([A, Ab])
     r = np.concatenate([rhs, rb])
-    nrm = np.linalg.norm(Mat, axis=1)
+    if not Mat.shape[0]:
+        raise ValueError("solve_linear_ode requires collocation or boundary rows")
+    nrm = _row_norms(Mat)
     m_max = float(nrm[:M].max()) if M else 0.0
     floor = float(tau) * m_max
     n_degen = int(np.count_nonzero(nrm[:M] < floor))
@@ -200,16 +205,42 @@ def solve_linear_ode(basis_like, coeffs_fn, f_fn, colloc, bc_rows,
     nrm[nrm == 0.0] = 1.0
     wts = np.concatenate([np.ones(M), np.full(len(bc_rows), float(w_bc))])
     cond_raw = _cond(Mat)
-    cond_rownorm = _cond(Mat * (wts / nrm_old)[:, None])
-    Mat = Mat * (wts / nrm)[:, None]
+    cond_rownorm = _cond(_scale_rows(Mat, wts, nrm_old))
+    Mat = _scale_rows(Mat, wts, nrm)
     r = r * wts / nrm
     c, _, rank, sv = np.linalg.lstsq(Mat, r, rcond=rcond)
     return {"coeffs": torch.from_numpy(c),
-            "cond": float(sv[0] / sv[-1]) if sv[-1] > 0 else float("inf"),
+            "cond": float(sv[0]) / float(sv[-1]) if sv[-1] > 0 else float("inf"),
             "residual": float(np.linalg.norm(Mat @ c - r)), "rank": int(rank),
             "n_degen": n_degen, "row_norm_max": m_max, "tau": float(tau),
             "cond_raw": cond_raw, "cond_rownorm": cond_rownorm,
             "coef_max": float(np.max(np.abs(c))) if c.size else 0.0}
+
+
+def _row_norms(mat: np.ndarray) -> np.ndarray:
+    """Keep ordinary row norms bitwise; avoid squaring extreme magnitudes."""
+    with np.errstate(over="ignore", under="ignore"):
+        norms = np.linalg.norm(mat, axis=1)
+    # A subnormal sum of squares loses precision even before it rounds to zero.
+    extreme = (norms < math.sqrt(np.finfo(np.float64).tiny)) | ~np.isfinite(norms)
+    if extreme.any():
+        norms[extreme] = np.hypot.reduce(mat[extreme], axis=1)
+    if not np.isfinite(norms).all():
+        raise ValueError("collocation and boundary row norms must be finite")
+    return norms
+
+
+def _scale_rows(mat: np.ndarray, weights: np.ndarray, norms: np.ndarray) -> np.ndarray:
+    # Keep multiplication by the reciprocal for ordinary rows (stored results).
+    # For subnormal norms the reciprocal itself may overflow, even though the
+    # normalized row is representable; divide the row directly in that case.
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        factors = weights / norms
+        scaled = mat * factors[:, None]
+    extreme = ~np.isfinite(factors) | ((factors == 0) & (weights != 0))
+    if extreme.any():
+        scaled[extreme] = (mat[extreme] / norms[extreme, None]) * weights[extreme, None]
+    return scaled
 
 
 def _cond(mat) -> float:
@@ -217,7 +248,7 @@ def _cond(mat) -> float:
     if not np.isfinite(mat).all():
         return float("inf")
     s = np.linalg.svd(mat, compute_uv=False)
-    return float(s[0] / s[-1]) if s[-1] > 0 else float("inf")
+    return float(s[0]) / float(s[-1]) if s[-1] > 0 else float("inf")
 
 
 def rel_l2(u_h, u):
