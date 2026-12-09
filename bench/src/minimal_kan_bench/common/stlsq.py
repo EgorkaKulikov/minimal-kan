@@ -83,8 +83,11 @@ def select(D, y, Dv, yv, cap, err, alpha):
     for r in np.logspace(np.log10(TLO), 0, NTAU):
         xi, und, it = sweep(D, y, r * cmax, cap, c0, alpha)
         res.append((float(err(Dv @ xi, yv)), int(np.count_nonzero(xi)), float(r), xi, und, it))
-    emin = np.nanmin([q[0] for q in res])
-    ok = [q for q in res if q[0] <= TOL * emin + FLOOR] or res
+    valid = [q for q in res if np.isfinite(q[0]) and q[0] >= 0]
+    if not valid:
+        raise RuntimeError("STLSQ: no finite nonnegative validation score")
+    emin = min(q[0] for q in valid)
+    ok = [q for q in valid if q[0] <= TOL * emin + FLOOR]
     e, nt, r, xi, und, it = min(ok, key=lambda q: (q[1], q[0]))
     info = dict(tau_rel=r, c_max=cmax, n_tau_ok=len(ok), sweeps=it,
                 path=[[q[2], q[1], q[0]] for q in res])

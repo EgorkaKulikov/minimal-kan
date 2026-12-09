@@ -5,9 +5,9 @@ grid (filled up by the best remaining nodes) -> best value overall. 2-D: Nelder-
 initial simplex half a grid step per axis; 1-D: minimize_scalar(bounded) between the neighbouring
 nodes. Local steps are confined to the grid box. quality(): diagnostic only.
 
-A candidate whose loss raises is dropped (value inf, as in the former script) but never silently: the
-exception is appended to ``dropped`` (if given) and one RuntimeWarning per search names the count and the
-first error (CL-4).
+A candidate whose loss raises or returns an invalid (nonfinite or negative) objective is dropped
+(value inf) but never silently: the reason is appended to ``dropped`` (if given) and one RuntimeWarning
+per successful search names the count and first error (CL-4).
 """
 from __future__ import annotations
 
@@ -65,10 +65,12 @@ def search(loss, fam, grid, feasible, dropped=None):
         nev[0] += 1
         try:
             v = float(loss(th))
+            if not math.isfinite(v) or v < 0:
+                raise ValueError(f"invalid objective value {v}; expected finite nonnegative loss")
         except Exception as ex:  # noqa: BLE001 -- candidate dropped, recorded below
             errs.append((tuple(float(t) for t in th), f"{type(ex).__name__}: {ex}"))
             v = math.inf
-        return v if np.isfinite(v) else math.inf
+        return v
 
     V = np.full([len(a) for a in axes], math.inf)
     for idx in itertools.product(*map(range, V.shape)):
@@ -101,18 +103,22 @@ def search(loss, fam, grid, feasible, dropped=None):
 
 def _report(errs, fam):
     if errs:
-        warnings.warn(f"shape search ({fam}): {len(errs)} candidate(s) dropped because the loss raised; first: "
+        warnings.warn(f"shape search ({fam}): {len(errs)} candidate(s) dropped because the loss raised or returned an invalid value; first: "
                       f"theta={errs[0][0]} {errs[0][1]}", RuntimeWarning, stacklevel=3)
 
 
 def quality(loss, crit_hat, th_true):
-    """Diagnostic: search_ok = crit(th_hat) <= crit(th*)*(1+1e-6)+1e-15."""
+    """Diagnostic: compare finite nonnegative criteria; invalid fits cannot certify recovery."""
     err = None
     try:
         ct = float(loss(np.asarray(th_true, float)))
+        if not math.isfinite(ct) or ct < 0:
+            raise ValueError(f"invalid reference objective value {ct}")
     except Exception as ex:  # noqa: BLE001 -- recorded in the result (crit_true_error)
         ct, err = math.inf, f"{type(ex).__name__}: {ex}"
-    out = dict(crit_hat=float(crit_hat), crit_true=ct, search_ok=bool(crit_hat <= ct * (1 + 1e-6) + 1e-15))
+    valid = err is None and math.isfinite(crit_hat) and crit_hat >= 0
+    out = dict(crit_hat=float(crit_hat), crit_true=ct,
+               search_ok=bool(valid and crit_hat <= ct * (1 + 1e-6) + 1e-15))
     if err is not None:
         out["crit_true_error"] = err
     return out
