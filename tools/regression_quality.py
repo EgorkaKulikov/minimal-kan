@@ -31,8 +31,11 @@ def coverage_gate(path):
             raise SystemExit(f"Coverage gate failed: {label}")
 
 
-def env_for(src):
-    return dict(os.environ, PYTHONPATH=str(src.resolve()), OMP_NUM_THREADS="1",
+def env_for(src, bench_src=None):
+    paths = [str(src.resolve())]
+    if bench_src is not None:
+        paths.append(str(bench_src.resolve()))
+    return dict(os.environ, PYTHONPATH=os.pathsep.join(paths), OMP_NUM_THREADS="1",
                 MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
 
 
@@ -148,33 +151,48 @@ MUTANTS = (
 )
 
 
+BENCH_MUTANTS = (
+    ("prediction_shape", "metrics.py", "if out.shape != like.shape:", "if False:", "tests/bench_pkg/test_metric_shape_contract.py::test_incompatible_predictions_fail_instead_of_broadcasting"),
+    ("equivalence_coverage", "stats.py", 'ci["coverage"] >= 0.95 and ', "", "tests/bench_pkg/test_stats_confidence_contract.py::test_insufficient_confidence_cannot_establish_equivalence"),
+    ("batch_seed", "runner.py", 'payload["batch_seeds"] = d["seeds"]["batch"]', "pass", "tests/bench_pkg/test_runner_config_identity.py::test_changed_singleton_batch_seed_restarts_jobs"),
+    ("stop_split", "training.py", 'math.sqrt(lv) if stop_metric == "train" else _rmse(model, best.data[sx], best.data[sy])', "math.sqrt(lv)", "tests/bench_pkg/test_training_stop_contract.py::test_every_step_stops_on_requested_split"),
+    ("last_forecast", "suites/forecasting_e/_external.py", "number, scores[-1]", "number, scores[0]", "tests/bench_pkg/test_forecasting_integrity.py::test_final_invalid_metrics_are_not_replaced_by_earlier_valid_metrics"),
+    ("invalid_selection", "suites/continual_e/_select.py", "if np.isfinite(v)]", "]", "tests/bench_pkg/test_continual_integrity.py::test_no_hyperparameter_selected_when_every_candidate_fails"),
+)
+
+
 def mutation_smoke():
     # Work on a fresh copy per mutation: no edits to the worktree, no stale pyc.
-    def run(src, test, xml):
+    def run(src, bench_src, test, xml):
         p = subprocess.run([sys.executable, "-m", "pytest", "-q", "--maxfail=1", "--junitxml", str(xml), test],
-                           cwd=ROOT, env=env_for(src), capture_output=True, text=True, timeout=120)
+                           cwd=ROOT, env=env_for(src, bench_src), capture_output=True, text=True, timeout=120)
         if not xml.exists():
             raise RuntimeError(p.stdout + p.stderr)
         report = ET.parse(xml)
-        return p, len(report.findall(".//failure")), len(report.findall(".//error"))
-    for name, rel, old, new, test in MUTANTS:
-        with tempfile.TemporaryDirectory(prefix="kan-mutant-") as tmp:
-            tmp = Path(tmp)
-            src = tmp / "src"
-            shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-            target = src / "minimal_kan" / rel
-            original = target.read_text()
-            if original.count(old) != 1:
-                raise RuntimeError(f"Update mutation anchor: {name} ({rel})")
-            p, failures, errors = run(src, test, tmp / "baseline.xml")
-            if p.returncode or failures or errors:
-                raise RuntimeError(f"Baseline failed for {name}:\n{p.stdout}\n{p.stderr}")
-            target.write_text(original.replace(old, new, 1))
-            p, failures, errors = run(src, test, tmp / "mutant.xml")
-            if p.returncode != 1 or not failures or errors:
-                raise SystemExit(f"Mutant survived or infrastructure failed: {name}\n{p.stdout}\n{p.stderr}")
-            print(f"Killed {name}: {failures} failing tests", flush=True)
-    print(f"Killed {len(MUTANTS)}/{len(MUTANTS)} curated mutants")
+        return (p, len(report.findall(".//failure")), len(report.findall(".//error")),
+                len(report.findall(".//skipped")), len(report.findall(".//testcase")))
+    for package, mutants in (("minimal_kan", MUTANTS), ("minimal_kan_bench", BENCH_MUTANTS)):
+        for name, rel, old, new, test in mutants:
+            with tempfile.TemporaryDirectory(prefix="kan-mutant-") as tmp:
+                tmp = Path(tmp)
+                src, bench_src = tmp / "src", tmp / "bench-src"
+                ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
+                shutil.copytree(SOURCE, src, ignore=ignore)
+                shutil.copytree(ROOT / "bench/src", bench_src, ignore=ignore)
+                target = (src if package == "minimal_kan" else bench_src) / package / rel
+                original = target.read_text()
+                if original.count(old) != 1:
+                    raise RuntimeError(f"Update mutation anchor: {name} ({rel})")
+                p, failures, errors, skipped, count = run(src, bench_src, test, tmp / "baseline.xml")
+                if p.returncode or failures or errors or skipped or not count:
+                    raise RuntimeError(f"Baseline failed for {name}:\n{p.stdout}\n{p.stderr}")
+                target.write_text(original.replace(old, new, 1))
+                p, failures, errors, _, _ = run(src, bench_src, test, tmp / "mutant.xml")
+                if p.returncode != 1 or not failures or errors:
+                    raise SystemExit(f"Mutant survived or infrastructure failed: {name}\n{p.stdout}\n{p.stderr}")
+                print(f"Killed {name}: {failures} failing tests", flush=True)
+    total = len(MUTANTS) + len(BENCH_MUTANTS)
+    print(f"Killed {total}/{total} curated mutants")
 
 
 def main():
