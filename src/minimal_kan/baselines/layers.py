@@ -124,9 +124,7 @@ class EdgeKANLayer(nn.Module):
             raise ValueError("deriv > 0 needs a layer without base branch, bias and input_norm")
         out = torch.einsum("...pi,qpi->...q", self.features(z, deriv), self.coef)
         if self.w_base is not None:
-            zb = z
-            if self.base == "silu_clamped":
-                zb = z.clamp(min=self._a, max=self._b)
+            zb = self._clamp_base(z) if self.base == "silu_clamped" else z
             out = out + torch.nn.functional.silu(zb) @ self.w_base.T
         if self.bias is not None:
             out = out + self.bias
@@ -140,9 +138,20 @@ class EdgeKANLayer(nn.Module):
             B = self.features(t[:, None].expand(-1, self.n_in))
             out = torch.einsum("tpi,qpi->tqp", B, self.coef)
         if self.w_base is not None:
-            tb = t.clamp(min=self._a, max=self._b) if self.base == "silu_clamped" else t
-            out = out + torch.nn.functional.silu(tb)[:, None, None] * self.w_base[None, :, :]
+            if self.base == "silu_clamped" and self.bases is not None:
+                tb = self._clamp_base(t[:, None].expand(-1, self.n_in))
+                base_values = torch.nn.functional.silu(tb)[:, None, :]
+            else:
+                tb = t.clamp(min=self._a, max=self._b) if self.base == "silu_clamped" else t
+                base_values = torch.nn.functional.silu(tb)[:, None, None]
+            out = out + base_values * self.w_base[None, :, :]
         return out
+
+    def _clamp_base(self, z: Tensor) -> Tensor:
+        if self.basis is not None:
+            return z.clamp(min=self._a, max=self._b)
+        return torch.stack([z[..., p].clamp(min=bs.a, max=bs.b)
+                            for p, bs in enumerate(self.bases)], dim=-1)
 
     @property
     def _a(self) -> float:
