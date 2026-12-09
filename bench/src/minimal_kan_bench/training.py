@@ -71,9 +71,9 @@ def _check_args(data, stop_metric: str, stop_tol, tols, legacy_stop_on_test: boo
         raise TrainingError("stopping on TEST data is refused; pass legacy_stop_on_test=True only "
                             "to reproduce a published run")
     sx, sy = SPLIT_KEYS[stop_metric]
-    if report_point == "checkpoint" and sx not in data:
+    if sx not in data or sy not in data:
         if stop_tol is not None or tols:
-            raise TrainingError(f"stop_metric={stop_metric!r} needs data[{sx!r}]")
+            raise TrainingError(f"stop_metric={stop_metric!r} needs data[{sx!r}] and data[{sy!r}]")
         stop_metric, (sx, sy) = "train", SPLIT_KEYS["train"]   # no stop rule: curve on train
     if report_point not in ("checkpoint", "every_step"):
         raise TrainingError(f"report_point must be 'checkpoint' or 'every_step', got {report_point!r}")
@@ -185,16 +185,31 @@ def train(model: torch.nn.Module, data: Dict[str, Tensor], *, seed: Optional[int
     (reported state among checks <= k for every checkpoint k and the cap), rmse_stop_at_cap, curve.
     Checks happen every ``check_every`` epochs and also at the cap, at every checkpoint and at the
     last epoch, so ``rmse_stop_at_cap`` and ``best_upto`` describe exactly those epochs even when they
-    are not multiples of ``check_every``.
+    are not multiples of ``check_every``. Every-step reporting supports full-batch Adam only;
+    batch_size, extend_to, tols, time_s and checkpoints beyond steps are rejected in that mode.
+    Mini-batch checkpoint reporting defaults the batch seed to seed if batch_seed is omitted;
+    when both are None, the ambient RNG is used.
     """
     stop_metric, sx, sy = _check_args(data, stop_metric, stop_tol, tols, legacy_stop_on_test, report_point)
+    if report_point == "every_step":
+        if batch_size is not None or extend_to is not None or tols or time_s is not None:
+            raise TrainingError("report_point='every_step' does not support batch_size, extend_to, "
+                                "tols or time_s")
+        if any(k > steps for k in checkpoints):
+            raise TrainingError("report_point='every_step' checkpoints must not exceed steps")
+    if optimizer == "lbfgs" and batch_size is not None:
+        raise TrainingError("optimizer='lbfgs' does not support batch_size")
+    if batch_size is not None and batch_size <= 0:
+        raise TrainingError("batch_size must be positive")
     _init(model, seed, init)
     x_tr, y_tr = data["x_tr"], data["y_tr"]
     opt = _optimizer([p for p in model.parameters() if p.requires_grad], optimizer, lr)
     if report_point == "every_step":
         return _train_every_step(model, data, opt, optimizer, seed, steps, checkpoints, stop_tol,
                                  stop_metric)
-    gen = torch.Generator().manual_seed(int(batch_seed)) if batch_size else None
+    effective_seed = batch_seed if batch_seed is not None else seed
+    gen = (torch.Generator().manual_seed(int(effective_seed))
+           if batch_size and effective_seed is not None else None)
     cap = int(steps)
     last = int(extend_to) if (extend_to and extend_to > cap) else cap
     ck = _Checks(model, data, stop_metric, sx, sy, cap, tols, checkpoints)
@@ -270,9 +285,10 @@ class _BestBuffer:
                 p.copy_(b)
 
 
-def _every_step_loop(model, opt, x_tr, y_tr, best: _BestBuffer, rec, marks, stop_tol):
+def _every_step_loop(model, opt, x_tr, y_tr, best: _BestBuffer, rec, marks, stop_tol, stop_metric):
     """The every-step loop; returns (epochs done, epoch of a non-finite loss or None)."""
-    nonfinite_at, done, stop = None, 0, False
+    nonfinite_at, done = None, 0
+    sx, sy = SPLIT_KEYS[stop_metric]
     for ep in range(1, marks[-1] + 1):
         opt.zero_grad(set_to_none=True)
         loss = _loss(model, x_tr, y_tr)
@@ -282,11 +298,14 @@ def _every_step_loop(model, opt, x_tr, y_tr, best: _BestBuffer, rec, marks, stop
             break
         if lv < best.loss:
             best.keep(lv, ep - 1)
-            if stop_tol is not None and math.sqrt(lv) <= stop_tol:
-                stop = True
-        if stop:
-            done = ep - 1
-            break
+        if stop_tol is not None:
+            error = math.sqrt(lv) if stop_metric == "train" else _rmse(model, best.data[sx], best.data[sy])
+            if not math.isfinite(error):
+                nonfinite_at = ep
+                break
+            if error <= stop_tol:
+                done = ep - 1
+                break
         loss.backward()
         opt.step()
         done = ep
@@ -306,9 +325,10 @@ def _train_every_step(model, data, opt, optimizer, seed, steps, checkpoints, sto
     Loop: at each step the full-batch training loss is
     evaluated; if it is below the best so far the current state (after ``ep - 1`` steps) is kept;
     at every checkpoint step k the state after k steps is also a candidate, and the slice
-    "best up to k" is recorded (rmse_{train,val,test}_k, best_epoch_k).  ``stop_tol`` stops when
-    sqrt(training loss) <= stop_tol (the refit rule).  Divergence: non-finite loss, or the final
-    training RMSE > 10 x initial.
+    "best up to k" is recorded (rmse_{train,val,test}_k, best_epoch_k). ``stop_tol`` checks the
+    requested stop split before each optimiser step, independently of the best-training-loss state.
+    Set stop_metric="train" for the historical refit rule. Divergence: non-finite loss / stop RMSE,
+    or the final training RMSE > 10 x initial.
     """
     if optimizer != "adam":
         raise TrainingError("report_point='every_step' supports optimizer='adam' only")
@@ -319,7 +339,7 @@ def _train_every_step(model, data, opt, optimizer, seed, steps, checkpoints, sto
                               "rmse_train_0": _rmse(model, x_tr, y_tr)}
     best = _BestBuffer(model, data, params)
     t0 = time.perf_counter()
-    done, nonfinite_at = _every_step_loop(model, opt, x_tr, y_tr, best, rec, marks, stop_tol)
+    done, nonfinite_at = _every_step_loop(model, opt, x_tr, y_tr, best, rec, marks, stop_tol, stop_metric)
     wall = time.perf_counter() - t0
     for k in marks:
         if f"rmse_train_{k}" not in rec and best.epoch < k:
