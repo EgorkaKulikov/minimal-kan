@@ -11,6 +11,7 @@ import torch
 
 from minimal_kan.baselines.layers import EdgeKANLayer
 
+from ..metrics import predict
 from . import pde_models as M
 
 VARIANTS = {"spec": ("A3-spec", "rand"), "spec-i": ("A3-spec", "i"), "B": ("A3-B", "rand"),
@@ -22,14 +23,27 @@ LBFGS_KW = dict(lr=1.0, max_iter=20, max_eval=25, history_size=100, tolerance_gr
                 tolerance_change=0.0, line_search_fn="strong_wolfe")
 
 
+def _input_gradient(values, x):
+    # A constant model (including a learned constant parameter) is valid.
+    # Autograd represents its absent input dependence as None or no grad_fn.
+    grad = (torch.autograd.grad(values.sum(), x, allow_unused=True)[0]
+            if values.requires_grad else None)
+    return torch.zeros_like(x) if grad is None else grad
+
+
+@torch.enable_grad()
 def metrics(net, pb, Xte, Xtr, lohi=None):
-    X = Xte.clone().requires_grad_(True)
-    uh = net(X).reshape(-1)
-    du = torch.autograd.grad(uh.sum(), X)[0]
-    Xe = Xte.clone().requires_grad_(True)
+    Xe = Xte.detach().clone().requires_grad_(True)
     ue = pb.u(Xe)
-    de = torch.autograd.grad(ue.sum(), Xe)[0]
+    if ue.shape != Xe.shape[:-1]:
+        raise ValueError("exact solution must give one scalar per PDE sample")
+    de = _input_gradient(ue, Xe)
+    X = Xte.detach().clone().requires_grad_(True)
+    uh = predict(net, X, ue)
+    du = _input_gradient(uh, X)
     uh, ue = uh.detach(), ue.detach()
+    if not all(bool(torch.isfinite(v).all()) for v in (uh, ue, du, de)):
+        raise FloatingPointError("non-finite PDE solution or input derivative")
 
     def rl2(a, b):
         return float(torch.linalg.norm(a - b) / torch.linalg.norm(b))
@@ -40,7 +54,11 @@ def metrics(net, pb, Xte, Xtr, lohi=None):
     if lohi is not None:
         with torch.no_grad():
             Z = net.core[0](torch.cat([Xtr, Xte]) * net.s + net.o)
+        if not bool(torch.isfinite(Z).all()):
+            raise FloatingPointError("non-finite hidden values in PDE interval diagnostics")
         out["oor_frac"] = float(((Z < lohi[0]) | (Z > lohi[1])).double().mean(0).max())
+    if not all(math.isfinite(v) for v in out.values() if isinstance(v, float)):
+        raise FloatingPointError("non-finite PDE relative error (check the reference norm)")
     return out
 
 
@@ -89,7 +107,7 @@ def build(var, pb, Xtr, lo2, hi2, seed, scale=1.0):
 def train(net, X, y, mult):
     """Adam ADAM_STEPS*mult full-batch steps, then exactly LBFGS_CALLS*mult LBFGS step calls."""
     def loss_fn():
-        return torch.mean((net(X).reshape(-1) - y) ** 2)
+        return torch.mean((predict(net, X, y) - y) ** 2)
     opt = torch.optim.Adam(net.parameters(), lr=ADAM_LR)
     for _ in range(ADAM_STEPS * mult):
         opt.zero_grad()

@@ -251,10 +251,18 @@ def _cond(mat) -> float:
     return float(s[0]) / float(s[-1]) if s[-1] > 0 else float("inf")
 
 
+def _error_vectors(u_h, u):
+    a, b = _np(u_h).reshape(-1), _np(u).reshape(-1)
+    if a.size != b.size or not a.size:
+        raise ValueError("relative error requires equal nonempty sample counts")
+    return a, b
+
+
 def rel_l2(u_h, u):
     """(||u_h-u||_2/||u||_2, False); if ||u||_2 < 1e-12 sqrt(M): (RMS, True)."""
-    d = _np(u_h).reshape(-1) - _np(u).reshape(-1)
-    den = float(np.linalg.norm(_np(u)))
+    a, b = _error_vectors(u_h, u)
+    d = a - b
+    den = float(np.linalg.norm(b))
     if den < 1e-12 * math.sqrt(d.size):
         return float(np.linalg.norm(d) / math.sqrt(d.size)), True
     return float(np.linalg.norm(d) / den), False
@@ -262,8 +270,9 @@ def rel_l2(u_h, u):
 
 def rel_linf(u_h, u):
     """(max|u_h-u|/max|u|, False); if max|u| < 1e-12: (max|u_h-u|, True)."""
-    d = np.abs(_np(u_h).reshape(-1) - _np(u).reshape(-1))
-    den = float(np.max(np.abs(_np(u))))
+    a, b = _error_vectors(u_h, u)
+    d = np.abs(a - b)
+    den = float(np.max(np.abs(b)))
     if den < 1e-12:
         return float(d.max()), True
     return float(d.max() / den), False
