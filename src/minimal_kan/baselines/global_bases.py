@@ -15,6 +15,67 @@ from ._edge import EdgeBasis
 __all__ = ["ChebyshevBasis", "FourierBasis", "SineBasis", "GaussianRBFBasis"]
 
 
+def _chebyshev_trig_slope(s, k):
+    """Vectorized T'_k(s), using parity and the exact endpoint limits."""
+    r = s.abs()
+    endpoint = r == 1.0
+    safe = torch.where(endpoint, torch.zeros_like(r), r)
+    angle = torch.acos(safe)[..., None]
+    slope = k * torch.sin(k * angle) / ((1.0 - safe) * (1.0 + safe)).sqrt()[..., None]
+    slope = torch.where(endpoint[..., None], k.square(), slope)
+    # Reflect negative arguments to avoid cancellation in sin(k*acos(s)) near -1.
+    parity = torch.where(k.remainder(2) == 0, -torch.ones_like(k), torch.ones_like(k))
+    return torch.where(s[..., None] < 0, parity * slope, slope)
+
+
+def _chebyshev_poly_slope(s, k):
+    """T'_k(s) = k U_{k-1}(s), with a differentiable polynomial recurrence.
+
+    Used for higher-order AD: differentiating the trigonometric quotient
+    itself is ill-conditioned near the endpoints, even away from +/-1 exactly.
+    """
+    s = s.to(dtype=torch.promote_types(s.dtype, k.dtype))
+    zero = s * 0.0
+    values = [zero]
+    if k.numel() > 1:
+        prev, curr = zero, zero + 1.0
+        for i in range(1, k.numel()):
+            values.append(i * curr)
+            prev, curr = curr, 2.0 * s * curr - prev
+    return torch.stack(values, dim=-1)
+
+
+class _ChebyshevTrig(torch.autograd.Function):
+    """Keep the original vectorized forward; differentiate the polynomial, not acos."""
+
+    generate_vmap_rule = True
+
+    @staticmethod
+    def forward(s, k):
+        return torch.cos(k * torch.acos(s)[..., None])
+
+    @staticmethod
+    def setup_context(ctx, inputs, output):
+        s, k = inputs
+        ctx.save_for_backward(s, k)
+        ctx.save_for_forward(s, k)
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        s, k = ctx.saved_tensors
+        # create_graph=True needs the stable polynomial derivative, not a
+        # derivative of the potentially ill-conditioned trigonometric ratio.
+        slope = _chebyshev_poly_slope(s, k) if torch.is_grad_enabled() else _chebyshev_trig_slope(s, k)
+        grad_s = (grad_output * slope).sum(-1)
+        # k is the fixed buffer of integer polynomial degrees.
+        return grad_s, None
+
+    @staticmethod
+    def jvp(ctx, s_tangent, k_tangent):
+        s, k = ctx.saved_tensors
+        return s_tangent[..., None] * _chebyshev_poly_slope(s, k)
+
+
 class ChebyshevBasis(EdgeBasis):
     """T_0..T_deg of the mapped input s; n_basis = deg + 1.
 
@@ -46,7 +107,7 @@ class ChebyshevBasis(EdgeBasis):
             if d != 0:
                 raise ValueError("ChebyshevBasis(method='trig'): only deriv=0")
             s = s.clamp(-1.0, 1.0)
-            return torch.cos(self.k * torch.acos(s)[..., None])
+            return _ChebyshevTrig.apply(s, self.k)
         o, z = torch.ones_like(s), torch.zeros_like(s)
         T, D1, D2 = [o, s], [z, o], [z, z]
         for k in range(1, self.deg):
