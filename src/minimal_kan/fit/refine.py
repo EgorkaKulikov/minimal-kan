@@ -50,9 +50,19 @@ def _as_nodes(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> Tensor
 
 def is_nested(old: Tensor, new: Tensor) -> bool:
     """True if ``new`` has the same end points as ``old`` and contains every node of ``old``."""
+    if old.ndim != 1 or new.ndim != 1 or old.numel() < 2 or new.numel() < old.numel():
+        return False
+    steps = old.diff()
+    if not bool(torch.isfinite(old).all() and torch.isfinite(new).all()
+                and (steps > 0).all() and (new.diff() > 0).all()):
+        return False
     span = float(old[-1] - old[0])
-    tol = _NODE_TOL * max(span, 1.0)
-    if abs(float(new[0] - old[0])) > tol or abs(float(new[-1] - old[-1])) > tol:
+    # Relative to the actual span, not an absolute unit-length floor. Limit
+    # each tolerance by the neighboring old steps so the matching windows
+    # are disjoint, even for strongly clustered grids.
+    local = torch.cat([steps[:1], torch.minimum(steps[:-1], steps[1:]), steps[-1:]])
+    tol = (0.25 * local).clamp_max(_NODE_TOL * span)
+    if abs(new[0] - old[0]) > tol[0] or abs(new[-1] - old[-1]) > tol[-1]:
         return False
     d = (old[:, None] - new[None, :]).abs().min(dim=1).values
     return bool((d <= tol).all())
