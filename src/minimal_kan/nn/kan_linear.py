@@ -98,7 +98,9 @@ class KANLinear(nn.Module):
         """Device moves apply; dtype casts (``.float()``, ``.half()``, ``.to(dtype)``) are ignored."""
         def keep_dtype(t):
             out = fn(t)
-            return out.to(t.dtype) if out.dtype != t.dtype and t.is_floating_point() else out
+            # Use the original values when a dtype change was requested.
+            # Casting the rounded result back to float64 cannot recover lost bits.
+            return t.to(device=out.device) if out.dtype != t.dtype and t.is_floating_point() else out
         return super()._apply(keep_dtype, recurse)
 
     def regularization_loss(self, regularize_activation: float = 1.0,
@@ -106,8 +108,11 @@ class KANLinear(nn.Module):
         """L1 + entropy regulariser on the spline coefficients, as in efficient-kan."""
         l1 = self.layer.coefficients().abs().mean(-1)          # (out, in)
         total = l1.sum()
-        prob = l1 / total
-        entropy = -torch.sum(prob * prob.log())
+        # The continuous extension of -p*log(p) is zero at p=0.
+        # Use safe arguments before log/division so backward is finite as well.
+        prob = l1 / torch.where(total > 0, total, torch.ones_like(total))
+        log_arg = torch.where(prob > 0, prob, torch.ones_like(prob))
+        entropy = -torch.sum(prob * log_arg.log())
         return regularize_activation * total + regularize_entropy * entropy
 
     @torch.no_grad()
