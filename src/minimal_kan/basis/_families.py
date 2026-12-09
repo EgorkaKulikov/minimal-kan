@@ -3,6 +3,7 @@
 Kernels use E_k(z, s) = e^{-s} phi_k(z) (``_phi.ephi``), docs/algorithms/basis-algorithm.md sec. 2.
 No overflow: exponents in K_L are <= 0, in K_R the scale s >= Re z.
 """
+
 from __future__ import annotations
 
 import math
@@ -17,7 +18,15 @@ __all__ = ["Hyp", "ExpPair", "TExp", "ExpTrig"]
 
 
 def _em1z(z: Tensor) -> Tensor:
-    """e^z - 1 - z: series sum_{m=2}^{20} z^m/m! for |z| < 1, else expm1(z) - z."""
+    """# //  e^z - 1 - z: series sum_{m=2}^{20} z^m/m! for |z| < 1, else expm1(z) - z.
+
+    #* Вычисляем e^z - 1 - z для целого тензора.
+    Если |z| < 1, то считаем через ряд тейлора, с помощью схемы горнера, чтобы не терять
+    # точность. Иначе через стандартные функции.
+
+    #? torch.where - вычисляет обе ветки, и выбирает одну из них в зависимости от первого аргумента
+    #? torch.full_like - типо fill, заполняет весь тензор одним значением.
+    """
     small = z.abs() < 1.0
     zs = torch.where(small, z, torch.zeros_like(z))
     acc = torch.full_like(z, 1.0 / math.factorial(20))
@@ -28,7 +37,8 @@ def _em1z(z: Tensor) -> Tensor:
 
 
 class Hyp(GeneratingFunction):
-    """H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
+    """#
+    H_{p,q}: (1, sh pt, ch qt), 0 < p <= q.
 
     p == q (fixed shape): инвариантно к сдвигу, замкнутые ядра (норм. e^{-kh}).
     Trainable p, q: always the global frame below (``shift_invariant`` is decided on every call from
@@ -43,12 +53,17 @@ class Hyp(GeneratingFunction):
     e^{-(p+q)|x0|} (нормировка ядра произвольна): переполнения нет и при q|x| > 700.
     Значения базиса совпадают с reference_mp до 1e-14 при q h <= 50, p/q in [0.1, 0.9]
     (tests/library/basis).
+
+    #* Счиитаем ядра для базисных функций (1, sinh pt, cosh qt)
+
     """
 
     family = "H"
-    SHAPE_GRAD_MIN_LH = 1e-4     # trainable: use LocalHyp (p == q) at smaller q*h
+    SHAPE_GRAD_MIN_LH = 1e-4  # trainable: use LocalHyp (p == q) at smaller q*h
 
-    def __init__(self, p: float, q: float, trainable: bool = False, dtype=torch.float64):
+    def __init__(
+        self, p: float, q: float, trainable: bool = False, dtype=torch.float64
+    ):
         super().__init__()
         if not (0 < p <= q):
             raise ValueError("Hyp: 0 < p <= q required")
@@ -67,8 +82,11 @@ class Hyp(GeneratingFunction):
         o, z = torch.ones_like(t), torch.zeros_like(t)
         sp, cp = torch.sinh(p * t), torch.cosh(p * t)
         sq, cq = torch.sinh(q * t), torch.cosh(q * t)
-        return [_stack(o, sp, cq), _stack(z, p * cp, q * sq),
-                _stack(z, p * p * sp, q * q * cq)][deriv]
+        return [
+            _stack(o, sp, cq),
+            _stack(z, p * cp, q * sq),
+            _stack(z, p * p * sp, q * q * cq),
+        ][deriv]
 
     def _k(self, w, h, d):
         k = self.p
@@ -110,28 +128,35 @@ class Hyp(GeneratingFunction):
         p, q = self.p, self.q
         a = x0.abs()
         s = p + q
-        cpp = 0.25 * torch.exp(s * (x0 - a))            # e^{(p+q)x0}
-        cmm = 0.25 * torch.exp(-s * (x0 + a))           # e^{-(p+q)x0}
-        cpm = 0.25 * torch.exp((p - q) * x0 - s * a)    # e^{(p-q)x0}
-        cmp = 0.25 * torch.exp((q - p) * x0 - s * a)    # e^{(q-p)x0}
+        cpp = 0.25 * torch.exp(s * (x0 - a))  # e^{(p+q)x0}
+        cmm = 0.25 * torch.exp(-s * (x0 + a))  # e^{-(p+q)x0}
+        cpm = 0.25 * torch.exp((p - q) * x0 - s * a)  # e^{(p-q)x0}
+        cmp = 0.25 * torch.exp((q - p) * x0 - s * a)  # e^{(q-p)x0}
         if d == 0:
-            return (cpp * self._fdiff(w) + cmm * self._fdiff(-w)
-                    + cpm * (q * _em1z(p * w) + p * _em1z(-q * w))
-                    + cmp * (q * _em1z(-p * w) + p * _em1z(q * w)))
+            return (
+                cpp * self._fdiff(w)
+                + cmm * self._fdiff(-w)
+                + cpm * (q * _em1z(p * w) + p * _em1z(-q * w))
+                + cmp * (q * _em1z(-p * w) + p * _em1z(q * w))
+            )
         pq = p * q
         if d == 1:
             dq = (q - p) * w
-            return pq * (cpp * torch.exp(p * w) * torch.expm1(dq)
-                         + cmm * torch.exp(-q * w) * torch.expm1(dq)
-                         + cpm * torch.exp(-q * w) * torch.expm1(s * w)
-                         + cmp * torch.exp(-p * w) * torch.expm1(s * w))
-        return pq * (cpp * (q * torch.exp(q * w) - p * torch.exp(p * w))
-                     + cmm * (q * torch.exp(-q * w) - p * torch.exp(-p * w))
-                     + cpm * (p * torch.exp(p * w) + q * torch.exp(-q * w))
-                     + cmp * (p * torch.exp(-p * w) + q * torch.exp(q * w)))
+            return pq * (
+                cpp * torch.exp(p * w) * torch.expm1(dq)
+                + cmm * torch.exp(-q * w) * torch.expm1(dq)
+                + cpm * torch.exp(-q * w) * torch.expm1(s * w)
+                + cmp * torch.exp(-p * w) * torch.expm1(s * w)
+            )
+        return pq * (
+            cpp * (q * torch.exp(q * w) - p * torch.exp(p * w))
+            + cmm * (q * torch.exp(-q * w) - p * torch.exp(-p * w))
+            + cpm * (p * torch.exp(p * w) + q * torch.exp(-q * w))
+            + cmp * (p * torch.exp(-p * w) + q * torch.exp(q * w))
+        )
 
     def kernels(self, l, r, u, v, deriv):
-        if not self.shift_invariant:   # p != q: global frame, stable form (F1)
+        if not self.shift_invariant:  # p != q: global frame, stable form (F1)
             return self._kglob(l, u, deriv), self._kglob(r, -v, deriv) * (-1.0) ** deriv
         h = r - l
         return self._k(u, h, deriv), self._k(v, h, deriv)
@@ -171,8 +196,11 @@ class ExpPair(GeneratingFunction):
         p, q = self.p, self.q
         o, z = torch.ones_like(t), torch.zeros_like(t)
         ep, eq = torch.exp(-p * t), torch.exp(-q * t)
-        return [_stack(o, ep, eq), _stack(z, -p * ep, -q * eq),
-                _stack(z, p * p * ep, q * q * eq)][deriv]
+        return [
+            _stack(o, ep, eq),
+            _stack(z, -p * ep, -q * eq),
+            _stack(z, p * p * ep, q * q * eq),
+        ][deriv]
 
     def kernels(self, l, r, u, v, deriv):
         p, q = self.p, self.q
@@ -212,7 +240,8 @@ class ExpPair(GeneratingFunction):
             raise FloatingPointError(
                 "ExpPair.chain_column: column a_{k-2} has components ~exp(p*h) in the "
                 f"local frame; max p*h = {float((p * g).detach().max()):.4g} exceeds the "
-                "float64 range (~709). Basis values omega_j are not affected.")
+                "float64 range (~709). Basis values omega_j are not affected."
+            )
         return col
 
     def shape_params(self):
@@ -247,8 +276,9 @@ class TExp(GeneratingFunction):
         lam = self.lam
         o, z = torch.ones_like(t), torch.zeros_like(t)
         e = torch.exp(-lam * t)
-        return [_stack(o, t, e), _stack(z, o, -lam * e),
-                _stack(z, z, lam * lam * e)][deriv]
+        return [_stack(o, t, e), _stack(z, o, -lam * e), _stack(z, z, lam * lam * e)][
+            deriv
+        ]
 
     def kernels(self, l, r, u, v, deriv):
         lam = self.lam
@@ -264,9 +294,11 @@ class TExp(GeneratingFunction):
         """Stable a_j = (1, s0+(1-B(z))/lam, e^{-lam s0} B(z)), B(z)=z/(e^z-1), z=lam g."""
         lam = self.lam
         z = lam * g
-        om = -torch.expm1(-z)                       # 1 - e^{-z}
-        c2 = s0 + g * z * ephi(2, z, z) / om        # (1-B(z))/lam = g z e^{-z}phi_2(z)/(1-e^{-z})
-        c3 = z * torch.exp(-lam * (s0 + g)) / om    # e^{-lam s0} B(z)
+        om = -torch.expm1(-z)  # 1 - e^{-z}
+        c2 = (
+            s0 + g * z * ephi(2, z, z) / om
+        )  # (1-B(z))/lam = g z e^{-z}phi_2(z)/(1-e^{-z})
+        c3 = z * torch.exp(-lam * (s0 + g)) / om  # e^{-lam s0} B(z)
         return _stack(torch.ones_like(s0), c2, c3)
 
     def shape_params(self):
@@ -284,13 +316,17 @@ class TExp(GeneratingFunction):
         return (1, 2 * math.log(lam) - lam * hi)
 
 
-def _undamped_step_check(name: str, alpha: float, beta: float, h_max: float, margin: float):
+def _undamped_step_check(
+    name: str, alpha: float, beta: float, h_max: float, margin: float
+):
     if abs(alpha) * h_max >= margin:
         return None
     bh = beta * h_max
     if bh > 2.0 * math.pi - margin:
-        return (f"{name}: |alpha|*h_max = {abs(alpha) * h_max:.3g} (almost undamped) and beta*h_max = "
-                f"{bh:.6g} > 2*pi - {margin:g}; the basis is degenerate at beta*h = 2*pi*m")
+        return (
+            f"{name}: |alpha|*h_max = {abs(alpha) * h_max:.3g} (almost undamped) and beta*h_max = "
+            f"{bh:.6g} > 2*pi - {margin:g}; the basis is degenerate at beta*h = 2*pi*m"
+        )
     return None
 
 
@@ -299,7 +335,9 @@ class ExpTrig(GeneratingFunction):
 
     family = "ET"
     shift_invariant = True
-    SHAPE_GRAD_MIN_LH = 1e-4     # trainable: use DampedTrig / LocalTrig at smaller lambda*h
+    SHAPE_GRAD_MIN_LH = (
+        1e-4  # trainable: use DampedTrig / LocalTrig at smaller lambda*h
+    )
 
     def __init__(self, alpha: float, beta: float, trainable: bool = False):
         super().__init__()
@@ -332,14 +370,16 @@ class ExpTrig(GeneratingFunction):
         el, er = torch.exp(-a * u), torch.exp(a * (v - h))
         if deriv == 1:
             return el * torch.sin(b * u) / b, er * torch.sin(b * v) / b
-        return (el * (torch.cos(b * u) - (a / b) * torch.sin(b * u)),
-                er * (torch.cos(b * v) + (a / b) * torch.sin(b * v)))
+        return (
+            el * (torch.cos(b * u) - (a / b) * torch.sin(b * u)),
+            er * (torch.cos(b * v) + (a / b) * torch.sin(b * v)),
+        )
 
     def shape_params(self):
         return {"alpha": self.alpha, "beta": self.beta}
 
     def scale(self):
-        return torch.sqrt(self.alpha ** 2 + self.beta ** 2)
+        return torch.sqrt(self.alpha**2 + self.beta**2)
 
     def wronskian_bound(self, lo, hi):
         a, b = float(self.alpha.detach()), float(self.beta.detach())
@@ -353,5 +393,10 @@ class ExpTrig(GeneratingFunction):
 
     def step_check(self, h_max):
         """Undamped (alpha h_max < GH_MARGIN): the rule of ``Trig`` for beta, beta*h_max <= 2*pi - GH_MARGIN."""
-        return _undamped_step_check("ExpTrig", float(self.alpha.detach()), float(self.beta.detach()),
-                                    float(h_max), self.GH_MARGIN)
+        return _undamped_step_check(
+            "ExpTrig",
+            float(self.alpha.detach()),
+            float(self.beta.detach()),
+            float(h_max),
+            self.GH_MARGIN,
+        )
