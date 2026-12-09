@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "n": 2,
+      "spaces": 40,
+      "values": 1440,
+      "expected": "9b147b63",
+      "observed": "9b147b63",
+      "matched": true,
+      "min_basis": 0.0,
+      "partition_error": 2.220446049250313e-16,
+      "max_generator_jump": 8.881784197001252e-15
+    },
+    {
+      "n": 3,
+      "spaces": 44,
+      "values": 2200,
+      "expected": "da76911d",
+      "observed": "da76911d",
+      "matched": true,
+      "min_basis": 0.0,
+      "partition_error": 2.220446049250313e-16,
+      "max_generator_jump": 1.2234758596767057e-14
+    }
+  ]
+}
