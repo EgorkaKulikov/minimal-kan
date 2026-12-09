@@ -17,9 +17,13 @@ _DT = torch.float64
 
 
 def affine(x01: Tensor, a: float, b: float) -> Tensor:
-    """Map knots from [0,1] to [a,b], assigning the endpoints exactly."""
+    """Map knots to [a,b], rejecting grids that collapse in float64."""
+    if x01.numel() < 2 or not a < b:
+        raise ValueError("grid requires at least two knots and a < b")
     x = a + (b - a) * x01
     x[0], x[-1] = a, b
+    if not bool(torch.isfinite(x).all() and (x[1:] > x[:-1]).all()):
+        raise ValueError("grid cannot be represented as strictly increasing finite knots on [a,b]")
     return x
 
 
@@ -36,17 +40,20 @@ def shishkin_right(N: int, eps: float, C: float = 3.0,
     """
     if N % 2:
         raise ValueError("shishkin_right: N must be even")
-    s = min(0.5, C * eps * math.log(N))
-    i = torch.arange(N + 1, dtype=_DT)
-    h1, h2 = 2.0 * (1.0 - s) / N, 2.0 * s / N
-    x = torch.where(i <= N // 2, h1 * i, (1.0 - s) + h2 * (i - N // 2))
-    return affine(x, a, b)
+    # Reflect in physical coordinates, preserving small knots when b is zero.
+    return -shishkin_left(N, eps, C, -b, -a).flip(0)
 
 
 def shishkin_left(N: int, eps: float, C: float = 3.0,
                   a: float = 0.0, b: float = 1.0) -> Tensor:
-    x = shishkin_right(N, eps, C)
-    return affine(torch.flip(1.0 - x, dims=[0]), a, b)
+    if N % 2:
+        raise ValueError("shishkin_left: N must be even")
+    s = min(0.5, C * eps * math.log(N))
+    i = torch.arange(N + 1, dtype=_DT)
+    # Build the small left knots directly, not by subtracting right knots from 1.
+    h1, h2 = 2.0 * s / N, 2.0 * (1.0 - s) / N
+    x = torch.where(i <= N // 2, h1 * i, s + h2 * (i - N // 2))
+    return affine(x, a, b)
 
 
 def shishkin_both(N: int, eps: float, C: float = 3.0,
@@ -69,12 +76,16 @@ def geometric(N: int, q: float, side: str = "right",
     if not 0 < q < 1:
         raise ValueError("geometric: 0 < q < 1")
     i = torch.arange(N + 1, dtype=_DT)
-    x = (1.0 - q ** i) / (1.0 - q ** N)
+    # expm1 avoids cancellation near q=1. For left clustering, compute the
+    # reversed geometric sum directly rather than subtracting from 1.
+    log_q = math.log(q)
+    x = -torch.expm1(i * log_q) / -math.expm1(N * log_q)
+    x = q ** (N - i) * x
     if side == "left":
-        x = torch.flip(1.0 - x, dims=[0])
-    elif side != "right":
-        raise ValueError("side must be 'left' or 'right'")
-    return affine(x, a, b)
+        return affine(x, a, b)
+    if side == "right":
+        return -affine(x, -b, -a).flip(0)
+    raise ValueError("side must be 'left' or 'right'")
 
 
 def random_perturbed(N: int, seed: int, mu: float = 2.0,
