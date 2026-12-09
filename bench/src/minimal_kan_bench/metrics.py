@@ -12,10 +12,14 @@ __all__ = ["predict", "rmse", "max_abs"]
 
 
 def predict(model: torch.nn.Module, x: Tensor, like: Tensor) -> Tensor:
-    """Model output shaped like the target ``like`` ((N, 1) outputs are squeezed for (N,) targets)."""
+    """Align scalar outputs (N,) / (N, 1); reject every other shape mismatch."""
     out = model(x)
     if out.dim() == like.dim() + 1 and out.shape[-1] == 1:
         out = out.squeeze(-1)
+    elif out.ndim == 1 and like.ndim == 2 and like.shape[-1] == 1:
+        out = out.unsqueeze(-1)
+    if out.shape != like.shape:
+        raise ValueError(f"prediction shape {tuple(out.shape)} does not match target shape {tuple(like.shape)}")
     return out
 
 
