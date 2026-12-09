@@ -37,7 +37,7 @@ VERDICTS = ("win", "loss", "equivalence", "difference not established")
 
 
 def _binom_two_sided(k: int, n: int) -> float:
-    return min(1.0, 2.0 * sum(math.comb(n, i) for i in range(k + 1)) / 2.0 ** n)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
 def sign_test(diffs: Sequence[float]) -> Dict[str, float]:
@@ -64,20 +64,29 @@ def sign_test_ratios(r: Sequence[float], empty_p: float = 1.0) -> Tuple[int, int
 
 def median_ci_sign(vals: Sequence[float], level: float = 0.95) -> Dict[str, float]:
     """Median and distribution-free CI by order statistics (sign method)."""
-    v = sorted(float(t) for t in vals if math.isfinite(t))
+    return _median_ci_ordered(sorted(float(t) for t in vals if math.isfinite(t)), level)
+
+
+def _median_ci_ordered(v: Sequence[float], level: float) -> Dict[str, float]:
+    """Order-statistic interval; v is sorted, with any filtering already applied."""
     n = len(v)
     if n == 0:
         return {"median": float("nan"), "lo": float("nan"), "hi": float("nan"), "n": 0,
                 "coverage": float("nan")}
     med = v[n // 2] if n % 2 else 0.5 * (v[n // 2 - 1] + v[n // 2])
     best = None
-    for j in range(0, n // 2):
-        cov = 1.0 - 2.0 * sum(math.comb(n, i) for i in range(j + 1)) / 2.0 ** n
-        if cov >= level:
-            best = (j, cov)
+    # Accumulate exact binomial counts without converting 2**n to float.
+    count, term, total = 0, 1, 2 ** n
+    for j in range(n // 2):
+        count += term
+        cov = 1.0 - 2 * count / total
+        if cov < level:
+            break
+        best = (j, cov)
+        term = term * (n - j) // (j + 1)
     if best is None:
         return {"median": med, "lo": v[0], "hi": v[-1], "n": n,
-                "coverage": 1.0 - 2.0 / 2.0 ** n, "note": "n too small for level"}
+                "coverage": 1.0 - 2 / total, "note": "n too small for level"}
     j, cov = best
     return {"median": med, "lo": v[j], "hi": v[n - 1 - j], "n": n, "coverage": cov}
 
@@ -131,15 +140,18 @@ def outcome(ratios: Sequence[float], band: Tuple[float, float] = (0.8, 1.25),
             alpha: float = 0.05) -> Dict[str, object]:
     """Outcome rule: r = E_rival / E_ours per cell (cell = median over seeds).
 
-    win / loss if the sign test of log r has p < alpha, else equivalence if the median CI lies in
-    ``band``, else "difference not established".  Reported with the power
+    win / loss if the sign test of log r has p < alpha, else equivalence if the median CI has
+    at least 95% coverage and lies in ``band``, else "difference not established".  Reported with the power
     (``min_wins_sign_test``) and ``prob_superiority``.
     """
-    st = sign_test([_log_ratio(r) for r in ratios if not math.isnan(r) and r >= 0])
-    ci = median_ci_sign(ratios)
+    valid = [float(r) for r in ratios if not math.isnan(r) and r >= 0]
+    st = sign_test([_log_ratio(r) for r in valid])
+    # Unlike the generic finite-only median CI, ratios include +inf for exact
+    # fits. Dropping those cells can create a false equivalence.
+    ci = _median_ci_ordered(sorted(valid), 0.95)
     if st["n"] and st["p"] < alpha:
         verdict = "win" if st["pos"] > st["n"] - st["pos"] else "loss"
-    elif ci["n"] and band[0] <= ci["lo"] and ci["hi"] <= band[1]:
+    elif ci["n"] and ci["coverage"] >= 0.95 and band[0] <= ci["lo"] and ci["hi"] <= band[1]:
         verdict = "equivalence"
     else:
         verdict = "difference not established"

@@ -25,7 +25,10 @@ def test_gk_harness_functions_identical(i):
     assert nan_eq(S.median_ci_sign(r), g["median_ci_sign"])
     assert nan_eq(S.prob_superiority(r), g["prob_superiority"]) or g["prob_superiority"] == "nan"
     o = S.outcome(r)
-    assert o["verdict"] == g["outcome"]["verdict"]
+    # Preserve the historical fixture, but do not pin its false-equivalence bug.
+    # The singleton in sample 1 has zero coverage, not the required 95%.
+    expected = "difference not established" if i == 1 else g["outcome"]["verdict"]
+    assert o["verdict"] == expected
     assert nan_eq(o["sign"], g["outcome"]["sign"]) or g["outcome"]["sign"]["p"] == "nan"
 
 
