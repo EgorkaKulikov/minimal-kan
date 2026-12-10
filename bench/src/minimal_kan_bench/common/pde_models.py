@@ -90,9 +90,9 @@ def mlp(pb, budget):
 
 @torch.no_grad()
 def set_edge(layer, q, p, fn, t):
-    g, r = layer.edge_slot(q, p)
-    c, _ = lsq.fit_edge(layer.group_basis(g), t, fn(t))
-    layer.params[g][r] = c
+    basis = layer.edge_basis(q, p)
+    c, _ = lsq.fit_edge(basis, t, fn(t))
+    layer.set_edge_coefficients(q, p, c, basis=basis)
 
 
 @torch.no_grad()

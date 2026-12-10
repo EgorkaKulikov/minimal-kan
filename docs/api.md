@@ -45,6 +45,11 @@ have changed; retry with a fresh instance.
 
 KAN layers and networks. `EdgeSpec(generating, n=..., param="coef" | "nodal")` describes one edge; `KANLayer(n_in, n_out, edges)` takes one spec, one per input or an `n_out x n_in` matrix, so edges of one layer may use different generating spaces and grids. With `param="nodal"` the edge is stored by its values at the points of a quasi-interpolation operator (`c = Lambda v`).
 
+To install fitted coefficients for a `param="coef"` edge, fit on `basis = layer.edge_basis(q, p)`
+and pass the resulting one-dimensional vector to `layer.set_edge_coefficients(q, p, c, basis=basis)`.
+The method requires that exact basis object and `basis.n_basis` coefficients. It copies into the
+existing parameter in place, without converting nodal values or coefficients from another basis.
+
 With `base="silu", base_clamp=True`, the residual on edge `(q, p)` uses
 `w_base[q, p] * SiLU(clamp(z_p, a_qp, b_qp))`, with that edge's own endpoints. Different
 outgoing edges may use different intervals. Shared intervals retain the existing per-input

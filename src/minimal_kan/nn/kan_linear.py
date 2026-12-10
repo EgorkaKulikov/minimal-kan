@@ -31,8 +31,7 @@ from torch import Tensor
 
 from minimal_kan.basis import Hyp, LocalHyp, LocalTrig, Poly
 
-from minimal_kan.fit.refine import refine as fit_refine
-from minimal_kan.fit.refine import refine_residual
+from minimal_kan.fit.refine import _refine_to_basis, refine_residual
 
 from .edge_spec import EdgeSpec
 from .init import InitConfig
@@ -131,12 +130,15 @@ class KANLinear(nn.Module):
         if n_new == n_old:
             return 0.0
         new_layer = self._make_layer(n_new)
-        old_basis, new_basis = self.layer.bases[0], new_layer.bases[0]
+        old_basis, new_basis = self.layer.edge_basis(0, 0), new_layer.edge_basis(0, 0)
         coef = self.layer.coefficients()                               # (out, in, n_old+2)
-        new_c, _ = fit_refine(old_basis, coef, new_basis.x, return_basis=True)
+        new_c = _refine_to_basis(old_basis, coef, new_basis)
+        # The solve used to evaluate a temporary basis, not the layer's basis.
+        new_basis.reset_clip_stats()
         resid = refine_residual(old_basis, coef, new_basis, new_c)
-        for (qq, pp), (g, r) in new_layer._where.items():      # rows of a group are in (p, q) order
-            new_layer.params[g][r].copy_(new_c[qq, pp])
+        for pp in range(self.in_features):
+            for qq in range(self.out_features):
+                new_layer.set_edge_coefficients(qq, pp, new_c[qq, pp], basis=new_basis)
         # Refinement replaces only the spline parameters. Keep the learned
         # residual module (including its state and mode) and weights intact.
         new_layer.train(self.layer.training)
