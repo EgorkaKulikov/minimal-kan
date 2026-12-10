@@ -68,13 +68,34 @@ def is_nested(old: Tensor, new: Tensor) -> bool:
     return bool((d <= tol).all())
 
 
-def refined_basis(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> MinimalSplineBasis:
-    """Basis with the same generating space on the nested grid ``new_grid`` (nodes or uniform n)."""
-    new = _as_nodes(basis, new_grid)
+def _check_nested(basis: MinimalSplineBasis, new: Tensor) -> None:
     if not is_nested(basis.x, new):
         raise ValueError("the new grid is not nested: it must have the same end points and "
                          "contain every node of the old grid")
+
+
+def refined_basis(basis: MinimalSplineBasis, new_grid: Union[int, Tensor]) -> MinimalSplineBasis:
+    """Basis with the same generating space on the nested grid ``new_grid`` (nodes or uniform n)."""
+    new = _as_nodes(basis, new_grid)
+    _check_nested(basis, new)
     return MinimalSplineBasis(new, basis.gen)
+
+
+def _checked_coefficients(basis: MinimalSplineBasis, coef: Tensor) -> Tensor:
+    coef = torch.as_tensor(coef, dtype=_DT)
+    if coef.shape[-1] != basis.n_basis:
+        raise ValueError(f"coef has {coef.shape[-1]} columns, the basis has {basis.n_basis}")
+    return coef
+
+
+@torch.no_grad()
+def _refine_to_basis(basis: MinimalSplineBasis, coef: Tensor, target: MinimalSplineBasis) -> Tensor:
+    """Refine onto an existing nested basis built with the same generating object."""
+    coef = _checked_coefficients(basis, coef)
+    _check_nested(basis, target.x)
+    if target.gen is not basis.gen:
+        raise ValueError("the target basis must use the same generating object")
+    return _solve_refinement(basis, coef, target)
 
 
 @torch.no_grad()
@@ -88,10 +109,13 @@ def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor]
     returns  -- coef_new (..., n_new + 2); with return_basis=True also the new basis.
     Raises ValueError for a non-nested grid or a residual above ``REFINE_TOL``.
     """
-    coef = torch.as_tensor(coef, dtype=_DT)
-    if coef.shape[-1] != basis.n_basis:
-        raise ValueError(f"coef has {coef.shape[-1]} columns, the basis has {basis.n_basis}")
+    coef = _checked_coefficients(basis, coef)
     nb = refined_basis(basis, new_grid)
+    out = _solve_refinement(basis, coef, nb)
+    return (out, nb) if return_basis else out
+
+
+def _solve_refinement(basis: MinimalSplineBasis, coef: Tensor, nb: MinimalSplineBasis) -> Tensor:
     t = _sample(nb.x)
     flat = coef.reshape(-1, basis.n_basis)                      # (B, n_old + 2)
     old_vals = basis.dense(t) @ flat.T                          # (m, B)
@@ -102,5 +126,4 @@ def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor]
     if resid > REFINE_TOL * scale:
         raise ValueError(f"refinement is not exact (residual {resid:.2e}): the generating space "
                          "or the grid is not nested")
-    out = sol.T.reshape(*coef.shape[:-1], nb.n_basis)
-    return (out, nb) if return_basis else out
+    return sol.T.reshape(*coef.shape[:-1], nb.n_basis)

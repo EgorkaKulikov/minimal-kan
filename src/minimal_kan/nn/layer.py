@@ -390,6 +390,24 @@ class KANLayer(nn.Module):
         """Basis of edge (q, p) (same as ``basis_of``)."""
         return self.basis_of(q, p)
 
+    @torch.no_grad()
+    def set_edge_coefficients(self, q: int, p: int, coefficients: Tensor, *,
+                              basis: MinimalSplineBasis) -> None:
+        """Copy a coefficient vector into a 'coef' edge without replacing its parameter.
+
+        ``basis`` must be the same object as ``edge_basis(q, p)``; coefficients
+        for another basis are not converted. Nodal edges are not supported.
+        """
+        g, r = self.edge_slot(q, p)
+        if self._meta[g][1] != "coef":
+            raise ValueError(f"edge ({q}, {p}): set_edge_coefficients requires param='coef'")
+        if basis is not self.edge_basis(q, p):
+            raise ValueError(f"edge ({q}, {p}): basis must be the edge's own basis")
+        if coefficients.shape != (basis.n_basis,):
+            raise ValueError(f"edge ({q}, {p}): expected a coefficient vector of length {basis.n_basis}, "
+                             f"got shape {tuple(coefficients.shape)}")
+        self.params[g][r].copy_(coefficients)
+
     def group_tau(self, g: int) -> Tensor:
         """Points of the quasi-interpolation operator of group ``g`` (empty for param='coef')."""
         return getattr(self, f"_tau{g}")
