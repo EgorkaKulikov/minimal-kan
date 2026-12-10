@@ -6,6 +6,7 @@ import torch
 from minimal_kan.basis import LocalTrig, MinimalSplineBasis, Poly, TExp, grid
 from minimal_kan.fit import (Reflected, evaluate, fit_edge, lsq_fit_function,
                              make_qi, rel_l2, rel_linf, solve_linear_ode)
+from minimal_kan.fit.lsq import _sampling_points
 
 DT = torch.float64
 
@@ -153,6 +154,50 @@ def test_lsq_resolves_tiny_shishkin_support_in_both_grids():
     fit, evaluation = [t[(x[0] < t) & (t < x[1])] for t in samples]
     assert fit.numel() >= 3 and evaluation.numel() >= 3
     assert not torch.isin(fit, evaluation).any()
+
+
+def test_lsq_supplemented_grid_preserves_domain_and_tiny_cell_mass():
+    x = 2 * grid.shishkin_left(8, 1e-8)
+    basis = MinimalSplineBasis(x, Poly())
+    t, weights = _sampling_points(basis, 4001, (0.25, 0.5, 0.75))
+    assert torch.all(t.diff() > 0) and torch.isin(x, t).all()
+    assert torch.all(weights > 0)
+    assert float(weights.sum()) == pytest.approx(1.0, rel=1e-14)
+    # The trapezoidal rule integrates a linear ramp exactly, even in a tiny cell.
+    ramp = (1 - t / x[1]).clamp_min(0)
+    assert float(weights @ ramp) == pytest.approx(float(x[1] / (2 * x[-1])), rel=1e-14, abs=0)
+
+
+def test_lsq_supplemented_fit_and_rmse_use_uniform_domain_measure():
+    x = grid.shishkin_left(8, 1e-8)
+    basis = MinimalSplineBasis(x, Poly())
+    h = x[1] - x[0]
+    samples = []
+
+    def wave(t):
+        return torch.where(t < h, torch.sin(5 * torch.pi * t / h), 0.0)
+
+    def target(t):
+        samples.append(t)
+        return wave(t)
+
+    result = lsq_fit_function(basis, target)
+    assert result.gate_ok and result.cond_error is None
+    t_fit, t_eval = samples
+    a = basis.dense(t_fit)
+    resid = a @ result.coef - wave(t_fit)
+    # Stationarity of the quadrature-weighted fit, independently computed.
+    np.testing.assert_allclose(np.trapezoid((a * resid[:, None]).numpy(), t_fit.numpy(), axis=0),
+                               0, atol=1e-14, rtol=0)
+
+    # Independent reference: 64-point Gauss–Legendre quadrature on each cell.
+    nodes, weights = np.polynomial.legendre.leggauss(64)
+    steps = x.diff()[:, None]
+    t = x[:-1, None] + torch.from_numpy((nodes + 1) / 2) * steps
+    resid = basis.dense(t.flatten()) @ result.coef - wave(t.flatten())
+    mean_sq = (steps * torch.from_numpy(weights / 2) * resid.reshape_as(t).square()).sum()
+    assert result.rmse == pytest.approx(float(mean_sq.sqrt()), rel=0.01)
+    assert result.linf == pytest.approx(float((basis.dense(t_eval) @ result.coef - wave(t_eval)).abs().max()))
 
 
 def test_lsq_unresolved_design_does_not_report_accuracy():

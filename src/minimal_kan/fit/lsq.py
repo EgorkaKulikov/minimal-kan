@@ -46,8 +46,9 @@ class LsqResult:
 
     config  -- one-line description of the basis;  family -- generating family code;
     n       -- number of grid intervals;           n_basis -- n + 2;
-    rmse    -- RMS error on the independent evaluation grid;  linf -- max error there;
-    cond    -- condition number of the design matrix;  coef -- coefficients (n_basis,);
+    rmse    -- RMS error on the independent evaluation grid (quadrature-weighted if supplemented);
+    linf    -- max error on that grid;
+    cond    -- condition number of the design matrix used in the fit;  coef -- coefficients (n_basis,);
     gate_ok -- False if the admissibility check rejected the basis (rmse, linf, cond are nan);
     cond_error -- None, or the reason why cond could not be computed or the design is rank deficient
                   (cond is then inf; rank deficiency also gives nan errors).
@@ -75,20 +76,26 @@ def describe_basis(basis) -> str:
     return f"{basis.gen.extra_repr()}, n={basis.n}, [{basis.a:g},{basis.b:g}]"
 
 
-def _sampling_points(basis, count: int, fractions: tuple) -> Tensor:
+def _sampling_points(basis, count: int, fractions: tuple) -> tuple[Tensor, Optional[Tensor]]:
     t = torch.linspace(basis.a, basis.b, count, dtype=_DT)
     x = getattr(basis, "x", None)
     if x is None:
-        return t
+        return t, None
     h = x.diff()
     if torch.allclose(h, h[:1], rtol=1e-12, atol=0):
-        return t
+        return t, None
     # Keep the equispaced grid but resolve the local space on undersampled cells.
     start = torch.searchsorted(t, x[:-1], right=True)
     end = torch.searchsorted(t, x[1:])
     sparse = end - start < len(fractions)
+    if not sparse.any():
+        return t, None
     extra = x[:-1][sparse, None] + h[sparse, None] * t.new_tensor(fractions)
-    return torch.cat((t, extra.flatten())).sort().values
+    # Knots separate cells so extra points in narrow cells do not change their mass.
+    t = torch.cat((t, x, extra.flatten())).unique(sorted=True)
+    gaps = t.diff() / (t[-1] - t[0])
+    weights = torch.cat((gaps[:1], gaps[:-1] + gaps[1:], gaps[-1:])) * 0.5
+    return t, weights
 
 
 def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
@@ -99,8 +106,9 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
     f          -- function of one variable, (T,) -> (T,) on points of [a, b];
     n_fit      -- number of equispaced points of the least-squares problem;
     n_eval     -- number of equispaced points of a separate evaluation grid;
-                  on nonuniform meshes both grids add different interior samples to cells
-                  containing fewer than three samples.
+                  on nonuniform meshes the grids add different interior samples to cells
+                  containing fewer than three samples. Supplemented grids include the knots
+                  and use trapezoidal weights for the fit and RMS error, respectively.
     admissible -- optional check basis -> bool (e.g. a gate). A rejected basis gives a result
                   with gate_ok=False and nan errors: exclude it from comparisons, do not repair it.
     """
@@ -109,9 +117,12 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
         return LsqResult(describe_basis(basis), basis.gen.family, basis.n, basis.n_basis,
                          nan, nan, nan, torch.zeros(basis.n_basis, dtype=_DT), False)
     with torch.no_grad():
-        t_fit = _sampling_points(basis, n_fit, (0.25, 0.5, 0.75))
+        t_fit, w_fit = _sampling_points(basis, n_fit, (0.25, 0.5, 0.75))
         A = basis.dense(t_fit)
         y = f(t_fit)
+        if w_fit is not None:
+            scale = w_fit.sqrt()
+            A, y = A * scale[:, None], y * scale
         fit = torch.linalg.lstsq(A, y.unsqueeze(-1), driver="gelsd")
         coef = fit.solution.squeeze(-1)
         rank = int(fit.rank)
@@ -127,9 +138,10 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
             cond, cond_error = float("inf"), f"{type(exc).__name__}: {exc}"
             warnings.warn(f"lsq_fit_function: cond(A) not computed ({cond_error}); cond = inf",
                           RuntimeWarning, stacklevel=2)
-        t_ev = _sampling_points(basis, n_eval, (0.125, 0.375, 0.875))
+        t_ev, w_ev = _sampling_points(basis, n_eval, (0.125, 0.375, 0.875))
         resid = basis.dense(t_ev) @ coef - f(t_ev)
-        rmse = float(torch.sqrt((resid ** 2).mean()))
+        sq = resid ** 2
+        rmse = float(torch.sqrt(sq.mean() if w_ev is None else torch.dot(w_ev, sq)))
         linf = float(resid.abs().max())
     return LsqResult(describe_basis(basis), basis.gen.family, basis.n, basis.n_basis,
                      rmse, linf, cond, coef, True, cond_error)

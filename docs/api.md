@@ -85,7 +85,7 @@ Fitting on the basis without network layers: direct least squares, least-squares
 | Name | Kind | Description |
 |---|---|---|
 | `LsqResult` | class | Result of the direct least-squares fit of one edge. |
-| `lsq_fit_function` | function | Direct solution of min_c \|\|f - sum_j c_j omega_j\|\|_2 on [a, b] of ``basis``. |
+| `lsq_fit_function` | function | Direct solution of min_c \|\|f - sum_j c_j omega_j\|\|_2 on [a, b] of ``basis``. Grids supplemented to resolve narrow cells use trapezoidal weights for the fit and RMS error. |
 | `lsq_sweep` | function | ``lsq_fit_function`` for every basis of the list, all treated identically. |
 | `describe_basis` | function | One-line description: family and shape parameters, number of intervals, interval. |
 | `fit_edge` | function | min \|\|W^{1/2}(A c - y)\|\|_2, A = B(t). Returns (c, residual norm). |
