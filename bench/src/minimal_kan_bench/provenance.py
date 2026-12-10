@@ -1,12 +1,11 @@
-"""Run provenance: reuses ``tools/write_provenance.py`` of the repository (no copy).
+"""Collect provenance for benchmark runs and the standalone stamp command.
 
-``collect(cmd)`` returns the dict of ``write_provenance.collect`` (commit, branch, dirty flag,
-porcelain, sha256 of untracked code, package versions, platform, thread variables, command) with
-the bench version added.  Outside a git checkout a reduced record is returned.
+``collect(cmd)`` adds benchmark package versions to a Git and environment
+stamp. Outside a Git checkout it returns a reduced record.
 """
 from __future__ import annotations
 
-import importlib.util
+import hashlib
 import os
 import platform
 import subprocess
@@ -14,7 +13,7 @@ import sys
 import time
 from typing import Any, Dict, Optional
 
-__all__ = ["repo_root", "collect", "versions"]
+__all__ = ["PACKAGES", "collect", "collect_repo", "git", "repo_root", "versions"]
 
 
 def repo_root(start: Optional[str] = None) -> Optional[str]:
@@ -26,14 +25,63 @@ def repo_root(start: Optional[str] = None) -> Optional[str]:
         return None
 
 
-def _write_provenance_module(root: str):
-    path = os.path.join(root, "tools", "write_provenance.py")
-    if not os.path.isfile(path):
+PACKAGES = ("torch", "numpy", "scipy", "mpmath", "pandas", "matplotlib")
+THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+               "VECLIB_MAXIMUM_THREADS", "PYTHONPATH")
+
+
+def git(repo, *args):
+    try:
+        return subprocess.check_output(["git", "-C", repo, *args], text=True,
+                                       stderr=subprocess.DEVNULL)
+    except Exception:
         return None
-    spec = importlib.util.spec_from_file_location("_mk_write_provenance", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+
+
+def _environment_versions():
+    from importlib.metadata import version
+    out = {"python": platform.python_version(), "executable": sys.executable}
+    for p in PACKAGES:
+        try:
+            out[p] = version(p)
+        except Exception:
+            out[p] = "not installed"
+    return out
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def collect_repo(repo, cmd):
+    """Collect a full provenance stamp for the given repository and command."""
+    status = git(repo, "status", "--porcelain") or ""
+    code = {}
+    for ln in status.splitlines():
+        if ln.startswith("?? "):
+            p = os.path.join(repo, ln[3:])
+            if os.path.isfile(p) and p.endswith((".py", ".sh")):
+                code[ln[3:]] = sha256(p)
+    return {
+        "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "repo": os.path.abspath(repo),
+        "commit": (git(repo, "rev-parse", "HEAD") or "unavailable").strip(),
+        "branch": (git(repo, "rev-parse", "--abbrev-ref", "HEAD") or "?").strip(),
+        "dirty": bool(status.strip()),
+        "dirty_tracked": bool((git(repo, "diff", "HEAD", "--name-only") or "").strip()),
+        "porcelain": status.splitlines(),
+        "untracked_code_sha256": code,
+        "command": cmd,
+        "versions": _environment_versions(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "cpu_count": os.cpu_count(),
+        "env": {v: os.environ.get(v) for v in THREAD_VARS},
+    }
 
 
 def versions() -> Dict[str, str]:
@@ -54,10 +102,9 @@ def versions() -> Dict[str, str]:
 def collect(cmd: Optional[str] = None, start: Optional[str] = None) -> Dict[str, Any]:
     cmd = cmd or " ".join(sys.argv)
     root = repo_root(start)
-    mod = _write_provenance_module(root) if root else None
-    if mod is not None:
-        info = mod.collect(root, cmd)
-        diff = mod.git(root, "diff", "HEAD") if info.get("dirty_tracked") else None
+    if root:
+        info = collect_repo(root, cmd)
+        diff = git(root, "diff", "HEAD") if info.get("dirty_tracked") else None
         info["git_diff_head"] = diff
     else:
         info = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "repo": root,
