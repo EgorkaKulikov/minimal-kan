@@ -224,13 +224,14 @@ class ExperimentConfig:
         return d
 
     def validate(self, registry: Any = None) -> "ExperimentConfig":
-        """Check names against the registries (default: the global one)."""
+        """Check registry names and let the task validate its own parameters."""
         if registry is None:
             from . import registry as registry_mod
             registry_mod._load_builtins()
             registry = registry_mod.REGISTRY
         registry.check("task", self.task, "task")
-        if getattr(registry.get("task", self.task), "needs_budget", True) and self.budget is None:
+        task = registry.get("task", self.task)
+        if getattr(task, "needs_budget", True) and self.budget is None:
             raise _err("budget", f"task {self.task!r} trains models: 'budget' (at least 'steps') is required")
         for i, m in enumerate(self.methods):
             registry.check("method", m.name, f"methods[{i}].name")
@@ -242,6 +243,9 @@ class ExperimentConfig:
             registry.check("target", t, f"targets[{i}]")
         for i, m in enumerate(self.metrics):
             registry.check("metric", m, f"metrics[{i}]")
+        validate_config = getattr(task, "validate_config", None)
+        if callable(validate_config):
+            validate_config(self, registry)
         return self
 
 
