@@ -1,7 +1,5 @@
 # minimal-kan
 
-Project documentation: [README.ru.md](README.ru.md)
-
 Kolmogorov–Arnold networks (KAN) whose edge functions are **quadratic minimal splines**. An edge is a
 linear combination of a minimal-spline basis built from a generating vector function (1, ρ, σ): the
 generating space of the edge (polynomial, trigonometric, hyperbolic, exponential, damped oscillatory or
@@ -57,6 +55,18 @@ The target lies in the span of the `T` generator, so the direct fit is exact to 
 [`examples/quickstart_layers.py`](examples/quickstart_layers.py) shows a non-uniform (Shishkin) grid with
 the generator (1, t, e^{-λt}), quasi-interpolation and a KAN whose edges are stored by nodal values.
 
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [`src/minimal_kan/`](src/minimal_kan) | Library: spline bases and grids (`basis`), KAN layers (`nn`), fitting and refinement (`fit`), and comparison models (`baselines`) |
+| [`bench/`](bench) | Experiment runner and the `mkbench` command |
+| [`experiments/`](experiments) | Protocols, configurations, and stored results; see the [experiment index](experiments/INDEX.md) |
+| [`tests/`](tests) | Library, benchmark, and mathematical checks |
+| [`tools/`](tools) | Reproduction, data verification, and setup scripts |
+
+See the [architecture guide](docs/architecture.md) for package boundaries and dependencies.
+
 ## Experiments
 
 ```bash
@@ -91,6 +101,11 @@ produced them; see [docs/reproduce.md](docs/reproduce.md).
 * [docs/reproduce.md](docs/reproduce.md) — verification, reference environment, data manifest.
 * [docs/installation.md](docs/installation.md) — extras, lock file, forecasting dependencies.
 * [CHANGELOG.md](CHANGELOG.md) — changes between versions.
+
+## Manuscript and citation
+
+For the experiments in the Mini-KAN v23 manuscript by E. K. Kulikov, A. A. Makarov, and K. A. Shishin,
+see the [reproduction guide](docs/reproduce-mskan.md). To cite the software, use [CITATION.cff](CITATION.cff).
 
 ## License
 
