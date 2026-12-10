@@ -13,6 +13,12 @@ from minimal_kan import basis, nn, fit, baselines
 
 Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes, generating)` gives the `n + 2` basis functions on the nodes `x_0 < ... < x_n`: `dense(t, deriv)` returns `(..., n+2)`, `sparse(t, deriv)` the three nonzero values and their indices; inputs outside `[a, b]` are clipped (`clip_fraction()`, a warning above 1 %). Shape parameters of the generating functions can be trainable (`trainable=True`).
 
+Before calling `load_state_dict` on a basis or on a model containing one, construct the receiving
+instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
+shapes and values, even with `strict=False`. The grid check requires materialized tensors; it does not
+verify the rest of the model configuration. If loading fails, other parts of the model may already
+have changed; retry with a fresh instance.
+
 | Name | Kind | Description |
 |---|---|---|
 | `GeneratingFunction` | class | Base class: subclasses define phi() and, when available, closed-form kernels(). |
