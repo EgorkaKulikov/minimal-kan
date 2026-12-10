@@ -122,9 +122,12 @@ The run stamp records code origins and file digests; the directory containing th
 source repository. Rows without an execution fingerprint are still readable by analysis and offline
 `verify`, but cannot be used to skip live jobs.
 
-`run`, `resample`, and the analysis used by `verify` share the current plan. Analysis and resampling
-use the config hash when present; they do not require access to the original live execution inputs
-to select reference records. A successful record takes precedence over a later error for the same
+`run`, `resample`, and the analysis used by `verify` share the current plan. Each `run` selects
+one execution fingerprint per runnable cell, even when every job is already done. This selection
+is stored beside the journal in `runs.jsonl.execution-<config>.json`. `analyse` and `verify` use it
+without reading live inputs, so keep the selection file with a stamped journal. Unstamped
+historical journals do not need it. `resample` also checks the actual current inputs before
+re-running a stamped record; a mismatch cannot count as a comparison. A successful record takes precedence over a later error for the same
 key. In forecasting, baselines with `recompute_baselines: false` remain available for analysis but
 are not scheduled by `run`. If `resample` selects one, it reports why it cannot be rerun and exits
 nonzero. `resample` also fails on an empty sample or when any selected key has no result. A stale

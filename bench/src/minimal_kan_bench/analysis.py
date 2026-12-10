@@ -108,10 +108,14 @@ def experiment_records(cfg, raw_path: Optional[str] = None, *,
                        plan: ExperimentPlan | None = None) -> List[Dict[str, Any]]:
     """Resolve journal entries over stored rows without requiring live execution inputs."""
     from .common.jsonl import read_records
+    from .execution import stored_execution_filter
+
     if plan is None:
         plan = ExperimentPlan(cfg)
-    merged, stale = resolve_records(plan, read_records(raw_path or cfg.raw_path),
-                                    archived=plan.task.stored_records())
+    path = raw_path or cfg.raw_path
+    raw = read_records(path)
+    merged, stale = resolve_records(plan, raw, archived=plan.task.stored_records(),
+                                    accept=stored_execution_filter(plan, path, raw))
     if stale:
         warnings.warn(f"{cfg.name}: ignored {stale} raw record(s) from another configuration; "
                       "run pending jobs before comparing results", RuntimeWarning, stacklevel=2)

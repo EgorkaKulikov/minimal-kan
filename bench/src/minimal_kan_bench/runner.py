@@ -29,7 +29,8 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from .common.jsonl import append_record as _append
 from .common.jsonl import read_records
 from .config import ExperimentConfig, config_from_dict
-from .execution import ExecutionInputs, fingerprint
+from .execution import (ExecutionInputs, execution_base, execution_hash, matches_execution,
+                        write_execution_selection)
 from .plan import ExperimentPlan, job_hash, resolve_records
 from .provenance import collect, git, repo_root, versions
 from .tasks.base import Cell, get_task
@@ -97,7 +98,7 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
         rec["step"] = st
         try:
             if execution_base is not None:
-                rec["execution_hash"] = _execution_hash(task, cell, execution_base)
+                rec["execution_hash"] = execution_hash(task, cell, execution_base)
             rec.update(status="ok", **task.run_step(cell, seed, st))
         except Exception as e:  # recorded, never silently dropped
             rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
@@ -121,7 +122,7 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     rec: Dict[str, Any] = _bookkeeping(cfg, spec, cell, seed)
     try:
         if execution_base is not None:
-            rec["execution_hash"] = _execution_hash(task, cell, execution_base)
+            rec["execution_hash"] = execution_hash(task, cell, execution_base)
         out = task.run_cell(cell, seed)
         rec.update(status="ok", **out)
     except Exception as e:  # recorded, never silently dropped
@@ -130,17 +131,14 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     return _finish(rec)
 
 
-def _execution_hash(task, cell, base):
-    return fingerprint([base, task.input_value(cell)])
-
-
-def _live_records(plan, path, resume, jobs, bases):
+def _live_records(plan, path, resume, jobs, expected):
     if not resume or not jobs:
         return {}
+
     def accept(key, row):
-        c = jobs.get(key[:2])
-        return (c is not None and row.get("status") == "ok" and row.get("execution_hash")
-                and row["execution_hash"] == _execution_hash(plan.task, c, bases[c.key]))
+        return (key[:2] in jobs and row.get("status") == "ok"
+                and matches_execution(expected, key, row))
+
     have, _ = resolve_records(plan, read_records(path), accept=accept)
     return have
 
@@ -174,19 +172,30 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
 def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = None,
               resume: bool = True, out_path: Optional[str] = None,
               select: Optional[Callable[[Cell, int], bool]] = None,
-              provenance: bool = True, log: Callable[[str], None] = print) -> Dict[str, Any]:
+              provenance: bool = True, log: Callable[[str], None] = print, *,
+              persist_selection: bool = True) -> Dict[str, Any]:
     cfg = plan.cfg
     path = out_path or cfg.raw_path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     task = plan.task
-    candidates = {(c.key, s): c for c, s in plan.jobs
-                  if (select is None or select(c, s)) and not task.execution_blocker(c)}
+    runnable = {(c.key, s): c for c, s in plan.jobs if not task.execution_blocker(c)}
+    candidates = {key: c for key, c in runnable.items() if select is None or select(c, key[1])}
     inputs = ExecutionInputs()
-    cells = {c.key: c for c in candidates.values()}
-    bases = {k: fingerprint([job_hash(cfg, c), inputs.for_cell(task, c)]) for k, c in cells.items()}
-    have = _live_records(plan, path, resume, candidates, bases)
+    cells = {c.key: c for c in (runnable if persist_selection else candidates).values()}
+    bases = {k: execution_base(cfg, task, c, inputs) for k, c in cells.items()}
+    expected = {k: execution_hash(task, c, bases[k]) for k, c in cells.items()}
+    if persist_selection:
+        write_execution_selection(path, cfg, expected)
+    have = _live_records(plan, path, resume, candidates, expected)
     if plan.sequential:
-        return _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs)
+        result = _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs)
+        if persist_selection and result["jobs"]:
+            # A sequential task may consume state produced by an earlier job in this launch.
+            final_task = get_task(cfg)
+            final = {k: execution_hash(final_task, c, bases[k]) for k, c in cells.items()}
+            if expected != final:
+                write_execution_selection(path, cfg, final)
+        return result
     jobs = [(c, s) for (key, s), c in candidates.items() if (key, s) not in have]
     n_have = len(candidates) - len(jobs)
     if limit is not None:

@@ -8,7 +8,7 @@ import yaml
 
 from minimal_kan_bench.analysis import experiment_records
 from minimal_kan_bench.cli import main
-from minimal_kan_bench.config import config_from_dict, load_config
+from minimal_kan_bench.config import ConfigError, config_from_dict, load_config
 from minimal_kan_bench.provenance import execution_sources
 from minimal_kan_bench.runner import read_records, run
 from minimal_kan_bench.suites.forecasting_e import _external
@@ -113,13 +113,57 @@ def test_forecasting_uses_actual_csv_and_keeps_archived_baselines(tmp_path, monk
     assert "0 errors" in capsys.readouterr().out
     assert run(cfg, provenance=False)["jobs"] == 0
     csv_path.write_text("2\n")
-    assert run(cfg, provenance=False)["ok"] == len(rows) - 1
-    assert read_records(cfg.raw_path)[-1]["metrics"]["mse"] == 2
+    assert run(cfg, limit=1, provenance=False)["ok"] == 1
+    selected = experiment_records(cfg)
+    assert [r["metrics"]["mse"] for r in selected if r["method"] == method] == [2]
     csv_path.write_text("1\n")
     assert run(cfg, provenance=False)["jobs"] == 0  # same config and inputs as the first launch
-    assert next(r for r in experiment_records(cfg) if r["cell"] == baseline.key)["metrics"]["mse"] == 7
+    selected = experiment_records(cfg)
+    assert [r["metrics"]["mse"] for r in selected if r["method"] == method] == [1] * (len(rows) - 1)
+    assert next(r for r in selected if r["cell"] == baseline.key)["metrics"]["mse"] == 7
     assert main(["--root", str(tmp_path), "resample", cfg.name, "--cells", "100", "--steps", "1"]) == 1
     assert "baseline rows are stored only" in capsys.readouterr().err
+    csv_path.unlink()
+    assert experiment_records(cfg) == selected   # offline: no external inputs required
+    snapshot = next(Path(cfg.raw_path).parent.glob("runs.jsonl.execution-*.json"))
+    snapshot.unlink()
+    with pytest.raises(ConfigError, match="cannot read execution selection"):
+        experiment_records(cfg)
+
+
+def test_resample_refuses_changed_live_inputs(tmp_path, monkeypatch, capsys):
+    from minimal_kan_bench.tasks.base import get_task
+
+    exp = tmp_path / "tiny"
+    exp.mkdir()
+    cfg = _save(exp, CFG)
+    data = exp / "data.csv"
+    data.write_text("1")
+    task = type(get_task(cfg))
+    executed = []
+
+    def run_cell(self, cell, seed):
+        value = int(data.read_text())
+        executed.append(value)
+        return {"metrics": {"rmse_test": value}}
+
+    monkeypatch.setattr(task, "input_paths", lambda self, cell: (str(data),))
+    monkeypatch.setattr(task, "run_cell", run_cell)
+    assert run(cfg, provenance=False)["ok"] == 2
+    argv = ["--root", str(tmp_path), "resample", "tiny", "--cells", "1", "--seeds", "2"]
+    data.write_text("2")
+    assert main(argv) == 1
+    assert "current execution inputs do not match" in capsys.readouterr().err
+    assert executed == [1, 1]
+    assert run(cfg, limit=1, provenance=False)["ok"] == 1
+    assert main(argv) == 1  # only one of the selected seeds exists for data version 2
+    assert "no result for 1 selected record(s)" in capsys.readouterr().err
+    assert executed == [1, 1, 2, 2]
+    data.write_text("1")
+    assert run(cfg, provenance=False)["jobs"] == 0
+    assert main(argv) == 0
+    assert "2 jobs compared" in capsys.readouterr().out
+    assert executed == [1, 1, 2, 2, 1, 1]
 
 
 @pytest.mark.parametrize("value", ["false", 1, None])
