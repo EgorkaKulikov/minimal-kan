@@ -15,9 +15,9 @@ the manuscript's tables and figures as assembled for v23.
 ## 1. Analysis of the stored records (any platform, seconds)
 
 ```bash
-pip install -e ".[dev,bench]" && pip install -e bench
-mkbench verify --all                       # every experiment: numbers rtol 1e-12, atol 1e-14, verdicts exact
-mkbench verify lsq-accuracy-ceiling        # one experiment, also by alias: mkbench verify E0
+pip install -e ".[bench]"
+python bench/mkbench.py verify --all                       # every experiment: numbers rtol 1e-12, atol 1e-14, verdicts exact
+python bench/mkbench.py verify lsq-accuracy-ceiling        # one experiment, also by alias: python bench/mkbench.py verify E0
 ```
 
 `verify` re-runs the analysis on `results/raw/` and compares it with `results/analysis.json`. This is what
@@ -31,7 +31,7 @@ last digit, which may differ between BLAS / libm builds.
 ## 2. Re-computation of a sample (reference platform, minutes)
 
 ```bash
-mkbench resample param-efficiency --cells 8 --seeds 1     # re-run a sample of stored jobs, compare metrics
+python bench/mkbench.py resample param-efficiency --cells 8 --seeds 1     # re-run a sample of stored jobs, compare metrics
 pytest -q                                                 # includes the tests marked reference_platform
 ```
 
@@ -46,9 +46,11 @@ the cells where a recomputation differs and why, is recorded in `experiments/<na
 
 ## 3. Full runs (hours)
 
+For methods that use pykan or efficient-kan, install `.[bench,baselines]` first.
+
 ```bash
-mkbench run <name> --workers 8
-mkbench analyse <name>
+python bench/mkbench.py run <name> --workers 8
+python bench/mkbench.py analyse <name>
 ```
 
 `run` resumes: a job is skipped when a record with the same `cell#seed#job_hash` exists (`job_hash` covers
@@ -66,7 +68,7 @@ numpy 2.5.2, scipy 1.18.1, all computations in `float64`. The exact environment 
 
 ```bash
 pip install -r requirements-paper.lock.txt
-pip install --no-deps -e . && pip install --no-deps -e bench
+pip install --no-deps -e .
 ```
 
 ## Integrity of the stored data
@@ -92,5 +94,5 @@ verification commands use package-local `ARTIFACTS.sha256`, export manifests
 and source fingerprints. The repository-wide data manifest alone does not
 verify those addenda.
 
-`mkbench verify` (sections 1 and 2) compares timing results within a factor: `--timing-ratio R` (default 3)
+`python bench/mkbench.py verify` (sections 1 and 2) compares timing results within a factor: `--timing-ratio R` (default 3)
 sets the factor, `--no-check-timing` skips them.

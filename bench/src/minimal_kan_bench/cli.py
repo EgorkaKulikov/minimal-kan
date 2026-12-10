@@ -1,13 +1,13 @@
 """``mkbench`` -- command line of the experiment base.
 
-    mkbench list [--json]                          registries and experiments (with aliases)
-    mkbench run <config.yaml | dir | alias> [--workers N] [--limit K] [--no-resume]
-    mkbench analyse <dir | alias>                  results/analysis.json + tables/
-    mkbench verify <dir | alias> [--rtol 1e-6]     re-run the analysis on stored raw, compare
-    mkbench verify --all [--sample N --seed S] [--rtol 1e-12 --atol 1e-14]
+    python bench/mkbench.py list [--json]                          registries and experiments (with aliases)
+    python bench/mkbench.py run <config.yaml | dir | alias> [--workers N] [--limit K] [--no-resume]
+    python bench/mkbench.py analyse <dir | alias>                  results/analysis.json + tables/
+    python bench/mkbench.py verify <dir | alias> [--rtol 1e-6]     re-run the analysis on stored raw, compare
+    python bench/mkbench.py verify --all [--sample N --seed S] [--rtol 1e-12 --atol 1e-14]
                                                    the same for every experiment (or a random sample);
                                                    numbers and verdicts only, rendered tables skipped
-    mkbench resample <dir | alias> [--cells K] [--seeds S] [--rtol 1e-6]
+    python bench/mkbench.py resample <dir | alias> [--cells K] [--seeds S] [--rtol 1e-6]
                                                    re-train a sample of stored jobs, compare
 Experiment directories are searched under ``experiments/`` of the repository (or --root).
 """
@@ -21,11 +21,10 @@ import sys
 import tempfile
 from typing import Dict, List, Optional
 
-from . import registry, tables
+from . import _CHECKOUT_ROOT, registry, tables
 from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
 from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
-from .provenance import repo_root
 from .runner import read_records, run
 
 __all__ = ["main", "find_experiments", "resolve_experiment"]
@@ -34,8 +33,7 @@ __all__ = ["main", "find_experiments", "resolve_experiment"]
 def _exp_root(arg: Optional[str]) -> str:
     if arg:
         return arg
-    root = repo_root() or os.getcwd()
-    return os.path.join(root, "experiments")
+    return str(_CHECKOUT_ROOT / "experiments")
 
 
 def find_experiments(root: str) -> Dict[str, Dict[str, object]]:
@@ -143,7 +141,7 @@ def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bo
     stored_p = os.path.join(cfg.output_dir, "analysis.json")
     if not os.path.isfile(stored_p):
         if verbose:
-            print(f"verify: no stored {stored_p}; run `mkbench analyse` first")
+            print(f"verify: no stored {stored_p}; run `python bench/mkbench.py analyse` first")
         return cfg.name, "no stored analysis", -1
     with open(stored_p, encoding="utf-8") as fh:
         stored = json.load(fh)
@@ -166,7 +164,7 @@ def cmd_verify(a) -> int:
     if a.all:
         return _verify_all(a)
     if not a.experiment:
-        print("mkbench verify: give an experiment or --all", file=sys.stderr)
+        print("python bench/mkbench.py verify: give an experiment or --all", file=sys.stderr)
         return 2
     d = resolve_experiment(a.experiment, _exp_root(a.root))
     name, status, n = _verify_one(d, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables,
@@ -184,11 +182,11 @@ def _timing_ratio(a) -> Optional[float]:
 def _verify_all(a) -> int:
     root = _exp_root(a.root)
     if not os.path.isdir(root):
-        print(f"mkbench verify --all: no experiments directory {root}", file=sys.stderr)
+        print(f"python bench/mkbench.py verify --all: no experiments directory {root}", file=sys.stderr)
         return 2
     exps = find_experiments(root)
     if not exps:
-        print(f"mkbench verify --all: no experiments (*/config.yaml) under {root}", file=sys.stderr)
+        print(f"python bench/mkbench.py verify --all: no experiments (*/config.yaml) under {root}", file=sys.stderr)
         return 2
     broken = sorted(n for n, info in exps.items() if "error" in info)
     names = sorted(n for n, info in exps.items() if "error" not in info and n not in set(a.exclude or ()))
@@ -294,7 +292,7 @@ def cmd_resample(a) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    p = argparse.ArgumentParser(prog="mkbench", description="minimal-kan experiment base")
+    p = argparse.ArgumentParser(prog="python bench/mkbench.py", description="minimal-kan experiment base")
     p.add_argument("--root", help="experiments directory (default: <repo>/experiments)")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="registries and experiments")

@@ -44,7 +44,7 @@ grid and takes the pointwise median across ten models per panel, without refitti
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e . -e ./bench
+python -m pip install -e ".[bench]"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   python docs/mini-kan-v23/reproduce.py figure-5 --out ../mini-kan-results
 ```
