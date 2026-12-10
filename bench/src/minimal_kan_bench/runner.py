@@ -166,6 +166,15 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     return _finish(rec)
 
 
+def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int) -> None:
+    prov = collect(start=cfg.root)
+    prov.update(experiment=cfg.name, n_jobs=n_jobs, config=cfg.to_dict())
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
+              encoding="utf-8") as fh:
+        json.dump(prov, fh, indent=1, default=str)
+
+
 def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
         resume: bool = True, out_path: Optional[str] = None,
         select: Optional[Callable[[Cell, int], bool]] = None,
@@ -194,12 +203,7 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
-        prov = collect(start=cfg.root)
-        prov.update(experiment=cfg.name, n_jobs=len(jobs), config=cfg.to_dict())
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
-                  encoding="utf-8") as fh:
-            json.dump(prov, fh, indent=1, default=str)
+        _write_run_provenance(cfg, path, len(jobs))
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
@@ -245,12 +249,7 @@ def _run_sequential(cfg, task, path, workers, limit, resume, select, provenance,
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
-        prov = collect(start=cfg.root)
-        prov.update(experiment=cfg.name, n_jobs=len(jobs), config=cfg.to_dict())
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-        with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
-                  encoding="utf-8") as fh:
-            json.dump(prov, fh, indent=1, default=str)
+        _write_run_provenance(cfg, path, len(jobs))
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
