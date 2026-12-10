@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from minimal_kan_bench.suites.forecasting_e import _external as X, _stats as S, _t11analysis as A
+from minimal_kan_bench.suites.forecasting_e import _external as X, _t11analysis as A
 from minimal_kan_bench.suites.forecasting_e.model import CalendarKAN
 
 
@@ -60,9 +60,17 @@ def test_external_run_with_invalid_metrics_is_retryable(tmp_path, monkeypatch):
         X.run_one(str(tmp_path), 'ETTh1', 96, 'A', 1)
 
 
-@pytest.mark.parametrize('n', [1, 3, 5])
-def test_equivalence_requires_achieved_confidence(n):
-    assert S.compare_secondary([1.] * n)['outcome'] == 'not established'
+def test_comparison_treats_unanimity_and_ties_as_descriptive():
+    rows = valid_rows()
+    for r in rows:
+        if r['method'] == 'C':
+            r['mse'] = .15
+    res, _ = A.full(rows)
+    for summary, expected in [(res['A_vs_B'], (0, 0, 8, 1.0)),
+                              (res['A_vs_C'], (0, 8, 8, .5))]:
+        assert tuple(summary[k] for k in ('pos', 'neg', 'n', 'median_r')) == expected
+        assert all(summary[k] is None for k in ('outcome', 'p', 'ci', 'ci_cov'))
+    assert '8 ties' in res['wording_primary']
 
 
 @pytest.mark.parametrize('arm', ['A', 'B', 'C', 'D'])

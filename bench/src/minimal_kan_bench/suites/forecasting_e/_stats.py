@@ -1,80 +1,11 @@
-"""T-ML-11 statistics (former experiments/paper-ml/T-ML-11/stats11.py, verbatim): the common outcome rule (protocol README r4 of the author's working protocols, not published) as
-declared for T-ML-11 (T-ML-11-p2.md, H11; T-ML-11-p6.md, seeds 1-10).
-
-Cell = (dataset, H); cell value = median over seeds; r = E_rival / E_A
-(> 1 favours A). Two-sided sign test over cells; Holm over the two primary
-comparisons (A vs B, A vs C); equivalence = median r and its two-sided
->= 95 % sign-method CI inside [0.8, 1.25]; everything else 'not established'.
-Secondary comparisons (A vs D, A vs baselines): p without correction.
-"""
-from math import comb
+"""Descriptive summaries of the T-ML-11 dataset–horizon comparisons."""
 from statistics import median
-from ...stats import sign_test_ratios
-
-BAND = (0.8, 1.25)
-ALPHA = 0.05
 
 
-def sign_test_p(r):
-    """Two-sided exact sign test p for H0: P(r > 1) = 1/2; ties (r == 1) dropped (core
-    ``minimal_kan_bench.stats.sign_test_ratios``, empty -> p = 1.0)."""
-    pos, neg, p = sign_test_ratios(r)
-    return p, pos, neg
-
-
-def median_ci(r, level=0.95):
-    """Two-sided distribution-free CI for the median (sign method),
-    coverage >= level: [x_(k), x_(n-k+1)] with the largest admissible k."""
-    x = sorted(r)
-    n = len(x)
-    best = (x[0], x[-1], 1 - 2 * 0.5 ** n)
-    for k in range(1, n // 2 + 1):
-        cov = 1 - 2 * sum(comb(n, i) for i in range(k)) / 2 ** n
-        if cov >= level:
-            best = (x[k - 1], x[n - k], cov)
-        else:
-            break
-    return best
-
-
-def holm(pvals, alpha=ALPHA):
-    """Holm step-down; list of booleans 'rejected' in input order."""
-    order = sorted(range(len(pvals)), key=lambda i: pvals[i])
-    m = len(pvals)
-    rej = [False] * m
-    for step, i in enumerate(order):
-        if pvals[i] < alpha / (m - step):
-            rej[i] = True
-        else:
-            break
-    return rej
-
-
-def outcome(r, rejected):
-    """Outcome by the common rule given the (possibly corrected) decision."""
-    p, pos, neg = sign_test_p(r)
-    lo, hi, cov = median_ci(r)
-    if rejected:
-        res = "win" if pos > neg else "loss"
-    elif cov >= 0.95 and BAND[0] <= lo and hi <= BAND[1]:
-        res = "equivalence"
-    else:
-        res = "not established"
-    return dict(outcome=res, p=p, pos=pos, neg=neg, n=len(r),
-                median_r=median(r), ci=(lo, hi), ci_cov=cov)
-
-
-def compare_primary(rAB, rAC):
-    """Primary comparisons A vs B and A vs C, Holm over the two."""
-    pAB = sign_test_p(rAB)[0]
-    pAC = sign_test_p(rAC)[0]
-    rej = holm([pAB, pAC])
-    return outcome(rAB, rej[0]), outcome(rAC, rej[1])
-
-
-def compare_secondary(r):
-    """Secondary comparison: uncorrected p; wording 'secondary observation'."""
-    return outcome(r, sign_test_p(r)[0] < ALPHA)
+def describe_ratios(r):
+    """Count observed directions and report the median rival/A error ratio."""
+    return dict(outcome=None, p=None, pos=sum(x > 1 for x in r), neg=sum(x < 1 for x in r),
+                n=len(r), median_r=median(r), ci=None, ci_cov=None)
 
 
 def rel_change(e_rival, e_a):

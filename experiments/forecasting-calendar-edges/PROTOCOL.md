@@ -24,7 +24,10 @@ protocol.
 Does a T-edge with a period of 24 h / 7 d on the calendar input improve the TSLib forecast compared with a
 B-edge on the same input and with no calendar input?
 
-## Hypothesis H11 (`T-ML-11-p2.md:3-8`, quoted)
+## Historical hypothesis H11 (`T-ML-11-p2.md:3-8`, quoted)
+
+The inference rule below is retained as a protocol record, not used by the current analysis.
+
 "Primary comparisons: A versus B and A versus C in MSE. Unit -- cell (dataset x H), value -- median MSE over
 seeds 1-5 [p6: 1-10] ... two-sided sign test over 8 cells, Holm over 2 primary comparisons (first
 threshold 0.025 => sign 8/8 required, p = 0.0078). Equivalence: median r and its 95 % interval ... inside
@@ -61,6 +64,10 @@ r = MSE_rival / MSE_A (> 1 favours A).
   DLinear: undertrained KAN arms under type1); `wording()` is exhaustive -- an undeclared pair raises.
 
 ## Analysis (`analysis.yaml`, kind `forecasting-t11`)
-The former `analyse_tml11.py --mode full`, verbatim: completeness first (seeds 1-10 per required cell x
-method, equal test windows, else no outcome), then the declared outcomes, wording, descriptive comparison
-with the reported numbers, supplementary rerun and supp block; tables `tab_tml11_{arms,bases,supp}.tex`.
+The maintained analysis checks completeness (seeds 1-10 per required cell x method and equal test
+windows) before reporting counts of cells favouring each arm, median MSE ratios and descriptive IQRs.
+Within each dataset, different horizons use overlapping observations from the same test split, so the
+eight cells are not independent replicates. The analysis does not report significance, equivalence,
+p-values or sign confidence intervals. The retired inferential JSON fields are null; `inference_note`
+explains why. The reported numbers, supplementary rerun and three LaTeX tables are unchanged. The
+original analysis and its seal remain in `results/reference/`.

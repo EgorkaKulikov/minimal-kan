@@ -1,9 +1,8 @@
-"""T-ML-11 analysis (former experiments/paper-ml/T-ML-11/analyse_tml11.py, verbatim except the CLI).
+"""T-ML-11 analysis of complete stored runs: descriptive summaries and LaTeX tables.
 
-Frozen protocol T-ML-11.md r4, -p2, -p3, -p5, -p6; -p8 with section p8d; -p9 (exhaustive ``wording``).
-``gates`` (pilot gates), ``completeness`` (p8d: exactly seeds 1-10 per required cell x method), ``full``
-(declared outcomes, tables data) and the LaTeX writers ``latex_ours`` / ``latex_sources`` / ``latex_supp``
-are the former functions; ``load`` and ``main`` (file I/O, argparse) are replaced by the bench (``analysis``).
+The original data selection, completeness checks and tables follow T-ML-11-p8 (p8d) + p9.
+The dataset–horizon comparisons are descriptive because horizons within a dataset use overlapping
+observations from the same test split.
 """
 # ruff: noqa: E501
 import statistics as st
@@ -46,18 +45,10 @@ REP_COLS = (("PatchTST", "N"), ("PatchTST", "L"), ("PatchTST", "H"), ("iTransfor
 REPORTED = {mc: {c: v[i] for c, v in _REP_ROWS.items()} for i, mc in enumerate(REP_COLS)}
 REP_MAIN = (("PatchTST", "N"), ("PatchTST", "L"), ("iTransformer", "L"), ("TimeKAN", "H"),
             ("DLinear", "L"), ("DLinear", "H"))  # p8: PatchTST[H] only in supplementary
-WORDING = {  # T-ML-11-p2, English translation (section 6 of the paper)
-    ("win", "win"): "calendar edges matched to the daily/weekly cycle reduce MSE on X at equal budget",
-    ("win", "other"): "with calendar inputs, the T edge outperforms the B edge on X; this protocol does not establish an MSE reduction due to calendar inputs",
-    ("eqne", "win"): "calendar inputs reduce MSE on X; an advantage of the matched edge over the B edge is not established",
-    ("eqne", "eqne"): "matched calendar edges give X at equal budget; the mechanism by which matching helps is demonstrated on synthetic targets (§7)",
-    ("loss", "any"): "the T edge loses to the B edge on X; C4 is narrowed to a negative result under identical conditions",
-    ("eqne", "loss"): (  # T-ML-11-p9 (added after outcomes were known; disclosed there), English, frozen
-        "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more "
-        "accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, "
-        "since for the chosen grid (n = 5 intervals on [−0.5, 0.5], γh ≤ 1.2) their bases nearly coincide "
-        "(max |T − B| = 0.024)."),
-}
+INFERENCE_NOTE = (
+    "Horizons within each dataset use overlapping observations from the same test split. "
+    "The cells are not independent replicates: no p-values, sign confidence intervals or "
+    "statistical verdicts are reported.")
 SUPP_SCHEDULE_P9 = (  # T-ML-11-p9, supplementary, English, frozen
     "The models were trained with the standard TSLib schedule (type1, 10 epochs), under which the KAN arms do "
     "not reach early stopping on ETTh1; with a cosine schedule and 20 epochs the directions of the comparisons "
@@ -68,10 +59,6 @@ CAVEAT_P9 = {  # T-ML-11-p9, secondary comparisons: do not rely on them in the t
     "DLinear": "secondary observation; the absolute level of the KAN arms reflects undertraining under type1, "
                "10 epochs (validation M3); our DLinear converges",
 }
-WORDING_AD = ("a T edge with the cycle period includes calendar Fourier features as a special case; the gain from "
-              "calendar inputs follows from matching the edge space to data periodicity, as "
-              "predicted by law C2; the T edge provides a unified parametrization with trainable shape without "
-              "manual feature selection")
 
 
 def ok(r):
@@ -79,33 +66,9 @@ def ok(r):
             and valid_error(r.get("mse")) and valid_error(r.get("mae")))
 
 
-OUTCOMES = ("win", "loss", "equivalence", "not established")
-# Exhaustive map (p2 table + p9 row): every (A vs B, A vs C) outcome pair -> a declared wording key.
-# A pair without a declared row raises (no silent substitution; T-ML-11-p9, validation M1).
-WORDING_KEY = {}
-for _b in OUTCOMES:
-    for _c in OUTCOMES:
-        if _b == "loss":
-            WORDING_KEY[(_b, _c)] = ("loss", "any")
-        elif _b == "win":
-            WORDING_KEY[(_b, _c)] = ("win", "win" if _c == "win" else "other")
-        elif _c == "win":
-            WORDING_KEY[(_b, _c)] = ("eqne", "win")
-        elif _c == "loss":
-            WORDING_KEY[(_b, _c)] = ("eqne", "loss")  # p9
-        else:
-            WORDING_KEY[(_b, _c)] = ("eqne", "eqne")
-
-
-class UndeclaredOutcome(ValueError):
-    pass
-
-
-def wording(oAB, oAC):
-    key = WORDING_KEY.get((oAB, oAC))
-    if key is None or key not in WORDING:
-        raise UndeclaredOutcome(f"no declared wording for A vs B = {oAB!r}, A vs C = {oAC!r} (T-ML-11-p2/p9)")
-    return WORDING[key]
+def comparison_text(rival, summary):
+    return (f"A vs {rival}: lower median MSE in {summary['pos']} of {summary['n']} cells for A, "
+            f"{summary['neg']} for {rival}; {summary['n'] - summary['pos'] - summary['neg']} ties.")
 
 
 def quartiles(v):
@@ -183,7 +146,7 @@ def completeness(rows):
 
 
 def full(rows):
-    """Declared outcomes (p2, p8d). Assumes completeness(rows) == [] (checked in main)."""
+    """Descriptive comparisons on the fixed cells. Requires complete rows."""
     mse = seed_values(rows, "type1", 10, "mse")
     mae = seed_values(rows, "type1", 10, "mae")
     med = {k: st.median(v.values()) for k, v in mse.items()}
@@ -194,31 +157,24 @@ def full(rows):
 
     def r_of(rival):
         return [med[(d, h, rival)] / med[(d, h, "A")] for (d, h) in CELLS]
-    rAB, rAC = r_of("B"), r_of("C")
-    oAB, oAC = S.compare_primary(rAB, rAC)
-    res["A_vs_B"], res["A_vs_C"] = oAB, oAC
-    res["wording_primary"] = wording(oAB["outcome"], oAC["outcome"])
-    res["wording_key"] = list(WORDING_KEY[(oAB["outcome"], oAC["outcome"])])
-    res["X_vs_B"] = S.rel_change([med[(d, h, "B")] for d, h in CELLS], [med[(d, h, "A")] for d, h in CELLS])
-    res["X_vs_C"] = S.rel_change([med[(d, h, "C")] for d, h in CELLS], [med[(d, h, "A")] for d, h in CELLS])
-    if tuple(res["wording_key"]) == ("eqne", "loss"):  # p9: X = -X_vs_C, percent, one decimal
-        x = -res["X_vs_C"]["median"] * 100
-        res["X_p9_percent"] = round(x, 1)
-        res["wording_primary_filled"] = res["wording_primary"].replace("by X", f"by {x:.1f}%")
-    res["holm_note"] = ("8 cells, Holm over 2: the first threshold 0.025 needs 8/8 signs (p = 0.0078); "
-                        "at 7/8 the outcome is 'not established' (T-ML-11-p3, risk 7)")
+    for rival in ("B", "C"):
+        res[f"A_vs_{rival}"] = S.describe_ratios(r_of(rival))
+        res[f"X_vs_{rival}"] = S.rel_change([med[(d, h, rival)] for d, h in CELLS],
+                                            [med[(d, h, "A")] for d, h in CELLS])
+    res["wording_primary"] = " ".join(comparison_text(rival, res[f"A_vs_{rival}"]) for rival in ("B", "C"))
+    # Preserve the historical p9 effect size as a descriptive median, not a verdict.
+    res["X_p9_percent"] = round(-res["X_vs_C"]["median"] * 100, 1)
+    # Keep retired inference fields in the current JSON schema; see inference_note.
+    res.update(wording_key=None, wording_primary_filled=None, holm_note=None, inference_note=INFERENCE_NOTE)
     sec = {}
     for rival in ("D",) + OUR_BASES:
-        o = S.compare_secondary(r_of(rival))
+        o = S.describe_ratios(r_of(rival))
         o["label"] = "secondary observation"
         if rival in CAVEAT_P9:
             o["caveat_p9"] = CAVEAT_P9[rival]
         sec[rival] = o
     res["secondary"] = sec
-    if sec["D"]["outcome"] in ("equivalence", "not established"):
-        res["wording_AD"] = WORDING_AD  # p9: the C-2 wording is not used for a win of A over D
-    elif sec["D"]["outcome"] == "loss":
-        res["wording_AD"] = "A is worse than D; reported as observed"
+    res["wording_AD"] = comparison_text("D", sec["D"])
     # p8d: A vs reported transformers / DLinear — descriptive only, no test, no p
     desc = {}
     for (m, src), per in REPORTED.items():
