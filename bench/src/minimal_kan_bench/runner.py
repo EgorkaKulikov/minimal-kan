@@ -24,7 +24,7 @@ import traceback
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set
 
 from .common.jsonl import append_record as _append
 from .common.jsonl import read_records
