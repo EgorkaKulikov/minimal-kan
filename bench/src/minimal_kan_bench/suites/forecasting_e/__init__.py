@@ -143,7 +143,7 @@ class ForecastingTask(Task):
     def stored_records(self) -> List[Dict[str, Any]]:
         """Stored rows (``legacy_raw``, tag ``full``) as records of this task (rows outside the plan,
         e.g. failed attempts, are not records; the analysis takes only rc-0 rows of tag 'full')."""
-        from ...migration import legacy_raw
+        from ...common.archived_records import legacy_raw
         pat = self.config.task_params.get("legacy_raw")
         if not pat:
             return []

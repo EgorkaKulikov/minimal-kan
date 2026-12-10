@@ -4,7 +4,16 @@ See [PROTOCOL.md](PROTOCOL.md), [PROVENANCE.md](PROVENANCE.md) and
 [accepted-results.json](accepted-results.json). This compact package is independent
 of the authors' working research checkout and preserves the scientific protocol.
 
-From the repository root, using the installed paper environment:
+Run both commands below from a separate checkout at `c6a38f91d4ae9b5fad591af295dabd96abc4c181`:
+
+```sh
+git checkout --detach c6a38f91d4ae9b5fad591af295dabd96abc4c181
+```
+
+The scripts verify the source hashes in `source-files.json`; the current branch
+no longer matches that archived source snapshot. See the [archived guide](https://github.com/EgorkaKulikov/minimal-kan/blob/c6a38f91d4ae9b5fad591af295dabd96abc4c181/experiments/structure-classes/paper-validation80/README.md)
+for the original documentation. From the pinned checkout's repository root,
+using its paper environment:
 
 ```sh
 python -B experiments/structure-classes/paper-validation80/verify.py --output ../paper-validation80-verification

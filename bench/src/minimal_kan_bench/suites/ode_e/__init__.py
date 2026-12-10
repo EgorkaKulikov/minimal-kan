@@ -15,7 +15,7 @@ import time
 from typing import Any, Dict, List
 
 from ...common.layout import select_cells
-from ...migration import legacy_raw
+from ...common.archived_records import legacy_raw
 from ...registry import REGISTRY, register
 from ...tasks.base import Cell, Task
 from . import _cell
