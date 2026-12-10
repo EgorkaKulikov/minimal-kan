@@ -68,11 +68,14 @@ class ExTask(Task):
     def _abs(self, p):
         return p if os.path.isabs(p) else os.path.normpath(os.path.join(self.config.root, p))
 
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        if cell.method == "ex1:RBFw" and "ec1_legacy" in self.config.task_params:
+            return (self._p("ec1_legacy"),)
+        return ()
+
     def ec1_pairs(self):
-        if "P1" not in _S:
-            d = legacy_raw(self._p("ec1_legacy"))[0]
-            _S["P1"] = {(p["target"], p["par"]): p for p in d["pairs"]}
-        return _S["P1"]
+        d = legacy_raw(self._p("ec1_legacy"))[0]
+        return {(p["target"], p["par"]): p for p in d["pairs"]}
 
     def run_step(self, cell: Cell, seed: int, step: Any, scale: float = 1.0) -> Dict[str, Any]:
         t0 = time.perf_counter()

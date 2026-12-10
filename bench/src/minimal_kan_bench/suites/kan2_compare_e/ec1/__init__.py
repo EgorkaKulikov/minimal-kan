@@ -11,6 +11,7 @@ Registration: imported by the suite package ``kan2_compare_e`` (``from . import 
 """
 from __future__ import annotations
 
+import os
 import time
 from typing import Any, Dict, List
 
@@ -89,6 +90,11 @@ class EC1Task(Task):
 
     def steps(self, cell: Cell) -> List[int]:
         return [0]
+
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        legacy = self.config.task_params.get("legacy")
+        patterns = [legacy] if isinstance(legacy, str) else (legacy or [])
+        return tuple(os.path.join(self.config.root or os.getcwd(), p) for p in patterns)
 
     def _stored_pairs(self):
         tp = self.config.task_params

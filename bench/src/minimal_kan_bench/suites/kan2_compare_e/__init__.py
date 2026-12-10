@@ -67,14 +67,29 @@ class Ec2Task(Task):
         p = self.config.task_params["ec1_raw"]
         return p if os.path.isabs(p) else os.path.normpath(os.path.join(self.config.root, p))
 
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        from . import _train as T
+
+        var, cfg = cell.method.split(":", 1)[1], cell.target.split(":", 1)[1]
+        if "ec1_raw" not in self.config.task_params or (cfg not in T.CFG1 and var != "spec_hat"):
+            return ()
+        raw = self._raw_dir()
+        paths = [T.ec1_path(raw, cfg)] if cfg in T.CFG1 else []
+        if (cfg in T.CFG1 and cfg.startswith("f2")) or var == "spec_hat":
+            paths.append(T.ec1_path(raw, cfg, hat=True))
+        return tuple(paths)
+
     def run_step(self, cell: Cell, seed: int, step: Any, scale: float = 1.0) -> Dict[str, Any]:
         from . import _train as T
         t0 = time.perf_counter()
         var, cfg = cell.method.split(":", 1)[1], cell.target.split(":", 1)[1]
         raw = self._raw_dir()
-        if cfg not in _SETUP:
-            _SETUP[cfg] = T.setup(cfg, raw)
-        S = _SETUP[cfg]
+        if cfg in T.CFG1:  # tau is read from EC1 for each run, not cached across launches
+            S = T.setup(cfg, raw)
+        else:
+            if cfg not in _SETUP:
+                _SETUP[cfg] = T.setup(cfg, raw)
+            S = _SETUP[cfg]
         th = T.theta_hat(raw, cfg) if var == "spec_hat" else None
         r = T.run_seed(S, var, seed, th, scale)
         node = {"status": r["status"]} if r["status"] == "ok" else {"status": r["status"], "error": r["error"]}

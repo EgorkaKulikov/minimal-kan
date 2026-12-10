@@ -25,7 +25,7 @@ import warnings
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
-from .plan import ExperimentPlan
+from .plan import ExperimentPlan, resolve_records
 from .stats import outcome
 
 __all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of", "experiment_records", "extra_tables",
@@ -106,27 +106,12 @@ def _ratio(e_r: float, e_o: float) -> float:
 
 def experiment_records(cfg, raw_path: Optional[str] = None, *,
                        plan: ExperimentPlan | None = None) -> List[Dict[str, Any]]:
-    """Records of an experiment: stored records of the task (e.g. a former raw format, read in place)
-    overlaid by results/raw (a record with the same (cell, seed[, step]) key replaces the stored one).
-    Hashed raw records must match a job of the current configuration, as in runner resume. Unhashed
-    historical records retain their legacy key-only semantics.
-    """
+    """Resolve journal entries over stored rows without requiring live execution inputs."""
     from .common.jsonl import read_records
-    from .compare import record_key
     if plan is None:
         plan = ExperimentPlan(cfg)
-    merged: Dict[tuple, Dict[str, Any]] = {}
-    for r in plan.task.stored_records():
-        merged[record_key(r)] = r
-    raw = read_records(raw_path or cfg.raw_path)
-    stale = 0
-    for r in raw:
-        key = record_key(r)
-        recorded_hash = r.get("job_hash")
-        if recorded_hash and plan.matching_cell(key[:2], recorded_hash) is None:
-            stale += 1
-            continue
-        merged[key] = r
+    merged, stale = resolve_records(plan, read_records(raw_path or cfg.raw_path),
+                                    archived=plan.task.stored_records())
     if stale:
         warnings.warn(f"{cfg.name}: ignored {stale} raw record(s) from another configuration; "
                       "run pending jobs before comparing results", RuntimeWarning, stacklevel=2)

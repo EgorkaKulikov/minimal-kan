@@ -11,6 +11,7 @@ import platform
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 __all__ = ["PACKAGES", "collect", "collect_repo", "git", "repo_root", "versions"]
@@ -55,6 +56,18 @@ def sha256(path):
         for chunk in iter(lambda: fh.read(1 << 16), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def execution_sources() -> dict[str, Path]:
+    """Filesystem sources of the packages actually imported by this process."""
+    import minimal_kan
+    import minimal_kan_bench
+
+    sources = {}
+    for mod in (minimal_kan_bench, minimal_kan):
+        path = Path(mod.__file__).resolve()
+        sources[mod.__name__] = path.parent if hasattr(mod, "__path__") else path
+    return sources
 
 
 def collect_repo(repo, cmd):

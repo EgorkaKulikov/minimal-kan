@@ -90,6 +90,18 @@ class Task:
         """Whether a sweep stops after the computed steps ``history`` (records, in step order)."""
         return False
 
+    def execution_blocker(self, cell: Cell) -> str | None:
+        """Why this planned cell can only be read from the archive, if applicable."""
+        return None
+
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        """Files or glob patterns read by execution, not analysis or output paths."""
+        return ()
+
+    def input_value(self, cell: Cell) -> Any:
+        """A job input read from another job's output, rather than a whole journal."""
+        return None
+
     def stored_records(self) -> List[Dict[str, Any]]:
         """Records of earlier runs kept outside results/raw (e.g. a former format), for verification."""
         return []
