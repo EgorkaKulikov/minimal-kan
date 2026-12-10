@@ -120,21 +120,36 @@ def describe() -> Dict[str, List[Dict[str, Any]]]:
 
 
 _LOADED = False
+_LOADING = False
+_LOAD_ERROR: Optional[BaseException] = None
 
 
 def _load_builtins() -> None:
     """Import the modules that register the built-in tasks, methods, targets and metrics."""
-    global _LOADED
-    if _LOADED:
+    global _LOADED, _LOADING, _LOAD_ERROR
+    if _LOAD_ERROR is not None:
+        raise RuntimeError(
+            f"Built-in benchmark registry failed to load ({type(_LOAD_ERROR).__name__}: {_LOAD_ERROR}). "
+            "Restart the process before trying again."
+        ) from _LOAD_ERROR
+    if _LOADED or _LOADING:
         return
-    _LOADED = True
-    import importlib
-    import pkgutil
+    try:
+        _LOADING = True
+        import importlib
+        import pkgutil
 
-    from . import methods, metrics, targets  # noqa: F401
-    from .lsq import targets as _lsq_targets  # noqa: F401  (registers the T-ML-12 targets)
-    from .lsq import analysis as _lsq_analysis  # noqa: F401  (registers the analysis kind lsq-sweep)
-    from . import suites
-    for mod in sorted(m.name for m in pkgutil.iter_modules(suites.__path__)):
-        importlib.import_module(f"{suites.__name__}.{mod}")
-    from . import tasks  # noqa: F401  (generic task types: regression, lsq-sweep)
+        from . import methods, metrics, targets  # noqa: F401
+        from .lsq import targets as _lsq_targets  # noqa: F401  (registers the T-ML-12 targets)
+        from .lsq import analysis as _lsq_analysis  # noqa: F401  (registers the analysis kind lsq-sweep)
+        from . import suites
+        for mod in sorted(m.name for m in pkgutil.iter_modules(suites.__path__)):
+            importlib.import_module(f"{suites.__name__}.{mod}")
+        from . import tasks  # noqa: F401  (generic task types: regression, lsq-sweep)
+        _LOADED = True
+    except BaseException as exc:
+        # Imports can leave partial registrations behind, even when interrupted.
+        _LOAD_ERROR = exc
+        raise
+    finally:
+        _LOADING = False
