@@ -26,7 +26,8 @@ from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
 from .common.jsonl import read_records
 from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
-from .runner import run
+from .plan import ExperimentPlan
+from .runner import _run_plan, run
 
 __all__ = ["main", "find_experiments", "resolve_experiment"]
 
@@ -228,9 +229,10 @@ def _check_resample_completeness(name: str, expected: set[tuple], fresh: list[di
         report["ok"] = False
 
 
-def _resample_sequential(a, cfg, task, stored) -> int:
+def _resample_sequential(a, plan, stored) -> int:
     """Sequential tasks: re-run a sample of stored (cell, seed, step) records, compare field by field."""
     from .runner import run_sweep
+    cfg, task = plan.cfg, plan.task
     rng = random.Random(a.sample_seed)
     cells = sorted({r["cell"] for r in stored})
     pick = set(rng.sample(cells, min(a.cells, len(cells))))
@@ -242,11 +244,10 @@ def _resample_sequential(a, cfg, task, stored) -> int:
     for c in sorted(by_cell):
         rs = sorted(by_cell[c], key=lambda r: r["step"])
         chosen += rng.sample(rs, min(a.steps, len(rs)))
-    cells_by_key = {c.key: c for c in task.cells()}
     cfg_dict, root = cfg.to_dict(), cfg.root
     fresh = []
     for r in chosen:
-        cell = cells_by_key.get(r["cell"])
+        cell = plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
         if cell is None:
             continue
         new = run_sweep(cfg_dict, root, cell, r["seed"], [], only_steps=[r["step"]])
@@ -276,15 +277,13 @@ def _resample_sequential(a, cfg, task, stored) -> int:
 def cmd_resample(a) -> int:
     d = resolve_experiment(a.experiment, _exp_root(a.root))
     cfg = load_config(d)
-    from .tasks.base import get_task
-    task = get_task(cfg)
-    cells = task.cells()
-    if cells and task.steps(cells[0]) is not None:
-        stored = [r for r in experiment_records(cfg) if r.get("status") == "ok"]
+    plan = ExperimentPlan(cfg)
+    if plan.sequential:
+        stored = [r for r in experiment_records(cfg, plan=plan) if r.get("status") == "ok"]
         if not stored:
             print(f"resample: no stored records for {cfg.name}")
             return 2
-        return _resample_sequential(a, cfg, task, stored)
+        return _resample_sequential(a, plan, stored)
     stored = [r for r in read_records(cfg.raw_path) if r.get("status") == "ok"]
     if not stored:
         print(f"resample: no stored records in {cfg.raw_path}")
@@ -297,10 +296,14 @@ def cmd_resample(a) -> int:
         if r["cell"] in pick_cells:
             by_cell.setdefault(r["cell"], []).append(int(r["seed"]))
     chosen = {(c, s) for c, ss in by_cell.items() for s in rng.sample(sorted(ss), min(a.seeds, len(ss)))}
+    by_key = {record_key(r): r for r in stored}
+    # Keep the original sample for completeness; only execute pairs that still match.
+    eligible = {key for key in chosen if key in by_key
+                and plan.matching_cell(key, by_key[key].get("job_hash")) is not None}
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "runs.jsonl")
-        run(cfg, workers=a.workers, resume=False, out_path=out, provenance=False,
-            select=lambda c, s: (c.key, s) in chosen, log=lambda m: None)
+        _run_plan(plan, workers=a.workers, resume=False, out_path=out, provenance=False,
+                  select=lambda c, s: (c.key, s) in eligible, log=lambda m: None)
         fresh = read_records(out)
     rep = compare_records(stored, fresh, rtol=a.rtol)
     _check_resample_completeness(cfg.name, chosen, fresh, rep)

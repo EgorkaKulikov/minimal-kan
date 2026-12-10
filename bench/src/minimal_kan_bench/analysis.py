@@ -25,6 +25,7 @@ import warnings
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
+from .plan import ExperimentPlan
 from .stats import outcome
 
 __all__ = ["load_spec", "analyse_records", "analyse_dir", "cell_of", "experiment_records", "extra_tables",
@@ -103,7 +104,8 @@ def _ratio(e_r: float, e_o: float) -> float:
     return e_r / e_o
 
 
-def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, Any]]:
+def experiment_records(cfg, raw_path: Optional[str] = None, *,
+                       plan: ExperimentPlan | None = None) -> List[Dict[str, Any]]:
     """Records of an experiment: stored records of the task (e.g. a former raw format, read in place)
     overlaid by results/raw (a record with the same (cell, seed[, step]) key replaces the stored one).
     Hashed raw records must match a job of the current configuration, as in runner resume. Unhashed
@@ -111,21 +113,17 @@ def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, An
     """
     from .common.jsonl import read_records
     from .compare import record_key
-    from .tasks.base import get_task
-    task = get_task(cfg)
+    if plan is None:
+        plan = ExperimentPlan(cfg)
     merged: Dict[tuple, Dict[str, Any]] = {}
-    for r in task.stored_records():
+    for r in plan.task.stored_records():
         merged[record_key(r)] = r
     raw = read_records(raw_path or cfg.raw_path)
-    current = {}
-    if any(r.get("job_hash") for r in raw):
-        from .runner import job_hash
-
-        current = {(cell.key, seed): job_hash(cfg, cell) for cell, seed in task.jobs()}
     stale = 0
     for r in raw:
         key = record_key(r)
-        if r.get("job_hash") and current.get(key[:2]) != r["job_hash"]:
+        recorded_hash = r.get("job_hash")
+        if recorded_hash and plan.matching_cell(key[:2], recorded_hash) is None:
             stale += 1
             continue
         merged[key] = r

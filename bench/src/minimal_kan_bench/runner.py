@@ -19,7 +19,6 @@ Results are independent of the number of workers: each job is a pure function of
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import time
@@ -30,7 +29,8 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from .common.jsonl import append_record as _append
 from .common.jsonl import read_records
-from .config import ConfigError, ExperimentConfig, config_from_dict
+from .config import ExperimentConfig, config_from_dict
+from .plan import ExperimentPlan, job_hash
 from .provenance import collect, versions
 from .tasks.base import Cell, get_task
 
@@ -40,28 +40,6 @@ __all__ = ["run", "read_records", "done_keys", "job_key", "job_hash", "run_job",
 
 def job_key(cell_key: str, seed: int) -> str:
     return f"{cell_key}#{seed}"
-
-
-def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
-    """sha1 (12 hex digits) of the part of the config that defines the jobs of ``cell``.
-
-    Covers the cell's method spec (name, params, label), target and factors, the task and its
-    task_params, the data seeds, non-factored mini-batch seeds, budget, stop rule and metrics.
-    Not covered: the init seed (part of
-    the key), the experiment name, aliases, description and output directory.
-    """
-    d = cfg.to_dict()
-    spec = next((m for m in d["methods"] if (m.get("label") or m["name"]) == cell.method), None)
-    payload = {"method": spec, "target": cell.target, "factors": [list(f) for f in cell.factors],
-               "task": d["task"], "task_params": d["task_params"], "data_seeds": d["seeds"]["data"],
-               "budget": d["budget"], "stop": d["stop"], "metrics": d["metrics"]}
-    # A singleton batch seed is not a cell factor, but it still changes the
-    # mini-batch trajectory. Include the implicit (init-seed) case as None so
-    # older ambiguous hashes cannot be reused when switching between the two.
-    if cfg.budget and cfg.budget.batch_size and "batch_seed" not in dict(cell.factors):
-        payload["batch_seeds"] = d["seeds"]["batch"]
-    blob = json.dumps(payload, sort_keys=True, default=str)
-    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
 
 
 def done_keys(path: str, records: Optional[List[Dict[str, Any]]] = None) -> Set[str]:
@@ -75,20 +53,6 @@ def done_keys(path: str, records: Optional[List[Dict[str, Any]]] = None) -> Set[
 def _is_done(have: Set[str], cell_key: str, seed: int, h: str) -> bool:
     k = job_key(cell_key, seed)
     return f"{k}#{h}" in have or k in have
-
-
-def _plan(task) -> List[Tuple[Cell, int]]:
-    """All (cell, seed) jobs of a task.  A task that cannot build its design from an incomplete config
-    (a required method / parameter missing: StopIteration, KeyError) raises ConfigError naming it."""
-    try:
-        return list(task.jobs())
-    except ConfigError:
-        raise
-    except (StopIteration, KeyError, RuntimeError) as e:
-        if isinstance(e, RuntimeError) and not isinstance(e.__cause__, StopIteration):
-            raise
-        raise ConfigError(f"config: incomplete for task {task.config.task!r}: the design cannot be "
-                          f"built ({type(e).__name__}: {e}); check 'methods' and 'task_params'") from e
 
 
 def _bookkeeping(cfg: ExperimentConfig, spec, cell: Cell, seed: int) -> Dict[str, Any]:
@@ -180,21 +144,23 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
         select: Optional[Callable[[Cell, int], bool]] = None,
         provenance: bool = True, log: Callable[[str], None] = print) -> Dict[str, Any]:
     """Run all pending jobs of ``cfg``; returns a summary dict."""
+    return _run_plan(ExperimentPlan(cfg), workers, limit, resume, out_path, select, provenance, log)
+
+
+def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = None,
+              resume: bool = True, out_path: Optional[str] = None,
+              select: Optional[Callable[[Cell, int], bool]] = None,
+              provenance: bool = True, log: Callable[[str], None] = print) -> Dict[str, Any]:
+    cfg = plan.cfg
     path = out_path or cfg.raw_path
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    task = get_task(cfg)
-    try:
-        first = next(iter(task.cells()), None)
-    except (StopIteration, KeyError) as e:
-        raise ConfigError(f"config: incomplete for task {cfg.task!r}: the design cannot be built "
-                          f"({type(e).__name__}: {e}); check 'methods' and 'task_params'") from e
-    if first is not None and task.steps(first) is not None:
-        return _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log)
+    if plan.sequential:
+        return _run_sequential(plan, path, workers, limit, resume, select, provenance, log)
     have = done_keys(path) if resume else set()
     hashes: Dict[str, str] = {}
     jobs: List[Tuple[Cell, int]] = []
     n_have = 0
-    for c, s in _plan(task):
+    for c, s in plan.jobs:
         h = hashes.setdefault(c.key, job_hash(cfg, c))
         if _is_done(have, c.key, s, h):
             n_have += 1
@@ -232,12 +198,13 @@ def _sweep_worker(args):
     return run_sweep(cfg_dict, root, cell, seed, history, out_path=path)
 
 
-def _run_sequential(cfg, task, path, workers, limit, resume, select, provenance, log):
+def _run_sequential(plan, path, workers, limit, resume, select, provenance, log):
     """Sequential tasks: one job per (cell, seed) sweep, resumed at its next step."""
+    cfg, task = plan.cfg, plan.task
     recs = read_records(path) if resume else []
     jobs = []
     n_done = 0
-    for c, s in _plan(task):
+    for c, s in plan.jobs:
         if select is not None and not select(c, s):
             continue
         steps = task.steps(c)
