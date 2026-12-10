@@ -21,11 +21,14 @@ Targets ``e:<name>`` (``_targets``), analysis kind ``lsq-ceiling`` (``analysis``
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
+from collections.abc import Mapping
 from typing import Any, Dict, List
 
 from ...analysis import register_analysis
+from ...config import ConfigError, ExperimentConfig
 from ...registry import REGISTRY, get, register
 from ...tasks.base import Cell, Task
 from . import analysis as _analysis
@@ -64,6 +67,49 @@ NS_DEFAULT = (5, 10, 20, 40, 80)
 class LsqCeilingTask(Task):
     name = "lsq-ceiling"
     needs_budget = False
+
+    @staticmethod
+    def validate_config(config: ExperimentConfig, registry) -> None:
+        if not any(m.name == "lsq-ms-scan" for m in config.methods):
+            return
+        where = "task_params.scan"
+        scan = config.task_params.get("scan")
+        if not isinstance(scan, Mapping):
+            raise ConfigError(f"{where}: a mapping is required for lsq-ms-scan")
+        fields = ("target", "ns", "ratios")
+        for field in scan:
+            if field not in fields:
+                raise ConfigError(f"{where}.{field}: unknown field")
+        for field in fields:
+            if field not in scan:
+                raise ConfigError(f"{where}.{field}: required for lsq-ms-scan")
+
+        target = scan["target"]
+        if not isinstance(target, str) or not target.strip():
+            raise ConfigError(f"{where}.target: expected a non-empty target name")
+        registry.check("target", target, f"{where}.target")
+
+        for field in ("ns", "ratios"):
+            if not isinstance(scan[field], (list, tuple)) or not scan[field]:
+                raise ConfigError(f"{where}.{field}: expected a non-empty list or tuple")
+
+        for i, value in enumerate(scan["ns"]):
+            message = f"{where}.ns[{i}]: expected an integer >= 2"
+            try:
+                n = int(value)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ConfigError(message) from exc
+            if isinstance(value, bool) or n < 2 or (not isinstance(value, str) and value != n):
+                raise ConfigError(message)
+
+        for i, value in enumerate(scan["ratios"]):
+            message = f"{where}.ratios[{i}]: expected a finite number > 0"
+            try:
+                ratio = float(value)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ConfigError(message) from exc
+            if isinstance(value, bool) or not math.isfinite(ratio) or ratio <= 0:
+                raise ConfigError(message)
 
     def _spec(self, cell: Cell):
         return next(m for m in self.config.methods if m.key == cell.method)
