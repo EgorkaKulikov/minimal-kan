@@ -116,6 +116,12 @@ the key `cell#seed#job_hash` exists.  Editing any of these parameters in `config
 affected jobs instead of silently reusing records of the old setting.  Records without `job_hash` (all stored
 raw data of the published experiments) are matched by `cell#seed`.
 
+`run`, `resample`, and the analysis used by `verify` share the current plan from the task's ordered
+`jobs()` (some tasks define their own cell–seed pairs). Analysis checks the hash of current journal
+records against the plan when a hash is present. `resample` fails on an empty sample or if any selected
+record has no result. A selected cell–seed pair absent from the current plan, or a selected record with
+an outdated `job_hash`, is not rerun or replaced in the sample; its key is reported as missing.
+
 `verify` checks timing results as follows: values such as `seconds` or `s_per_epoch` must agree with the
 stored ones within the factor `--timing-ratio` (default 3) in either direction; `--no-check-timing` ignores
 them.  Provenance fields are never compared.
