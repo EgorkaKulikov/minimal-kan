@@ -4,30 +4,13 @@ The results of an experiment are `experiments/<name>/results/analysis.json` and 
 computed from the stored records in `results/raw/`, which are kept in git. Three levels of reproduction are
 available, from seconds to hours.
 
-## Current standalone ML paper: start here
+## Mini-KAN v23 results
 
-[reproduce-paper-ml.md](reproduce-paper-ml.md) maps the current four tables and two
-figures to the retained records, including the validation-selected n20 scan, the
-80 validation-selected networks and the subsequent uniform descriptive analysis.
-After installing the source/analysis environment:
-
-```bash
-python -B tools/reproduce_paper_ml.py --out ../paper-ml-output
-```
-
-The command writes JSON/CSV/TeX tables, PDF/PNG figures, numerical verification
-reports and hashes into a **new external** directory. It replays saved predictions
-and reanalyses saved errors; it does not fit, train or measure time. No private
-manuscript repository, TeX, forecasting setup, ETT data or network is required.
-The saved-data analysis uses a portable subprocess controller with a 120-second deadline.
-The full route has been checked on macOS; Windows execution has not been runtime-tested.
-Optional fresh fitting and training retain their separately documented POSIX requirements.
-
-The older `mkbench verify --all` route below intentionally retains historical
-protocols and tables. It does **not** substitute the new validation-selected
-Table 3 or the uniform-rule Table 2 for their historical counterparts. Nor does
-reproducing the stored timing ratio verify the approximation error of the exact
-timed feature configurations: see the current-paper guide's cost-proxy discussion.
+For the tables and figures in Mini-KAN v23, start with the
+[reproduction guide](reproduce-mskan.md). It maps each reported result to its
+command and output file and links to the instructions for rerunning experiments.
+The `mkbench` commands below reproduce the individual experiment records, not
+the manuscript's tables and figures as assembled for v23.
 
 ## 1. Analysis of the stored records (any platform, seconds)
 
@@ -103,12 +86,11 @@ matches nothing; a listed third-party file that is absent (the ETT data in `thir
 `absent` and is not an error.  A raw file that is not in the manifest gives `warning: unlisted`; with
 `--strict` it is an error.
 
-The three current-paper addenda are not located under legacy `results/raw/`
-paths. The legacy manifest therefore does not enumerate their NPZ, PT and
-history files. Their package-local `ARTIFACTS.sha256`, export manifests and
-source fingerprints are checked by the current-paper replay commands; the
-renderer also hashes its complete output. Do not treat the legacy manifest
-alone as verification of those addenda.
+The experiment addenda are not stored under `results/raw/`, so the data
+manifest does not enumerate their NPZ, PT and history files. The individual
+verification commands use package-local `ARTIFACTS.sha256`, export manifests
+and source fingerprints. The repository-wide data manifest alone does not
+verify those addenda.
 
 `mkbench verify` (sections 1 and 2) compares timing results within a factor: `--timing-ratio R` (default 3)
 sets the factor, `--no-check-timing` skips them.

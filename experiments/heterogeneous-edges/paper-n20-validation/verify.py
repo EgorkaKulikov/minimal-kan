@@ -4,7 +4,7 @@ import argparse
 import math
 import sys
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / 'tools/paper_ml'))
+sys.path.insert(0, str(HERE.parents[2] / 'experiments/_support'))
 from common import check_export, source_identity, wrapper_inputs, guard_wrapper_inputs, new_output, read, setup, write
 
 

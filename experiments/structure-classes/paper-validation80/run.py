@@ -5,7 +5,7 @@ import os
 import sys
 import time
 from freeze_utils import HERE, THREAD_VARS, guard, read_json, snapshot, utc, write_json
-sys.path.insert(0, str(HERE.parents[2] / 'tools/paper_ml'))
+sys.path.insert(0, str(HERE.parents[2] / 'experiments/_support'))
 from common import new_output, setup
 from watchdog import run_bounded
 
