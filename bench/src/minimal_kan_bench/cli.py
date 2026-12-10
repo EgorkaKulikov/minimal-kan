@@ -215,6 +215,19 @@ def _verify_all(a) -> int:
     return 1 if bad or not rows else 0
 
 
+def _check_resample_completeness(name: str, expected: set[tuple], fresh: list[dict], report: dict) -> None:
+    if not expected:
+        print(f"resample {name}: no records selected for comparison", file=sys.stderr)
+        report["ok"] = False
+        return
+    missing = expected - {record_key(r) for r in fresh}
+    if missing:
+        print(f"resample {name}: no result for {len(missing)} selected record(s):", file=sys.stderr)
+        for key in sorted(missing, key=repr):
+            print(f"  {key!r}", file=sys.stderr)
+        report["ok"] = False
+
+
 def _resample_sequential(a, cfg, task, stored) -> int:
     """Sequential tasks: re-run a sample of stored (cell, seed, step) records, compare field by field."""
     from .runner import run_sweep
@@ -233,13 +246,18 @@ def _resample_sequential(a, cfg, task, stored) -> int:
     cfg_dict, root = cfg.to_dict(), cfg.root
     fresh = []
     for r in chosen:
-        new = run_sweep(cfg_dict, root, cells_by_key[r["cell"]], r["seed"], [], only_steps=[r["step"]])
+        cell = cells_by_key.get(r["cell"])
+        if cell is None:
+            continue
+        new = run_sweep(cfg_dict, root, cell, r["seed"], [], only_steps=[r["step"]])
         fresh += new
-        if a.verbose:
+        if a.verbose and new:
             print("  ran", r["cell"], r["step"], new[-1].get("timing"), flush=True)
     from .compare import DEFAULT_IGNORE
     rep = compare_records(stored, fresh, rtol=a.rtol, fields=("node", "metrics"), atol=a.atol,
                           ignore=DEFAULT_IGNORE + tuple(task.resample_ignore))
+    sample = [record_key(r) for r in chosen]
+    _check_resample_completeness(cfg.name, set(sample), fresh, rep)
     idx = {record_key(r): r for r in stored}
     summ = task.resample_summary([(idx[record_key(r)], r) for r in fresh if record_key(r) in idx])
     for x in rep["diffs"][:30]:
@@ -250,7 +268,7 @@ def _resample_sequential(a, cfg, task, stored) -> int:
           f"{len(rep['diffs'])} beyond rtol={a.rtol:g} (atol={a.atol:g}), {len(rep['unmatched'])} unmatched")
     if a.json_out:
         with open(a.json_out, "w", encoding="utf-8") as fh:
-            json.dump({"compare": rep, "summary": summ, "sample": [record_key(r) for r in chosen],
+            json.dump({"compare": rep, "summary": summ, "sample": sample,
                        "fresh": fresh}, fh, indent=1, default=str)
     return 0 if rep["ok"] else 1
 
@@ -285,6 +303,7 @@ def cmd_resample(a) -> int:
             select=lambda c, s: (c.key, s) in chosen, log=lambda m: None)
         fresh = read_records(out)
     rep = compare_records(stored, fresh, rtol=a.rtol)
+    _check_resample_completeness(cfg.name, chosen, fresh, rep)
     for x in rep["diffs"][:30]:
         print("  DIFF", x)
     print(f"resample {cfg.name}: {rep['compared']} jobs compared, max rel diff {rep['max_rel']:.3g}, "
