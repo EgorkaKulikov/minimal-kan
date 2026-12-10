@@ -433,7 +433,13 @@ class DampedTrig(GeneratingFunction):
     GH_MARGIN = 0.05
 
     def step_check(self, h_max):
-        """Undamped (|mu| h_max < GH_MARGIN): the rule of ``Trig`` for gamma, gamma*h_max <= 2*pi - GH_MARGIN."""
-        from ._families import _undamped_step_check
-        return _undamped_step_check("DampedTrig", float(self.mu.detach()), float(self.gamma.detach()),
-                                    float(h_max), self.GH_MARGIN)
+        """Reject local resonance and apply the ``Trig`` step bound in the nearly undamped regime."""
+        from ._families import _trig_interval_check, _undamped_step_check
+        gamma, h = float(self.gamma.detach()), float(h_max)
+        return (_trig_interval_check("DampedTrig", gamma, (h,))
+                or _undamped_step_check("DampedTrig", float(self.mu.detach()), gamma, h, self.GH_MARGIN))
+
+    def _grid_step_check(self, steps):
+        from ._families import _trig_interval_check
+        return (super()._grid_step_check(steps)
+                or _trig_interval_check("DampedTrig", float(self.gamma.detach()), steps.tolist()))

@@ -4,11 +4,12 @@ Use analytic functions and deliberately asymmetric edge layouts instead of
 snapshots of private grouping / contraction structures or random draws.
 """
 import io
+import math
 
 import pytest
 import torch
 
-from minimal_kan.basis import LocalTrig, Poly
+from minimal_kan.basis import LocalTrig, Poly, Trig
 from minimal_kan.nn import EdgeSpec, InitConfig, KAN, KANLayer
 
 DT = torch.float64
@@ -244,3 +245,63 @@ def test_sparse_layer_matches_dense_contraction_and_backward(param):
     g_expected = torch.autograd.grad((expected * weight).sum(), variables)
     for got, want in zip(g_actual, g_expected):
         _close(got, want)
+
+
+def _three_output_layer(layout):
+    specs = [EdgeSpec(Poly(), n=4), EdgeSpec(Poly(), n=4)]
+    return KANLayer(1, 3, [[specs[index]] for index in layout])
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_checkpoint_validates_edge_routing_before_loading(legacy):
+    source = _three_output_layer([0, 0, 1])
+    target = _three_output_layer([0, 1, 0])
+    x = torch.tensor([[-0.42], [0.71]], dtype=DT)
+    before = target(x).detach()
+    state = source.state_dict()
+    if legacy:
+        state.pop("_topology")
+    with pytest.raises(RuntimeError, match="Checkpoint topology"):
+        target.load_state_dict(state, strict=not legacy)
+    torch.testing.assert_close(target(x), before)
+    restored = _three_output_layer([0, 0, 1])
+    restored.load_state_dict(state, strict=True)
+    torch.testing.assert_close(restored(x), source(x))
+
+
+def test_checkpoint_distinguishes_nodal_operators_with_the_same_shapes():
+    source = KANLayer(1, 1, EdgeSpec(Poly(), param="nodal", qi_kind="schoenberg"))
+    target = KANLayer(1, 1, EdgeSpec(Poly(), param="nodal", qi_kind="interp"))
+    state = source.state_dict()
+    assert state["_lam0"].shape == target.state_dict()["_lam0"].shape
+    with pytest.raises(RuntimeError, match="Checkpoint topology"):
+        target.load_state_dict(state)
+
+
+@pytest.mark.parametrize("checked_first", [False, True])
+def test_shared_basis_honours_check_from_either_edge(checked_first):
+    gen = Trig(2 * math.pi)
+    unchecked = EdgeSpec(gen, n=2, check=False)
+    checked = EdgeSpec(gen, n=2, check=True)
+    specs = [[checked], [unchecked]] if checked_first else [[unchecked], [checked]]
+    with pytest.raises(ValueError, match="Wronskian check failed"):
+        KANLayer(1, 2, specs)
+
+
+def test_checked_layer_validates_a_previously_unchecked_shared_basis():
+    gen = Trig(2 * math.pi)
+    cache = {}
+    KANLayer(1, 1, EdgeSpec(gen, n=2, check=False), basis_cache=cache)
+    with pytest.raises(ValueError, match="Wronskian check failed"):
+        KANLayer(1, 1, EdgeSpec(gen, n=2, check=True), basis_cache=cache)
+
+
+def test_validated_basis_stays_shared_with_unchecked_layer():
+    gen = Poly()
+    cache = {}
+    unchecked = KANLayer(1, 1, EdgeSpec(gen, n=4, check=False), basis_cache=cache)
+    shared = unchecked.basis_of(0, 0)
+    assert shared.wronskian_report is None
+    checked = KANLayer(1, 1, EdgeSpec(gen, n=4, check=True), basis_cache=cache)
+    assert checked.basis_of(0, 0) is shared
+    assert shared.wronskian_report["status"] == "ok"

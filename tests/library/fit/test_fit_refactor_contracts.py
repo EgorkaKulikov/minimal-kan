@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from minimal_kan.basis import LocalTrig, MinimalSplineBasis, Poly, TExp
+from minimal_kan.basis import LocalTrig, MinimalSplineBasis, Poly, TExp, grid
 from minimal_kan.fit import (Reflected, evaluate, fit_edge, lsq_fit_function,
                              make_qi, rel_l2, rel_linf, solve_linear_ode)
 
@@ -133,3 +133,31 @@ def test_relative_metrics_and_zero_target_fallback(metric, relative, absolute):
     assert not fallback and value == pytest.approx(relative)
     value, fallback = metric([1.0, -2.0], [0.0, 0.0])
     assert fallback and value == pytest.approx(absolute)
+
+
+def test_lsq_resolves_tiny_shishkin_support_in_both_grids():
+    x = grid.shishkin_left(8, 1e-6)
+    basis = MinimalSplineBasis(x, Poly())
+    samples = []
+
+    def target(t):
+        samples.append(t)
+        return basis.dense(t)[:, 2]
+
+    result = lsq_fit_function(basis, target)
+    assert result.gate_ok and result.cond_error is None
+    assert result.rmse < 1e-12 and result.linf < 1e-12
+    expected_coef = torch.zeros(basis.n_basis, dtype=DT)
+    expected_coef[2] = 1
+    torch.testing.assert_close(result.coef, expected_coef, atol=1e-12, rtol=0)
+    fit, evaluation = [t[(x[0] < t) & (t < x[1])] for t in samples]
+    assert fit.numel() >= 3 and evaluation.numel() >= 3
+    assert not torch.isin(fit, evaluation).any()
+
+
+def test_lsq_unresolved_design_does_not_report_accuracy():
+    basis = MinimalSplineBasis.uniform(4, 0, 1, Poly())
+    with pytest.warns(RuntimeWarning, match="rank-deficient design"):
+        result = lsq_fit_function(basis, torch.zeros_like, n_fit=2)
+    assert result.gate_ok and "rank-deficient" in result.cond_error
+    assert np.isinf(result.cond) and np.isnan(result.rmse) and np.isnan(result.linf)

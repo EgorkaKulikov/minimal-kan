@@ -15,9 +15,11 @@ Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes
 
 Before calling `load_state_dict` on a basis or on a model containing one, construct the receiving
 instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
-shapes and values, even with `strict=False`. The grid check requires materialized tensors; it does not
-verify the rest of the model configuration. If loading fails, other parts of the model may already
-have changed; retry with a fresh instance.
+shapes and values, even with `strict=False`. A `KANLayer` also checks its edge routing and, in new
+checkpoints, its edge grouping and nodal parametrisation. Legacy checkpoints can only be checked
+against the routing buffers they contain. These checks require materialized tensors and do not verify
+unrelated model settings. If loading fails, other parts of the model may already have changed;
+retry with a fresh instance.
 
 | Name | Kind | Description |
 |---|---|---|

@@ -66,6 +66,7 @@ def test_checkpoint_schema_and_strict_roundtrip(param, cols):
     model.reset_parameters(torch.Generator().manual_seed(13))
     state = model.state_dict()
     expected = {"w_base": (1, 2), "_q0": (2,), "_c0": (2,), "_lo": (2,), "_hi": (2,),
+                "_topology": (1, 2, 3),
                 "_lam0": (0,) if param == "coef" else (6, 9), "_tau0": (0,) if param == "coef" else (9,),
                 "bases.0.x": (5,), "bases.0.x_ext": (7,), "bases.0.gen.gamma": (), "params.0": (2, cols)}
     assert {key: tuple(v.shape) for key, v in state.items()} == expected

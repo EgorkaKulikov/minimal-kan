@@ -39,6 +39,8 @@ __all__ = ["KANLayer", "BASE_INITS"]
 _DT = torch.float64
 _OFF = torch.arange(3)
 BASE_INITS = ("xavier", "normal")
+# Stable checkpoint codes; zero denotes coefficients, not a nodal operator.
+_QI_CODE = {"theta": 1, "schoenberg": 2, "interp": 3, "nodes": 4}
 
 
 def _make_base(base) -> Optional[nn.Module]:
@@ -88,6 +90,8 @@ class KANLayer(nn.Module):
                 B = MinimalSplineBasis(s.nodes, s.generating, s.check)
                 if basis_cache is not None:
                     basis_cache[key] = B
+            elif s.check and B.wronskian_report is None:
+                B._check_admissibility()
             blist.append(B)
         self.bases = nn.ModuleList(blist)
         self._binp = [ps for _, ps in bases.values()]
@@ -106,6 +110,9 @@ class KANLayer(nn.Module):
             M = (getattr(self, f"_lam{g}").shape[1] if s.param == "nodal"
                  else self.bases[bi].n_basis)
             self.params.append(nn.Parameter(torch.zeros(len(eg), M, dtype=_DT)))
+        self.register_buffer("_topology", torch.tensor([
+            [self._checkpoint_edge(q, p) for p in range(self.n_in)] for q in range(self.n_out)
+        ], dtype=torch.long))
         self.base_fun = _make_base(base)
         if self.base_fun is not None:
             self.w_base = nn.Parameter(torch.zeros(self.n_out, self.n_in, dtype=_DT))
@@ -122,7 +129,31 @@ class KANLayer(nn.Module):
             self.register_parameter("w_base", None)
         self.init_projection_resid: Optional[float] = None
         self.reset_parameters()
+        self.register_load_state_dict_pre_hook(self._check_checkpoint_topology)
         self.register_load_state_dict_post_hook(self._invalidate_qi_after_load)
+
+    def _checkpoint_edge(self, q: int, p: int) -> Tuple[int, int, int]:
+        g, _ = self._where[q, p]
+        bi, param, kind = self._meta[g]
+        return g, bi, _QI_CODE[kind] if param == "nodal" else 0
+
+    @staticmethod
+    def _check_checkpoint_topology(module, state_dict, prefix, local_metadata, strict,
+                                   missing_keys, unexpected_keys, error_msgs) -> None:
+        routing = [f"_{axis}{g}" for g in range(len(module._meta)) for axis in ("q", "c")]
+        for name in ("_topology", *routing):
+            key = prefix + name
+            expected = getattr(module, name)
+            if key not in state_dict:
+                if name == "_topology":
+                    # Legacy checkpoints only recorded the _q and _c routing buffers.
+                    state_dict[key] = expected
+                continue
+            saved = state_dict[key]
+            if (not torch.is_tensor(saved) or saved.is_meta or expected.is_meta
+                    or saved.dtype != expected.dtype or not torch.equal(saved.to(expected.device), expected)):
+                raise RuntimeError(f"Checkpoint topology buffer {key!r} does not match the model. "
+                                   "Construct the layer with the same edge grouping and parametrisation.")
 
     @property
     def has_base(self) -> bool:
@@ -131,8 +162,7 @@ class KANLayer(nn.Module):
     # -- quasi-interpolation for 'nodal' -------------------------------------------------
     def _shape_key(self, bi: int):
         basis = self.bases[bi]
-        # A basis constructed with trainable shape parameters stays dynamic
-        # even when those parameters are subsequently frozen.
+        # Registered shape parameters stay dynamic even while frozen.
         if basis.is_static:
             return None
         return tuple(float(v.detach()) for v in basis.gen.shape_params().values())

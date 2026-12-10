@@ -94,6 +94,9 @@ class GeneratingFunction(nn.Module):
         """
         return None
 
+    def _grid_step_check(self, steps: Tensor) -> Optional[str]:
+        return self.step_check(float(steps.max()))
+
     # -- generic determinant-based kernel path --------------------------------
     def kernels(self, l: Tensor, r: Tensor, u: Tensor, v: Tensor,
                 deriv: int) -> Tuple[Tensor, Tensor]:

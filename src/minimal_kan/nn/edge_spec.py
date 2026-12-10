@@ -93,7 +93,10 @@ def group_edges(grid: List[List[EdgeSpec]]) -> Tuple[Dict, Dict]:
     for p in range(n_in):
         for q in range(n_out):
             s = grid[q][p]
-            inp = bases.setdefault(s.basis_key(), (s, []))[1]
+            key = s.basis_key()
+            representative, inp = bases.setdefault(key, (s, []))
+            if s.check and not representative.check:
+                bases[key] = (s, inp)
             if not inp or inp[-1] != p:
                 inp.append(p)
             groups.setdefault(s.group_key(), (s, []))[1].append((q, p))

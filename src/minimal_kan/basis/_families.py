@@ -284,6 +284,16 @@ class TExp(GeneratingFunction):
         return (1, 2 * math.log(lam) - lam * hi)
 
 
+def _trig_interval_check(name: str, beta: float, steps):
+    for h in steps:
+        phase = beta * h
+        # When sin(beta*h) vanishes, the two local kernels are dependent modulo constants.
+        if (math.isfinite(phase) and abs(phase) >= math.pi / 2
+                and abs(math.remainder(phase, math.pi)) <= 8 * math.ulp(phase)):
+            return f"{name}: beta*h = {phase:.6g} at h = {h:.6g}; resonance at a nonzero multiple of pi"
+    return None
+
+
 def _undamped_step_check(name: str, alpha: float, beta: float, h_max: float, margin: float):
     if abs(alpha) * h_max >= margin:
         return None
@@ -352,6 +362,11 @@ class ExpTrig(GeneratingFunction):
     GH_MARGIN = 0.05
 
     def step_check(self, h_max):
-        """Undamped (alpha h_max < GH_MARGIN): the rule of ``Trig`` for beta, beta*h_max <= 2*pi - GH_MARGIN."""
-        return _undamped_step_check("ExpTrig", float(self.alpha.detach()), float(self.beta.detach()),
-                                    float(h_max), self.GH_MARGIN)
+        """Reject local resonance and apply the ``Trig`` step bound in the nearly undamped regime."""
+        beta, h = float(self.beta.detach()), float(h_max)
+        return (_trig_interval_check("ExpTrig", beta, (h,))
+                or _undamped_step_check("ExpTrig", float(self.alpha.detach()), beta, h, self.GH_MARGIN))
+
+    def _grid_step_check(self, steps):
+        return (super()._grid_step_check(steps)
+                or _trig_interval_check("ExpTrig", float(self.beta.detach()), steps.tolist()))

@@ -1,4 +1,4 @@
-"""NU-04: resonance on a nonuniform grid and in undamped ExpTrig / DampedTrig is rejected."""
+"""NU-04: reject resonant steps in trigonometric spaces."""
 import math
 
 import pytest
@@ -36,6 +36,14 @@ def test_undamped_exptrig_resonance_rejected(gen):
         MinimalSplineBasis.uniform(4, 0.0, 4.0, gen)          # beta*h = 2*pi
 
 
-@pytest.mark.parametrize("gen", [ExpTrig(0.3, TP), ExpTrig(1.0, 1.4), DampedTrig(1.0, 1.4)])
+@pytest.mark.parametrize("gen", [ExpTrig(0.3, TP + 0.3), ExpTrig(1.0, 1.4), DampedTrig(1.0, 1.4)])
 def test_damped_or_small_beta_h_accepted(gen):
     MinimalSplineBasis.uniform(4, 0.0, 4.0, gen)
+
+
+@pytest.mark.parametrize("family", [ExpTrig, DampedTrig])
+@pytest.mark.parametrize("phase", [math.pi, TP])
+@pytest.mark.parametrize("steps", [[1.0] * 4, [0.83, 1.0, 1.37, 0.91]])
+def test_damped_local_resonance_rejected_on_every_interval(family, phase, steps):
+    with pytest.raises(ValueError, match="resonance at a nonzero multiple of pi"):
+        MinimalSplineBasis(_nodes(steps), family(0.3, phase))

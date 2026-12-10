@@ -4,7 +4,7 @@ Two entry points for one edge:
 
 * ``lsq_fit_function(basis, f)`` -- min_c ||f - sum_j c_j omega_j||_2 for a known function f:
   torch ``lstsq`` with the SVD driver
-  ``gelsd`` on ``n_fit`` points, error on an independent denser grid of ``n_eval`` points,
+  ``gelsd`` on a grid of at least ``n_fit`` points, error on a separate grid of at least ``n_eval`` points,
   returns ``LsqResult``.
 * ``fit_edge(basis_like, t, y)`` -- weighted least squares on given data:
   numpy ``lstsq`` (gelsd), rcond = 1e-13.
@@ -49,7 +49,8 @@ class LsqResult:
     rmse    -- RMS error on the independent evaluation grid;  linf -- max error there;
     cond    -- condition number of the design matrix;  coef -- coefficients (n_basis,);
     gate_ok -- False if the admissibility check rejected the basis (rmse, linf, cond are nan);
-    cond_error -- None, or the reason why cond could not be computed (cond is then inf).
+    cond_error -- None, or the reason why cond could not be computed or the design is rank deficient
+                  (cond is then inf; rank deficiency also gives nan errors).
     """
 
     config: str
@@ -74,6 +75,22 @@ def describe_basis(basis) -> str:
     return f"{basis.gen.extra_repr()}, n={basis.n}, [{basis.a:g},{basis.b:g}]"
 
 
+def _sampling_points(basis, count: int, fractions: tuple) -> Tensor:
+    t = torch.linspace(basis.a, basis.b, count, dtype=_DT)
+    x = getattr(basis, "x", None)
+    if x is None:
+        return t
+    h = x.diff()
+    if torch.allclose(h, h[:1], rtol=1e-12, atol=0):
+        return t
+    # Keep the equispaced grid but resolve the local space on undersampled cells.
+    start = torch.searchsorted(t, x[:-1], right=True)
+    end = torch.searchsorted(t, x[1:])
+    sparse = end - start < len(fractions)
+    extra = x[:-1][sparse, None] + h[sparse, None] * t.new_tensor(fractions)
+    return torch.cat((t, extra.flatten())).sort().values
+
+
 def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
                      n_eval: int = 20011,
                      admissible: Optional[Callable[[object], bool]] = None) -> LsqResult:
@@ -81,8 +98,9 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
 
     f          -- function of one variable, (T,) -> (T,) on points of [a, b];
     n_fit      -- number of equispaced points of the least-squares problem;
-    n_eval     -- number of points of the independent evaluation grid (denser and not coinciding
-                  with the fit grid, so the error measures approximation, not the fit residual);
+    n_eval     -- number of equispaced points of a separate evaluation grid;
+                  on nonuniform meshes both grids add different interior samples to cells
+                  containing fewer than three samples.
     admissible -- optional check basis -> bool (e.g. a gate). A rejected basis gives a result
                   with gate_ok=False and nan errors: exclude it from comparisons, do not repair it.
     """
@@ -91,10 +109,17 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
         return LsqResult(describe_basis(basis), basis.gen.family, basis.n, basis.n_basis,
                          nan, nan, nan, torch.zeros(basis.n_basis, dtype=_DT), False)
     with torch.no_grad():
-        t_fit = torch.linspace(basis.a, basis.b, n_fit, dtype=_DT)
+        t_fit = _sampling_points(basis, n_fit, (0.25, 0.5, 0.75))
         A = basis.dense(t_fit)
         y = f(t_fit)
-        coef = torch.linalg.lstsq(A, y.unsqueeze(-1), driver="gelsd").solution.squeeze(-1)
+        fit = torch.linalg.lstsq(A, y.unsqueeze(-1), driver="gelsd")
+        coef = fit.solution.squeeze(-1)
+        rank = int(fit.rank)
+        if rank < basis.n_basis:
+            cond_error = f"rank-deficient design ({rank} < {basis.n_basis})"
+            warnings.warn(f"lsq_fit_function: {cond_error}", RuntimeWarning, stacklevel=2)
+            return LsqResult(describe_basis(basis), basis.gen.family, basis.n, basis.n_basis,
+                             float("nan"), float("nan"), float("inf"), coef, True, cond_error)
         cond_error = None
         try:
             cond = float(torch.linalg.cond(A))
@@ -102,7 +127,7 @@ def lsq_fit_function(basis, f: Callable[[Tensor], Tensor], n_fit: int = 4001,
             cond, cond_error = float("inf"), f"{type(exc).__name__}: {exc}"
             warnings.warn(f"lsq_fit_function: cond(A) not computed ({cond_error}); cond = inf",
                           RuntimeWarning, stacklevel=2)
-        t_ev = torch.linspace(basis.a, basis.b, n_eval, dtype=_DT)
+        t_ev = _sampling_points(basis, n_eval, (0.125, 0.375, 0.875))
         resid = basis.dense(t_ev) @ coef - f(t_ev)
         rmse = float(torch.sqrt((resid ** 2).mean()))
         linf = float(resid.abs().max())
