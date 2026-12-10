@@ -8,7 +8,7 @@ import os
 import sys
 import time
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / 'tools/paper_ml'))
+sys.path.insert(0, str(HERE.parents[2] / 'experiments/_support'))
 from common import (check_export, check_sources, source_identity, wrapper_inputs,
                     guard_wrapper_inputs, sha, new_output, read, runner_revision, write)
 from watchdog import run_bounded

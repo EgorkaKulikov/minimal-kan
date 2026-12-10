@@ -3,4 +3,4 @@ repos:
     rev: v0.17.4
     hooks:
       - id: ruff
-        files: ^(src|tests|tools|examples)/
+        files: ^(src|tests|tools|examples|docs/mini-kan-v23|experiments/_support)/

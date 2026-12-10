@@ -1,37 +1,11 @@
 # Installation
 
-## Current-paper replay and rendering
+## Mini-KAN v23 reproduction
 
-The standalone ML paper has four current tables and two figures. To replay its
-saved models and render those outputs, use a **source checkout containing the
-current addenda**, not just the published library wheel or the old `v2.1.0` tag.
-A minimal source/analysis installation is:
-
-```bash
-python3.12 -m venv .venv
-.venv/bin/pip install -e . -e bench
-.venv/bin/python -B tools/reproduce_paper_ml.py --out ../paper-ml-output
-```
-
-This installs the base library and bench analysis dependencies (including SciPy,
-PyYAML and Matplotlib). The default replay/render route does not need pykan,
-efficient-kan, the `tslib` extra, TeX, a GPU, network access at execution time,
-or the original ETT CSV files. Dependencies must already be installed before
-running offline. No training or fresh timing is launched. The output must be
-new and outside the checkout. Saved-data unified analysis uses a portable subprocess
-controller with a 120-second deadline. The complete route has been checked on macOS;
-Windows execution has not been runtime-tested. Optional fresh fitting and training
-commands retain their separately documented POSIX requirements.
-
-For the exact reference environment, use the lock-file route below instead.
-The renderer reads `src/` and `bench/src/` from its own source tree, so an unpacked
-source archive works without installation of those two editable packages if its
-Python environment already contains their dependencies.
-
-See [the current-paper guide](reproduce-paper-ml.md) for source identities,
-which historical results are not used in the paper, and the timing cost-proxy
-limitation. The broad developer/baseline installation below remains useful for
-full historical experiment runs, but is unnecessary for the default renderer.
+Start with the [Mini-KAN v23 reproduction guide](reproduce-mskan.md). The table
+exporter needs Python 3.12 and a source checkout, but no Mini-KAN installation.
+The guide lists the additional dependencies for reconstructing the error maps
+and links to separate instructions for rerunning experiments.
 
 ## Base environment
 
@@ -73,8 +47,7 @@ is `requirements-paper.lock.txt`). No GPU is used; all computations are in `floa
 ## Forecasting experiment (Time-Series-Library, TimeKAN)
 
 Only new or resampled runs of `experiments/forecasting-calendar-edges` need the external
-forecasting code and ETT data. Its saved-record analysis and current Table 4 rendering
-work without either.
+forecasting code and ETT data. Its saved-record analysis works without either.
 
 ```bash
 .venv/bin/pip install -e ".[bench,tslib]"   # = requirements-tslib.txt

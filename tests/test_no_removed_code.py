@@ -7,10 +7,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRS = ("src", "bench", "tests", "tools", "examples")
+DIRS = ("src", "bench", "tests", "tools", "examples", "docs/mini-kan-v23", "experiments/_support")
 EXEMPT = {"tests/library/data/golden/make_golden.py", "tests/test_no_removed_code.py",
           "tests/library/test_no_former_imports.py", "tests/bench_pkg/test_no_former_paths.py",
-          "tests/bench_pkg/data/golden/make_golden_models.py", "tools/migrate_raw_paths.py"}
+          "tests/bench_pkg/data/golden/make_golden_models.py"}
 REMOVED_MODS = ("minimal_kan.core", "minimal_kan.kan2", "minimal_kan.bench")
 REMOVED_PATH = re.compile(r"experiments/paper-ml|experiments/kan2(?![\w-])|(?<![\w-])archive/")
 

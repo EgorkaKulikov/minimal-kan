@@ -6,7 +6,7 @@ import json
 import os
 import sys
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / 'tools/paper_ml'))
+sys.path.insert(0, str(HERE.parents[2] / 'experiments/_support'))
 from common import check_sources, source_identity, runner_revision, wrapper_inputs
 THREAD_VARS = ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
                'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS')
