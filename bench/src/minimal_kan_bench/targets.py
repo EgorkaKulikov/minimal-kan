@@ -2,7 +2,7 @@
 
 The formulas and the normalisation (dense grid: 1D 200001 points, 2D 801 x 801) are those of the
 synthetic protocols (formerly ``experiments/paper-ml/common/gk_targets.py``); values agree with
-that module exactly (tests/bench_pkg/test_targets_metrics.py).
+that module exactly (bench/tests/test_targets_metrics.py).
 
     f_T        = sin(3t + 0.4)                   f_H      = sinh 3t
     f_Tdelta   = sin(3.15t + 0.4)                f_EP     = 0.3 + e^{-t} - 0.6 e^{-3t}

@@ -1,4 +1,4 @@
-"""Self-check of the automatic ``reference_platform`` marker (tests/conftest.py, review v2 TS-3).
+"""Self-check of the automatic ``reference_platform`` marker (conftest.py, review v2 TS-3).
 
 The marker must follow the golden loader, not a homonymous attribute: ``json.load(...)`` in a test of a
 module that also imports ``from ._golden import load`` is not a use of the golden fixtures.
@@ -9,7 +9,7 @@ import sys
 import types
 from pathlib import Path
 
-ROOT_CONFTEST = Path(__file__).resolve().parent / "conftest.py"
+ROOT_CONFTEST = Path(__file__).resolve().parents[1] / "conftest.py"
 
 
 def _conftest():

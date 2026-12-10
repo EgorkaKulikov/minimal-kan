@@ -2,7 +2,7 @@
 
 Ported from ``minimal_kan.bench.grant_bench.targets12`` (only the r9 targets used by the protocol; the
 exploratory scout targets are not carried over). Values agree with the former module exactly
-(tests/bench_pkg/test_param_efficiency.py). Classes: polynomial (p*), harmonic (g_*), exponential (e*),
+(bench/tests/test_param_efficiency.py). Classes: polynomial (p*), harmonic (g_*), exponential (e*),
 mixed (c_*: the class of the headline hypothesis), additive (a*, two variables), separable (s*) and
 compositional (k*). Every target is normalised to sup |f| = 1 on [-1, 1]^d.
 

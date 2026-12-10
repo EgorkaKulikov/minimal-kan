@@ -1,6 +1,6 @@
 """Guard (phase 5 S2): the bench tests and the experiment configs use only experiments/<name>/results.
 
-* no string literal in the code of tests/bench_pkg (docstrings and comments excluded: they may describe the
+* no string literal in the code of bench/tests (docstrings and comments excluded: they may describe the
   history) and no value in experiments/*/config.yaml|analysis.yaml (YAML comments excluded) refers to the former
   locations ``experiments/paper-ml``, ``experiments/kan2`` (``kan2/raw``) or ``archive/``;
 * every ``../<owner>/results/...`` path in a config.yaml exists.
@@ -66,7 +66,7 @@ def yaml_hits(p: Path):
 
 
 def test_no_former_locations():
-    bad = [f"{p.relative_to(ROOT)}:{i}" for p in sorted((ROOT / "tests" / "bench_pkg").glob("*.py"))
+    bad = [f"{p.relative_to(ROOT)}:{i}" for p in sorted((ROOT / "bench" / "tests").glob("*.py"))
            if p.name != Path(__file__).name for i, _ in python_hits(p)]
     for pat in ("*/config.yaml", "*/analysis.yaml"):
         bad += [f"{p.relative_to(ROOT)}:{i}" for p in sorted((ROOT / "experiments").glob(pat))

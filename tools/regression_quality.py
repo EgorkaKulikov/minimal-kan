@@ -152,12 +152,12 @@ MUTANTS = (
 
 
 BENCH_MUTANTS = (
-    ("prediction_shape", "metrics.py", "if out.shape != like.shape:", "if False:", "tests/bench_pkg/test_metric_shape_contract.py::test_incompatible_predictions_fail_instead_of_broadcasting"),
-    ("equivalence_coverage", "stats.py", 'ci["coverage"] >= 0.95 and ', "", "tests/bench_pkg/test_stats_confidence_contract.py::test_insufficient_confidence_cannot_establish_equivalence"),
-    ("batch_seed", "runner.py", 'payload["batch_seeds"] = d["seeds"]["batch"]', "pass", "tests/bench_pkg/test_runner_config_identity.py::test_changed_singleton_batch_seed_restarts_jobs"),
-    ("stop_split", "training.py", 'math.sqrt(lv) if stop_metric == "train" else _rmse(model, best.data[sx], best.data[sy])', "math.sqrt(lv)", "tests/bench_pkg/test_training_stop_contract.py::test_every_step_stops_on_requested_split"),
-    ("last_forecast", "suites/forecasting_e/_external.py", "number, scores[-1]", "number, scores[0]", "tests/bench_pkg/test_forecasting_integrity.py::test_final_invalid_metrics_are_not_replaced_by_earlier_valid_metrics"),
-    ("invalid_selection", "suites/continual_e/_select.py", "if np.isfinite(v)]", "]", "tests/bench_pkg/test_continual_integrity.py::test_no_hyperparameter_selected_when_every_candidate_fails"),
+    ("prediction_shape", "metrics.py", "if out.shape != like.shape:", "if False:", "bench/tests/test_metric_shape_contract.py::test_incompatible_predictions_fail_instead_of_broadcasting"),
+    ("equivalence_coverage", "stats.py", 'ci["coverage"] >= 0.95 and ', "", "bench/tests/test_stats_confidence_contract.py::test_insufficient_confidence_cannot_establish_equivalence"),
+    ("batch_seed", "runner.py", 'payload["batch_seeds"] = d["seeds"]["batch"]', "pass", "bench/tests/test_runner_config_identity.py::test_changed_singleton_batch_seed_restarts_jobs"),
+    ("stop_split", "training.py", 'math.sqrt(lv) if stop_metric == "train" else _rmse(model, best.data[sx], best.data[sy])', "math.sqrt(lv)", "bench/tests/test_training_stop_contract.py::test_every_step_stops_on_requested_split"),
+    ("last_forecast", "suites/forecasting_e/_external.py", "number, scores[-1]", "number, scores[0]", "bench/tests/test_forecasting_integrity.py::test_final_invalid_metrics_are_not_replaced_by_earlier_valid_metrics"),
+    ("invalid_selection", "suites/continual_e/_select.py", "if np.isfinite(v)]", "]", "bench/tests/test_continual_integrity.py::test_no_hyperparameter_selected_when_every_candidate_fails"),
 )
 
 

@@ -8,9 +8,10 @@ tests/library/legacy and tests/library/legacy_wrappers test the former wrappers 
 import ast
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-SCOPES = [ROOT / "library", ROOT / "bench_pkg"]
-EXCLUDE = {ROOT / "library" / "legacy", ROOT / "library" / "legacy_wrappers", ROOT / "library" / "data"}
+ROOT = Path(__file__).resolve().parents[2]
+LIBRARY_TESTS = ROOT / "tests" / "library"
+SCOPES = [LIBRARY_TESTS, ROOT / "bench" / "tests"]
+EXCLUDE = {LIBRARY_TESTS / name for name in ("legacy", "legacy_wrappers", "data")}
 # the guard tests themselves list the former names as patterns (and self-test them)
 GUARDS = {Path(__file__).name, "test_no_former_paths.py"}
 FORMER = ("minimal_kan.core", "minimal_kan.kan2", "minimal_kan.bench", "mk_legacy", "gk_harness",

@@ -1,12 +1,12 @@
 """Top-level test configuration: automatic ``reference_platform`` marker for tests that compare with golden fixtures.
 
-The golden fixtures (``tests/library/data/golden``, ``tests/bench_pkg/data/golden``) are bit-exact records
+The golden fixtures (``tests/library/data/golden``, ``bench/tests/data/golden``) are bit-exact records
 of the former implementations, produced on the reference platform (macOS arm64, torch 2.13, see
 ``requirements-paper.lock.txt``). On another BLAS / libm / torch build the same computation differs in the
 last bits, so a comparison with them is a regression check on the reference platform only.
 
 A test is marked when its function -- directly, through module-level helper functions it calls, or through
-the fixtures it requests -- uses a golden object: the loader modules ``mk_golden`` / ``bench_pkg._golden``
+the fixtures it requests -- uses a golden object: the loader modules ``mk_golden`` / the bench ``_golden`` module
 (``load``, ``nan_eq``, ...) or a module-level name bound to loaded fixture data (``A, V = load(...)``).
 No test names are listed by hand.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-GOLDEN_MODULES = ("mk_golden", "tests.bench_pkg._golden", "bench_pkg._golden")
+GOLDEN_MODULES = ("mk_golden", "tests._golden", "bench.tests._golden")
 
 
 def _is_golden(obj) -> bool:

@@ -1,7 +1,7 @@
 """The single training loop reproduces the former loops exactly (same parameters).
 
 The former side (experiments/paper-ml/common gk_harness.train_tol / make_data / build_model and
-grant_bench.train.run_job) is a golden fixture (tests/bench_pkg/data/golden/training.*) produced with
+grant_bench.train.run_job) is a golden fixture (bench/tests/data/golden/training.*) produced with
 exactly these cases: the records, the final state dicts and the data.
 """
 import pytest

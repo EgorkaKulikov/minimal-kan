@@ -43,7 +43,7 @@ def test_config_valid_and_alias():
 
 
 def test_targets_equal_former_normalised_targets():
-    # former run_e16_structure.target_of / common_e56: golden fixture tests/bench_pkg/data/golden/e_targets.*
+    # former run_e16_structure.target_of / common_e56: golden fixture bench/tests/data/golden/e_targets.*
     A, V = load("e_targets")
     assert len(V["E16_names"]) == 8
     for nm in V["E16_names"]:

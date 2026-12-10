@@ -2,7 +2,7 @@
 
 * the config is valid and resolves by its alias;
 * targets equal the former normalised targets (``experiments/paper-ml/common``, golden fixture
-  tests/bench_pkg/data/golden/e_targets.*);
+  bench/tests/data/golden/e_targets.*);
 * ``mkbench analyse`` on the stored cells reproduces the stored E0-matrix.json exactly and the published
   tables byte for byte (after the one-line ``% GENERATED`` header);
 * a quick resample (a sample of cells) agrees with the stored cells within rel 1e-6 above the rounding

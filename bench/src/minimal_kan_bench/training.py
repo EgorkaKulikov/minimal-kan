@@ -6,7 +6,7 @@
 * ``"checkpoint"`` -- every ``check_every`` steps record the train / stop-metric RMSE; the reported
   state is the checkpoint with minimal training RMSE.  With ``init="generator"``,
   ``optimizer="adam"`` and full batch this is step-for-step the former
-  ``experiments/paper-ml/common/gk_harness.train_tol`` (identical outputs, tests/bench_pkg).
+  ``experiments/paper-ml/common/gk_harness.train_tol`` (identical outputs, bench/tests).
 * ``"every_step"`` -- the training loss is evaluated at every step (full batch) and the state
   BEFORE the optimiser step with the minimal loss is kept, plus the state after each checkpoint
   step (former ``minimal_kan.bench.grant_bench.train.run_job``).

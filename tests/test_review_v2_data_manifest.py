@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-TOOL = os.path.join(os.path.dirname(__file__), "..", "..", "tools", "data_manifest.py")
+TOOL = os.path.join(os.path.dirname(__file__), "..", "tools", "data_manifest.py")
 
 
 @pytest.fixture
