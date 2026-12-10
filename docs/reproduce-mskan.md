@@ -1,6 +1,6 @@
 # Reproducing the MS-KAN manuscript
 
-This guide is for reviewers of **Minimal splines in Kolmogorov–Arnold networks: choice of the generating space on each edge**, manuscript v6 (the conceptual reorganization of v4.1). It covers Sections 3.4, 5 and 6 and Tables 2–6. The existing synthetic experiments and their reference records have not changed. Section 4 additionally documents the compact additive real-data follow-up for incorporation into the manuscript; its section/table numbers are not yet assigned. The synthetic experiments require no external datasets; the real-data replay uses two pinned public CSV mirrors. No GPU or private manuscript files are required.
+This guide is for reviewers of **Minimal splines in Kolmogorov–Arnold networks: choice of the generating space on each edge**, manuscript v6 (the conceptual reorganization of v4.1). It covers Sections 3.4, 5 and 6 and Tables 2–6. The existing synthetic experiments and their reference records have not changed. Section 4 additionally documents the compact additive real-data study, including the Concrete results in Mini-KAN v23 (Section 5.5, Table 7 and Figure 6). The synthetic experiments require no external datasets; the real-data replay uses two pinned public CSV mirrors. No GPU or private manuscript files are required.
 
 For manuscript v4/v4.1: Table 2 (common/independent spaces) is now Table 3; Table 3 (coefficient counts) is now Table 2. Former Sections 7, 8.1, 8.2 and 8.3 are now Sections 5.3, 3.4, 6.1 and 6.2, respectively. The commands below apply to both versions.
 
@@ -123,7 +123,7 @@ This is the longest experiment: twenty splits and 3860 nonlinear fits. Run the f
   python audit_base.py --repo "$REPO" --runs "$RUN" --out "$RUN/base_audit.json"
   python audit_coverage.py --repo "$REPO" --runs "$RUN" --out "$RUN/coverage_audit.json"
   python summarize.py --runs "$RUN" --out "$RUN/summary.json"
-  python export_reference.py --runs "$RUN" --out "$RUN/reference"
+  python export_reference.py --repo "$REPO" --runs "$RUN" --out "$RUN/reference"
 )
 ```
 
@@ -159,6 +159,19 @@ Primary raw-input jump-penalty results (median outer-fold RMSE, Concrete in MPa 
 | CCPP | 3 | 20 | 4.2738 | 4.2736 | 4.2634 | 4.2738 | 4/5 |
 
 For Concrete with 40 coefficients, median paired improvements relative to B2/common/refined trig are 4.99%/1.55%/2.39%; pooled improvements are 3.38%/1.67%/2.67%. These are distinct statistics. Common wins four of five folds at 32 coefficients. CCPP gains against common are less than 0.1% pooled. Log-age and ridge sensitivities, including reversals, are part of the full summary. Folds are dependent; wins are descriptive. Equal coefficient counts do not imply equal search effort.
+
+**Mini-KAN v23, Table 7 (Concrete).** In the JSON printed by `verify_reserve.mjs`, use the `table` entries with `cell` equal to `concrete/2/jump/raw` and `concrete/3/jump/raw`. Read `medians` in this column order: `b2`, `common`, `independent`, `trig_common`, `trig_grid`, `trig_refined`. Round the medians to four decimal places. The two rows have 32 and 40 stored coefficients, respectively.
+
+**Mini-KAN v23, Figure 6 (Concrete).** From the same checkout, export the matrix of generating spaces displayed in the figure (requires `jq`):
+
+```sh
+jq -r '.groups[]
+  | select(.dataset == "concrete" and .n == 3 and .kind == "jump" and .transform == "raw")
+  | .arms.independent.spaces | to_entries[] | [(.key + 1), .value[]] | @tsv' \
+  "$C/reference/reserve_summary.json"
+```
+
+The first column is the fold number (1–5); the remaining columns are cement, blast furnace slag, fly ash, water, superplasticizer, coarse aggregate, fine aggregate and age, in that order. The plot displays `EP-` and `EP+` as E− and E+; `H1`, `H2` and `T2` keep their family labels. To verify the common-space choice mentioned in the caption, replace `.arms.independent` with `.arms.common`: all entries are `EP-`. The command exports the plotted data, not the typeset PDF; it does not fit any models.
 
 ### 4.2. Download the exact input mirrors
 
