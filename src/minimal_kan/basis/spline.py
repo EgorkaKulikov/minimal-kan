@@ -87,6 +87,33 @@ class MinimalSplineBasis(nn.Module):
             cl, cr = self._build_cache()
             self.register_buffer("_cl", cl.detach())
             self.register_buffer("_cr", cr.detach())
+        self.register_load_state_dict_pre_hook(self._check_checkpoint_grid)
+
+    @staticmethod
+    def _check_checkpoint_grid(module, state_dict, prefix, local_metadata, strict,
+                               missing_keys, unexpected_keys, error_msgs) -> None:
+        assign = local_metadata.get("assign_to_params_buffers", False)
+        for name in ("x", "x_ext"):
+            key = prefix + name
+            if key not in state_dict:
+                continue  # Let PyTorch handle missing keys according to strict.
+            loaded = state_dict[key]
+            if not torch.overrides.is_tensor_like(loaded):
+                continue  # Let PyTorch report invalid types.
+            current = getattr(module, name)
+            if loaded.shape != current.shape:
+                raise RuntimeError(f"Checkpoint grid buffer {key!r} has shape {loaded.shape}; "
+                                   f"expected {current.shape}. Construct the model with the same grid.")
+            if loaded.is_meta or current.is_meta:
+                raise RuntimeError(f"Cannot verify checkpoint grid buffer {key!r} on the meta device.")
+            if assign and loaded.dtype != current.dtype:
+                # Compare the original values on the CPU: torch.equal can promote unequal dtypes.
+                equal = loaded.tolist() == current.tolist()
+            else:
+                equal = torch.equal(loaded.to(device=current.device, dtype=current.dtype), current)
+            if not equal:
+                raise RuntimeError(f"Checkpoint grid buffer {key!r} does not match the model grid. "
+                                   "Construct the model with the same grid.")
 
     def _warn_shape_grad(self, gen: GeneratingFunction) -> None:
         lim = gen.SHAPE_GRAD_MIN_LH
