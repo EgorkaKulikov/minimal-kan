@@ -14,14 +14,14 @@ Python 3.12 (tested with 3.12.4), CPU only.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e ".[dev,bench]"    # library + pytest, ruff and the external baselines
-.venv/bin/pip install -e bench             # experiment base (package minimal_kan_bench, command mkbench)
+.venv/bin/pip install -e ".[dev,bench]"    # library, test tools and experiment runner dependencies
+. .venv/bin/activate
 ```
 
-`pip install -e .` alone installs the library with its runtime dependencies (torch, numpy, mpmath); scipy
-and matplotlib come with the experiment base. Neither package is published on PyPI: the experiment base
-requires `minimal-kan>=2.0,<3`, so install both from the same checkout as above (a wheel of `bench/` alone
-cannot resolve the library). Extras, the exact environment of the stored runs and the third-party code of the forecasting
+`pip install -e .` alone installs the library with its runtime dependencies (torch, numpy, mpmath).
+The experiment runner is not installed; run it from the checkout with `python bench/mkbench.py`.
+Install `.[bench,baselines]` to run comparisons with pykan or efficient-kan.
+Extras, the exact environment of the stored runs and the third-party code of the forecasting
 experiment: [docs/installation.md](docs/installation.md).
 
 ## Quick start
@@ -46,7 +46,7 @@ by nodal values. Run it with `.venv/bin/python examples/shishkin_nodal_kan.py`.
 | Path | Contents |
 | --- | --- |
 | [`src/minimal_kan/`](src/minimal_kan) | Library: spline bases and grids (`basis`), KAN layers (`nn`), fitting and refinement (`fit`), and comparison models (`baselines`) |
-| [`bench/`](bench) | Experiment runner and the `mkbench` command |
+| [`bench/`](bench) | Checkout experiment runner (`bench/mkbench.py`) and its tests |
 | [`experiments/`](experiments) | Protocols, configurations, and stored results; see the [experiment index](experiments/INDEX.md) |
 | [`tests/`](tests) | Library, benchmark, and mathematical checks |
 | [`tools/`](tools) | Reproduction, data verification, and setup scripts |
@@ -56,14 +56,14 @@ See the [architecture guide](docs/architecture.md) for package boundaries and de
 ## Experiments
 
 ```bash
-mkbench list                                   # task types, methods, targets, metrics, experiments
-mkbench verify experiments/lsq-accuracy-ceiling   # re-run the analysis on the stored data, compare
-mkbench verify --all                           # the same for every experiment (numbers and verdicts)
-mkbench run <name> --workers 4                 # run (or resume) an experiment
-mkbench resample <name> --cells 4 --seeds 1    # re-train a sample of stored jobs, compare
+python bench/mkbench.py list                                   # task types, methods, targets, metrics, experiments
+python bench/mkbench.py verify experiments/lsq-accuracy-ceiling   # re-run the analysis on the stored data, compare
+python bench/mkbench.py verify --all                           # the same for every experiment (numbers and verdicts)
+python bench/mkbench.py run <name> --workers 4                 # run (or resume) an experiment
+python bench/mkbench.py resample <name> --cells 4 --seeds 1    # re-train a sample of stored jobs, compare
 ```
 
-Experiments are addressed by directory, name or alias (`mkbench verify E0`). The results are
+Experiments are addressed by directory, name or alias (`python bench/mkbench.py verify E0`). The results are
 `experiments/<name>/results/analysis.json` and `results/tables/`; the repository makes no claims beyond
 them. How an experiment is built: [docs/experiments.md](docs/experiments.md); how to reproduce the stored
 results: [docs/reproduce.md](docs/reproduce.md).

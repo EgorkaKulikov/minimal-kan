@@ -1,6 +1,7 @@
 # Tests
 
-Run from the repository root after `pip install -e ".[dev,bench]"` and `pip install -e bench`:
+Run from the repository root after `pip install -e ".[dev,bench,baselines]"` (the same extras as in CI).
+Without `baselines`, tests that require pykan or efficient-kan are skipped.
 
 ```bash
 python -m pytest -q -m "not slow and not reference_platform"   # as in CI

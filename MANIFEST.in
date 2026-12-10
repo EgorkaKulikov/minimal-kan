@@ -1,5 +1,5 @@
 # sdist of the library minimal-kan: the package under src/ plus the top-level documents.
-# tests, the experiment base (bench/, separate distribution minimal-kan-bench), experiments and tools
+# tests, the checkout experiment runner (bench/), experiments and tools
 # are repository content, not part of the library distribution.
 include LICENSE README.md CHANGELOG.md CITATION.cff
 prune tests

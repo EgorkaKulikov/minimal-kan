@@ -164,7 +164,9 @@ BENCH_MUTANTS = (
 def mutation_smoke():
     # Work on a fresh copy per mutation: no edits to the worktree, no stale pyc.
     def run(src, bench_src, test, xml):
-        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "--maxfail=1", "--junitxml", str(xml), test],
+        # Use the copied packages on PYTHONPATH, not the checkout bench from pytest config.
+        p = subprocess.run([sys.executable, "-m", "pytest", "-o", "pythonpath=", "-q",
+                            "--maxfail=1", "--junitxml", str(xml), test],
                            cwd=ROOT, env=env_for(src, bench_src), capture_output=True, text=True, timeout=120)
         if not xml.exists():
             raise RuntimeError(p.stdout + p.stderr)
@@ -175,7 +177,8 @@ def mutation_smoke():
         for name, rel, old, new, test in mutants:
             with tempfile.TemporaryDirectory(prefix="kan-mutant-") as tmp:
                 tmp = Path(tmp)
-                src, bench_src = tmp / "src", tmp / "bench-src"
+                src, bench_src = tmp / "src", tmp / "bench/src"
+                shutil.copyfile(ROOT / "pyproject.toml", tmp / "pyproject.toml")
                 ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
                 shutil.copytree(SOURCE, src, ignore=ignore)
                 shutil.copytree(ROOT / "bench/src", bench_src, ignore=ignore)

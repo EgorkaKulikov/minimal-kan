@@ -1,6 +1,6 @@
 # Architecture
 
-The repository holds two installable packages and the experiments built on them.
+The only distribution is the library `minimal-kan`. The bench runner and experiments live in the checkout.
 
 ```
 src/minimal_kan/                library (pip install -e .)
@@ -8,7 +8,8 @@ src/minimal_kan/                library (pip install -e .)
   fit/                          least squares, quasi-interpolation, exact refinement, trainable shape
   nn/                           EdgeSpec, KANLayer, KAN, KANLinear, initialisation
   baselines/                    competing edge bases and layers, MLP, pykan / efficient-kan wrappers
-bench/src/minimal_kan_bench/    experiment base (pip install -e bench, command mkbench)
+bench/mkbench.py                experiment CLI (python bench/mkbench.py)
+bench/src/minimal_kan_bench/     experiment runner internals
   config, registry, runner, training, stats, compare, analysis, tables, provenance, cli
   tasks/                        task interface and the generic task types (regression, lsq-sweep)
   common/                       numerical blocks shared by several suites
@@ -49,7 +50,7 @@ experiments/<name>/   (declarative: YAML only)
 Everything an experiment config names is registered in `minimal_kan_bench.registry` (kinds `task`,
 `method`, `target`, `metric`) or as an analysis kind (`analysis.register_analysis`). The generic task types
 live in `tasks/`; the suites are imported by `registry._load_builtins` and add the task types of their
-experiment family (`ode`, `forecasting`, `timing`, `continual`, ...). `mkbench list` prints everything
+experiment family (`ode`, `forecasting`, `timing`, `continual`, ...). `python bench/mkbench.py list` prints everything
 registered.
 
 ## One copy of each component
@@ -70,7 +71,7 @@ The rules above are checked by tests, so a violation fails CI:
 | `tests/test_no_removed_code.py`, `tests/library/test_no_former_imports.py` | no imports of removed modules, no paths into removed trees |
 | `bench/tests/test_review_v2_suites_internals.py` | `minimal_kan_bench` uses only the public API of `minimal_kan` (no `._private` names) |
 
-## What `mkbench verify --all` does and does not check
+## What `python bench/mkbench.py verify --all` does and does not check
 
 `verify --all` re-runs the *analysis* of every experiment on its stored `results/raw` and compares numbers and
 verdicts with the stored `results/analysis.json`. It does not execute the computational code of the suites

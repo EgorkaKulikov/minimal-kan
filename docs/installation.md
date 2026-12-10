@@ -14,30 +14,30 @@ Python 3.12 (tested with 3.12.4) on CPU.
 ```bash
 python3.12 -m venv .venv
 .venv/bin/pip install -e .                 # library only: torch, numpy, mpmath
-.venv/bin/pip install -e ".[dev,bench]"    # + pytest, ruff, external baselines and analysis packages
-.venv/bin/pip install -e bench             # experiment base minimal_kan_bench (command mkbench)
+.venv/bin/pip install -e ".[dev,bench]"    # + pytest, ruff and experiment runner dependencies
+.venv/bin/python bench/mkbench.py --help
 .venv/bin/python -m pytest -q -m "not slow and not reference_platform"
 .venv/bin/python examples/quickstart.py
 ```
 
 `pip install -e .` installs the package `minimal_kan` (subpackages `basis`, `nn`, `fit`, `baselines`) from
-`src/`; `pip install -e bench` installs `minimal_kan_bench` from `bench/src/`. Nothing has to be added to
-`PYTHONPATH`.
+`src/`. Wheels and source distributions contain only the library and its packaging files.
+Run `python bench/mkbench.py` from the repository root; the script adds `bench/src/` to its import path.
+Pytest adds the same path through `pyproject.toml`. Neither requires setting `PYTHONPATH` manually.
 
 Extras of `minimal-kan`:
 
-* `dev` — pytest and ruff.
-* `bench` — the external baselines pykan and efficient-kan (wrapped by `minimal_kan.baselines`) and the
-  packages used by the experiment base and the analyses (matplotlib, pandas, scikit-learn, sympy, tqdm,
-  PyYAML).
-* `paper` — everything the experiments and tools need (currently = `bench`).
+* `dev` — pytest, Ruff and SymPy (for the symbolic tests).
+* `bench` — PyYAML, SciPy and Matplotlib for the checkout runner and analysis.
+* `baselines` — pykan and efficient-kan (wrapped by `minimal_kan.baselines`) and their dependencies.
+* `paper` — shorthand for `bench` and `baselines`.
 * `tslib` — the forecasting experiment only (see below).
 
 The base dependencies are lower bounds. The exact environment of the stored runs is the lock file:
 
 ```bash
 .venv/bin/pip install -r requirements-paper.lock.txt
-.venv/bin/pip install --no-deps -e . && .venv/bin/pip install --no-deps -e bench
+.venv/bin/pip install --no-deps -e .
 ```
 
 Reference environment: macOS on Apple silicon, 8 cores, Python 3.12.4, torch 2.13.0, numpy 2.5.2,
@@ -50,7 +50,7 @@ Only new or resampled runs of `experiments/forecasting-calendar-edges` need the 
 forecasting code and ETT data. Its saved-record analysis works without either.
 
 ```bash
-.venv/bin/pip install -e ".[bench,tslib]"   # = requirements-tslib.txt
+.venv/bin/pip install -e ".[bench,tslib]"   # runner and forecasting dependencies
 bash tools/setup_tslib.sh             # third_party/: TSLib @ 4e938a1, TimeKAN @ 3a7c366 + patches
 # offline or from a mirror:
 TSLIB_URL=/path/to/clone TIMEKAN_URL=/path/to/clone bash tools/setup_tslib.sh

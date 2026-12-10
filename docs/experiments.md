@@ -1,16 +1,17 @@
 # Experiments
 
-The experiment base is the package `bench/` (`minimal_kan_bench`, command `mkbench`). It depends on the
+The experiment runner lives in `bench/` and is run from the checkout, not installed. It depends on the
 library (`minimal_kan.basis`, `nn`, `fit`, `baselines`); the library never imports it. An experiment only
 **declares** what to run; the training loop, the rival methods, the statistics, the tables and the
 provenance are in `bench/` in one copy ([architecture.md](architecture.md)). Experiments do not import
 each other and contain no code imported by the bench.
 
 ```
-pip install -e ".[dev,bench]"     # library and external baselines
-pip install -e bench              # experiment base, provides `mkbench`
-mkbench list                      # tasks, methods, targets, metrics, experiments (with aliases)
+pip install -e ".[bench]"          # library and experiment runner dependencies
+python bench/mkbench.py list                      # tasks, methods, targets, metrics, experiments (with aliases)
 ```
+
+For runs using pykan or efficient-kan, use `pip install -e ".[bench,baselines]"` instead.
 
 All experiments with their aliases and task types: [experiments/INDEX.md](../experiments/INDEX.md).
 
@@ -23,11 +24,11 @@ experiments/<name>/
   analysis.yaml    how raw records become a result (declarative; kind = a registered analysis)
   MIGRATION.md     how the stored results were checked against the implementation that produced them
   results/
-    raw/                    stored records: runs.jsonl of mkbench run, or the stored files of the original run
+    raw/                    stored records: runs.jsonl of python bench/mkbench.py run, or the stored files of the original run
     raw/PROVENANCE-*.json   one per launch (commit, dirty flag, diff, versions, command, config)
     reference/              outputs that the analysis is compared with but does not produce (with SHA256)
-    analysis.json           written by mkbench analyse
-    tables/                 written by mkbench analyse
+    analysis.json           written by python bench/mkbench.py analyse
+    tables/                 written by python bench/mkbench.py analyse
 ```
 
 Names describe the content (`param-efficiency`); short identifiers used in papers are `aliases`
@@ -98,11 +99,11 @@ reported with `min_wins` (power) and `prob_superiority`.
 ## Commands
 
 ```
-mkbench run <name|alias|config.yaml> --workers 4    # resumes: finished jobs are skipped (see below)
-mkbench analyse <name>                              # results/analysis.json + tables/
-mkbench verify <name>                               # re-analyse stored raw, compare (rtol 1e-6, verdicts exact)
-mkbench verify --all                                # every experiment: numbers and verdicts (rtol 1e-12, atol 1e-14)
-mkbench resample <name> --cells 4 --seeds 1         # re-train a sample of stored jobs, compare metrics
+python bench/mkbench.py run <name|alias|config.yaml> --workers 4    # resumes: finished jobs are skipped (see below)
+python bench/mkbench.py analyse <name>                              # results/analysis.json + tables/
+python bench/mkbench.py verify <name>                               # re-analyse stored raw, compare (rtol 1e-6, verdicts exact)
+python bench/mkbench.py verify --all                                # every experiment: numbers and verdicts (rtol 1e-12, atol 1e-14)
+python bench/mkbench.py resample <name> --cells 4 --seeds 1         # re-train a sample of stored jobs, compare metrics
 ```
 
 Every job is a pure function of (config, cell, seed): results do not depend on `--workers`. Timing
@@ -131,8 +132,8 @@ golden tests, which run only on the reference platform (table below).
    (`bench/src/minimal_kan_bench/suites/<family>/`); code shared by two suites goes to
    `minimal_kan_bench.common`.
 3. Write `analysis.yaml` (`kind:` a registered analysis; the generic one is shown above).
-4. `mkbench run`, then `mkbench analyse`; commit `results/`.
-5. Add `bench/tests/test_<name>.py`: the config resolves and covers the stored records; `mkbench analyse`
+4. `python bench/mkbench.py run`, then `python bench/mkbench.py analyse`; commit `results/`.
+5. Add `bench/tests/test_<name>.py`: the config resolves and covers the stored records; `python bench/mkbench.py analyse`
    on the stored raw reproduces `results/analysis.json` (and the verdicts); a quick resample of a few cells.
 
 ### Adding a method, target, metric or task
@@ -140,7 +141,7 @@ golden tests, which run only on the reference platform (table below).
 ```python
 from minimal_kan_bench.registry import register
 
-@register("method", "my-kan", doc="one line shown by mkbench list")
+@register("method", "my-kan", doc="one line shown by python bench/mkbench.py list")
 def _my_kan(widths, *, n=8, **params):          # -> torch.nn.Module, input (N, widths[0])
     ...
 ```
@@ -153,7 +154,7 @@ analysis kinds are registered with `minimal_kan_bench.analysis.register_analysis
 | Check | Where | Runs in CI |
 |---|---|---|
 | config is valid, plan covers the stored records; config methods / targets / seeds = the jobs that run | `bench/tests/test_<name>.py`, `test_review_v2_suites_layout.py` | yes |
-| analysis of the stored raw = `results/analysis.json` (numbers rtol 1e-12, verdicts exact) | same, and `mkbench verify --all` | yes |
+| analysis of the stored raw = `results/analysis.json` (numbers rtol 1e-12, verdicts exact) | same, and `python bench/mkbench.py verify --all` | yes |
 | rendered tables byte for byte | tests marked `reference_platform` | no |
 | re-training a sample of stored jobs (`test_quick_resample*`, `test_resample*`) | marked `reference_platform` automatically | no |
 | comparison with golden fixtures of the library | marked `reference_platform` automatically (`conftest.py`) | no |

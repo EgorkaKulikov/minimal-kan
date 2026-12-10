@@ -3,7 +3,7 @@
 The library `minimal_kan` has four public subpackages; every name below is in the `__all__` of its
 subpackage and is importable after `pip install -e .`. Signatures and details are in the docstrings.
 The experiment base `minimal_kan_bench` is described in [experiments.md](experiments.md); its registries are
-listed by `mkbench list`.
+listed by `python bench/mkbench.py list`.
 
 ```python
 from minimal_kan import basis, nn, fit, baselines

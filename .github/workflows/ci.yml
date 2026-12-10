@@ -18,16 +18,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: |
-            pyproject.toml
-            bench/pyproject.toml
+          cache-dependency-path: pyproject.toml
       - name: Install (CPU torch)
         # torch >= the version of the reference environment (requirements-paper.lock.txt), CPU build
         run: |
           python -m pip install --upgrade pip
           pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,bench]" "coverage>=7.10,<8"
-          pip install -e ./bench
+          pip install -e ".[dev,bench,baselines]" "coverage>=7.10,<8"
       - name: Lint (definite errors, unused imports and variables)
         run: ruff check src tests tools examples bench docs/mini-kan-v23 experiments/_support conftest.py
       - name: Tests
@@ -40,7 +37,7 @@ jobs:
           mkdir -p ci-results
           python -m coverage run --branch --source=bench/src/minimal_kan_bench -m pytest -q -ra -m "not slow and not reference_platform" -o junit_family=xunit1 --junitxml=ci-results/pytest.xml
           python tools/ci_test_audit.py ci-results/pytest.xml
-      - name: Benchmark package coverage (report only)
+      - name: Checkout bench coverage (report only)
         if: always() && hashFiles('.coverage') != ''
         run: |
           python -m coverage json -o ci-results/bench-coverage.json
@@ -60,7 +57,7 @@ jobs:
         # smoke test of the Tests step runs them on small cells; resampling against stored runs is
         # reference-platform only). All 29 experiments take a few seconds, so no sampling.
         # forecasting-calendar-edges needs no TSLib here: its analysis reads only the stored runs.
-        run: mkbench verify --all
+        run: python bench/mkbench.py verify --all
 
   slow:
     # weekly (and on demand): the slow tests; golden / stored-run comparisons stay reference-platform only
@@ -73,15 +70,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: |
-            pyproject.toml
-            bench/pyproject.toml
+          cache-dependency-path: pyproject.toml
       - name: Install (CPU torch)
         run: |
           python -m pip install --upgrade pip
           pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,bench]"
-          pip install -e ./bench
+          pip install -e ".[dev,bench,baselines]"
       - name: Slow tests
         run: pytest -q -ra -m "slow and not reference_platform" --junitxml=slow-tests.xml
       - uses: actions/upload-artifact@v4

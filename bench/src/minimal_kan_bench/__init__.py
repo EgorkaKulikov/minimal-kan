@@ -16,12 +16,12 @@ Modules:
 """
 from __future__ import annotations
 
-from importlib.metadata import PackageNotFoundError, version as _version
+import tomllib
+from pathlib import Path
 
-try:  # single source: bench/pyproject.toml (as in minimal_kan)
-    __version__ = _version("minimal-kan-bench")
-except PackageNotFoundError:  # running from a source tree without installation
-    __version__ = "2.1.0"
+_CHECKOUT_ROOT = Path(__file__).resolve().parents[3]
+with (_CHECKOUT_ROOT / "pyproject.toml").open("rb") as _metadata:
+    __version__ = tomllib.load(_metadata)["project"]["version"]
 
 from .config import (BudgetSpec, ConfigError, ExperimentConfig, MethodSpec, SeedSpec,  # noqa: F401
                      StopSpec, load_config)

@@ -24,8 +24,8 @@ classifiers = [
 ]
 # numpy of the reference environment needs Python >= 3.12; tested with 3.12.4.
 requires-python = ">=3.12"
-# Runtime dependencies of the library itself (minimal_kan.basis/nn/fit/baselines; src/ imports no scipy --
-# scipy is a dependency of the experiment base, bench/pyproject.toml). Lower bounds = the
+# Runtime dependencies of the library itself (minimal_kan.basis/nn/fit/baselines;
+# SciPy is only needed by the checkout experiment runner). Lower bounds = the
 # versions of the reference environment. The exact environment of the published runs is
 # requirements-paper.lock.txt (pip freeze of that venv), not this list.
 dependencies = [
@@ -40,11 +40,17 @@ Repository = "https://github.com/EgorkaKulikov/minimal-kan"
 Changelog = "https://github.com/EgorkaKulikov/minimal-kan/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-# Extra for the experiment base (package minimal_kan_bench in bench/) and the external baselines.
+# Core dependencies for the checkout experiment runner and its analyses.
+bench = [
+    "PyYAML>=6.0.3",
+    "scipy>=1.18.1",
+    "matplotlib>=3.11.1",
+]
+# Optional competitors used by the external KAN benchmarks.
 # pykan declares no dependencies of its own, so the packages it imports are listed here.
 # efficient-kan is not on PyPI; PyPI rejects direct git references, so this line has to be dropped
 # from the extra before an upload (install efficient-kan from requirements-paper.lock.txt then).
-bench = [
+baselines = [
     "pykan==0.2.8",
     "efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11",
     "matplotlib>=3.11.1",
@@ -52,15 +58,15 @@ bench = [
     "scikit-learn>=1.7.2",
     "sympy>=1.14.0",
     "tqdm>=4.70.1",
-    "PyYAML>=6.0.3",
 ]
 # Scripts under experiments/ and tools/ (figures, symbolic checks, analysis).
 paper = [
-    "minimal-kan[bench]",
+    "minimal-kan[bench,baselines]",
 ]
 dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.4",
+    "sympy>=1.14.0",  # symbolic math tests
 ]
 # T-ML-11 forecasting runs only (= requirements-tslib.txt): versions of the venv of the full T-ML-11
 # run (pandas 2.3.3 is also recorded in T-ML-11/raw/PROVENANCE-full.json).
@@ -79,7 +85,7 @@ tslib = [
 
 [tool.setuptools]
 # The distribution contains the package from src/ only; the sdist leaves tests/, bench/, experiments/ and
-# tools/ out (MANIFEST.in), the experiment base is the separate distribution minimal-kan-bench (bench/).
+# tools/ out (MANIFEST.in). The checkout runner is never installed as a package.
 include-package-data = true
 
 [tool.setuptools.packages.find]
@@ -91,6 +97,7 @@ minimal_kan = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "bench/tests"]
+pythonpath = ["bench/src"]
 markers = [
     "slow: long-running test (training runs); deselect with -m 'not slow'",
     "experiment: checks a scientific claim of an experiment rather than library behaviour",

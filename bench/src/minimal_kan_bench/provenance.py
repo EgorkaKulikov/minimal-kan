@@ -38,12 +38,16 @@ def _write_provenance_module(root: str):
 
 def versions() -> Dict[str, str]:
     from importlib.metadata import PackageNotFoundError, version
+
+    from . import __version__
+
     out = {"python": platform.python_version()}
-    for p in ("torch", "numpy", "minimal-kan", "minimal-kan-bench"):
+    for p in ("torch", "numpy", "minimal-kan"):
         try:
             out[p] = version(p)
         except PackageNotFoundError:
             out[p] = "not installed"
+    out["minimal-kan-bench"] = __version__  # Preserve the recorded key for the checkout runner.
     return out
 
 
