@@ -1,11 +1,12 @@
-"""Tests of the shared migration tools (``minimal_kan_bench.migration``) on synthetic data."""
+"""Tests of archived record reading and output checks on synthetic data."""
 import json
 
 import pytest
 
+from minimal_kan_bench.common.archived_records import legacy_raw
 from minimal_kan_bench.compare import compare_records
-from minimal_kan_bench.migration import (DEFAULT_PERTURBS, TRAINING_FIELDS, classify_diffs, compare_tables,
-                                         legacy_raw, sensitivity_check, write_migration_md)
+
+from ._archive_checks import TRAINING_FIELDS, classify_diffs, compare_tables
 
 
 def test_legacy_raw_json_jsonl_glob(tmp_path):
@@ -53,64 +54,3 @@ def test_classify_diffs_buckets():
     assert abs(cl["open_max_rel"] - 0.4 / 4.4) < 1e-12
     ok = classify_diffs(compare_records(stored[:1], fresh[:1], rtol=1e-6), training_fields=TRAINING_FIELDS)
     assert ok["ok"] and ok["counts"]["reported_ok"] == 1
-
-
-def test_sensitivity_check_verdicts():
-    stored = {1: 1.0, 2: 2.0}
-    # the 2^-50 start moves the former code by 1e-3, the port moves it by 5e-4: rounding growth
-    chaotic = sensitivity_check(lambda j, e: stored[j] * (1 + (1e-3 if e else 0.0)),
-                                lambda j: stored[j] * (1 + 5e-4), [1, 2], stored=stored.get)
-    assert chaotic["verdict"] == "chaotic" and len(chaotic["rows"]) == 2
-    defect = sensitivity_check(lambda j, e: stored[j] * (1 + e), lambda j: stored[j] * 1.1, [1, 2],
-                               stored=stored.get)
-    assert defect["verdict"] == "port defect" and defect["beyond_perturbation"] == ["1", "2"]
-    unrep = sensitivity_check(lambda j, e: stored[j] * 1.01, lambda j: stored[j], [1], stored=stored.get)
-    assert unrep["verdict"] == "former code not reproduced"
-
-
-
-def test_sensitivity_check_uses_max_over_perturbations():
-    # T-ML-10-like: 2^-50 happens to move the former code by ~1e-15, its neighbours by 0.5;
-    # the port moves it by 0.3 -> rounding growth, NOT a port defect
-    def run_old(j, e):
-        if e == 0.0:
-            return 1.0
-        return 1.0 + (1e-15 if abs(e) == 2.0 ** -50 else 0.5)
-    sens = sensitivity_check(run_old, lambda j: 1.3, ["t10"])
-    assert sens["verdict"] == "chaotic"
-    row = sens["rows"][0]
-    assert row["rel_perturbation"] >= 0.3 and row["rel_perturbation_min"] < 1e-14
-    assert len(row["rel_perturbations"]) == 6 and sens["perturbs"] == list(DEFAULT_PERTURBS)
-    # the former single-perturbation verdict would have been a false port defect
-    single = sensitivity_check(run_old, lambda j: 1.3, ["t10"], perturbs=[2.0 ** -50])
-    assert single["verdict"] == "port defect"
-
-
-def test_sensitivity_check_real_defect_all_perturbations_small():
-    # every perturbation moves the former code by <= 1e-14, the port by 0.1 -> port defect
-    sens = sensitivity_check(lambda j, e: 1.0 + 4.0 * abs(e), lambda j: 1.1, ["a", "b"])
-    assert sens["verdict"] == "port defect" and sens["beyond_perturbation"] == ["a", "b"]
-    assert max(sens["rows"][0]["rel_perturbations"].values()) < 1e-13
-
-
-def test_sensitivity_check_margin_and_explicit_perturb():
-    run_old = lambda j, e: 1.0 + (1e-3 if e else 0.0)  # noqa: E731
-    assert sensitivity_check(run_old, lambda j: 1.0 + 5e-3, [1])["verdict"] == "chaotic"  # 5x <= 10x
-    assert sensitivity_check(run_old, lambda j: 1.0 + 5e-3, [1], margin=2.0)["verdict"] == "port defect"
-    s = sensitivity_check(run_old, lambda j: 1.0, [1], perturb=1e-9)
-    assert 1e-9 in s["perturbs"] and len(s["perturbs"]) == 7
-
-def test_write_migration_md(tmp_path):
-    sens = sensitivity_check(lambda j, e: 1.0 + e, lambda j: 1.0, ["j1"])
-    text = write_migration_md(
-        str(tmp_path / "MIGRATION.md"), experiment="demo", alias="E99", source="experiments/former/E99",
-        criterion1="analysis.json equals the stored one at rtol 0.",
-        criterion2_rows=[{"part": "lsq", "records": 10, "beyond": 0, "max_rel": 1e-13}],
-        rules=["3a: 2 values below 1e-12"], sensitivity=sens, decision="Accepted.",
-        text_consequence="none")
-    assert (tmp_path / "MIGRATION.md").read_text() == text
-    for h in ("# Migration of E99 -> experiments/demo", "## Criterion 1", "## Criterion 2",
-              "| lsq | 10 | 0 | 1e-13 |", "## Rules applied", "- 3a: 2 values below 1e-12",
-              "## Sensitivity check", "Verdict: **chaotic**", "## Decision", "Accepted.",
-              "## Text consequence"):
-        assert h in text

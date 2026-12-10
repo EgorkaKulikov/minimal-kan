@@ -23,7 +23,7 @@ from typing import Any, Dict, List
 
 from ...analysis import register_analysis
 from ...common.layout import config_seeds, select_cells
-from ...migration import legacy_raw
+from ...common.archived_records import legacy_raw
 from ...registry import REGISTRY, register
 from ...tasks.base import Cell, Task
 from . import _es2, _es4, _xcheck

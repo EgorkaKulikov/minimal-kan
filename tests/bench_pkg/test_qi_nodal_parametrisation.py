@@ -14,9 +14,10 @@ import warnings
 from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import DEFAULT_IGNORE, compare_json, compare_records
-from minimal_kan_bench.migration import classify_diffs, legacy_raw
+from minimal_kan_bench.common.archived_records import legacy_raw
 from minimal_kan_bench.tasks.base import Cell, get_task
 
+from ._archive_checks import classify_diffs
 from ._exp_copy import analyse_copy, exp_dir, raw, stored_analysis, tables
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))

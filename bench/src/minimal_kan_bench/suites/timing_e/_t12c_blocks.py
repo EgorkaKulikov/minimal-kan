@@ -13,7 +13,7 @@ from ...common.jsonio import jsonable
 import json
 from typing import Any, Dict, List
 
-from ...migration import legacy_raw
+from ...common.archived_records import legacy_raw
 from ...registry import REGISTRY
 from ...tasks.base import Cell
 from . import _t12c_plan as P

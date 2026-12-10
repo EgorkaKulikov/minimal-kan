@@ -9,9 +9,9 @@ import pytest
 from minimal_kan_bench import load_config
 from minimal_kan_bench.cli import main as mkbench
 from minimal_kan_bench.compare import compare_json, compare_records
-from minimal_kan_bench.migration import TRAINING_FIELDS, classify_diffs, compare_tables
 from minimal_kan_bench.tasks.base import get_task
 
+from ._archive_checks import TRAINING_FIELDS, classify_diffs, compare_tables
 from ._exp_copy import analyse_copy, exp_dir, reference, stored_analysis, tables
 
 NAME = "target-structure-in-edges"

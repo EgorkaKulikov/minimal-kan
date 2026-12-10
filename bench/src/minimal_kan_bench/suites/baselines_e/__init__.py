@@ -148,7 +148,7 @@ class EqualBudgetTask(Task):
         return m
 
     def stored_records(self) -> List[Dict[str, Any]]:
-        from ...migration import legacy_raw
+        from ...common.archived_records import legacy_raw
         tp, root = self.config.task_params, self.config.root or os.getcwd()
         raw, parts, out = tp.get("legacy_raw") or {}, tp.get("parts", list(PARTS)), []
         if "pilot" in raw and "pilot" in parts:
