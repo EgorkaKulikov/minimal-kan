@@ -1,10 +1,9 @@
 # Reproducing the experiments in Mini-KAN v23
 
-Start with
-**Check a result** if you want to compare a table or figure with the paper. These
-commands use the archived experiment records or saved models; they do not train
-models or download datasets. **Rerun an experiment** explains how to repeat the
-calculation from its original inputs. All routes run on a CPU.
+To check a number or a figure in the paper, start with [Check a result](#check-a-result).
+It uses the archived records or saved models without fitting models or downloading
+datasets. For new fits or a replay from the original observations, go to
+[Rerun an experiment](#rerun-an-experiment). No GPU is required.
 
 ## Check a result
 
@@ -17,10 +16,13 @@ cd minimal-kan
 python3.12 tools/reproduce_mini_kan_v23.py table-4 --out ../mini-kan-results
 ```
 
-This writes `../mini-kan-results/table-4.csv`: the six model columns of Table 4,
-with the median and both quartiles for each. Replace `table-4` with any name in
-the last column below. Use `tables` to export Tables 2–7 together. Table 1 lists
-the generating spaces used in the experiments; it is not a measured result.
+Open `../mini-kan-results/table-4.csv`. For equal variance and k = 0.5, the first
+median row should be `0.963, 0.963, 0.603, 0.688, 0.676, 0.675`, in the same model
+order and units as in Table 4. The next row gives the two quartiles for each model.
+
+To check a different result, replace `table-4` with its argument below. Use
+`tables` to export Tables 2–7 together. Table 1 lists the generating spaces used
+in the experiments; it is not a measured result.
 
 | In the manuscript | What to compare | Command argument |
 | --- | --- | --- |
@@ -30,7 +32,7 @@ the generating spaces used in the experiments; it is not a measured result.
 | §5.3.2, Table 4 | Confirmatory oscillation–heat experiment: median and quartiles of test RMSE, in units of 10⁻³ | `table-4` |
 | §5.4.1, Table 5 | Structured two-layer networks: median and quartiles of test RMSE | `table-5` |
 | §5.4.2, Table 6 | Nonlinear two-layer networks: median, quartiles and maximum test RMSE, in units of 10⁻³ | `table-6` |
-| §5.4.2, Figure 5 | Eight pointwise error maps calculated from the models used in Table 6; see setup below | `figure-5` |
+| §5.4.2, Figure 5 | Eight pointwise error maps calculated from the models used in Table 6 ([extra setup](#figure-5-reconstruct-the-error-maps)) | `figure-5` |
 | §5.5, Table 7 | Five-fold median test RMSE in MPa for Concrete, at 32 and 40 coefficients | `table-7` |
 | §5.5, Figure 6 | Generating space of each input edge in the five Concrete folds at 40 coefficients | `figure-6` |
 
@@ -39,6 +41,10 @@ paper's units and printed precision. For example, Table 2 gives `8/0/4` and
 `10/0/2` wins/losses/ties and median ratios of `1.18` and `1.50`. In Table 7 the
 independent-space model has median RMSE `7.1938` MPa at 40 coefficients. Figures
 4 and 6 export the values plotted in the paper rather than its typeset PDFs.
+In `figure-4.csv`, `hk`, `hp`, `dk`, and `dp` are panels (a)–(d): sine or damped
+sine, combined with a kink or a peak. Within each panel, `low`, `mid`, and `high`
+are the three frequencies from left to right. In `figure-6.csv`, the features
+are ordered as in the figure and `E-` and `E+` denote E− and E+.
 
 ### Figure 5: reconstruct the error maps
 
@@ -96,17 +102,24 @@ not use the editable package installation above.
 
 ### Coefficient counts and additive models (Tables 2–3)
 
-For Table 2, reanalyse the saved error curves or repeat a small subset of fits:
+For Table 2, recalculate the reported counts and ratios from the archived
+error curves (no fitting):
 
 ```sh
 python -B experiments/param-efficiency/paper-unified-analysis/run.py --output "$OUT/coefficients"
-python -m minimal_kan_bench.cli resample param-efficiency --cells 8 --steps 3 --seeds 1
 ```
 
 The first command writes `coefficients/analysis.json`. Its `summary` has two
-quadratic comparison rows (`method=B`) and `pairs` has the per-target ratios. The second runs new
-fits on a subset; it does not regenerate the full sweep. See the [experiment
-protocol](../experiments/param-efficiency/PROTOCOL.md) for the full sweep.
+quadratic comparison rows (`method=B`) and `pairs` has the per-target ratios.
+
+To repeat a sample of the fits against the archive, run this separately:
+
+```sh
+python -m minimal_kan_bench.cli resample param-efficiency --cells 8 --steps 3 --seeds 1
+```
+
+This does not rerun the full sweep. The [experiment protocol](../experiments/param-efficiency/PROTOCOL.md)
+describes the complete sweep and its inputs.
 
 For Table 3, replay the saved coefficient vectors and independently refit the
 81 candidates on the original samples:
@@ -171,10 +184,12 @@ reported numbers. To repeat the fits and numerical audits:
 )
 ```
 
-Read `nonlinear/reference/results.csv`. The paper uses `rule=coverage`,
-`kind=jump` and four modes: `alternating_common_output`,
-`alternating_fixed_hidden`, `alternating_all`, `frozen_output_budget`. These
-are 80 evaluations (ten splits for each of the two targets and four models).
+Open `$OUT/nonlinear/reference/results.csv`. Keep `rule=coverage`, `kind=jump`
+and these four modes, in Table 6 order: `alternating_common_output`,
+`alternating_fixed_hidden`, `alternating_all`, `frozen_output_budget`.
+Group the 80 rows by `regime` and `mode` (ten splits per group). In each group,
+compute the median, linearly interpolated 25th and 75th percentiles, and maximum
+of `test`. Multiply by 1,000 and compare with `table-6.csv`.
 See the [nonlinear protocol](../experiments/adaptive-multilayer/nonlinear/README.md)
 for the distinction between the reported models and the auxiliary controls.
 
