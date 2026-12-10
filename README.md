@@ -26,34 +26,20 @@ experiment: [docs/installation.md](docs/installation.md).
 
 ## Quick start
 
-[`examples/quickstart.py`](examples/quickstart.py):
+Run [`examples/quickstart.py`](examples/quickstart.py) from the repository root:
 
-```python
-import torch
-
-from minimal_kan.basis import Hyp, MinimalSplineBasis, Poly, Trig, grid
-from minimal_kan.fit import lsq_fit_function
-from minimal_kan.nn import EdgeSpec, KANLayer
-
-nodes = grid.uniform(10, -1.0, 1.0)
-trig = MinimalSplineBasis(nodes, Trig(4.0))            # generator (1, sin 4t, cos 4t)
-t = torch.linspace(-1, 1, 5, dtype=torch.float64)
-w = trig.dense(t)                                      # (5, n+2) basis values
-
-edges = [EdgeSpec(Trig(4.0), n=10), EdgeSpec(Hyp(3.0, 3.0), n=10)]   # one generator per input
-layer = KANLayer(2, 3, edges)
-x = torch.rand(4, 2, dtype=torch.float64) * 2 - 1
-print(tuple(layer(x).shape), layer.n_trainable())
-
-f = lambda s: 1 + torch.sin(4 * s) - 0.5 * torch.cos(4 * s)      # lies in the T-space
-print(lsq_fit_function(trig, f))                                  # direct least squares
-print(lsq_fit_function(MinimalSplineBasis(nodes, Poly()), f))     # quadratic B-splines
+```bash
+.venv/bin/python examples/quickstart.py
 ```
 
-The target lies in the span of the `T` generator, so the direct fit is exact to rounding
-(`linf=3.6e-15`), whereas quadratic B-splines with the same 12 coefficients leave `linf=5.5e-03`.
-[`examples/quickstart_layers.py`](examples/quickstart_layers.py) shows a non-uniform (Shishkin) grid with
-the generator (1, t, e^{-λt}), quasi-interpolation and a KAN whose edges are stored by nodal values.
+The script evaluates a trigonometric spline basis, runs a KAN layer with different generating spaces
+on its two inputs, and reports an output shape of `(4, 3)`. It then fits the same target with 12
+coefficients in each basis: the trigonometric fit is exact up to rounding (`linf` about `3.6e-15`),
+while the quadratic B-spline fit gives `linf` about `5.5e-03`.
+
+[`examples/shishkin_nodal_kan.py`](examples/shishkin_nodal_kan.py) shows a non-uniform Shishkin grid
+with the generator (1, t, e^{-λt}), quasi-interpolation, and a multilayer KAN with edges represented
+by nodal values. Run it with `.venv/bin/python examples/shishkin_nodal_kan.py`.
 
 ## Repository layout
 

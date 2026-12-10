@@ -21,7 +21,7 @@ def _run(args, timeout=600):
     return proc
 
 
-@pytest.mark.parametrize("script", ["examples/quickstart.py", "examples/quickstart_layers.py"])
+@pytest.mark.parametrize("script", ["examples/quickstart.py", "examples/shishkin_nodal_kan.py"])
 def test_readme_example_runs(script):
     _run([script])
 
