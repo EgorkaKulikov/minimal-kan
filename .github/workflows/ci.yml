@@ -29,12 +29,12 @@ jobs:
           pip install -e ".[dev,bench]" "coverage>=7.10,<8"
           pip install -e ./bench
       - name: Lint (definite errors, unused imports and variables)
-        run: ruff check src tests tools examples bench docs/mini-kan-v23 experiments/_support
+        run: ruff check src tests tools examples bench docs/mini-kan-v23 experiments/_support conftest.py
       - name: Tests
         # Tests that need data outside the repository skip themselves when it is absent.
         # Comparisons with golden fixtures and stored runs are exact only on the reference platform; see
-        # tests/conftest.py and tests/bench_pkg/conftest.py. The computational code of every suite is
-        # exercised by tests/bench_pkg/test_review_v2_ci_smoke_suites.py (one small cell per suite: finite
+        # conftest.py and bench/tests/conftest.py. The computational code of every suite is
+        # exercised by bench/tests/test_review_v2_ci_smoke_suites.py (one small cell per suite: finite
         # numbers, same result on a rerun; no comparison with stored numbers).
         run: |
           mkdir -p ci-results

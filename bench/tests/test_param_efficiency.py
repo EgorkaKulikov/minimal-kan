@@ -1,7 +1,7 @@
 """Pilot migration of T-ML-12 to the bench (experiments/param-efficiency).
 
 * the ported lattice, targets, analysis and tables equal the former modules / stored files (former
-  grant_bench lattice12 / targets12 / edges12_stable as a golden fixture, tests/bench_pkg/data/golden/tml12.*);
+  grant_bench lattice12 / targets12 / edges12_stable as a golden fixture, bench/tests/data/golden/tml12.*);
 * edge columns on the library agree with the former core-based columns to rounding;
 * ``mkbench analyse`` on the stored raw rows reproduces the published tables byte for byte (after the
   one-line ``% GENERATED`` header) and the stored analysis JSON exactly;

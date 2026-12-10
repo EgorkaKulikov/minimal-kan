@@ -1,7 +1,7 @@
 """stats and targets of minimal_kan_bench agree with the former copies exactly.
 
 The former side (experiments/paper-ml/common gk_harness / gk_targets and grant_bench.stats) is a golden
-fixture (tests/bench_pkg/data/golden/stats_targets.*) produced with exactly these samples and inputs.
+fixture (bench/tests/data/golden/stats_targets.*) produced with exactly these samples and inputs.
 """
 import math
 

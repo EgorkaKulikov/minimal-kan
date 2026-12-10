@@ -132,7 +132,7 @@ golden tests, which run only on the reference platform (table below).
    `minimal_kan_bench.common`.
 3. Write `analysis.yaml` (`kind:` a registered analysis; the generic one is shown above).
 4. `mkbench run`, then `mkbench analyse`; commit `results/`.
-5. Add `tests/bench_pkg/test_<name>.py`: the config resolves and covers the stored records; `mkbench analyse`
+5. Add `bench/tests/test_<name>.py`: the config resolves and covers the stored records; `mkbench analyse`
    on the stored raw reproduces `results/analysis.json` (and the verdicts); a quick resample of a few cells.
 
 ### Adding a method, target, metric or task
@@ -152,11 +152,11 @@ analysis kinds are registered with `minimal_kan_bench.analysis.register_analysis
 
 | Check | Where | Runs in CI |
 |---|---|---|
-| config is valid, plan covers the stored records; config methods / targets / seeds = the jobs that run | `tests/bench_pkg/test_<name>.py`, `test_review_v2_suites_layout.py` | yes |
+| config is valid, plan covers the stored records; config methods / targets / seeds = the jobs that run | `bench/tests/test_<name>.py`, `test_review_v2_suites_layout.py` | yes |
 | analysis of the stored raw = `results/analysis.json` (numbers rtol 1e-12, verdicts exact) | same, and `mkbench verify --all` | yes |
 | rendered tables byte for byte | tests marked `reference_platform` | no |
 | re-training a sample of stored jobs (`test_quick_resample*`, `test_resample*`) | marked `reference_platform` automatically | no |
-| comparison with golden fixtures of the library | marked `reference_platform` automatically (`tests/conftest.py`) | no |
+| comparison with golden fixtures of the library | marked `reference_platform` automatically (`conftest.py`) | no |
 
 Rendered tables print rounding-level numbers to the last digit, and re-training amplifies the last-bit
 differences between BLAS / libm / torch builds. These checks hold only on the reference platform that

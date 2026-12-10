@@ -90,7 +90,7 @@ include = ["minimal_kan*"]
 minimal_kan = ["py.typed"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "bench/tests"]
 markers = [
     "slow: long-running test (training runs); deselect with -m 'not slow'",
     "experiment: checks a scientific claim of an experiment rather than library behaviour",
@@ -118,3 +118,4 @@ select = ["E9", "F63", "F7", "F82", "F401", "F841"]
 [tool.ruff.lint.per-file-ignores]
 # test modules import fixtures and helpers for their side effects (registration, pytest fixtures)
 "tests/**" = ["F401", "F841"]
+"bench/tests/**" = ["F401", "F841"]

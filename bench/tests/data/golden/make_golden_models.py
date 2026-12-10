@@ -10,7 +10,8 @@
 The tests (test_continual_drift.py::test_models_match_former, test_forecasting_calendar_edges.py::
 test_model_matches_former_core_model) build the new models with the same seeds and inputs and compare with
 these values at the tolerances they had against the former code.  Runs only at the commit recorded in the JSON
-files (later commits no longer contain the former modules):  python tests/bench_pkg/data/golden/make_golden_models.py
+files (later commits no longer contain the former modules). In that checkout, run
+``python tests/bench_pkg/data/golden/make_golden_models.py``.
 """
 import json
 import subprocess

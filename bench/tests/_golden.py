@@ -1,4 +1,4 @@
-"""Golden fixtures of the former harness code (tests/bench_pkg/data/golden; see
+"""Golden fixtures of the former harness code (bench/tests/data/golden; see
 tests/library/data/golden/README.md and make_golden.py there).
 
 ``load(name)`` returns ``(arrays, values)``: ``arrays[key]`` is a ``torch.Tensor`` from ``<name>.npz``,

@@ -14,7 +14,8 @@ bench/src/minimal_kan_bench/    experiment base (pip install -e bench, command m
   common/                       numerical blocks shared by several suites
   suites/<family>/              task types, methods, targets and analyses of one experiment family
 experiments/<name>/             one experiment: PROTOCOL.md, config.yaml, analysis.yaml, results/
-tests/                          library/, bench_pkg/, math/
+bench/tests/                   bench and experiment regression tests
+tests/                          library/, math/, and repository-wide tests
 ```
 
 ## Dependency direction
@@ -64,10 +65,10 @@ The rules above are checked by tests, so a violation fails CI:
 
 | Test | Checks |
 |---|---|
-| `tests/bench_pkg/test_suite_imports.py` | no suite imports another suite; `common` imports no suite |
-| `tests/bench_pkg/test_no_former_paths.py` | configs and experiment tests reference only `results/` of existing experiments |
+| `bench/tests/test_suite_imports.py` | no suite imports another suite; `common` imports no suite |
+| `bench/tests/test_no_former_paths.py` | configs and experiment tests reference only `results/` of existing experiments |
 | `tests/test_no_removed_code.py`, `tests/library/test_no_former_imports.py` | no imports of removed modules, no paths into removed trees |
-| `tests/bench_pkg/test_review_v2_suites_internals.py` | `minimal_kan_bench` uses only the public API of `minimal_kan` (no `._private` names) |
+| `bench/tests/test_review_v2_suites_internals.py` | `minimal_kan_bench` uses only the public API of `minimal_kan` (no `._private` names) |
 
 ## What `mkbench verify --all` does and does not check
 
@@ -83,5 +84,5 @@ bases and layers, statistics, configs, guards) and `verify --all`. See
 ## Numerical conventions
 
 All computations are in `float64`. Experiment jobs set `torch.set_default_dtype(torch.float64)` for their
-process; the tests restore the default dtype after each test (`tests/bench_pkg/conftest.py`). Every job is a
+process; the tests restore the default dtype after each test (`bench/tests/conftest.py`). Every job is a
 pure function of (config, cell, seed), so results do not depend on the number of workers.

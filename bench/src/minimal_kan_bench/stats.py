@@ -4,7 +4,7 @@ Merged from ``experiments/paper-ml/common/gk_harness.py`` (sign_test, median_ci_
 min_wins_sign_test, prob_superiority, outcome) and
 ``minimal_kan.bench.grant_bench.stats`` (sign_test on ratios, holm, median_ci_sign).  The two
 former copies computed the same quantities with different conventions; both are kept as explicit
-functions and checked against the originals (tests/bench_pkg/test_stats.py):
+functions and checked against the originals (bench/tests/test_stats.py):
 
 * ``sign_test(diffs)``        -- paired differences, zeros and non-finite dropped (gk_harness);
 * ``sign_test_ratios(r)``     -- ratios, ties r == 1 dropped (grant_bench);
@@ -14,7 +14,7 @@ functions and checked against the originals (tests/bench_pkg/test_stats.py):
   no filtering).  On finite data with enough points they give the same median and interval.
 
 No data (n = 0): the p-value is nan in ``sign_test``; ``sign_test_ratios`` keeps the grant_bench value
-p = 1.0 by default (pinned by the golden fixture tests/bench_pkg/data/golden/stats_targets and used by the
+p = 1.0 by default (pinned by the golden fixture bench/tests/data/golden/stats_targets and used by the
 stored lsq analyses) -- pass ``empty_p=float("nan")`` for the uniform convention.  New code should use nan.
 
 Ratios r = E_rival / E_ours with an exact fit on one side are decisive, not dropped: r = 0 (rival exact,

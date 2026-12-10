@@ -2,7 +2,7 @@
 
 * the config is valid and resolves by its alias; the plan equals the stored cells;
 * the e347 targets equal the former normalised targets (core.targets + common_e347.normalize_target, golden
-  fixture tests/bench_pkg/data/golden/e_targets.*);
+  fixture bench/tests/data/golden/e_targets.*);
 * ``mkbench analyse`` on the stored cells reproduces the five former raw files exactly (rtol 0) and the five
   published tables byte for byte (after the one-line ``% GENERATED`` header);
 * a quick resample (least-squares cells, one training cell, one E4b cell) agrees with the stored values.
