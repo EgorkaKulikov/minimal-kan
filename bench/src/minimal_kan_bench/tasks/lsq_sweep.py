@@ -138,7 +138,7 @@ class LsqSweepTask(Task):
         p = self.config.task_params.get("legacy_raw")
         if not p:
             return []
-        from ..runner import read_records
+        from ..common.jsonl import read_records
         path = p if os.path.isabs(p) else os.path.join(self.config.root or os.getcwd(), p)
         if not os.path.isfile(path):
             raise FileNotFoundError(f"task_params.legacy_raw: {path}")

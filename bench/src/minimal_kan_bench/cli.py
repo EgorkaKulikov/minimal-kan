@@ -23,9 +23,10 @@ from typing import Dict, List, Optional
 
 from . import _CHECKOUT_ROOT, registry, tables
 from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
+from .common.jsonl import read_records
 from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
-from .runner import read_records, run
+from .runner import run
 
 __all__ = ["main", "find_experiments", "resolve_experiment"]
 

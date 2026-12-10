@@ -7,7 +7,7 @@ import json
 import os
 from typing import Any, List, Optional, Sequence
 
-from ..runner import read_records
+from .jsonl import read_records
 
 
 def _read_one(path: str) -> List[Any]:

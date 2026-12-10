@@ -19,7 +19,7 @@ records); targets ``f_EP<+d>``, ``f_ET<+d>``, ``f_H<+d>`` (detuned, s = (1 + d) 
 from __future__ import annotations
 
 from ...common.jsonio import jsonable
-from ...runner import read_records
+from ...common.jsonl import read_records
 
 
 import json

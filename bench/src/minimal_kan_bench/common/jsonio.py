@@ -5,7 +5,7 @@ float via ``default``, int dict keys -> str), exactly ``json.loads(json.dumps(ob
 NOT a plain copy (``copy.deepcopy`` would keep tuples and numpy scalars and change the stored analysis), so the
 suites call this one function instead of repeating the round trip.
 
-JSONL files are read by the core reader ``minimal_kan_bench.runner.read_records``.
+JSONL files are read by the core reader ``minimal_kan_bench.common.jsonl.read_records``.
 """
 from __future__ import annotations
 
