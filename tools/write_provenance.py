@@ -7,78 +7,21 @@ commit, branch, dirty flag, `git status --porcelain`, sha256 of untracked
 *.py/*.sh files, interpreter and package versions, platform, thread
 variables, the command line of the run and the UTC time of the stamp.
 
-Stand-alone: imports nothing from the repository, so it can be called
-before, during or after a run without touching the run's code.
+Uses only the Python standard library and the provenance collector from its
+own checkout, not from the repository being stamped.
 
 Usage (call at the start of every full run, from the repository root):
     python tools/write_provenance.py --run-dir experiments/paper-ml/T-ML-X/raw \
         --cmd "python .../run_x.py --mode full" [--repo .] [--name PROVENANCE]
 """
 import argparse
-import hashlib
 import json
 import os
-import platform
-import subprocess
 import sys
-import time
+from pathlib import Path
 
-PACKAGES = ("torch", "numpy", "scipy", "mpmath", "pandas", "matplotlib")
-THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
-               "VECLIB_MAXIMUM_THREADS", "PYTHONPATH")
-
-
-def git(repo, *args):
-    try:
-        return subprocess.check_output(["git", "-C", repo, *args], text=True,
-                                       stderr=subprocess.DEVNULL)
-    except Exception:
-        return None
-
-
-def versions():
-    from importlib.metadata import version
-    out = {"python": platform.python_version(), "executable": sys.executable}
-    for p in PACKAGES:
-        try:
-            out[p] = version(p)
-        except Exception:
-            out[p] = "not installed"
-    return out
-
-
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def collect(repo, cmd):
-    status = git(repo, "status", "--porcelain") or ""
-    code = {}
-    for ln in status.splitlines():
-        if ln.startswith("?? "):
-            p = os.path.join(repo, ln[3:])
-            if os.path.isfile(p) and p.endswith((".py", ".sh")):
-                code[ln[3:]] = sha256(p)
-    return {
-        "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "repo": os.path.abspath(repo),
-        "commit": (git(repo, "rev-parse", "HEAD") or "unavailable").strip(),
-        "branch": (git(repo, "rev-parse", "--abbrev-ref", "HEAD") or "?").strip(),
-        "dirty": bool(status.strip()),
-        "dirty_tracked": bool((git(repo, "diff", "HEAD", "--name-only") or "").strip()),
-        "porcelain": status.splitlines(),
-        "untracked_code_sha256": code,
-        "command": cmd,
-        "versions": versions(),
-        "platform": platform.platform(),
-        "machine": platform.machine(),
-        "cpu_count": os.cpu_count(),
-        "env": {v: os.environ.get(v) for v in THREAD_VARS},
-    }
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench" / "src"))
+from minimal_kan_bench.provenance import PACKAGES, collect_repo, git
 
 
 def write(run_dir, name, info, diff, note):
@@ -122,7 +65,7 @@ def main():
     ap.add_argument("--note", default=None, help="free text added to the .md")
     a = ap.parse_args()
     repo = a.repo or (git(".", "rev-parse", "--show-toplevel") or ".").strip()
-    info = collect(repo, a.cmd)
+    info = collect_repo(repo, a.cmd)
     print(write(a.run_dir, a.name, info, git(repo, "diff", "HEAD") or "", a.note))
 
 
