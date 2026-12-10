@@ -27,8 +27,8 @@ EPS = (1e-3, 1e-5)
 
 
 def load(path):
-    """Node rows of a JSONL file (``runner.read_records``: closed file, blank lines skipped)."""
-    from ..runner import read_records
+    """Node rows of a JSONL file (``common.jsonl.read_records``: closed file, blank lines skipped)."""
+    from ..common.jsonl import read_records
     return group(read_records(path))
 
 

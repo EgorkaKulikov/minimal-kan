@@ -105,7 +105,7 @@ class TimingTask(Task):
     def stored_records(self) -> List[Dict[str, Any]]:
         import json
 
-        from ...runner import read_records
+        from ...common.jsonl import read_records
         planned = {c.key for c in self.cells()}
         out: List[Dict[str, Any]] = []
         for run, rel in self.runs().items():

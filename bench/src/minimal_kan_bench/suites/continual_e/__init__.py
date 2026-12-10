@@ -29,8 +29,8 @@ from typing import Any, Dict, List, Sequence, Tuple
 import numpy as np
 import torch
 
+from ...common.jsonl import read_records
 from ...registry import REGISTRY, register
-from ...runner import read_records
 from ...targets import Target
 from ...tasks.base import Cell, Task
 from . import _core as T

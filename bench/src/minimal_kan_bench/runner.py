@@ -24,11 +24,12 @@ import json
 import os
 import time
 import traceback
-import warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
+from .common.jsonl import append_record as _append
+from .common.jsonl import read_records
 from .config import ConfigError, ExperimentConfig, config_from_dict
 from .provenance import collect, versions
 from .tasks.base import Cell, get_task
@@ -61,34 +62,6 @@ def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
         payload["batch_seeds"] = d["seeds"]["batch"]
     blob = json.dumps(payload, sort_keys=True, default=str)
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
-
-
-def read_records(path: str) -> List[Dict[str, Any]]:
-    """Records of a JSONL file (empty list if absent).
-
-    The single reader of runner JSONL files.  A last line that is not valid JSON (a writer killed
-    mid-line) is skipped with a ``RuntimeWarning``; an invalid line elsewhere raises ``ValueError``
-    naming the file and the line number.
-    """
-    if not os.path.isfile(path):
-        return []
-    with open(path, encoding="utf-8") as fh:
-        lines = fh.read().split("\n")
-    last = max((i for i, ln in enumerate(lines) if ln.strip()), default=-1)
-    out = []
-    for i, ln in enumerate(lines):
-        ln = ln.strip()
-        if not ln:
-            continue
-        try:
-            out.append(json.loads(ln))
-        except json.JSONDecodeError as e:
-            if i == last:
-                warnings.warn(f"{path}:{i + 1}: truncated last line skipped ({e})", RuntimeWarning,
-                              stacklevel=2)
-                continue
-            raise ValueError(f"{path}:{i + 1}: invalid JSON line ({e})") from e
-    return out
 
 
 def done_keys(path: str, records: Optional[List[Dict[str, Any]]] = None) -> Set[str]:
@@ -191,30 +164,6 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
         rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
                    metrics={}, timing={})
     return _finish(rec)
-
-
-def _repair_tail(path: str) -> None:
-    """Make ``path`` end with a newline: a complete last line gets its newline, a cut one is dropped."""
-    if not os.path.isfile(path) or os.path.getsize(path) == 0:
-        return
-    with open(path, "rb+") as fh:
-        data = fh.read()
-        if data.endswith(b"\n"):
-            return
-        cut = data.rfind(b"\n") + 1
-        try:
-            json.loads(data[cut:].decode("utf-8"))
-            fh.write(b"\n")
-        except (ValueError, UnicodeDecodeError):
-            warnings.warn(f"{path}: truncated last line dropped before appending", RuntimeWarning,
-                          stacklevel=3)
-            fh.truncate(cut)
-
-
-def _append(path: str, rec: Dict[str, Any]) -> None:
-    _repair_tail(path)
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(rec, default=float, sort_keys=True) + "\n")
 
 
 def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,

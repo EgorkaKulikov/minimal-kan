@@ -109,8 +109,8 @@ def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, An
     Hashed raw records must match a job of the current configuration, as in runner resume. Unhashed
     historical records retain their legacy key-only semantics.
     """
+    from .common.jsonl import read_records
     from .compare import record_key
-    from .runner import job_hash, read_records
     from .tasks.base import get_task
     task = get_task(cfg)
     merged: Dict[tuple, Dict[str, Any]] = {}
@@ -119,6 +119,8 @@ def experiment_records(cfg, raw_path: Optional[str] = None) -> List[Dict[str, An
     raw = read_records(raw_path or cfg.raw_path)
     current = {}
     if any(r.get("job_hash") for r in raw):
+        from .runner import job_hash
+
         current = {(cell.key, seed): job_hash(cfg, cell) for cell, seed in task.jobs()}
     stale = 0
     for r in raw:

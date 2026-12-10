@@ -22,8 +22,10 @@ def _src():
 
 def test_no_json_roundtrip_or_handwritten_jsonl_reader_in_suites():
     bad = [str(f.relative_to(PKG)) for f, s in _src()
-           if f.name != "jsonio.py" and (re.search(r"json\.loads\(json\.dumps", s)
-                                         or re.search(r"json\.loads\((l|ln|line)\)", s))]
+           if f.name != "jsonio.py"
+           and (re.search(r"json\.loads\(json\.dumps", s)
+                or (f.relative_to(PKG).as_posix() != "common/jsonl.py"
+                    and re.search(r"json\.loads\((l|ln|line)\)", s)))]
     assert not bad, bad
 
 
