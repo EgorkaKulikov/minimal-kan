@@ -123,7 +123,7 @@ This is the longest experiment: twenty splits and 3860 nonlinear fits. Run the f
   python audit_base.py --repo "$REPO" --runs "$RUN" --out "$RUN/base_audit.json"
   python audit_coverage.py --repo "$REPO" --runs "$RUN" --out "$RUN/coverage_audit.json"
   python summarize.py --runs "$RUN" --out "$RUN/summary.json"
-  python export_reference.py --repo "$REPO" --runs "$RUN" --out "$RUN/reference"
+  python export_reference.py --runs "$RUN" --out "$RUN/reference"
 )
 ```
 
