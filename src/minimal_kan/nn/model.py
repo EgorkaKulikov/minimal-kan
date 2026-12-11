@@ -13,7 +13,7 @@ from torch import Tensor
 
 from .edge_spec import EdgeSpec
 from .init import InitConfig
-from .layer import KANLayer
+from .layer import KANLayer, _check_generator_aliases, _generator_aliases, _GENERATOR_ALIASES
 
 __all__ = ["KAN"]
 
@@ -55,6 +55,9 @@ class KAN(nn.Module):
             KANLayer(widths[i], widths[i + 1], E[i], base=Bs[i], base_clamp=base_clamp,
                      base_init=base_init, init=init, basis_cache=cache)
             for i in range(L))
+        bases = (basis for layer in self.layers for basis in layer.bases)
+        self.register_buffer(_GENERATOR_ALIASES, _generator_aliases(bases))
+        self.register_load_state_dict_pre_hook(_check_generator_aliases)
 
     @property
     def depth(self) -> int:
@@ -86,8 +89,8 @@ class KAN(nn.Module):
         for layer in self.layers:
             layer.reset_clip_stats()
 
-    def layer_edge_functions(self, layer: int, t: Tensor) -> Tensor:
-        return self.layers[layer].edge_functions(t)
+    def layer_edge_functions(self, layer: int, t: Tensor, *, include_base: bool = True) -> Tensor:
+        return self.layers[layer].edge_functions(t, include_base=include_base)
 
     def extra_repr(self) -> str:
         return f"widths={self.widths}, L={self.depth}, params={self.n_trainable()}"

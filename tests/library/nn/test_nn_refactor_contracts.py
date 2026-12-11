@@ -269,6 +269,54 @@ def test_checkpoint_validates_edge_routing_before_loading(legacy):
     torch.testing.assert_close(restored(x), source(x))
 
 
+@pytest.mark.parametrize("cross_layer", [False, True])
+@pytest.mark.parametrize("strict", [False, True])
+def test_checkpoint_checks_generator_sharing_before_loading(cross_layer, strict):
+    def make(shared):
+        left = LocalTrig(1.2, trainable=True)
+        right = left if shared else LocalTrig(2.1, trainable=True)
+        edges = [EdgeSpec(left, n=4), EdgeSpec(right, n=6)]
+        return KAN([1, 1, 1], edges) if cross_layer else KANLayer(2, 1, edges)
+
+    source = make(shared=False)
+    target = make(shared=True)
+    before = {k: v.clone() for k, v in target.state_dict().items()}
+    state = source.state_dict()
+    with pytest.raises(RuntimeError, match="Checkpoint generator sharing"):
+        target.load_state_dict(state, strict=strict)
+    for key, value in target.state_dict().items():
+        torch.testing.assert_close(value, before[key])
+
+    matching = make(shared=False)
+    for checkpoint in (state, {k: v for k, v in state.items() if not k.endswith("_generator_aliases_v1")}):
+        matching.load_state_dict(checkpoint, strict=True)
+        x = torch.tensor([[0.25], [-0.4]], dtype=DT)
+        if not cross_layer:
+            x = torch.cat((x, 0.5 * x), dim=1)
+        _close(matching(x), source(x))
+
+
+def test_custom_base_is_a_whole_input_residual_not_an_edge_function():
+    base = torch.nn.Linear(2, 2, bias=False, dtype=DT)
+    model = KAN([2, 1], EdgeSpec(Poly()), base=base, base_clamp=False)
+    layer = model.layers[0]
+    x = torch.tensor([[0.2, 0.7], [-0.4, 0.3]], dtype=DT)
+    with torch.no_grad():
+        base.weight.copy_(torch.tensor([[0., 1.], [1., 0.]], dtype=DT))
+        layer.w_base.copy_(torch.tensor([[1., 0.]], dtype=DT))
+    t = x[:, 0]
+    with pytest.raises(ValueError, match="include_base=False"):
+        layer.edge_function(0, 0, t)
+    with pytest.raises(ValueError, match="include_base=False"):
+        layer.edge_functions(t)
+    with pytest.raises(ValueError, match="include_base=False"):
+        model.layer_edge_functions(0, t)
+    _close(model.layer_edge_functions(0, t, include_base=False)[..., 0, 0],
+           layer.edge_function(0, 0, t, include_base=False))
+    splines = sum(layer.edge_function(0, p, x[:, p], include_base=False) for p in range(2))
+    _close(model(x)[:, 0], splines + x[:, 1])
+
+
 def test_checkpoint_distinguishes_nodal_operators_with_the_same_shapes():
     source = KANLayer(1, 1, EdgeSpec(Poly(), param="nodal", qi_kind="schoenberg"))
     target = KANLayer(1, 1, EdgeSpec(Poly(), param="nodal", qi_kind="interp"))
