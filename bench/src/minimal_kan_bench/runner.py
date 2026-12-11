@@ -234,6 +234,11 @@ def _run_with_prerequisites(plan, path, workers, limit, resume, provenance, log,
                             runnable, candidates, bases, expected, inputs, persist_selection):
     """Finish independent prerequisite sweeps before selecting or scheduling dependent jobs."""
     cfg, task = plan.cfg, plan.task
+    if limit == 0 and not resume:
+        # No prerequisite can be reused or run; keep the existing selection intact.
+        log(f"{cfg.name}: 0 sweeps, 0 steps ok, 0 errors, 0 sweeps already done -> {path}")
+        return {"experiment": cfg.name, "jobs": 0, "ok": 0, "errors": 0,
+                "skipped_done": 0, "seconds": 0.0, "raw": path}
     prerequisites = {c.key: task.prerequisite(c) for c in runnable.values() if c.key in bases}
     required = {key[:2] for key in prerequisites.values() if key is not None}
     if persist_selection:

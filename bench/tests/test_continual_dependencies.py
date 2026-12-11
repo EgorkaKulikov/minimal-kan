@@ -66,6 +66,22 @@ def test_parallel_run_resolves_selection_before_spawning_training(tmp_path, monk
     assert summary["jobs"] == 0 and summary["skipped_done"] == 2
 
 
+def test_zero_limit_without_resume_preserves_selected_training(tmp_path, monkeypatch):
+    cfg = _config(tmp_path)
+    _substitute_training(monkeypatch)
+    assert runner.run(cfg, limit=2, provenance=False)["ok"] == 2
+    journal = Path(cfg.raw_path)
+    (selection,) = journal.parent.glob(f"{journal.name}.execution-*.json")
+    previous = journal.read_bytes(), selection.read_bytes()
+    rows = experiment_records(cfg)
+    assert [r["method"] for r in rows] == ["select", "phi_hat"]
+
+    summary = runner.run(cfg, limit=0, resume=False, provenance=False)
+    assert summary["jobs"] == summary["errors"] == 0
+    assert (journal.read_bytes(), selection.read_bytes()) == previous
+    assert experiment_records(cfg) == rows
+
+
 def test_failed_selection_cannot_use_archive_or_previous_success(tmp_path, monkeypatch, capsys):
     cfg = _config(tmp_path)
     _substitute_training(monkeypatch)
