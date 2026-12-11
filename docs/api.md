@@ -15,9 +15,11 @@ Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes
 
 Before calling `load_state_dict` on a basis or on a model containing one, construct the receiving
 instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
-shapes and values, even with `strict=False`. The grid check requires materialized tensors; it does not
-verify the rest of the model configuration. If loading fails, other parts of the model may already
-have changed; retry with a fresh instance.
+shapes and values, even with `strict=False`. A `KANLayer` also checks its edge routing and, in new
+checkpoints, its edge grouping and nodal parametrisation. Legacy checkpoints can only be checked
+against the routing buffers they contain. These checks require materialized tensors and do not verify
+unrelated model settings. If loading fails, other parts of the model may already have changed;
+retry with a fresh instance.
 
 | Name | Kind | Description |
 |---|---|---|
@@ -83,7 +85,7 @@ Fitting on the basis without network layers: direct least squares, least-squares
 | Name | Kind | Description |
 |---|---|---|
 | `LsqResult` | class | Result of the direct least-squares fit of one edge. |
-| `lsq_fit_function` | function | Direct solution of min_c \|\|f - sum_j c_j omega_j\|\|_2 on [a, b] of ``basis``. |
+| `lsq_fit_function` | function | Direct solution of min_c \|\|f - sum_j c_j omega_j\|\|_2 on [a, b] of ``basis``. Grids supplemented to resolve narrow cells use trapezoidal weights for the fit and RMS error. |
 | `lsq_sweep` | function | ``lsq_fit_function`` for every basis of the list, all treated identically. |
 | `describe_basis` | function | One-line description: family and shape parameters, number of intervals, interval. |
 | `fit_edge` | function | min \|\|W^{1/2}(A c - y)\|\|_2, A = B(t). Returns (c, residual norm). |

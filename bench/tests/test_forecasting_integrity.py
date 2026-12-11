@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from minimal_kan_bench.suites.forecasting_e import _external as X, _stats as S, _t11analysis as A
+from minimal_kan_bench.suites.forecasting_e import _external as X, _t11analysis as A
 from minimal_kan_bench.suites.forecasting_e.model import CalendarKAN
 
 
@@ -60,9 +60,26 @@ def test_external_run_with_invalid_metrics_is_retryable(tmp_path, monkeypatch):
         X.run_one(str(tmp_path), 'ETTh1', 96, 'A', 1)
 
 
-@pytest.mark.parametrize('n', [1, 3, 5])
-def test_equivalence_requires_achieved_confidence(n):
-    assert S.compare_secondary([1.] * n)['outcome'] == 'not established'
+@pytest.mark.parametrize('c_mse,expected_c,wording_c', [
+    pytest.param([.15]*8, (0, 8, 8, .5),
+                 'A vs C: lower median MSE in 0 of 8 cells for A, 8 for C; 0 ties.', id='unanimity'),
+    pytest.param([.6]*2 + [.15]*4 + [.3]*2, (2, 4, 8, .75),
+                 'A vs C: lower median MSE in 2 of 8 cells for A, 4 for C; 2 ties.', id='mixed'),
+    pytest.param([.3]*8, (0, 0, 8, 1.0),
+                 'A vs C: lower median MSE in 0 of 8 cells for A, 0 for C; 8 ties.', id='ties'),
+])
+def test_comparison_reports_directions_descriptively(c_mse, expected_c, wording_c):
+    mse_by_cell = dict(zip(A.CELLS, c_mse, strict=True))
+    rows = valid_rows()
+    for r in rows:
+        if r['method'] == 'C':
+            r['mse'] = mse_by_cell[r['dataset'], r['horizon']]
+    res, _ = A.full(rows)
+    for summary, expected in [(res['A_vs_B'], (0, 0, 8, 1.0)),
+                              (res['A_vs_C'], expected_c)]:
+        assert tuple(summary[k] for k in ('pos', 'neg', 'n', 'median_r')) == expected
+        assert all(summary[k] is None for k in ('outcome', 'p', 'ci', 'ci_cov'))
+    assert wording_c in res['wording_primary']
 
 
 @pytest.mark.parametrize('arm', ['A', 'B', 'C', 'D'])

@@ -26,7 +26,8 @@ from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
 from .common.jsonl import read_records
 from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
 from .config import ConfigError, load_config
-from .plan import ExperimentPlan
+from .execution import ExecutionInputs, execution_base, execution_hash, stored_execution_filter
+from .plan import ExperimentPlan, resolve_records
 from .runner import _run_plan, run
 
 __all__ = ["main", "find_experiments", "resolve_experiment"]
@@ -229,6 +230,18 @@ def _check_resample_completeness(name: str, expected: set[tuple], fresh: list[di
         report["ok"] = False
 
 
+def _resample_execution_matches(plan, inputs, cell, row) -> bool:
+    saved = row.get("execution_hash")
+    if not saved:
+        return True  # Historical records have no fingerprint to compare against.
+    base = execution_base(plan.cfg, plan.task, cell, inputs)
+    if saved == execution_hash(plan.task, cell, base):
+        return True
+    print(f"resample {plan.cfg.name}: {cell.key}: current execution inputs do not match the stored record",
+          file=sys.stderr)
+    return False
+
+
 def _resample_sequential(a, plan, stored) -> int:
     """Sequential tasks: re-run a sample of stored (cell, seed, step) records, compare field by field."""
     from .runner import run_sweep
@@ -245,10 +258,16 @@ def _resample_sequential(a, plan, stored) -> int:
         rs = sorted(by_cell[c], key=lambda r: r["step"])
         chosen += rng.sample(rs, min(a.steps, len(rs)))
     cfg_dict, root = cfg.to_dict(), cfg.root
+    inputs = ExecutionInputs()
     fresh = []
     for r in chosen:
         cell = plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
         if cell is None:
+            continue
+        if blocker := task.execution_blocker(cell):
+            print(f"resample {cfg.name}: {blocker}", file=sys.stderr)
+            continue
+        if not _resample_execution_matches(plan, inputs, cell, r):
             continue
         new = run_sweep(cfg_dict, root, cell, r["seed"], [], only_steps=[r["step"]])
         fresh += new
@@ -288,24 +307,25 @@ def cmd_resample(a) -> int:
     if not stored:
         print(f"resample: no stored records in {cfg.raw_path}")
         return 2
+    resolved, _ = resolve_records(plan, stored, accept=stored_execution_filter(plan, cfg.raw_path, stored))
     rng = random.Random(a.sample_seed)
-    cells = sorted({r["cell"] for r in stored})
-    pick_cells = set(rng.sample(cells, min(a.cells, len(cells))))
-    by_cell: Dict[str, List[int]] = {}
+    by_cell: Dict[str, set[int]] = {}
     for r in stored:
-        if r["cell"] in pick_cells:
-            by_cell.setdefault(r["cell"], []).append(int(r["seed"]))
-    chosen = {(c, s) for c, ss in by_cell.items() for s in rng.sample(sorted(ss), min(a.seeds, len(ss)))}
-    by_key = {record_key(r): r for r in stored}
-    # Keep the original sample for completeness; only execute pairs that still match.
-    eligible = {key for key in chosen if key in by_key
-                and plan.matching_cell(key, by_key[key].get("job_hash")) is not None}
+        by_cell.setdefault(r["cell"], set()).add(int(r["seed"]))
+    cells = sorted(by_cell)
+    pick_cells = set(rng.sample(cells, min(a.cells, len(cells))))
+    chosen = {(c, s) for c, seeds in by_cell.items() if c in pick_cells
+              for s in rng.sample(sorted(seeds), min(a.seeds, len(seeds)))}
+    # Report stale-only keys as missing instead of silently resampling a different pair.
+    inputs = ExecutionInputs()
+    eligible = {key for key in chosen if key in resolved and (cell := plan.matching_cell(key)) is not None
+                and _resample_execution_matches(plan, inputs, cell, resolved[key])}
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "runs.jsonl")
         _run_plan(plan, workers=a.workers, resume=False, out_path=out, provenance=False,
-                  select=lambda c, s: (c.key, s) in eligible, log=lambda m: None)
+                  select=lambda c, s: (c.key, s) in eligible, log=lambda m: None, persist_selection=False)
         fresh = read_records(out)
-    rep = compare_records(stored, fresh, rtol=a.rtol)
+    rep = compare_records(list(resolved.values()), fresh, rtol=a.rtol)
     _check_resample_completeness(cfg.name, chosen, fresh, rep)
     for x in rep["diffs"][:30]:
         print("  DIFF", x)

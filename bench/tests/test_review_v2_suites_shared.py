@@ -42,7 +42,6 @@ def test_no_local_mantissa_formatter_or_binomial_copy():
 
 def test_binom_matches_suite_conventions():
     from minimal_kan_bench.suites.continual_e._stats import sign_test_p as c13
-    from minimal_kan_bench.suites.forecasting_e._stats import sign_test_p as f11
     from minimal_kan_bench.suites.synthetic_tml.tml6 import binom_two_sided as t6
     from minimal_kan_bench.suites.timing_e._t12c_stats import binom_two_sided as t12
     for n in range(0, 25):
@@ -51,8 +50,7 @@ def test_binom_matches_suite_conventions():
             assert t6(k, n) == p and t12(k, n) == p and c13(k, n - k) == p
     assert binom_two_sided(0, 0) == 1.0
     r = [2.0, 0.5, 1.0, 3.0, 3.0]
-    pos, neg, p = sign_test_ratios(r)
-    assert f11(r) == (p, pos, neg)
+    assert sign_test_ratios(r) == (3, 1, 0.625)
 
 
 def test_formatters():

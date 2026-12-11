@@ -93,6 +93,16 @@ class TimingTask(Task):
             if dict(c.factors).get("run") not in stored:
                 yield c, int(self.config.seeds.init[0])
 
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        if self.block(cell).name in ("t12c-plan", "t12c-time"):
+            from ._t12c_blocks import plan_paths
+
+            try:
+                return plan_paths(self)
+            except KeyError:
+                pass  # The worker reports the incomplete timing input configuration.
+        return ()
+
     def steps(self, cell: Cell) -> List[int]:
         return [0]
 

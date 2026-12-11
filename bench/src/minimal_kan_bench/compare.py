@@ -19,7 +19,7 @@ __all__ = ["compare_json", "compare_records", "record_key", "DEFAULT_IGNORE", "T
            "VERIFY_IGNORE", "rel_diff", "timing_ratio_of"]
 
 DEFAULT_IGNORE = (r"^timing$", r"^seconds$", r"^s_per_epoch$", r"^wall_s$", r"^utc$",
-                  r"^versions$", r"^provenance$", r"^traceback$", r"^curve$", r"^experiment$",
+                  r"^versions$", r"^provenance$", r"^execution_hash$", r"^traceback$", r"^curve$", r"^experiment$",
                   r"^t_fit$", r"^t_select$")
 # wall-clock keys: ignored for fresh runs, compared within a ratio by ``verify`` (stored raw re-analysed)
 TIMING_KEYS = (r"^timing$", r"^seconds$", r"^s_per_epoch$", r"^wall_s$", r"^t_fit$", r"^t_select$")

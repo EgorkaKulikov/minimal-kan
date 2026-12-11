@@ -75,13 +75,15 @@ class MinimalSplineBasis(nn.Module):
         self.register_buffer("x", nodes.detach().clone())
         self.register_buffer("x_ext", extend_nodes(self.x, 1))  # x_{-1}..x_{n+1}
         self.a, self.b = float(nodes[0]), float(nodes[-1])
-        self.wronskian_report = (check_wronskian(generating, extend_nodes(self.x, 2))
-                                 if check else None)
+        self.wronskian_report = None
+        if check:
+            self._check_admissibility()
         # Clamp statistics: plain Python numbers, not buffers (the forward pass mutates no module state).
         self._clip_count = 0.0
         self._total_count = 0.0
         self._clip_warned = False
-        self._static = not generating.is_trainable()
+        # Registered shape parameters can change after requires_grad_(True).
+        self._static = not generating.is_trainable() and next(generating.parameters(), None) is None
         self._warn_shape_grad(generating)
         if self._static:
             cl, cr = self._build_cache()
@@ -89,10 +91,17 @@ class MinimalSplineBasis(nn.Module):
             self.register_buffer("_cr", cr.detach())
         self.register_load_state_dict_pre_hook(self._check_checkpoint_grid)
 
+    def _check_admissibility(self) -> None:
+        self.wronskian_report = check_wronskian(self.gen, extend_nodes(self.x, 2))
+
     @staticmethod
     def _check_checkpoint_grid(module, state_dict, prefix, local_metadata, strict,
                                missing_keys, unexpected_keys, error_msgs) -> None:
         assign = local_metadata.get("assign_to_params_buffers", False)
+        if not module._static:
+            # Older checkpoints saved these derived caches for a frozen generator.
+            for name in ("_cl", "_cr"):
+                state_dict.pop(prefix + name, None)
         for name in ("x", "x_ext"):
             key = prefix + name
             if key not in state_dict:
@@ -139,8 +148,10 @@ class MinimalSplineBasis(nn.Module):
 
     @property
     def is_static(self) -> bool:
-        """True if the generating space has no trainable parameters: the basis matrices are cached
-        once outside the autograd graph; False if they are rebuilt (inside the graph) on every call."""
+        """True if basis matrices are cached for a fixed generator.
+
+        A generator with parameters stays dynamic even while frozen.
+        """
         return bool(self._static)
 
     # -- clamping -----------------------------------------------------------

@@ -267,6 +267,15 @@ class ContinualTask(Task):
                 out[_cell_name(f, "_state.json")] = json.load(fh)
         return out
 
+    def input_value(self, cell: Cell) -> Any:
+        # Hash only the selection state consumed by this cell, not the output journal.
+        if dict(cell.factors)["stage"] != "select":
+            try:
+                return self.state(cell.target)
+            except ValueError:
+                return None  # The worker will report a missing selection state as before.
+        return None
+
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
         torch.set_num_threads(int(self.config.task_params.get("threads", 1)))
         fac = dict(cell.factors)

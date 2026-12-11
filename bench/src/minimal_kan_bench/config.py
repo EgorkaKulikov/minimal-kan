@@ -183,6 +183,8 @@ class StopSpec:
         if unknown:
             raise _err(where, f"unknown keys {sorted(unknown)}")
         s = cls(**obj)
+        if not isinstance(s.legacy_stop_on_test, bool):
+            raise _err(f"{where}.legacy_stop_on_test", "must be a boolean")
         if s.metric not in STOP_METRICS:
             raise _err(f"{where}.metric", f"one of {STOP_METRICS}, got {s.metric!r}")
         if s.metric == "test" and not s.legacy_stop_on_test:
@@ -283,6 +285,8 @@ def config_from_dict(obj: Dict[str, Any], root: Optional[str] = None,
         aliases=[str(a) for a in (obj.get("aliases") or [])],
         description=str(obj.get("description", "")),
         output=str(obj.get("output", "results")), root=root)
+    if not isinstance(cfg.task_params.get("legacy_stop_on_test", False), bool):
+        raise _err("task_params.legacy_stop_on_test", "must be a boolean")
     if cfg.stop.metric == "val" and cfg.stop.tol is not None and \
             int(cfg.task_params.get("n_val", 0) or 0) <= 0:
         raise ConfigError("stop.metric: 'val' needs task_params.n_val > 0 (or use metric: train)")

@@ -1,9 +1,8 @@
 """Tests of the migrated experiment ``experiments/forecasting-calendar-edges`` (alias T-ML-11).
 
 * ``test_config``: the config is valid, the alias resolves, the plan = the 580 former rows (all rc 0);
-* ``test_analysis_reproduces_stored``: criterion 1 -- ``mkbench analyse`` on the stored raw rows reproduces
-  the former full-analysis.json exactly (recomposition of stored numbers: rtol 0) and the three former
-  tables byte for byte after the ``% GENERATED`` line;
+* ``test_analysis_reproduces_stored``: ``mkbench analyse`` reproduces the maintained summary exactly,
+  retains the historical descriptive values and reproduces the three tables without changes;
 * ``test_model_matches_former_core_model``: the bench CalendarKAN (minimal_kan.nn) has the parameter count,
   the initial weights, the forward pass and the gradients of the former model (core) for every arm;
 * ``test_quick_resample_matches``: arm C, ETTh1 x H96, seed 1 through the pinned TSLib (several minutes)
@@ -50,8 +49,23 @@ def test_config():
 def test_analysis_reproduces_stored(tmp_path):
     out, res = analyse_copy(NAME, tmp_path)
     assert compare_json(stored_analysis(NAME), res, rtol=RTOL_ANALYSIS) == []
-    former = json.load(open(reference(NAME, "full-analysis.json")))
-    assert {k: v for k, v in res.items() if k not in ("kind", "experiment", "cell_stats")} == former
+    with open(reference(NAME, "full-analysis.json")) as fh:
+        former = json.load(fh)
+    retired = {"outcome", "p", "ci", "ci_cov"}
+    for current, historical in [(res[k], former[k]) for k in ("A_vs_B", "A_vs_C")] + [
+        (res["secondary"][m], former["secondary"][m]) for m in ("D", "DLinear")
+    ]:
+        assert {k: current[k] for k in retired} == dict.fromkeys(retired)
+        assert {k: v for k, v in current.items() if k not in retired} == {
+            k: v for k, v in historical.items() if k not in retired
+        }
+    for field in ("wording_key", "wording_primary_filled", "holm_note"):
+        assert res[field] is None
+    assert "overlapping observations" in res["inference_note"]
+    assert "0 of 8 cells for A, 8 for C" in res["wording_primary"]
+    for key in ("protocol", "seeds", "X_vs_B", "X_vs_C", "X_p9_percent",
+                "descriptive_vs_reported", "descriptive_note", "no_sota_claim", "supplementary"):
+        assert res[key] == former[key]
     assert compare_tables(str(out / "results" / "tables"), tables(NAME)) == []
     assert legacy_raw(raw(NAME, "full.jsonl"))
 

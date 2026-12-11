@@ -110,17 +110,29 @@ Every job is a pure function of (config, cell, seed): results do not depend on `
 metrics (`timing.*`) are machine-dependent: `resample` does not compare them, `verify` compares stored timing
 results only within a factor (`--timing-ratio`, default 3; `--no-check-timing` to skip).
 
-Resuming: every record carries `job_hash`, a hash of everything that defines the job (method, target,
-factors, task and `task_params`, data seed, budget, stop rule, metrics); a job is finished when a record with
-the key `cell#seed#job_hash` exists.  Editing any of these parameters in `config.yaml` therefore re-runs the
-affected jobs instead of silently reusing records of the old setting.  Records without `job_hash` (all stored
-raw data of the published experiments) are matched by `cell#seed`.
+Resuming: a successful row must match the cell, seed, config hash (`job_hash`) and execution
+fingerprint (`execution_hash`). The config hash covers the method, target, factors, task and
+`task_params`, data seeds, budget, stop rule and metrics. The execution fingerprint also covers the
+Python sources of the imported library and bench, their recorded runtime versions, and the task's
+file inputs. This includes the ETT CSV read by the selected external checkout and its forecasting
+code, EC1 inputs to EC2/EX1, and files used to derive the timing plan. Continual training fingerprints
+its selected state, not the whole result journal. Inputs are snapshotted for each launch; don't edit
+source or data files during a run. Replacing an input at its old path invalidates live resume.
+The run stamp records code origins and file digests; the directory containing the YAML is not the
+source repository. Rows without an execution fingerprint are still readable by analysis and offline
+`verify`, but cannot be used to skip live jobs.
 
-`run`, `resample`, and the analysis used by `verify` share the current plan from the task's ordered
-`jobs()` (some tasks define their own cell–seed pairs). Analysis checks the hash of current journal
-records against the plan when a hash is present. `resample` fails on an empty sample or if any selected
-record has no result. A selected cell–seed pair absent from the current plan, or a selected record with
-an outdated `job_hash`, is not rerun or replaced in the sample; its key is reported as missing.
+`run`, `resample`, and the analysis used by `verify` share the current plan. Each `run` selects
+one execution fingerprint per runnable cell, even when every job is already done. This selection
+is stored beside the journal in `runs.jsonl.execution-<config>.json`. `analyse` and `verify` use it
+without reading live inputs, so keep the selection file with a stamped journal. Unstamped
+historical journals do not need it. `resample` also checks the actual current inputs before
+re-running a stamped record; a mismatch cannot count as a comparison. A successful record takes precedence over a later error for the same
+key. In forecasting, baselines with `recompute_baselines: false` remain available for analysis but
+are not scheduled by `run`. If `resample` selects one, it reports why it cannot be rerun and exits
+nonzero. `resample` also fails on an empty sample or when any selected key has no result. A stale
+record alone does not count as a comparison; if the journal also contains a matching successful row
+for that key, it is used instead.
 
 `verify` checks timing results as follows: values such as `seconds` or `s_per_epoch` must agree with the
 stored ones within the factor `--timing-ratio` (default 3) in either direction; `--no-check-timing` ignores

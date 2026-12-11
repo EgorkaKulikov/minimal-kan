@@ -129,12 +129,20 @@ class ForecastingTask(Task):
         r = self.config.task_params.get("repo_root", os.path.join("..", ".."))
         return r if os.path.isabs(r) else os.path.normpath(os.path.join(base, r))
 
+    def execution_blocker(self, cell: Cell) -> str | None:
+        if cell.method not in ARMS and not self.config.task_params.get("recompute_baselines", False):
+            return (f"{cell.key}: baseline rows are stored only (set task_params.recompute_baselines "
+                    "to rerun DLinear / iTransformer / TimeKAN through their external code)")
+        return None
+
+    def input_paths(self, cell: Cell) -> tuple[str, ...]:
+        return X.input_paths(self._root(), cell.target, cell.method)
+
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
         tp = self.config.task_params
         fac = dict(cell.factors)
-        if cell.method not in ARMS and not tp.get("recompute_baselines", False):
-            raise ValueError(f"{cell.key}: baseline rows are stored only (set task_params.recompute_baselines "
-                             "to rerun DLinear / iTransformer / TimeKAN through their external code)")
+        if blocker := self.execution_blocker(cell):
+            raise ValueError(blocker)
         row = X.run_one(self._root(), cell.target, fac["horizon"], cell.method, seed, fac["lradj"],
                         fac["epochs"], threads=int(tp.get("threads", 2)), log_dir=tp.get("log_dir"))
         return {"metrics": {k: v for k, v in row.items() if k not in _KEYS},

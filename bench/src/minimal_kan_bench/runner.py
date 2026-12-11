@@ -6,11 +6,9 @@ Every job writes one line to ``<output>/raw/runs.jsonl``::
      "status": "ok" | "error", "metrics": {...}, "timing": {...}, "train": {...},
      "versions": {...}, "utc", ["error"]}
 
-Jobs whose (cell, seed) is already in the file with status "ok" are skipped (resume); failed jobs
-are retried.  Every record carries ``job_hash`` -- a sha1 of everything in the config that defines the
-job (method spec, target, factors, task, task_params, data seeds, budget, stop, metrics): a record with a
-hash counts as done only if the hash matches the current config, so a job whose parameters were edited
-is run again (records written before the hash existed match by (cell, seed) only).  A last line cut
+Live resume requires a successful record for the same cell, seed, config (``job_hash``), and
+execution inputs (``execution_hash``). Archives without execution identities remain readable by
+analysis and verification, but do not satisfy live resume.  A last line cut
 by a killed writer is skipped with a warning when reading and dropped before the next append.  Sequential tasks (``Task.steps``) write one record per step (field ``step``); a sweep is
 done when its last step was written or the task's stop rule holds on the written steps; otherwise it is
 resumed at its next step.  A provenance record ``raw/PROVENANCE-<utc>.json`` is written at every launch.
@@ -23,15 +21,18 @@ import json
 import os
 import time
 import traceback
+from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from multiprocessing import get_context
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set
 
 from .common.jsonl import append_record as _append
 from .common.jsonl import read_records
 from .config import ExperimentConfig, config_from_dict
-from .plan import ExperimentPlan, job_hash
-from .provenance import collect, versions
+from .execution import (ExecutionInputs, execution_base, execution_hash, matches_execution,
+                        write_execution_selection)
+from .plan import ExperimentPlan, job_hash, resolve_records
+from .provenance import collect, git, repo_root, versions
 from .tasks.base import Cell, get_task
 
 __all__ = ["run", "read_records", "done_keys", "job_key", "job_hash", "run_job", "run_sweep",
@@ -48,11 +49,6 @@ def done_keys(path: str, records: Optional[List[Dict[str, Any]]] = None) -> Set[
     recs = read_records(path) if records is None else records
     return {job_key(r["cell"], r["seed"]) + (f"#{r['job_hash']}" if r.get("job_hash") else "")
             for r in recs if r.get("status") == "ok" and "step" not in r}
-
-
-def _is_done(have: Set[str], cell_key: str, seed: int, h: str) -> bool:
-    k = job_key(cell_key, seed)
-    return f"{k}#{h}" in have or k in have
 
 
 def _bookkeeping(cfg: ExperimentConfig, spec, cell: Cell, seed: int) -> Dict[str, Any]:
@@ -84,7 +80,7 @@ def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps
 
 def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int,
               history: List[Dict[str, Any]], out_path: Optional[str] = None,
-              only_steps: Optional[List[Any]] = None) -> List[Dict[str, Any]]:
+              only_steps: Optional[List[Any]] = None, *, execution_base: str | None = None) -> List[Dict[str, Any]]:
     """Run the remaining steps of one sequential job; records are appended to ``out_path`` as they
     are produced (a killed sweep keeps its finished steps).  ``only_steps``: run exactly these steps
     (no stop rule; used by resample).  Never raises: an error ends the sweep with an error record."""
@@ -101,6 +97,8 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
         rec = _bookkeeping(cfg, spec, cell, seed)
         rec["step"] = st
         try:
+            if execution_base is not None:
+                rec["execution_hash"] = execution_hash(task, cell, execution_base)
             rec.update(status="ok", **task.run_step(cell, seed, st))
         except Exception as e:  # recorded, never silently dropped
             rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
@@ -115,13 +113,16 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
     return new
 
 
-def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int) -> Dict[str, Any]:
+def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int, *,
+            execution_base: str | None = None) -> Dict[str, Any]:
     """One (cell, seed) job; never raises (errors are recorded)."""
     cfg = config_from_dict(cfg_dict, root=root)
     task = get_task(cfg)
     spec = task.method_spec(cell.method)
     rec: Dict[str, Any] = _bookkeeping(cfg, spec, cell, seed)
     try:
+        if execution_base is not None:
+            rec["execution_hash"] = execution_hash(task, cell, execution_base)
         out = task.run_cell(cell, seed)
         rec.update(status="ok", **out)
     except Exception as e:  # recorded, never silently dropped
@@ -130,9 +131,30 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     return _finish(rec)
 
 
-def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int) -> None:
-    prov = collect(start=cfg.root)
-    prov.update(experiment=cfg.name, n_jobs=n_jobs, config=cfg.to_dict())
+def _live_records(plan, path, resume, jobs, expected):
+    if not resume or not jobs:
+        return {}
+
+    def accept(key, row):
+        return (key[:2] in jobs and row.get("status") == "ok"
+                and matches_execution(expected, key, row))
+
+    have, _ = resolve_records(plan, read_records(path), accept=accept)
+    return have
+
+
+def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int, inputs: ExecutionInputs) -> None:
+    from . import _CHECKOUT_ROOT
+
+    prov = collect(start=str(_CHECKOUT_ROOT))
+    manifest = inputs.manifest()
+    # A wheel can live inside an unrelated checkout's venv. Do not attribute its Git SHA to the wheel.
+    for source in manifest["sources"].values():
+        origin = Path(source["origin"])
+        repo = repo_root(str(origin if origin.is_dir() else origin.parent))
+        if repo is not None and not {".venv", "site-packages", "dist-packages"}.intersection(origin.parts):
+            source.update(repo=repo, commit=(git(repo, "rev-parse", "HEAD") or "unavailable").strip())
+    prov.update(experiment=cfg.name, n_jobs=n_jobs, config=cfg.to_dict(), execution=manifest)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
               encoding="utf-8") as fh:
@@ -150,38 +172,48 @@ def run(cfg: ExperimentConfig, workers: int = 1, limit: Optional[int] = None,
 def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = None,
               resume: bool = True, out_path: Optional[str] = None,
               select: Optional[Callable[[Cell, int], bool]] = None,
-              provenance: bool = True, log: Callable[[str], None] = print) -> Dict[str, Any]:
+              provenance: bool = True, log: Callable[[str], None] = print, *,
+              persist_selection: bool = True) -> Dict[str, Any]:
     cfg = plan.cfg
     path = out_path or cfg.raw_path
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    task = plan.task
+    runnable = {(c.key, s): c for c, s in plan.jobs if not task.execution_blocker(c)}
+    candidates = {key: c for key, c in runnable.items() if select is None or select(c, key[1])}
+    inputs = ExecutionInputs()
+    cells = {c.key: c for c in (runnable if persist_selection else candidates).values()}
+    bases = {k: execution_base(cfg, task, c, inputs) for k, c in cells.items()}
+    expected = {k: execution_hash(task, c, bases[k]) for k, c in cells.items()}
+    if persist_selection:
+        write_execution_selection(path, cfg, expected)
+    have = _live_records(plan, path, resume, candidates, expected)
     if plan.sequential:
-        return _run_sequential(plan, path, workers, limit, resume, select, provenance, log)
-    have = done_keys(path) if resume else set()
-    hashes: Dict[str, str] = {}
-    jobs: List[Tuple[Cell, int]] = []
-    n_have = 0
-    for c, s in plan.jobs:
-        h = hashes.setdefault(c.key, job_hash(cfg, c))
-        if _is_done(have, c.key, s, h):
-            n_have += 1
-        elif select is None or select(c, s):
-            jobs.append((c, s))
+        result = _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs)
+        if persist_selection and result["jobs"]:
+            # A sequential task may consume state produced by an earlier job in this launch.
+            final_task = get_task(cfg)
+            final = {k: execution_hash(final_task, c, bases[k]) for k, c in cells.items()}
+            if expected != final:
+                write_execution_selection(path, cfg, final)
+        return result
+    jobs = [(c, s) for (key, s), c in candidates.items() if (key, s) not in have]
+    n_have = len(candidates) - len(jobs)
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
-        _write_run_provenance(cfg, path, len(jobs))
+        _write_run_provenance(cfg, path, len(jobs), inputs)
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
     if workers <= 1:
         for c, s in jobs:
-            rec = run_job(cfg_dict, root, c, s)
+            rec = run_job(cfg_dict, root, c, s, execution_base=bases[c.key])
             _append(path, rec)
             n_ok += rec["status"] == "ok"
             n_err += rec["status"] != "ok"
     else:
         with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn")) as ex:
-            futs = [ex.submit(run_job, cfg_dict, root, c, s) for c, s in jobs]
+            futs = [ex.submit(run_job, cfg_dict, root, c, s, execution_base=bases[c.key]) for c, s in jobs]
             for f in as_completed(futs):
                 rec = f.result()
                 _append(path, rec)
@@ -194,21 +226,23 @@ def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = Non
 
 
 def _sweep_worker(args):
-    cfg_dict, root, cell, seed, history, path = args
-    return run_sweep(cfg_dict, root, cell, seed, history, out_path=path)
+    cfg_dict, root, cell, seed, history, path, base = args
+    return run_sweep(cfg_dict, root, cell, seed, history, out_path=path, execution_base=base)
 
 
-def _run_sequential(plan, path, workers, limit, resume, select, provenance, log):
+def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs):
     """Sequential tasks: one job per (cell, seed) sweep, resumed at its next step."""
     cfg, task = plan.cfg, plan.task
-    recs = read_records(path) if resume else []
     jobs = []
     n_done = 0
-    for c, s in plan.jobs:
-        if select is not None and not select(c, s):
-            continue
+    for (key, s), c in candidates.items():
         steps = task.steps(c)
-        hist = sweep_history(recs, c.key, s, steps, job_hash(cfg, c))
+        hist = []
+        for step in steps:
+            row = have.get((key, s, step))
+            if row is None:
+                break
+            hist.append(row)
         if len(hist) == len(steps) or (hist and task.stop(c, s, hist)):
             n_done += 1
             continue
@@ -216,11 +250,11 @@ def _run_sequential(plan, path, workers, limit, resume, select, provenance, log)
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
-        _write_run_provenance(cfg, path, len(jobs))
+        _write_run_provenance(cfg, path, len(jobs), inputs)
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
-    args = [(cfg_dict, root, c, s, h, path) for c, s, h in jobs]
+    args = [(cfg_dict, root, c, s, h, path, bases[c.key]) for c, s, h in jobs]
     if workers <= 1:
         results = (_sweep_worker(a) for a in args)
     else:

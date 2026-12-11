@@ -176,13 +176,24 @@ def scratch_tree(src: str, dst: str, shim: bool) -> str:
     return dst
 
 
+def _checkout(root: str, method: str) -> str:
+    return os.path.join(root, "third_party", "TimeKAN" if method == "TimeKAN" else "Time-Series-Library")
+
+
+def input_paths(root: str, dataset: str, method: str) -> tuple[str, ...]:
+    src = _checkout(root, method)
+    code = [os.path.join(src, "*.py")]
+    for name in ("data_provider", "exp", "layers", "models", "utils"):
+        code.append(os.path.join(src, name, "**", "*.py"))
+    return (os.path.join(src, "dataset", "ETT-small", DATA[dataset][0]), *code)
+
+
 def run_one(root: str, dataset: str, horizon: int, method: str, seed: int, lradj: str = "type1",
             epochs: int = 10, threads: int = 2, tag: str = "bench", log_dir: Optional[str] = None
             ) -> Dict[str, Any]:
     """One former run (dataset, H, method, seed, lradj, epochs) -> the former raw row (without tag)."""
-    tp = os.path.join(root, "third_party")
     timekan = method == "TimeKAN"
-    src = os.path.join(tp, "TimeKAN" if timekan else "Time-Series-Library")
+    src = _checkout(root, method)
     check_checkout(src, TIMEKAN_COMMIT if timekan else TSLIB_COMMIT)
     with tempfile.TemporaryDirectory(prefix="mkb_tml11_") as tmp:
         cwd = scratch_tree(src, os.path.join(tmp, "tree"), shim=method in ARMS)
@@ -194,6 +205,11 @@ def run_one(root: str, dataset: str, horizon: int, method: str, seed: int, lradj
                    VECLIB_MAXIMUM_THREADS=th, NUMEXPR_NUM_THREADS=th, TML11_THREADS=th,
                    PYTHONHASHSEED=str(int(seed)))
         env.pop("MINIMAL_KAN_SRC", None)
+        if method in ARMS:
+            # The shim must import the same packages fingerprinted by the parent.
+            from ...provenance import execution_sources
+            paths = [str(path.parent) for path in execution_sources().values()]
+            env["PYTHONPATH"] = os.pathsep.join(paths + [env["PYTHONPATH"]] if env.get("PYTHONPATH") else paths)
         t0 = time.time()
         pr = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
         wall = time.time() - t0

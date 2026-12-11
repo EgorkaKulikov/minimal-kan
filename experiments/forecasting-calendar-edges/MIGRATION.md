@@ -1,5 +1,10 @@
 # Migration of T-ML-11 -> experiments/forecasting-calendar-edges
 Former source: `experiments/paper-ml/T-ML-11 (run_tml11.py, full_tml11.py, analyse_tml11.py, stats11.py; src/minimal_kan/bench/calendar_kan.py)`.
+
+> This is the historical migration report. The maintained analysis now reports the comparisons
+> descriptively (see [Analysis](PROTOCOL.md#analysis-analysisyaml-kind-forecasting-t11)). The original
+> analysis remains in `results/reference/`; the raw data, seals and three tables are unchanged.
+
 ## Criterion 1: analysis of the stored raw data
 PASSED (exact). `mkbench analyse forecasting-calendar-edges` on the 580 stored rows of the published run
 (`historical external manuscript source (not included)/T-ML-11/raw/full.jsonl`, read in place via `task_params.legacy_raw`; all rc 0, tag `full`):

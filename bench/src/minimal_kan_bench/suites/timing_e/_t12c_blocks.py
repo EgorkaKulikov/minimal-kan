@@ -24,21 +24,22 @@ for _t, _d in (("cells", "cell blocks (one (target, eps) of param-efficiency eac
                ("curves", "curve blocks (one (K, d_in), all methods)"), ("plan", "timing plan only")):
     REGISTRY.add("target", f"t12c:{_t}", _t, doc=f"[timing_e] T-ML-12c {_d}")
 
-_PLAN_CACHE: Dict[tuple, Dict[str, Any]] = {}
+def plan_paths(task: TimingTask) -> tuple[str, str]:
+    pe = task.p("param_efficiency") or {}
+    return task.path(pe["analysis"]), task.path(pe["raw"])
 
 
 def plan_inputs(task: TimingTask) -> Dict[str, Any]:
-    """{'cells', 'fam_of', 'blocks'} from task_params.param_efficiency {analysis, raw} (cached)."""
-    pe = task.p("param_efficiency") or {}
-    key = (task.path(pe["analysis"]), task.path(pe["raw"]), tuple(task.p("curve_K") or ()))
-    if key not in _PLAN_CACHE:
-        with open(key[0], encoding="utf-8") as fh:
+    """Derive the timing plan once per task, not across launches with mutable inputs."""
+    if not hasattr(task, "_t12c_plan"):
+        analysis, raw_path = plan_paths(task)
+        with open(analysis, encoding="utf-8") as fh:
             an = json.load(fh)
-        raw = legacy_raw(key[1])
+        raw = legacy_raw(raw_path)
         fam = {f"{t}|{n}": P.modal_family(v)[0] for (t, n), v in sorted(P.families(raw).items())}
-        _PLAN_CACHE[key] = {"cells": P.cells(an), "fam_of": fam,
-                            "blocks": P.plan_p3(an, raw, list(key[2]) or None)}
-    return _PLAN_CACHE[key]
+        task._t12c_plan = {"cells": P.cells(an), "fam_of": fam,
+                          "blocks": P.plan_p3(an, raw, list(task.p("curve_K") or ()) or None)}
+    return task._t12c_plan
 
 
 def modes(task: TimingTask) -> List[str]:

@@ -34,6 +34,27 @@ def job_hash(cfg: ExperimentConfig, cell: Cell) -> str:
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
 
 
+def resolve_records(plan, raw, *, archived=(), accept=None):
+    """Filter before deduplication; a successful record takes precedence over an error."""
+    from .compare import record_key
+
+    merged = {}
+    stale = 0
+    for r in archived:
+        merged[record_key(r)] = r
+    for r in raw:
+        key = record_key(r)
+        recorded_hash = r.get("job_hash")
+        if recorded_hash and plan.matching_cell(key[:2], recorded_hash) is None:
+            stale += 1
+            continue
+        if accept is not None and not accept(key, r):
+            continue
+        if r.get("status") == "ok" or merged.get(key, {}).get("status") != "ok":
+            merged[key] = r
+    return merged, stale
+
+
 def _incomplete(cfg: ExperimentConfig, error: Exception) -> ConfigError:
     return ConfigError(f"config: incomplete for task {cfg.task!r}: the design cannot be built "
                        f"({type(error).__name__}: {error}); check 'methods' and 'task_params'")

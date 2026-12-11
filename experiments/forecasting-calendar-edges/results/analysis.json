@@ -13,81 +13,68 @@
   10
  ],
  "A_vs_B": {
-  "outcome": "equivalence",
-  "p": 0.7265625,
+  "outcome": null,
+  "p": null,
   "pos": 5,
   "neg": 3,
   "n": 8,
   "median_r": 1.000105007563469,
-  "ci": [
-   0.9947542554661115,
-   1.0002527353111557
-  ],
-  "ci_cov": 0.9921875
+  "ci": null,
+  "ci_cov": null
  },
- "A_vs_C": {
-  "outcome": "loss",
-  "p": 0.0078125,
-  "pos": 0,
-  "neg": 8,
-  "n": 8,
-  "median_r": 0.9859324543913607,
-  "ci": [
-   0.9767321816766288,
-   0.9874993425117726
-  ],
-  "ci_cov": 0.9921875
- },
- "wording_primary": "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more accurate by X in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, since for the chosen grid (n = 5 intervals on [\u22120.5, 0.5], \u03b3h \u2264 1.2) their bases nearly coincide (max |T \u2212 B| = 0.024).",
- "wording_key": [
-  "eqne",
-  "loss"
- ],
  "X_vs_B": {
   "median": 0.00010498572747569215,
   "q1": -1.7121266063065283e-06,
   "q3": 0.00022388525080615842
+ },
+ "A_vs_C": {
+  "outcome": null,
+  "p": null,
+  "pos": 0,
+  "neg": 8,
+  "n": 8,
+  "median_r": 0.9859324543913607,
+  "ci": null,
+  "ci_cov": null
  },
  "X_vs_C": {
   "median": -0.014268511403497074,
   "q1": -0.016091646277922922,
   "q3": -0.013446566673982837
  },
+ "wording_primary": "A vs B: lower median MSE in 5 of 8 cells for A, 3 for B; 0 ties. A vs C: lower median MSE in 0 of 8 cells for A, 8 for C; 0 ties.",
  "X_p9_percent": 1.4,
- "wording_primary_filled": "In this protocol the calendar input does not reduce the error: the arm without calendar inputs is more accurate by 1.4% in all 8 cells. Trigonometric and B-spline edges on the calendar inputs are equivalent here, since for the chosen grid (n = 5 intervals on [\u22120.5, 0.5], \u03b3h \u2264 1.2) their bases nearly coincide (max |T \u2212 B| = 0.024).",
- "holm_note": "8 cells, Holm over 2: the first threshold 0.025 needs 8/8 signs (p = 0.0078); at 7/8 the outcome is 'not established' (T-ML-11-p3, risk 7)",
+ "wording_key": null,
+ "wording_primary_filled": null,
+ "holm_note": null,
+ "inference_note": "Horizons within each dataset use overlapping observations from the same test split. The cells are not independent replicates: no p-values, sign confidence intervals or statistical verdicts are reported.",
  "secondary": {
   "D": {
-   "outcome": "win",
-   "p": 0.0078125,
+   "outcome": null,
+   "p": null,
    "pos": 8,
    "neg": 0,
    "n": 8,
    "median_r": 1.1081921852229213,
-   "ci": [
-    1.018406144494815,
-    1.1805829633047762
-   ],
-   "ci_cov": 0.9921875,
+   "ci": null,
+   "ci_cov": null,
    "label": "secondary observation",
    "caveat_p9": "secondary observation; not used in conclusions: the calendar of arm D enters through nn.Linear with PyTorch default initialization, about 5x the initial scale of the edges of A (validation M4, rule 13)"
   },
   "DLinear": {
-   "outcome": "loss",
-   "p": 0.0078125,
+   "outcome": null,
+   "p": null,
    "pos": 0,
    "neg": 8,
    "n": 8,
    "median_r": 0.8420281607235693,
-   "ci": [
-    0.6642547042324038,
-    0.9171812222518293
-   ],
-   "ci_cov": 0.9921875,
+   "ci": null,
+   "ci_cov": null,
    "label": "secondary observation",
    "caveat_p9": "secondary observation; the absolute level of the KAN arms reflects undertraining under type1, 10 epochs (validation M3); our DLinear converges"
   }
  },
+ "wording_AD": "A vs D: lower median MSE in 8 of 8 cells for A, 0 for D; 0 ties.",
  "descriptive_vs_reported": {
   "PatchTST[N]": {
    "ETTh1|96": {

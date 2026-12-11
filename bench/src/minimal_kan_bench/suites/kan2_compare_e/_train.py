@@ -30,8 +30,12 @@ VAR2 = ["B", "theta", "interp", "spec", "CB3", "CHEB", "RBF", "FOURIER", "mlp"]
 SEEDS = {1: [1, 2, 3], 2: list(range(1, 11))}                       # A-11
 
 
+def ec1_path(raw_dir, tag, hat=False):
+    return os.path.join(raw_dir, "EC1-%s%s.json" % (tag, "-hat" if hat else ""))
+
+
 def _ec1(raw_dir, tag, hat=False):
-    with open(os.path.join(raw_dir, "EC1-%s%s.json" % (tag, "-hat" if hat else ""))) as fh:
+    with open(ec1_path(raw_dir, tag, hat)) as fh:
         return json.load(fh)["pairs"]
 
 

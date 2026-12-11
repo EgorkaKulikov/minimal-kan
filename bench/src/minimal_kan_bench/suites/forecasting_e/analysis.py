@@ -1,14 +1,8 @@
-"""Analysis kind ``forecasting-t11``: completeness (p8d), primary A vs B / A vs C (sign test over 8 cells,
-Holm over 2), secondary A vs D / A vs DLinear, wording (p2 + p9), descriptive comparison with reported
-numbers, supplementary rerun ETTh1 x H96 and the supp block (cosine, 20 epochs) -- the former
-``analyse_tml11.py --mode full`` (functions verbatim in ``_t11analysis``) on the records of the task
-``forecasting``.
+"""Analysis kind ``forecasting-t11``: completeness (p8d) and descriptive comparisons.
 
-``analysis.json`` = the former raw/full-analysis.json (JSON round trip with ``default=str`` as the former
-dump) plus the keys ``kind``, ``experiment`` and ``cell_stats`` (the per-cell medians / quartiles of MSE and
-MAE from which the tables are written: they are not in the former JSON, which was written next to the
-tables).  An incomplete record set raises (the former script exited with code 2, no outcome).
-Tables = the former tab_tml11_{arms,bases,supp}.tex, with a ``% GENERATED`` first line.
+``analysis.json`` gives the directions and median ratios of cell MSE, plus per-cell medians / quartiles
+of MSE and MAE (``cell_stats``) used in the three tables. Inferential fields from the former analysis
+are null (see ``inference_note``). An incomplete record set raises before any summary is produced.
 """
 from __future__ import annotations
 
@@ -32,7 +26,7 @@ def analyse_forecasting(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> 
     if probs:
         raise Incomplete(f"INCOMPLETE: {len(probs)} problem(s); no outcome is computed (T-ML-11-p8d): "
                          + "; ".join(probs[:10]))
-    res, tabs = A.full(rows)            # raises A.UndeclaredOutcome for a pair without a declared wording
+    res, tabs = A.full(rows)
     out = jsonable(res, default=str)
     out["kind"] = "forecasting-t11"
     out["cell_stats"] = {name: {"|".join(map(str, k)): v for k, v in sorted(d.items())}

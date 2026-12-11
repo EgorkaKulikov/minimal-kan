@@ -54,7 +54,8 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
 
     Return {'method', 'sign', 'min_abs', 'max_abs', 'status', 'chain_min'}; status in
     {'ok','warning','error'}. Also check gen.step_check(h_max) for chain degeneracy
-    at this step size (Trig: gamma*h = 2*pi*m); the reason is stored in 'step_check'.
+    at this step size (Trig: gamma*h = 2*pi*m); damped trigonometric generators also
+    check all intervals for local rank loss. The reason is stored in 'step_check'.
     Relative chain denominators are checked on EVERY adjacent pair of steps (`chain_denominators`):
     min rho_k < CHAIN_ERROR (or nan) means 'error'; < CHAIN_WARN means 'warning'.
     With strict and status=='error', raise ValueError.
@@ -94,7 +95,7 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
                "min_abs": mn, "max_abs": mx, "status": st,
                "sign_change": sign_change}
     xs = x_ext.detach()
-    reason = gen.step_check(float((xs[1:] - xs[:-1]).max())) if xs.numel() > 1 else None
+    reason = gen._grid_step_check(xs.diff()) if xs.numel() > 1 else None
     if reason is not None:
         rep["status"] = "error"
         rep["step_check"] = reason
