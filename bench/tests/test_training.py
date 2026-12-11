@@ -34,9 +34,12 @@ def test_checkpoint_mode_equals_gk_harness_train_tol(variant, target, stop_tol):
         assert nan_eq(r2[kk], old[kk]), kk
     assert nan_eq(r2["rmse_stop_at_cap"], old["rmse_test_at_cap"])
     assert nan_eq([list(c) for c in r2["curve"]], old["curve"])
-    state = m2.state_dict()
-    assert len(state) == len(V[k + "/state_names"])
-    assert all(torch.equal(v, A[f"{k}/state/{n}"]) for n, v in zip(V[k + "/state_names"], state.values()))
+    names = V[k + "/state_names"]
+    # The historical fixture predates these structural checkpoint buffers.
+    metadata = {"_generator_aliases_v1", "layers.0._generator_aliases_v1", "layers.0._topology"}
+    state = {n: v for n, v in m2.state_dict().items() if n in names or n not in metadata}
+    assert set(state) == set(names)
+    assert all(torch.equal(state[n], A[f"{k}/state/{n}"]) for n in names)
 
 
 def test_checkpoint_mode_train_metric_equals_gk_harness():
