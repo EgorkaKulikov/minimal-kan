@@ -230,12 +230,12 @@ def _check_resample_completeness(name: str, expected: set[tuple], fresh: list[di
         report["ok"] = False
 
 
-def _resample_execution_matches(plan, inputs, cell, row) -> bool:
+def _resample_execution_matches(plan, inputs, cell, row, input_value=None) -> bool:
     saved = row.get("execution_hash")
     if not saved:
         return True  # Historical records have no fingerprint to compare against.
     base = execution_base(plan.cfg, plan.task, cell, inputs)
-    if saved == execution_hash(plan.task, cell, base):
+    if saved == execution_hash(base, input_value):
         return True
     print(f"resample {plan.cfg.name}: {cell.key}: current execution inputs do not match the stored record",
           file=sys.stderr)
@@ -259,6 +259,7 @@ def _resample_sequential(a, plan, stored) -> int:
         chosen += rng.sample(rs, min(a.steps, len(rs)))
     cfg_dict, root = cfg.to_dict(), cfg.root
     inputs = ExecutionInputs()
+    by_key = {record_key(r): r for r in stored}
     fresh = []
     for r in chosen:
         cell = plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
@@ -267,9 +268,21 @@ def _resample_sequential(a, plan, stored) -> int:
         if blocker := task.execution_blocker(cell):
             print(f"resample {cfg.name}: {blocker}", file=sys.stderr)
             continue
-        if not _resample_execution_matches(plan, inputs, cell, r):
+        value = None
+        if (key := task.prerequisite(cell)) is not None:
+            planned = plan.matching_cell(key[:2]) is not None
+            prerequisite = by_key.get(key) if planned else None
+            if planned and prerequisite is None:
+                print(f"resample {cfg.name}: {cell.key}: no successful prerequisite {key[0]}", file=sys.stderr)
+                continue
+            try:
+                value = task.input_value(cell, prerequisite)
+            except ValueError as exc:
+                print(f"resample {cfg.name}: {cell.key}: {exc}", file=sys.stderr)
+                continue
+        if not _resample_execution_matches(plan, inputs, cell, r, value):
             continue
-        new = run_sweep(cfg_dict, root, cell, r["seed"], [], only_steps=[r["step"]])
+        new = run_sweep(cfg_dict, root, cell, r["seed"], [], only_steps=[r["step"]], input_value=value)
         fresh += new
         if a.verbose and new:
             print("  ran", r["cell"], r["step"], new[-1].get("timing"), flush=True)

@@ -41,7 +41,9 @@ def resolve_records(plan, raw, *, archived=(), accept=None):
     merged = {}
     stale = 0
     for r in archived:
-        merged[record_key(r)] = r
+        key = record_key(r)
+        if accept is None or accept(key, r):
+            merged[key] = r
     for r in raw:
         key = record_key(r)
         recorded_hash = r.get("job_hash")

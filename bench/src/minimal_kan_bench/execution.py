@@ -23,8 +23,8 @@ def execution_base(cfg, task, cell, inputs) -> str:
     return fingerprint([job_hash(cfg, cell), inputs.for_cell(task, cell)])
 
 
-def execution_hash(task, cell, base) -> str:
-    return fingerprint([base, task.input_value(cell)])
+def execution_hash(base, input_value=None) -> str:
+    return fingerprint([base, input_value])
 
 
 def matches_execution(expected, key, row) -> bool:
@@ -55,17 +55,17 @@ def stored_execution_filter(plan, path, records):
     """Use recorded selections offline; never inspect the code or data that produced the journal."""
     from .compare import record_key
 
-    if not any(r.get("execution_hash") for r in records):
-        return None  # Historical journals predate live execution identities.
     src = _selection_path(path, plan.cfg)
     try:
         hashes = json.loads(src.read_text(encoding="utf-8"))
         if not isinstance(hashes, dict) or not all(isinstance(v, str) and len(v) == 64 for v in hashes.values()):
             raise ValueError("invalid execution selection")
     except (OSError, ValueError) as e:
-        if not any(r.get("execution_hash") and plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
-                   is not None for r in records):
-            return None  # The journal only has stamped rows from other configurations.
+        if isinstance(e, FileNotFoundError) and not any(
+            r.get("execution_hash") and plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
+            is not None for r in records
+        ):
+            return None  # No selection and no live rows for this configuration.
         raise ConfigError(f"{plan.cfg.name}: cannot read execution selection {src}; restore it with the "
                           "journal or run this configuration again") from e
 

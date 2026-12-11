@@ -241,19 +241,17 @@ class ContinualTask(Task):
     def steps(self, cell: Cell) -> List[int]:
         return [0]
 
-    # -- selection state of a cell: results/raw select record, else the former state file ----------------
+    def prerequisite(self, cell: Cell) -> tuple[str, int, int] | None:
+        if dict(cell.factors)["stage"] == "select":
+            return None
+        return self.make_cell("select", cell.target, "select", "-").key, 0, 0
+
     def state(self, name: str) -> Dict[str, Any]:
-        if name in self._states:
-            return self._states[name]
-        key = self.make_cell("select", name, "select", "-").key
-        for r in read_records(self.config.raw_path) if os.path.exists(self.config.raw_path) else []:
-            if r.get("cell") == key and r.get("status") == "ok":
-                self._states[name] = r["metrics"]["state"]
+        """Archived selection state for an experiment without a live selection job."""
         if name not in self._states:
-            st = self._legacy_states().get(name)
-            if st is None:
-                raise ValueError(f"cell {name!r}: no selection state (run the select job first)")
-            self._states[name] = st
+            self._states.update(self._legacy_states())
+        if name not in self._states:
+            raise ValueError(f"cell {name!r}: no archived selection state")
         return self._states[name]
 
     def _legacy_states(self) -> Dict[str, Dict[str, Any]]:
@@ -267,16 +265,15 @@ class ContinualTask(Task):
                 out[_cell_name(f, "_state.json")] = json.load(fh)
         return out
 
-    def input_value(self, cell: Cell) -> Any:
-        # Hash only the selection state consumed by this cell, not the output journal.
-        if dict(cell.factors)["stage"] != "select":
-            try:
-                return self.state(cell.target)
-            except ValueError:
-                return None  # The worker will report a missing selection state as before.
-        return None
+    def input_value(self, cell: Cell, prerequisite: dict | None = None) -> Any:
+        if self.prerequisite(cell) is None:
+            return None
+        return prerequisite["metrics"]["state"] if prerequisite is not None else self.state(cell.target)
 
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
+        return self.run_step_with_input(cell, seed, step, self.input_value(cell))
+
+    def run_step_with_input(self, cell: Cell, seed: int, step: Any, input_value: Any) -> Dict[str, Any]:
         torch.set_num_threads(int(self.config.task_params.get("threads", 1)))
         fac = dict(cell.factors)
         if fac["stage"] == "select":
@@ -284,7 +281,7 @@ class ContinualTask(Task):
             return {"metrics": res, "timing": {}}
         import time
         t0 = time.time()
-        res = run_training(cell.target, self.state(cell.target), cell.method, fac["stage"], fac["variant"], seed)
+        res = run_training(cell.target, input_value, cell.method, fac["stage"], fac["variant"], seed)
         return {"metrics": res, "timing": {"seconds": time.time() - t0}}
 
     def stored_records(self) -> List[Dict[str, Any]]:

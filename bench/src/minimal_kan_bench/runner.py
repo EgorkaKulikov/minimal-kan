@@ -28,6 +28,7 @@ from typing import Any, Callable, Dict, List, Optional, Set
 
 from .common.jsonl import append_record as _append
 from .common.jsonl import read_records
+from .compare import record_key
 from .config import ExperimentConfig, config_from_dict
 from .execution import (ExecutionInputs, execution_base, execution_hash, matches_execution,
                         write_execution_selection)
@@ -80,7 +81,8 @@ def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps
 
 def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int,
               history: List[Dict[str, Any]], out_path: Optional[str] = None,
-              only_steps: Optional[List[Any]] = None, *, execution_base: str | None = None) -> List[Dict[str, Any]]:
+              only_steps: Optional[List[Any]] = None, *, execution_base: str | None = None,
+              input_value: Any = None) -> List[Dict[str, Any]]:
     """Run the remaining steps of one sequential job; records are appended to ``out_path`` as they
     are produced (a killed sweep keeps its finished steps).  ``only_steps``: run exactly these steps
     (no stop rule; used by resample).  Never raises: an error ends the sweep with an error record."""
@@ -98,8 +100,12 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
         rec["step"] = st
         try:
             if execution_base is not None:
-                rec["execution_hash"] = execution_hash(task, cell, execution_base)
-            rec.update(status="ok", **task.run_step(cell, seed, st))
+                rec["execution_hash"] = execution_hash(execution_base, input_value)
+            if input_value is None:
+                out = task.run_step(cell, seed, st)
+            else:
+                out = task.run_step_with_input(cell, seed, st, input_value)
+            rec.update(status="ok", **out)
         except Exception as e:  # recorded, never silently dropped
             rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
                        metrics={}, timing={})
@@ -122,7 +128,7 @@ def run_job(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int
     rec: Dict[str, Any] = _bookkeeping(cfg, spec, cell, seed)
     try:
         if execution_base is not None:
-            rec["execution_hash"] = execution_hash(task, cell, execution_base)
+            rec["execution_hash"] = execution_hash(execution_base)
         out = task.run_cell(cell, seed)
         rec.update(status="ok", **out)
     except Exception as e:  # recorded, never silently dropped
@@ -143,7 +149,8 @@ def _live_records(plan, path, resume, jobs, expected):
     return have
 
 
-def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int, inputs: ExecutionInputs) -> None:
+def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int, inputs: ExecutionInputs,
+                          phase: str = "") -> None:
     from . import _CHECKOUT_ROOT
 
     prov = collect(start=str(_CHECKOUT_ROOT))
@@ -156,6 +163,8 @@ def _write_run_provenance(cfg: ExperimentConfig, path: str, n_jobs: int, inputs:
             source.update(repo=repo, commit=(git(repo, "rev-parse", "HEAD") or "unavailable").strip())
     prov.update(experiment=cfg.name, n_jobs=n_jobs, config=cfg.to_dict(), execution=manifest)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    if phase:
+        stamp = f"{stamp}-{phase}"
     with open(os.path.join(os.path.dirname(path), f"PROVENANCE-{stamp}.json"), "w",
               encoding="utf-8") as fh:
         json.dump(prov, fh, indent=1, default=str)
@@ -183,19 +192,15 @@ def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = Non
     inputs = ExecutionInputs()
     cells = {c.key: c for c in (runnable if persist_selection else candidates).values()}
     bases = {k: execution_base(cfg, task, c, inputs) for k, c in cells.items()}
-    expected = {k: execution_hash(task, c, bases[k]) for k, c in cells.items()}
+    expected = {k: execution_hash(base) for k, base in bases.items()}
+    if plan.sequential and any(task.prerequisite(c) is not None for c in cells.values()):
+        return _run_with_prerequisites(plan, path, workers, limit, resume, provenance, log,
+                                       runnable, candidates, bases, expected, inputs, persist_selection)
     if persist_selection:
         write_execution_selection(path, cfg, expected)
     have = _live_records(plan, path, resume, candidates, expected)
     if plan.sequential:
-        result = _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs)
-        if persist_selection and result["jobs"]:
-            # A sequential task may consume state produced by an earlier job in this launch.
-            final_task = get_task(cfg)
-            final = {k: execution_hash(final_task, c, bases[k]) for k, c in cells.items()}
-            if expected != final:
-                write_execution_selection(path, cfg, final)
-        return result
+        return _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs)
     jobs = [(c, s) for (key, s), c in candidates.items() if (key, s) not in have]
     n_have = len(candidates) - len(jobs)
     if limit is not None:
@@ -225,12 +230,60 @@ def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = Non
     return summary
 
 
+def _run_with_prerequisites(plan, path, workers, limit, resume, provenance, log,
+                            runnable, candidates, bases, expected, inputs, persist_selection):
+    """Finish independent prerequisite sweeps before selecting or scheduling dependent jobs."""
+    cfg, task = plan.cfg, plan.task
+    prerequisites = {c.key: task.prerequisite(c) for c in runnable.values() if c.key in bases}
+    required = {key[:2] for key in prerequisites.values() if key is not None}
+    if persist_selection:
+        # A dependent with no resolved input has no successful rows in this generation yet.
+        write_execution_selection(path, cfg, expected)
+
+    first = {k: c for k, c in candidates.items() if k in required}
+    completed = _live_records(plan, path, resume, required, expected)
+    initial = _run_sequential(plan, path, workers, limit, provenance, log, first, bases, completed, inputs,
+                              completed=completed, phase="prerequisite")
+    remaining = None if limit is None else max(0, int(limit) - initial["jobs"])
+    values, unavailable = {}, {}
+    for c in runnable.values():
+        key = prerequisites.get(c.key)
+        if key is None or c.key in values or c.key in unavailable:
+            continue
+        if plan.matching_cell(key[:2]) is not None and key not in completed:
+            unavailable[c.key] = f"prerequisite {key[0]} has no successful result for this run"
+            continue
+        try:
+            values[c.key] = task.input_value(c, completed.get(key))
+        except ValueError as exc:
+            unavailable[c.key] = str(exc)
+            continue
+        expected[c.key] = execution_hash(bases[c.key], values[c.key])
+    if persist_selection:
+        write_execution_selection(path, cfg, expected)
+
+    ready = {k: c for k, c in candidates.items() if k not in first and c.key not in unavailable}
+    have = _live_records(plan, path, resume, ready, expected)
+    result = _run_sequential(plan, path, workers, remaining, provenance, log, ready, bases, have, inputs,
+                             input_values=values, phase="dependent")
+    if remaining is None or result["jobs"] < remaining:
+        blocked = {c.key for c in candidates.values() if c.key in unavailable}
+        for key in sorted(blocked):
+            log(f"{cfg.name}: {key}: {unavailable[key]}")
+        result["errors"] += len(blocked)
+    for key in ("jobs", "ok", "errors", "skipped_done", "seconds"):
+        result[key] += initial[key]
+    return result
+
+
 def _sweep_worker(args):
-    cfg_dict, root, cell, seed, history, path, base = args
-    return run_sweep(cfg_dict, root, cell, seed, history, out_path=path, execution_base=base)
+    cfg_dict, root, cell, seed, history, path, base, input_value = args
+    return run_sweep(cfg_dict, root, cell, seed, history, out_path=path, execution_base=base,
+                     input_value=input_value)
 
 
-def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs):
+def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs,
+                    *, completed=None, input_values=None, phase=""):
     """Sequential tasks: one job per (cell, seed) sweep, resumed at its next step."""
     cfg, task = plan.cfg, plan.task
     jobs = []
@@ -250,11 +303,12 @@ def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bas
     if limit is not None:
         jobs = jobs[: int(limit)]
     if provenance and jobs:
-        _write_run_provenance(cfg, path, len(jobs), inputs)
+        _write_run_provenance(cfg, path, len(jobs), inputs, phase)
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
-    args = [(cfg_dict, root, c, s, h, path, bases[c.key]) for c, s, h in jobs]
+    args = [(cfg_dict, root, c, s, h, path, bases[c.key], (input_values or {}).get(c.key))
+            for c, s, h in jobs]
     if workers <= 1:
         results = (_sweep_worker(a) for a in args)
     else:
@@ -262,6 +316,8 @@ def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bas
         results = (f.result() for f in as_completed([ex.submit(_sweep_worker, a) for a in args]))
     try:
         for new in results:
+            if completed is not None:
+                completed.update((record_key(r), r) for r in new if r["status"] == "ok")
             n_ok += sum(r["status"] == "ok" for r in new)
             n_err += sum(r["status"] != "ok" for r in new)
     finally:
