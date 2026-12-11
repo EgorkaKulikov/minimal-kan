@@ -37,7 +37,7 @@ class Task:
     return the step list from ``steps(cell)`` and implement ``run_step(cell, seed, step)`` and
     ``stop(cell, seed, history)``; the runner then writes one record per step (field ``step``), resumes
     a sweep at its next step and stops it when ``stop`` holds.  Every step is a pure function of
-    (config, cell, seed, step).
+    (config, cell, seed, step) and its resolved prerequisite, if any.
     """
     name = "base"
     needs_budget = True       # the config must have 'budget' (tasks that train by gradient steps)
@@ -98,9 +98,17 @@ class Task:
         """Files or glob patterns read by execution, not analysis or output paths."""
         return ()
 
-    def input_value(self, cell: Cell) -> Any:
-        """A job input read from another job's output, rather than a whole journal."""
+    def prerequisite(self, cell: Cell) -> tuple[str, int, int] | None:
+        """Identity (cell key, seed, step) of the independent sweep this cell needs."""
         return None
+
+    def input_value(self, cell: Cell, prerequisite: dict | None = None) -> Any:
+        """Consume a resolved prerequisite record, or explicit archived input if outside the plan."""
+        return None
+
+    def run_step_with_input(self, cell: Cell, seed: int, step: Any, input_value: Any) -> Dict[str, Any]:
+        """Run a step with the same input value that was used in its execution fingerprint."""
+        return self.run_step(cell, seed, step)
 
     def stored_records(self) -> List[Dict[str, Any]]:
         """Records of earlier runs kept outside results/raw (e.g. a former format), for verification."""

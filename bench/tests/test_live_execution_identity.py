@@ -54,6 +54,7 @@ def test_legacy_rows_are_offline_only_and_provenance_uses_loaded_checkout(tmp_pa
     for row in records:
         row.pop("execution_hash")
     Path(cfg.raw_path).write_text("".join(json.dumps(r) + "\n" for r in records))
+    next(Path(cfg.raw_path).parent.glob("runs.jsonl.execution-*.json")).unlink()
     assert experiment_records(cfg) == records
     assert run(cfg, provenance=False)["ok"] == 2
 
@@ -85,11 +86,12 @@ def test_forecasting_uses_actual_csv_and_keeps_archived_baselines(tmp_path, monk
     csv_path.write_text("1\n")
     archived = dict(tag="full", dataset=dataset, method="DLinear", seed=1, horizon=96,
                     lradj="type1", epochs=10, mse=7.0, wall_s=1.0)
-    (exp / "archive.jsonl").write_text(json.dumps(archived) + "\n")
+    old_arm = dict(archived, method=method, seed=2, mse=9.0)
+    (exp / "archive.jsonl").write_text("".join(json.dumps(r) + "\n" for r in (archived, old_arm)))
     cfg = _save(exp, {"name": "forecast", "task": "forecasting", "targets": [dataset],
                       "methods": [{"name": "calendar-kan", "label": method},
                                   {"name": "tslib-model", "label": "DLinear"}],
-                      "seeds": {"init": [1], "data": [0]},
+                      "seeds": {"init": [1, 2], "data": [0]},
                       "task_params": {"repo_root": str(root), "legacy_raw": "archive.jsonl",
                                       "recompute_baselines": False}})
     from minimal_kan_bench.plan import ExperimentPlan, job_hash
@@ -106,6 +108,9 @@ def test_forecasting_uses_actual_csv_and_keeps_archived_baselines(tmp_path, monk
     old_error = dict(cell=baseline.key, seed=1, step=0, status="error", job_hash=job_hash(cfg, baseline))
     Path(cfg.raw_path).parent.mkdir(parents=True)
     append_record(cfg.raw_path, old_error)
+    assert {r["method"] for r in experiment_records(cfg)} == {"A", "DLinear"}
+    assert run(cfg, limit=0, provenance=False)["jobs"] == 0
+    assert [r["method"] for r in experiment_records(cfg)] == ["DLinear"]
     argv = ["--root", str(tmp_path), "run", cfg.name]
     assert main(argv) == 0
     rows = read_records(cfg.raw_path)

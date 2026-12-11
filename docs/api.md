@@ -16,8 +16,9 @@ Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes
 Before calling `load_state_dict` on a basis or on a model containing one, construct the receiving
 instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
 shapes and values, even with `strict=False`. A `KANLayer` also checks its edge routing and, in new
-checkpoints, its edge grouping and nodal parametrisation. Legacy checkpoints can only be checked
-against the routing buffers they contain. These checks require materialized tensors and do not verify
+checkpoints, its edge grouping and nodal parametrisation. New checkpoints also record which bases
+share a generator, including across layers in `KAN`. For legacy checkpoints, only the topology
+information they contain is checked. These checks require materialized tensors and do not verify
 unrelated model settings. If loading fails, other parts of the model may already have changed;
 retry with a fresh instance.
 
@@ -60,6 +61,11 @@ evaluated once per output row; custom stateful modules observe these separate ca
 With `base_clamp=False`, the residual uses the raw input; with `base=None`, it is absent.
 Clamped residual derivatives use the interior derivative at either endpoint and zero strictly
 outside, consistently with the autograd convention of `forward`.
+
+A custom base module still receives the full input in `forward`: it can mix coordinates or depend on
+batch state. It is not part of the edge decomposition. For such a module, `edge_function`,
+`edge_functions` and `KAN.layer_edge_functions` require `include_base=False` to inspect just the
+spline edges. Without a base or with plain `nn.SiLU`, the default still returns the full edge functions.
 
 | Name | Kind | Description |
 |---|---|---|

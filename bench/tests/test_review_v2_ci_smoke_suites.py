@@ -13,6 +13,7 @@ No comparison with the stored numbers (those are platform-dependent in the last 
 (its plans hold no computable jobs: the timing experiments read stored measurements; their analysis runs in
 ``mkbench verify``). The whole module takes about 30 s on the reference machine.
 """
+from dataclasses import replace
 import math
 import os
 import re
@@ -72,6 +73,9 @@ def test_suite_cell_runs(suite, tmp_path):
     name, idx, rerun = CASES[suite]
     cfg = load_config(os.path.join(ROOT, name))
     cell, seed = list(get_task(cfg).jobs())[idx]
+    if suite == "continual_e":
+        # This one-cell smoke test uses the archived selection, not the full selection sweep.
+        cfg = replace(cfg, task_params=dict(cfg.task_params, stages=["main"]))
     first = _run_one(cfg, cell, seed, str(tmp_path / "a.jsonl"))
     for r in first:
         assert r["status"] == "ok", (suite, r.get("error"))

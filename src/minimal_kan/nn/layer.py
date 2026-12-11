@@ -12,7 +12,8 @@ buffer rebuilt automatically when a trainable shape parameter of its basis has c
 trainable shape and autograd enabled Lambda is recomputed in the graph, so the gradient in the shape
 parameter includes d Lambda / d shape).
 
-Options: ``base`` (term w b(z), e.g. SiLU), ``base_clamp`` (b(clamp(z)) or b(z)), ``base_init``
+Options: ``base`` (SiLU edge term or a whole-input residual),
+``base_clamp`` (clamped or raw input), ``base_init``
 ('xavier' U(+-sqrt(6/(n_in+n_out))) or 'normal' N(0, sigma^2)), ``init`` (InitConfig, layout 'edge' or
 'group').
 
@@ -41,6 +42,27 @@ _OFF = torch.arange(3)
 BASE_INITS = ("xavier", "normal")
 # Stable checkpoint codes; zero denotes coefficients, not a nodal operator.
 _QI_CODE = {"theta": 1, "schoenberg": 2, "interp": 3, "nodes": 4}
+_GENERATOR_ALIASES = "_generator_aliases_v1"
+
+
+def _generator_aliases(bases) -> Tensor:
+    """Assign generator IDs by order of first use, independent of object addresses."""
+    seen = {}
+    return torch.tensor([seen.setdefault(id(basis.gen), len(seen)) for basis in bases], dtype=torch.long)
+
+
+def _check_generator_aliases(module, state_dict, prefix, *_) -> None:
+    key = prefix + _GENERATOR_ALIASES
+    expected = getattr(module, _GENERATOR_ALIASES)
+    if key not in state_dict:
+        # Legacy checkpoints did not record which bases shared a generator.
+        state_dict[key] = expected
+        return
+    saved = state_dict[key]
+    if (not torch.is_tensor(saved) or saved.is_meta or expected.is_meta
+            or saved.dtype != expected.dtype or not torch.equal(saved.to(expected.device), expected)):
+        raise RuntimeError(f"Checkpoint generator sharing buffer {key!r} does not match the model. "
+                           "Construct the model with the same shared generating objects.")
 
 
 def _make_base(base) -> Optional[nn.Module]:
@@ -59,7 +81,8 @@ class KANLayer(nn.Module):
     Args:
       n_in, n_out  : widths.
       edges        : EdgeSpec | list of n_in EdgeSpec | n_out x n_in matrix of EdgeSpec.
-      base         : None (no base term), 'silu' or an nn.Module b(.); the term w_{q,p} b(z_p).
+      base         : None (no base term), 'silu' or an nn.Module. SiLU adds w_{q,p} b(z_p) to each
+                     edge; other modules act on the whole input and are separate from the spline edges.
       base_clamp   : apply b to the input clamped to each edge's interval (True) or to the raw input.
                      With different intervals per output, b is evaluated separately for each output
                      row; custom stateful modules therefore receive separate calls.
@@ -94,6 +117,8 @@ class KANLayer(nn.Module):
                 B._check_admissibility()
             blist.append(B)
         self.bases = nn.ModuleList(blist)
+        self.register_buffer(_GENERATOR_ALIASES, _generator_aliases(self.bases))
+        self.register_load_state_dict_pre_hook(_check_generator_aliases)
         self._binp = [ps for _, ps in bases.values()]
         self.params = nn.ParameterList()
         self._meta, self._where, self._qi_key, self._qi_ops = [], {}, {}, {}
@@ -279,18 +304,21 @@ class KANLayer(nn.Module):
             self.w_base.zero_()
 
     # -- evaluation -----------------------------------------------------------------------
-    def _base(self, z: Tensor, d: int, q: int = 0) -> Tensor:
-        """b^{(d)} on z (..., n_in), using output row q's intervals if not shared."""
+    def _base(self, z: Tensor, d: int, q: int = 0, p: Optional[int] = None) -> Tensor:
+        """Residual on the full input, or pointwise SiLU for input p of output q."""
         if self.base_clamp:
             lo = self._lo if self._lo.ndim == 1 else self._lo[q]
             hi = self._hi if self._hi.ndim == 1 else self._hi[q]
+            if p is not None:
+                lo, hi = lo[p], hi[p]
             inside = (z >= lo) & (z <= hi)
             # gradient 1 on [lo, hi] including the ends, 0 outside, independently of how torch.clamp
             # splits the gradient at ties (it differs between torch versions; review NU-07)
             z = torch.where(inside, z, torch.clamp(z.detach(), min=lo, max=hi))
         if d == 0:
-            out = self.base_fun(z)
-        elif isinstance(self.base_fun, nn.SiLU):
+            # Edge inspection must not mutate t, even for an in-place SiLU.
+            out = self.base_fun(z) if p is None else torch.nn.functional.silu(z)
+        elif type(self.base_fun) is nn.SiLU:
             out = silu_d(z, d)
         else:
             raise ValueError("derivatives of the base term are implemented for SiLU only")
@@ -345,21 +373,28 @@ class KANLayer(nn.Module):
             return self._eval(z, deriv)
         return self._eval(z, deriv, spline_mask=True)
 
-    def edge_function(self, q: int, p: int, t: Tensor, deriv: int = 0) -> Tensor:
-        """f_{q,p}^{(deriv)}(t) including the base term w_{q,p} b^{(deriv)}(t)."""
+    def edge_function(self, q: int, p: int, t: Tensor, deriv: int = 0, *, include_base: bool = True) -> Tensor:
+        """Spline edge (q, p), with the SiLU term unless ``include_base=False``.
+
+        Other base modules are whole-input residuals, not edge functions.
+        Request the spline alone explicitly when such a module is present.
+        """
+        if include_base and self.has_base and type(self.base_fun) is not nn.SiLU:
+            raise ValueError("edge decomposition is not defined for a custom base; use include_base=False "
+                             "to inspect the spline edges")
         g, r = self._where[(q, p)]
         t = torch.as_tensor(t, dtype=_DT)
         k, vals = self.bases[self._meta[g][0]].eval_sparse(t, deriv)
         f = (self._coef(g)[r][k.unsqueeze(-1) + _OFF] * vals).sum(-1)
-        if self.has_base:
-            zz = t.unsqueeze(-1).expand(*t.shape, self.n_in)
-            f = f + self.w_base[q, p] * self._base(zz, deriv, q)[..., p]
+        if include_base and self.has_base:
+            f = f + self.w_base[q, p] * self._base(t, deriv, q, p)
         return f
 
-    def edge_functions(self, t: Tensor) -> Tensor:
-        """All edge functions on points t (T,): (T, n_out, n_in), [i, q, p] = f_{q,p}(t_i)."""
+    def edge_functions(self, t: Tensor, *, include_base: bool = True) -> Tensor:
+        """All edges on points t (T,): (T, n_out, n_in). See ``edge_function`` for the base term."""
         t = torch.as_tensor(t, dtype=_DT)
-        return torch.stack([torch.stack([self.edge_function(q, p, t) for p in range(self.n_in)], -1)
+        return torch.stack([torch.stack([self.edge_function(q, p, t, include_base=include_base)
+                                         for p in range(self.n_in)], -1)
                             for q in range(self.n_out)], -2)
 
     # -- inspection -----------------------------------------------------------------------
