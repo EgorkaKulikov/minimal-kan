@@ -35,6 +35,7 @@ respect to a shape parameter; it is the input d_s phi of eq:ds-omega
 
 TE = (1, t, e^{-l t}) is deliberately NOT provided (year-2 object).
 """
+
 from __future__ import annotations
 
 import math
@@ -74,9 +75,9 @@ def _S(x: Tensor, hyp: bool) -> Tensor:
     small = x.abs() < _SERIES_X
     xs = torch.where(small, torch.ones_like(x), x)
     if hyp:
-        direct = (xs * torch.cosh(xs) - torch.sinh(xs)) / xs ** 3
+        direct = (xs * torch.cosh(xs) - torch.sinh(xs)) / xs**3
     else:
-        direct = (xs * torch.cos(xs) - torch.sin(xs)) / xs ** 3
+        direct = (xs * torch.cos(xs) - torch.sin(xs)) / xs**3
     return torch.where(small, _series(x * x, _S_HYP if hyp else _S_TRIG), direct)
 
 
@@ -84,9 +85,9 @@ def _C(x: Tensor, hyp: bool) -> Tensor:
     small = x.abs() < _SERIES_X
     xs = torch.where(small, torch.ones_like(x), x)
     if hyp:
-        direct = (xs * torch.sinh(xs) - 4.0 * torch.sinh(0.5 * xs) ** 2) / xs ** 3
+        direct = (xs * torch.sinh(xs) - 4.0 * torch.sinh(0.5 * xs) ** 2) / xs**3
     else:
-        direct = (xs * torch.sin(xs) - 4.0 * torch.sin(0.5 * xs) ** 2) / xs ** 3
+        direct = (xs * torch.sin(xs) - 4.0 * torch.sin(0.5 * xs) ** 2) / xs**3
     return torch.where(small, x * _series(x * x, _C_HYP if hyp else _C_TRIG), direct)
 
 
@@ -99,6 +100,7 @@ _F2_HYP = [1.0 / math.factorial(2 * k + 2) for k in range(_NTERMS + 2)]
 
 def _grad_via_series(direct: Tensor, series: Tensor, small: Tensor) -> Tensor:
     """Value of `direct` (bitwise), gradient of `series` where `small` (no cancellation in autograd)."""
+    # ? Короче есть вычислительное дерево и direct.detach() + (series - series.detach()) направлят вычисление градиентов через ряд
     return torch.where(small, direct.detach() + (series - series.detach()), direct)
 
 
@@ -124,7 +126,9 @@ def local_frame_phi(g: Tensor, t: Tensor, deriv: int, hyp: bool) -> Tensor:
     r = _grad_via_series(s / g, t * _series(xs2, _F1_HYP if hyp else _F1_TRIG), small)
     if deriv == 1:
         return torch.stack([zero, c, r], dim=-1)
-    w = _grad_via_series(v / (g * g), t * t * _series(xs2, _F2_HYP if hyp else _F2_TRIG), small)
+    w = _grad_via_series(
+        v / (g * g), t * t * _series(xs2, _F2_HYP if hyp else _F2_TRIG), small
+    )
     return torch.stack([one, r, w], dim=-1)
 
 
@@ -138,7 +142,9 @@ def trig_kernel_stable(g: Tensor, w: Tensor, d: int) -> Tensor:
     xs2 = torch.where(small, x, torch.zeros_like(x)) ** 2
     if d == 1:
         return _grad_via_series(torch.sin(x) / g, w * _series(xs2, _F1_TRIG), small)
-    return _grad_via_series(2.0 * torch.sin(0.5 * x) ** 2 / (g * g), w * w * _series(xs2, _F2_TRIG), small)
+    return _grad_via_series(
+        2.0 * torch.sin(0.5 * x) ** 2 / (g * g), w * w * _series(xs2, _F2_TRIG), small
+    )
 
 
 class _LocalFrame(GeneratingFunction):
@@ -149,7 +155,9 @@ class _LocalFrame(GeneratingFunction):
     _name = "gamma"
     _names = ("gamma",)
 
-    def __init__(self, lam: float, trainable: bool = False, dtype: torch.dtype = torch.float64):
+    def __init__(
+        self, lam: float, trainable: bool = False, dtype: torch.dtype = torch.float64
+    ):
         super().__init__()
         if not lam > 0:
             raise ValueError(f"{self.family}: shape parameter must be > 0, got {lam}")
@@ -174,16 +182,20 @@ class _LocalFrame(GeneratingFunction):
     def dphi_ds(self, t: Tensor, deriv: int, name: str) -> Tensor:
         """d/ds of phi^{(deriv)}(t) for the frame's own parameter (paper M, eq:ds-omega needs it)."""
         if name not in self._names:
-            raise ValueError(f"{self.family}: shape parameters {self._names}, got {name!r}")
+            raise ValueError(
+                f"{self.family}: shape parameters {self._names}, got {name!r}"
+            )
         g = self._lam(t)
         x = g * t
         z = torch.zeros_like(t)
         s = self._sc(x)[0]
         sgn = 1.0 if self.hyp else -1.0
-        dr = g * t ** 3 * _S(x, self.hyp)   # d/dg [s(gt)/g] = (x c(x) - s(x))/g^2 = g t^3 S(x)
-        if deriv == 0:                       # d/dg [v(gt)/g^2] = (x s(x) - 2 v(x))/g^3 = t^3 C(x)
-            return torch.stack([z, dr, t ** 3 * _C(x, self.hyp)], dim=-1)
-        if deriv == 1:                       # d/dg c(gt) = sgn t s(gt)
+        dr = (
+            g * t**3 * _S(x, self.hyp)
+        )  # d/dg [s(gt)/g] = (x c(x) - s(x))/g^2 = g t^3 S(x)
+        if deriv == 0:  # d/dg [v(gt)/g^2] = (x s(x) - 2 v(x))/g^3 = t^3 C(x)
+            return torch.stack([z, dr, t**3 * _C(x, self.hyp)], dim=-1)
+        if deriv == 1:  # d/dg c(gt) = sgn t s(gt)
             return torch.stack([z, sgn * t * s, dr], dim=-1)
         raise ValueError(f"deriv must be 0 or 1, got {deriv}")
 
@@ -199,6 +211,7 @@ class _LocalFrame(GeneratingFunction):
 
 class LocalTrig(_LocalFrame):
     """T_gamma in the frame (1, sin(gu)/g, 2 sin^2(gu/2)/g^2); same space as (1, sin gu, cos gu)."""
+
     family = "T"
     hyp = False
     _name = "gamma"
@@ -210,13 +223,16 @@ class LocalTrig(_LocalFrame):
         """Same admissibility rule as ``Trig``: gamma*h_max <= 2*pi - GH_MARGIN."""
         gh = float(self.gamma.detach()) * float(h_max)
         if gh > 2.0 * math.pi - self.GH_MARGIN:
-            return (f"LocalTrig: gamma*h_max = {gh:.6g} > 2*pi - {self.GH_MARGIN:g}; the basis is "
-                    f"degenerate at gamma*h = 2*pi*m (chain denominators vanish)")
+            return (
+                f"LocalTrig: gamma*h_max = {gh:.6g} > 2*pi - {self.GH_MARGIN:g}; the basis is "
+                f"degenerate at gamma*h = 2*pi*m (chain denominators vanish)"
+            )
         return None
 
 
 class LocalHyp(_LocalFrame):
     """H_{kappa,kappa} in the frame (1, sinh(ku)/k, 2 sinh^2(ku/2)/k^2)."""
+
     family = "H"
     hyp = True
     _name = "kappa"
@@ -272,8 +288,13 @@ class ExpRates(GeneratingFunction):
     family = "EP"
     shift_invariant = True
 
-    def __init__(self, l1: float, l2: float, trainable: bool = False,
-                 dtype: torch.dtype = torch.float64):
+    def __init__(
+        self,
+        l1: float,
+        l2: float,
+        trainable: bool = False,
+        dtype: torch.dtype = torch.float64,
+    ):
         super().__init__()
         if l1 == 0 or l2 == 0 or l1 == l2:
             raise ValueError(f"EP requires l1 != l2, both nonzero; got {l1}, {l2}")
@@ -281,8 +302,10 @@ class ExpRates(GeneratingFunction):
         _param(self, "l2", l2, dtype, trainable)
 
     def _lam(self, t: Tensor):
-        return (self.l1.to(dtype=t.dtype, device=t.device),
-                self.l2.to(dtype=t.dtype, device=t.device))
+        return (
+            self.l1.to(dtype=t.dtype, device=t.device),
+            self.l2.to(dtype=t.dtype, device=t.device),
+        )
 
     def phi(self, t: Tensor, deriv: int = 0) -> Tensor:
         l1, l2 = self._lam(t)
@@ -358,8 +381,13 @@ class DampedTrig(GeneratingFunction):
     family = "ET"
     shift_invariant = True
 
-    def __init__(self, mu: float, gamma: float, trainable: bool = False,
-                 dtype: torch.dtype = torch.float64):
+    def __init__(
+        self,
+        mu: float,
+        gamma: float,
+        trainable: bool = False,
+        dtype: torch.dtype = torch.float64,
+    ):
         super().__init__()
         if not gamma > 0:
             raise ValueError(f"ET requires gamma > 0, got {gamma}")
@@ -378,7 +406,9 @@ class DampedTrig(GeneratingFunction):
             rho = torch.expm1(-mu * t) * c - 2.0 * torch.sin(0.5 * g * t) ** 2
             return torch.stack([torch.ones_like(t), rho, e * s], dim=-1)
         if deriv == 1:
-            return torch.stack([z, e * (-mu * c - g * s), e * (-mu * s + g * c)], dim=-1)
+            return torch.stack(
+                [z, e * (-mu * c - g * s), e * (-mu * s + g * c)], dim=-1
+            )
         if deriv == 2:
             a, b = mu * mu - g * g, 2.0 * mu * g
             return torch.stack([z, e * (a * c + b * s), e * (a * s - b * c)], dim=-1)
@@ -395,11 +425,19 @@ class DampedTrig(GeneratingFunction):
                 return torch.stack([z, -t * e * s, t * e * c], dim=-1)
         elif deriv == 1:
             if name == "mu":
-                return torch.stack([z, e * (t * (mu * c + g * s) - c),
-                                    e * (t * (mu * s - g * c) - s)], dim=-1)
+                return torch.stack(
+                    [z, e * (t * (mu * c + g * s) - c), e * (t * (mu * s - g * c) - s)],
+                    dim=-1,
+                )
             if name == "gamma":
-                return torch.stack([z, e * (mu * t * s - s - g * t * c),
-                                    e * (-mu * t * c + c - g * t * s)], dim=-1)
+                return torch.stack(
+                    [
+                        z,
+                        e * (mu * t * s - s - g * t * c),
+                        e * (-mu * t * c + c - g * t * s),
+                    ],
+                    dim=-1,
+                )
         raise ValueError(f"ET: unsupported (deriv={deriv}, name={name!r})")
 
     def shape_params(self) -> Dict[str, Tensor]:
@@ -435,5 +473,11 @@ class DampedTrig(GeneratingFunction):
     def step_check(self, h_max):
         """Undamped (|mu| h_max < GH_MARGIN): the rule of ``Trig`` for gamma, gamma*h_max <= 2*pi - GH_MARGIN."""
         from ._families import _undamped_step_check
-        return _undamped_step_check("DampedTrig", float(self.mu.detach()), float(self.gamma.detach()),
-                                    float(h_max), self.GH_MARGIN)
+
+        return _undamped_step_check(
+            "DampedTrig",
+            float(self.mu.detach()),
+            float(self.gamma.detach()),
+            float(h_max),
+            self.GH_MARGIN,
+        )
