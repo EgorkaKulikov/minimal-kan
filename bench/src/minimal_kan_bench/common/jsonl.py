@@ -1,12 +1,38 @@
 """Read and append JSONL experiment records independently of the runner."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import warnings
+from contextlib import contextmanager
 from typing import Any, Dict, List
 
 __all__ = ["read_records", "append_record", "repair_tail"]
+
+
+@contextmanager
+def journal_lock(path: str):
+    """Exclude another runner using this journal until the current run finishes."""
+    lock_path = os.path.realpath(path) + ".lock"
+    # Keep the sidecar inode: unlinking it would allow two processes to lock
+    # different files while both write the same journal.
+    with open(lock_path, "ab") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise
+            raise RuntimeError(f"{path}: another run is using this journal") from exc
+        yield  # Closing the file releases the lock, also on failure.
 
 
 def read_records(path: str) -> List[Dict[str, Any]]:

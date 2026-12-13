@@ -1,6 +1,7 @@
 """Regression tests for journal errors and archived timing runs."""
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -77,6 +78,15 @@ def test_timing_series_stay_separate_and_must_match_their_plan():
     assert A._series(oversampled, other)[1][0]["fwd_min"] == 1.0
     with pytest.raises(ValueError, match="does not match its plan"):
         A._series(records(run, dict(row, shape={"gamma": 4.0})), run)
+    live = records(run, row)
+    for r in live:
+        r.update(timing_environment="host-a", execution_hash="stamped")
+    assert A._series(live, run) == (plan, [row])
+    with pytest.raises(ValueError, match="mixed timing environments"):
+        A._series(live + [dict(live[1], timing_environment="host-b")], run)
+    del live[1]["timing_environment"]
+    with pytest.raises(ValueError, match="missing or mixed timing environments"):
+        A._series(live, run)
     mismatched = deepcopy(archived)
     mismatched[0]["metrics"]["cells"].append({"target": "changed"})
     with pytest.raises(ValueError, match="timing plan digest"):
@@ -100,3 +110,32 @@ def test_e14_cli_resamples_archive_not_live_queue(capsys, monkeypatch):
     assert main(["resample", str(cfg_path), "--cells", "1", "--steps", "1"]) == 0
     assert len(calls) == 1 and "run=c61f005" in calls[0]
     assert "1 steps compared" in capsys.readouterr().out
+
+
+def test_timing_resume_only_reuses_measurements_on_the_same_host(tmp_path, monkeypatch):
+    from minimal_kan_bench import provenance, runner
+    from minimal_kan_bench.analysis import experiment_records
+    from minimal_kan_bench.suites.timing_e._task import TimingTask
+
+    cfg = load_config(EXP / "training-time")
+    cfg.task_params["runs"] = {"new": None}
+    raw = str(tmp_path / "runs.jsonl")
+    host = "host-a"
+    monkeypatch.setattr(provenance.platform, "node", lambda: host)
+    # A system without an accessible MAC can report a fresh random node per worker.
+    random_nodes = iter(range(1 << 40, (1 << 40) + 100))
+    monkeypatch.setattr(provenance.uuid, "getnode", lambda: next(random_nodes))
+    block = SimpleNamespace(name="e14-m1", run_step=lambda *args: {"metrics": {"host": host}})
+    monkeypatch.setattr(TimingTask, "block", lambda self, cell: block)
+    plan = ExperimentPlan(cfg)
+    key = plan.jobs[0][0].key
+    opts = dict(out_path=raw, select=lambda cell, seed: cell.key == key, provenance=False)
+
+    assert runner.run(cfg, **opts)["ok"] == 1
+    assert runner.run(cfg, **opts)["skipped_done"] == 1
+    host = "host-b"
+    assert runner.run(cfg, **opts)["ok"] == 1
+    first, second = runner.read_records(raw)
+    assert first["execution_hash"] != second["execution_hash"]
+    assert first["timing_environment"] != second["timing_environment"]
+    assert experiment_records(cfg, raw) == [second]

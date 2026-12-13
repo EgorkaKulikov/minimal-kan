@@ -178,12 +178,13 @@ def dbasis_dshape(basis: MinimalSplineBasis, t: Tensor, name: str, deriv: int = 
     [a, b] are clamped as in the basis.
     """
     key, p = _param(basis, name)
-    params = {k: v.detach() for k, v in basis.named_parameters()}
     buffers = dict(basis.named_buffers())
     # Inference mode disables forward AD. Re-enable it without changing reverse-mode grad state.
     grad_enabled = torch.is_grad_enabled()
     with torch.inference_mode(False), torch.set_grad_enabled(grad_enabled), fwAD.dual_level():
-        params[key] = fwAD.make_dual(p.detach(), torch.ones_like(p))
+        # Preserve the trainability flags used to choose e.g. the Hyp evaluation frame.
+        params = {k: v.detach().requires_grad_(v.requires_grad) for k, v in basis.named_parameters()}
+        params[key] = fwAD.make_dual(params[key], torch.ones_like(p))
         out = functional_call(basis, (params, buffers), (torch.as_tensor(t, dtype=_DT),),
                               {"deriv": deriv})
         tangent = fwAD.unpack_dual(out).tangent

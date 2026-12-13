@@ -219,6 +219,12 @@ class Trig(GeneratingFunction):
                     f"degenerate at gamma*h = 2*pi*m (chain denominators vanish)")
         return None
 
+    def _grid_step_check(self, steps):
+        from ._families import _trig_interval_check
+
+        return (super()._grid_step_check(steps)
+                or _trig_interval_check("Trig", float(self.gamma.detach()), steps.tolist(), parameter="gamma"))
+
 
 class Custom(GeneratingFunction):
     """Custom generating vector function: rho, sigma and their derivatives are callables.

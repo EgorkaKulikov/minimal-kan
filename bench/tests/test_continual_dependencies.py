@@ -1,6 +1,8 @@
 """Live continual jobs consume the selection from their own execution plan."""
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pytest
 import yaml
 
 from minimal_kan_bench import runner
@@ -34,25 +36,9 @@ def test_parallel_run_resolves_selection_before_spawning_training(tmp_path, monk
     cfg = _config(tmp_path)
     _substitute_training(monkeypatch)
 
-    class ReversePool:
-        def __init__(self, **kwargs):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            pass
-
-        def submit(self, func, *args, **kwargs):
-            class Future:
-                def result(self):
-                    return func(*args, **kwargs)
-
-            return Future()
-
-    monkeypatch.setattr(runner, "ProcessPoolExecutor", ReversePool)
-    monkeypatch.setattr(runner, "as_completed", lambda futures: reversed(futures))
+    # Keep the substituted workloads in-process while exercising real futures.
+    monkeypatch.setattr(runner, "ProcessPoolExecutor",
+                        lambda max_workers, mp_context: ThreadPoolExecutor(max_workers))
 
     # The old scheduler allowed training to run before select or to read the default journal.
     out = str(tmp_path / "other" / "runs.jsonl")
@@ -106,3 +92,22 @@ def test_training_only_plan_can_use_explicit_archived_input(tmp_path, monkeypatc
     _substitute_training(monkeypatch)
     assert runner.run(cfg, limit=1, provenance=False)["ok"] == 1
     assert experiment_records(cfg)[0]["metrics"]["used_lr"] == 0.01
+
+
+def test_interrupted_resume_keeps_complete_selection(tmp_path, monkeypatch):
+    cfg = _config(tmp_path)
+    _substitute_training(monkeypatch)
+    assert runner.run(cfg, limit=2, provenance=False)["ok"] == 2
+    rows = experiment_records(cfg)
+    journal = Path(cfg.raw_path)
+    (selection,) = journal.parent.glob(f"{journal.name}.execution-*.json")
+    saved = selection.read_bytes()
+
+    def interrupt(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(runner, "_live_records", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        runner.run(cfg, provenance=False)
+    assert selection.read_bytes() == saved
+    assert experiment_records(cfg) == rows

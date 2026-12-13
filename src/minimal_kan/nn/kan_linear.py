@@ -114,6 +114,7 @@ class KANLinear(nn.Module):
         entropy = -torch.sum(prob * log_arg.log())
         return regularize_activation * total + regularize_entropy * entropy
 
+    @torch.inference_mode(False)
     @torch.no_grad()
     def refine(self, new_grid_size: int, n_sample: Optional[int] = None) -> float:
         """Refine the uniform grid exactly (``minimal_kan.fit.refine``); returns the max residual.

@@ -34,13 +34,21 @@ class _LocalFused(torch.autograd.Function):
             out, c_sel = _contract(coef, vals, idx)
         if dvals is None:
             dvals = vals.new_zeros(0)
-        ctx.save_for_backward(vals, dvals, idx, c_sel)
+        ctx.save_for_backward(vals, dvals, idx, c_sel, x, coef)
+        ctx.evaluator = evaluator
         ctx.K = coef.shape[2]
         return out
 
     @staticmethod
     def backward(ctx, g):
-        vals, dvals, idx, c_sel = ctx.saved_tensors
+        vals, dvals, idx, c_sel, x, coef = ctx.saved_tensors
+        if torch.is_grad_enabled():
+            # Rebuild the needed intermediates with a graph only for higher-order AD.
+            vals, dvals, idx = ctx.evaluator(x, ctx.needs_input_grad[0])
+            if ctx.needs_input_grad[0]:
+                n_in = coef.shape[1]
+                p_idx = torch.arange(n_in, device=idx.device).view(1, n_in, 1).expand_as(idx)
+                c_sel = coef.permute(1, 2, 0)[p_idx, idx]
         B, n_in, m = idx.shape
         n_out = g.shape[1]
         K = ctx.K

@@ -284,13 +284,14 @@ class TExp(GeneratingFunction):
         return (1, 2 * math.log(lam) - lam * hi)
 
 
-def _trig_interval_check(name: str, beta: float, steps):
+def _trig_interval_check(name: str, beta: float, steps, parameter: str = "beta"):
     for h in steps:
         phase = beta * h
         # When sin(beta*h) vanishes, the two local kernels are dependent modulo constants.
         if (math.isfinite(phase) and abs(phase) >= math.pi / 2
                 and abs(math.remainder(phase, math.pi)) <= 8 * math.ulp(phase)):
-            return f"{name}: beta*h = {phase:.6g} at h = {h:.6g}; resonance at a nonzero multiple of pi"
+            return (f"{name}: {parameter}*h = {phase:.6g} at h = {h:.6g}; "
+                    "resonance at a nonzero multiple of pi")
     return None
 
 

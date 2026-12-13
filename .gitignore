@@ -5,6 +5,7 @@ tests/raw/
 .DS_Store
 .pytest_cache/
 third_party/
+*.jsonl.lock
 # run journals and backups are not kept in the repository (removed 2026-11-11; history up to tag pre-arch-2026-11)
 *.log
 *.nohup

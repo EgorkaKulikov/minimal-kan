@@ -17,7 +17,8 @@ Before calling `load_state_dict` on a basis or on a model containing one, constr
 instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
 shapes and values, even with `strict=False`. A `KANLayer` also checks its edge routing and, in new
 checkpoints, its edge grouping and nodal parametrisation. New checkpoints also record which bases
-share a generator, including across layers in `KAN`. For legacy checkpoints, only the topology
+share a generator, including across layers in `KAN`. `KAN` checkpoints record sharing of residual
+parameters and persistent buffers across layers as well. For legacy checkpoints, only the topology
 information they contain is checked. These checks require materialized tensors and do not verify
 unrelated model settings. If loading fails, other parts of the model may already have changed;
 retry with a fresh instance.
