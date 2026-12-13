@@ -41,6 +41,7 @@ class Task:
     """
     name = "base"
     machine_dependent = False  # Include the measurement environment in live execution identity.
+    allows_parallel = True    # Allow separate workers to execute jobs concurrently.
     needs_budget = True       # the config must have 'budget' (tasks that train by gradient steps)
     resample_ignore: Tuple[str, ...] = ()   # extra keys (regex) not compared by ``mkbench resample``
 

@@ -53,15 +53,15 @@ def _m1_rows(m1) -> str:
     return "".join(out)
 
 
-def _m2_rows(m2, how: str) -> str:
+def _m2_rows(m2, how: str, eps_keys: tuple[str, ...]) -> str:
     out = []
-    for k, t in enumerate(TARGETS):
-        if k:
+    for t in TARGETS:
+        rows = [r for r in m2 if r["target"] == t and r["family"] in M2_FAMILIES]
+        if rows and out:
             out.append("\\addlinespace\n")
-        for j, f in enumerate(M2_FAMILIES):
-            r = next(x for x in m2 if x["target"] == t and x["family"] == f)
-            cells = [(TARGETS[t] if j == 0 else "") + f" & {LABELS[f]}"]
-            for e in EPS_KEYS:
+        for j, r in enumerate(rows):
+            cells = [(TARGETS[t] if j == 0 else "") + f" & {LABELS[r['family']]}"]
+            for e in eps_keys:
                 h = r["hit"].get(e)
                 cells.append(f"${h['seconds']:.2f}$ s / ${h['epochs']}$" if h else "---")
             cells.append(_sci(r["best_rmse"], how))
@@ -69,10 +69,41 @@ def _m2_rows(m2, how: str) -> str:
     return "".join(out)
 
 
+def _m2_header(eps_keys: tuple[str, ...]) -> str:
+    levels = " & ".join(f"${e}$" for e in eps_keys)
+    return (r"\begin{table}[htbp]" "\n" r"\centering" "\n"
+            r"\caption{Time and epochs to the listed test RMSE tolerances. "
+            r"A dash means no hit was recorded.}" "\n"
+            r"\label{tab:e14-tolerance}" "\n" r"\small" "\n"
+            "\\begin{tabular}{ll" + "r" * (len(eps_keys) + 1) + "}\n"
+            r"\hline" "\n"
+            "Target & Parametrization & " + (levels + " & " if levels else "")
+            + r"min.\ RMSE \\" "\n" r"\hline" "\n")
+
+
 def render(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
     run = res.get("table_run")
     if not run or run not in res["runs"]:
         return {}
     r = res["runs"][run]
-    text = HEAD + TOP + _m1_rows(r["m1"]) + MID + _m2_rows(r["m2"], str(spec.get("rmse_digits", "log"))) + BOTTOM
+    m1, m2 = r["m1"], r["m2"]
+    # The published caption describes the original full run, not a custom rerun.
+    legacy = (run == "c61f005" and m1 and m2
+              and all(c["t"]["B"]["n"] == 40 for c in m1)
+              and {(c["target"], c["family"]) for c in m2} >= {(t, f) for t in TARGETS for f in M2_FAMILIES}
+              and all(c["n"] == 20 and set(c["hit"]) == set(EPS_KEYS) and "ceiling_e0" not in c for c in m2)
+              and res["ranges"][run]["cheb_speedup"] is not None)
+    how = str(spec.get("rmse_digits", "log"))
+    if legacy:
+        text = HEAD + TOP + _m1_rows(m1) + MID + _m2_rows(m2, how, EPS_KEYS) + BOTTOM
+    else:
+        text = HEAD
+        if m1:
+            top = TOP[TOP.index(r"\begin{table}"):].replace("forty independent", "the available")
+            text += top + _m1_rows(m1) + BOTTOM
+        if m2:
+            eps_keys = tuple(sorted({e for row in m2 for e in row["hit"]}, key=float, reverse=True))
+            text += _m2_header(eps_keys) + _m2_rows(m2, how, eps_keys) + BOTTOM
+        if not m1 and not m2:
+            return {}
     return {"table-e14-timing.tex": text}

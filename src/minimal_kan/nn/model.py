@@ -29,7 +29,7 @@ def _per_layer(x, L: int, name: str, scalar_types):
     return x
 
 
-def _residual_aliases(layers) -> Tensor:
+def _residual_aliases(layers) -> list[int]:
     """Assign alias IDs to persistent residual tensors in layer and key order."""
     seen, aliases = {}, []
     for layer in layers:
@@ -37,19 +37,28 @@ def _residual_aliases(layers) -> Tensor:
             for _, tensor in sorted(layer.base_fun.state_dict(keep_vars=True).items()):
                 if torch.is_tensor(tensor):
                     aliases.append(seen.setdefault(id(tensor), len(seen)))
-    return torch.tensor(aliases, dtype=torch.long)
+    return aliases
 
 
 def _save_residual_aliases(module, state_dict, prefix, local_metadata) -> None:
-    state_dict[prefix + _RESIDUAL_ALIASES] = _residual_aliases(module.layers)
+    state_dict[prefix + _RESIDUAL_ALIASES] = torch.tensor(_residual_aliases(module.layers), dtype=torch.long)
 
 
-def _check_residual_aliases(module, state_dict, prefix, *_) -> None:
+def _check_residual_aliases(module, state_dict, prefix, local_metadata, *_) -> None:
     key = prefix + _RESIDUAL_ALIASES
+    # PyTorch passes assign through the load metadata of nested modules as well.
+    assign = local_metadata.get("assign_to_params_buffers", False)
+    if not assign and key not in state_dict:
+        return
+    aliases = _residual_aliases(module.layers)
+    if assign and len(set(aliases)) != len(aliases):
+        raise RuntimeError("KAN with shared residual parameters or persistent buffers does not support "
+                           "load_state_dict(assign=True); reload the checkpoint and use assign=False "
+                           "on a fresh model to preserve sharing.")
     if key not in state_dict:
         return  # Legacy checkpoints did not record residual sharing.
     saved = state_dict.pop(key)
-    expected = _residual_aliases(module.layers)
+    expected = torch.tensor(aliases, dtype=torch.long)
     if (not torch.is_tensor(saved) or saved.is_meta or expected.is_meta
             or saved.dtype != expected.dtype or not torch.equal(saved.to(expected.device), expected)):
         raise RuntimeError(f"Checkpoint residual sharing buffer {key!r} does not match the model. "

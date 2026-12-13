@@ -25,7 +25,7 @@ experiments/<name>/
   MIGRATION.md     how the stored results were checked against the implementation that produced them
   results/
     raw/                    stored records: runs.jsonl of python bench/mkbench.py run, or the stored files of the original run
-    raw/PROVENANCE-*.json   one per launch (commit, dirty flag, diff, versions, command, config)
+    raw/PROVENANCE-*.json   one per launch stage that schedules jobs (commit, diff, versions, command, config)
     reference/              outputs that the analysis is compared with but does not produce (with SHA256)
     analysis.json           written by python bench/mkbench.py analyse
     tables/                 written by python bench/mkbench.py analyse
@@ -106,9 +106,11 @@ python bench/mkbench.py verify --all                                # every expe
 python bench/mkbench.py resample <name> --cells 4 --seeds 1         # re-train a sample of stored jobs, compare metrics
 ```
 
-Every job is a function of (config, cell, seed) and its execution inputs: results do not depend
-on `--workers`. Timing metrics (`timing.*`) are machine-dependent: `resample` does not compare them,
-`verify` compares stored timing results only within a factor (`--timing-ratio`, default 3; `--no-check-timing` to skip).
+For computational jobs, the number of runner workers does not change the numerical results.
+Timing experiments (`task: timing`) require `run --workers 1`: concurrent jobs change the measurement
+conditions. This does not change the configured number of threads within a timing block.
+Timing metrics are machine-dependent: `resample` does not compare them; `verify` compares stored
+timing results within a factor (`--timing-ratio`, default 3; `--no-check-timing` to skip).
 
 Resuming: a successful row must match the cell, seed, config hash (`job_hash`) and execution
 fingerprint (`execution_hash`). The config hash covers the method, target, factors, task and
@@ -123,9 +125,12 @@ launch; don't edit source or data files during a run. Replacing an input at its 
 Timing runs also fingerprint the measurement host and thread environment: continuing on a different
 host starts a new generation rather than combining its measurements with the previous one.
 Only one `run` may write to a given journal at a time; a second launch is rejected.
-The run stamp records code origins and file digests; the directory containing the YAML is not the
-source repository. Rows without an execution fingerprint are still readable by analysis and offline
-`verify`, but cannot be used to skip live jobs.
+Each launch that schedules jobs writes a unique `PROVENANCE-<utc>-<run_id>[-<phase>].json` beside
+the journal. Selection and training phases of a continual run use separate files with the same `run_id`.
+New rows record the filename in `provenance`; keep those files with the journal. Older rows need no
+provenance link. The stamp records code origins and file digests; the directory containing the YAML
+is not the source repository. Rows without an execution fingerprint are still readable by analysis
+and offline `verify`, but cannot be used to skip live jobs.
 
 `run`, `resample`, and the analysis used by `verify` share the current plan. Each `run` selects
 one execution fingerprint per runnable cell, even when every job is already done. This selection

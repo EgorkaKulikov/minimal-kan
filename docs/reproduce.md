@@ -49,14 +49,15 @@ the cells where a recomputation differs and why, is recorded in `experiments/<na
 For methods that use pykan or efficient-kan, install `.[bench,baselines]` first.
 
 ```bash
-python bench/mkbench.py run <name> --workers 8
+python bench/mkbench.py run <name> --workers 8     # use --workers 1 for timing experiments
 python bench/mkbench.py analyse <name>
 ```
 
-`run` resumes: a job is skipped when a record with the same `cell#seed#job_hash` exists (`job_hash` covers
-the method, target, factors, task parameters, data seed, budget, stop rule and metrics, so an edited
-`config.yaml` re-runs the jobs it changes); stored records without `job_hash` are matched by `cell#seed`. Every launch writes `results/raw/PROVENANCE-*.json`
-(commit, dirty flag and diff, package versions, command, config). The forecasting experiment
+`run` resumes only jobs with successful records matching both the configuration and execution
+fingerprints. Each launch stage that schedules jobs writes a unique `results/raw/PROVENANCE-*.json`
+(commit, dirty flag and diff, package versions, command, config). New journal rows link to their
+stamp. See [experiment commands](experiments.md#commands) for how to keep journals and stamps together.
+The forecasting experiment
 (`forecasting-calendar-edges`) additionally needs Time-Series-Library and TimeKAN at pinned commits with
 patches and the ETT data: [installation.md](installation.md).
 

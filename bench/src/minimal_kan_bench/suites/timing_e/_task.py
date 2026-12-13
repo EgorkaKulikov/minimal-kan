@@ -60,6 +60,7 @@ def _replaces_stub(name: str) -> bool:
 class TimingTask(Task):
     name = "timing"
     machine_dependent = True
+    allows_parallel = False  # A co-running measurement changes wall-clock conditions.
     needs_budget = False
 
     @property
