@@ -116,14 +116,11 @@ def train(net, S):
 
 def run_seed(S, var, seed, th_hat=None, scale=1.0):
     """One record in the former raw format (run_ec2.run_seed)."""
-    t0, er, npar, e0 = time.time(), None, None, None
-    try:
-        net = N.build(S, var, seed, th_hat, scale)
-        npar, e0 = N.n_params(net), err(net, S)
-        cp, s, tt, st = train(net, S)
-    except Exception as ex:                                # noqa: BLE001
-        cp, s, tt, st, er = [], None, None, "error", repr(ex)
+    t0 = time.time()
+    net = N.build(S, var, seed, th_hat, scale)
+    npar, e0 = N.n_params(net), err(net, S)
+    cp, s, tt, st = train(net, S)
     E = cp[-1][2] if cp else math.nan
-    return dict(seed=seed, E=E, E_init=e0, status=st, fail=st != "ok" or not E < N.FAIL, error=er,
+    return dict(seed=seed, E=E, E_init=e0, status=st, fail=st != "ok" or not E < N.FAIL, error=None,
                 reached=s is not None, s_adam=s and s[0], k_lbfgs=s and s[1], n_params=npar, t_train=tt,
                 t_wall=time.time() - t0, checkpoints=cp)

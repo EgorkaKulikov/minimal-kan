@@ -8,6 +8,7 @@ Pure functions of the two files; the same code builds the plan record and the ti
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -73,6 +74,24 @@ def families(raw_rows) -> Dict[Tuple[str, int], List[List[str]]]:
 
 def layer_key(m, fam, shape, K) -> str:
     return json.dumps([m, fam, shape, K], sort_keys=True)
+
+
+def plan_digest(plan: Dict) -> str:
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def attempt_block(blocks: List[Dict], row: Dict, run: str) -> Dict:
+    """Require an attempt to describe the planned block and the exact layer measured."""
+    bi = row.get("block")
+    if not isinstance(bi, int) or not 0 <= bi < len(blocks):
+        raise ValueError(f"T-ML-12c run {run!r}: unknown timing block {bi!r}")
+    block = blocks[bi]
+    key = layer_key(row["method"], row["family"], row["shape"], row["K"])
+    roles = block["roles"].get(key)
+    if (any(row[k] != block[k] for k in ("kind", "target", "eps", "d_in"))
+            or roles is None or sorted(row["roles"]) != roles):
+        raise ValueError(f"T-ML-12c run {run!r}: timing block {bi}, layer {key} does not match its plan")
+    return block
 
 
 def plan_p3(analysis: Dict, raw_rows, curve_Ks=None) -> List[Dict]:

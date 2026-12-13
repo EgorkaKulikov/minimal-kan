@@ -6,3 +6,5 @@
 kind: t12c-cost
 threads: 1
 prec: f64
+# Change this explicitly to analyse a new series instead of the published archive.
+run: p4

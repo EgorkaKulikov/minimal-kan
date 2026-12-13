@@ -85,8 +85,9 @@ python tools/data_manifest.py --write            # regenerate after a new run
 
 `--check` exits with code 1 on a hash mismatch, on a missing tracked file (`MISSING`) and when `--only`
 matches nothing; a listed third-party file that is absent (the ETT data in `third_party/`) is reported as
-`absent` and is not an error.  A raw file that is not in the manifest gives `warning: unlisted`; with
-`--strict` it is an error.
+`absent` and is not an error. Missing ETT reference digests are errors even if the datasets are absent.
+`--write` retains the published ETT digests and updates only the raw-result entries. A raw file that is
+not in the manifest gives `warning: unlisted`; with `--strict` it is an error.
 
 The experiment addenda are not stored under `results/raw/`, so the data
 manifest does not enumerate their NPZ, PT and history files. The individual

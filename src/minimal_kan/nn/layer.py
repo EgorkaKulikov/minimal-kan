@@ -188,13 +188,14 @@ class KANLayer(nn.Module):
     # -- quasi-interpolation for 'nodal' -------------------------------------------------
     def _shape_key(self, bi: int):
         basis = self.bases[bi]
+        revision = basis.gen._load_revision
         # Registered shape parameters stay dynamic even while frozen.
         if basis.is_static:
-            return None
-        return tuple(float(v.detach()) for v in basis.gen.shape_params().values())
+            return revision
+        return (revision, *(float(v.detach()) for v in basis.gen.shape_params().values()))
 
     def _invalidate_qi_after_load(self, module, incompatible_keys) -> None:
-        # Checkpoints may contain Lambda from before the last shape update.
+        # A checkpoint can load a shape without a matching Lambda, even for a fixed generator.
         # The Python cache keys and QI templates are not serialized with it.
         self._qi_key.clear()
 
@@ -222,9 +223,9 @@ class KANLayer(nn.Module):
         if param != "nodal":
             return False
         key = self._shape_key(bi)
-        if key is not None and key != self._qi_key.get(g):
+        if g not in self._qi_key or key != self._qi_key[g]:
             self._set_qi(g)
-        return key is not None
+        return not self.bases[bi].is_static
 
     def _coef(self, g: int) -> Tensor:
         P = self.params[g]
@@ -430,7 +431,7 @@ class KANLayer(nn.Module):
         g, _ = self._where[(q, p)]
         if self._meta[g][1] != "nodal":
             raise ValueError("nodal_points: the edge is not 'nodal'")
-        return getattr(self, f"_tau{g}")
+        return self.group_tau(g)
 
     def lam_matrix(self, q: int, p: int) -> Tensor:
         g, _ = self._where[(q, p)]
@@ -481,6 +482,7 @@ class KANLayer(nn.Module):
 
     def group_tau(self, g: int) -> Tensor:
         """Points of the quasi-interpolation operator of group ``g`` (empty for param='coef')."""
+        self._refresh_qi(g)
         return getattr(self, f"_tau{g}")
 
     def n_trainable(self) -> int:

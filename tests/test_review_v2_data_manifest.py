@@ -20,8 +20,8 @@ def dm(tmp_path, monkeypatch):
     for n in ("a.json", "b.jsonl"):
         (raw / n).write_text(n)
         lines.append(f"{hashlib.sha256(n.encode()).hexdigest()}  experiments/e/results/raw/{n}\n")
-    ett = mod.ETT[0]
-    lines.append(f"{'0' * 64}  {ett}\n")                    # third_party file, absent: allowed
+    for ett in mod.ETT:  # third_party files may be absent
+        lines.append(f"{'0' * 64}  {ett}\n")
     man = tmp_path / "experiments" / "DATA-MANIFEST.sha256"
     man.write_text("".join(sorted(lines)))
     monkeypatch.setattr(mod, "ROOT", str(tmp_path))
@@ -57,3 +57,29 @@ def test_only_without_match_fails(dm, capsys):
 def test_mismatch_fails(dm):
     (dm.raw_dir / "b.jsonl").write_text("changed")
     assert dm.main(["--check"]) == 1
+
+
+def test_write_keeps_published_digests(dm, monkeypatch, tmp_path):
+    raw = "experiments/e/results/raw/a.json"
+    monkeypatch.setattr(dm, "raw_files", lambda: [raw])
+    (dm.raw_dir / "a.json").write_text("new result")
+    # One wrong local dataset and one absent dataset must not redefine either reference.
+    wrong_csv = tmp_path / dm.ETT[0]
+    wrong_csv.parent.mkdir(parents=True)
+    wrong_csv.write_text("different data")
+    assert dm.main(["--write"]) == 0
+    assert {p: h for h, p in dm._manifest()} == {
+        raw: dm.sha256(tmp_path / raw), **dict.fromkeys(dm.ETT, "0" * 64)
+    }
+    assert dm.main(["--check", "--only", wrong_csv.name]) == 1
+
+
+def test_missing_ett_reference_cannot_be_regenerated(dm, capsys, tmp_path):
+    man = tmp_path / "experiments" / "DATA-MANIFEST.sha256"
+    without_reference = "".join(line for line in man.read_text().splitlines(keepends=True)
+                                if not line.strip().endswith(dm.ETT[0]))
+    man.write_text(without_reference)
+    assert dm.main(["--check"]) == 1
+    assert dm.main(["--write"]) == 1
+    assert dm.ETT[0] in capsys.readouterr().out
+    assert man.read_text() == without_reference

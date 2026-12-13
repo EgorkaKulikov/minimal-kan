@@ -30,8 +30,8 @@ def wronskian_values(gen, t: Tensor) -> Tensor:
 
 
 def chain_denominators(gen, x_ext: Tensor) -> np.ndarray:
-    """rho_k for every pair of adjacent intervals of x_ext (nan: non-finite kernels; 1: both terms
-    underflow to 0, e.g. normalised kernels of exponential families at rate*h > 700 -- not a resonance).
+    """rho_k for each pair of adjacent intervals (nan: non-finite terms; 0: zero denominator,
+    including when both products underflow to zero).
 
     W != 0 does not exclude a vanishing denominator of the chain: for T on a nonuniform grid
     D_k ~ sin(g h_k / 2) sin(g h_{k+1} / 2) sin(g (h_k + h_{k+1}) / 2) vanishes at g (h_k + h_{k+1}) =
@@ -44,7 +44,7 @@ def chain_denominators(gen, x_ext: Tensor) -> np.ndarray:
         dP, dQ = gen.kernels(l, r, h, h, 1)
         a, b = P[:-1] * dQ[1:], dP[:-1] * Q[1:]
         D, S = (a + b).abs(), a.abs() + b.abs()
-        rho = torch.where(S > 0, D / torch.where(S > 0, S, torch.ones_like(S)), torch.ones_like(S))
+        rho = D / torch.where(S > 0, S, torch.ones_like(S))
         rho = torch.where(torch.isfinite(a) & torch.isfinite(b), rho, torch.full_like(S, float("nan")))
     return rho.detach().numpy()
 
@@ -109,7 +109,7 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
             rep["status"] = "error"
             rep["chain_check"] = (f"chain denominator vanishes (rho = {cmin:.3g}) at the steps "
                                   f"{float(xs[k + 1] - xs[k]):.6g}, {float(xs[k + 2] - xs[k + 1]):.6g}: "
-                                  "resonance, the basis is degenerate")
+                                  "resonance or numerical underflow, the basis cannot be evaluated")
         elif cmin < CHAIN_WARN and rep["status"] == "ok":
             rep["status"] = "warning"
     if rep["status"] == "warning":

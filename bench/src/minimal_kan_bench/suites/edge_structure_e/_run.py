@@ -56,22 +56,19 @@ def one(tg, arch, var, seed, Xtr, Xte, lohi, edges=False, scale=1.0):
     rec = dict(exp="EC3", target=tg, arch="[2,1]" if w == 1 else f"[2,{w},1]", variant=var,
                delta=N.VARS[var][1], seed=None if det else seed,
                replicate_kind="none" if det else "seeds", status="ok", error=None)
-    try:
-        net, pb = N.build(tg, w, var, seed, Xtr, *(lohi or (None, None)), scale=scale)
-        L1 = net.core if w == 1 else net.core[0]
-        if w > 1:
-            rec["D_init"] = C.D_metric(L1, w, tg)["D"]
-            if not det:
-                rec["loss_final"], rec["n_step_calls"] = T.train(net, Xtr, pb.u(Xtr), 1)
-        rec.update(T.metrics(net, pb, Xte, Xtr, lohi))
-        rec.update(C.D_metric(L1, w, tg))
-        if w > 1:
-            rec["D_2"] = D2(net, w, tg, rec["S_star"], Xte)
-        fl, by = C.D_floor(tg, w)
-        rec.update(D_floor=fl, D_floor_by_S=by, q=rec["D"] / fl, success=rec["E"] <= C.OK_E)
-        if edges:
-            rec["_edges"] = edges1(L1, w)
-    except Exception as ex:                                     # noqa: BLE001
-        rec.update(status="error", error=repr(ex))
+    net, pb = N.build(tg, w, var, seed, Xtr, *(lohi or (None, None)), scale=scale)
+    L1 = net.core if w == 1 else net.core[0]
+    if w > 1:
+        rec["D_init"] = C.D_metric(L1, w, tg)["D"]
+        if not det:
+            rec["loss_final"], rec["n_step_calls"] = T.train(net, Xtr, pb.u(Xtr), 1)
+    rec.update(T.metrics(net, pb, Xte, Xtr, lohi))
+    rec.update(C.D_metric(L1, w, tg))
+    if w > 1:
+        rec["D_2"] = D2(net, w, tg, rec["S_star"], Xte)
+    fl, by = C.D_floor(tg, w)
+    rec.update(D_floor=fl, D_floor_by_S=by, q=rec["D"] / fl, success=rec["E"] <= C.OK_E)
+    if edges:
+        rec["_edges"] = edges1(L1, w)
     rec["t_sec"], rec["t_kind"] = time.time() - ts, "wall_clock"
     return rec

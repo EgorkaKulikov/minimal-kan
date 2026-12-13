@@ -11,7 +11,8 @@ c_j (column j+2 of MinimalSplineBasis) = sum_m Lambda[j+2, m] v_m, v_m = f(tau_m
                   The closed formula (E^2,-DE,CD-BE,-DE,E^2)/K_1 is NOT used.
   'schoenberg' -- tau_j = xb_{j+1} for interior j (0..n-3), midpoint of supp omega_j cap [a,b]
                   for j = -2, -1, n-2, n-1; Lambda = I (M = N).
-  'interp'     -- same tau, Lambda = A^{-1}, A = (omega_j(tau_m)) (dense, nonlocal).
+  'interp'     -- same tau except on a two-interval grid (endpoints and the two midpoints),
+                  Lambda = A^{-1}, A = (omega_j(tau_m)) (dense, nonlocal).
   'nodes'      -- tau = x_0..x_n (M = n+1), Lambda = A^+ (rank <= n+1 < N; experiment only).
 Lambda is built once from the current shape parameters; build a new operator after a shape step
 (``minimal_kan.nn.KANLayer`` does this automatically in 'nodal' parametrisation).
@@ -65,6 +66,9 @@ class QIOperator:
             return self._build_theta()
         if self.kind == "nodes":
             tau = x.clone()
+        elif self.kind == "interp" and n == 2:
+            # The clipped supports for j=-1 and j=0 coincide on a two-interval grid.
+            tau = torch.cat((x[:1], x[:-1] + 0.5 * x.diff(), x[-1:]))
         else:   # interior j: xb_{j+1} (Greville); edge j: midpoint of supp cap [a,b]
             j = torch.arange(-2, n)
             tau = 0.5 * (x[j.clamp(0, n)] + x[(j + 3).clamp(0, n)])

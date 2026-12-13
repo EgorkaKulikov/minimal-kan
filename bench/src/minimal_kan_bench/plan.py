@@ -100,9 +100,16 @@ class ExperimentPlan:
     def _cells(self) -> dict[tuple[str, int], Cell]:
         return {(cell.key, seed): cell for cell, seed in self.jobs}
 
-    def matching_cell(self, key: tuple[str, int], record_hash: str | None = None) -> Cell | None:
-        """Return the cell for a planned pair if its optional recorded hash still matches."""
+    @cached_property
+    def _archived_resample_cells(self) -> dict[tuple[str, int], Cell]:
+        return {(cell.key, seed): cell for cell, seed in self.task.archived_resample_jobs()}
+
+    def matching_cell(self, key: tuple[str, int], record_hash: str | None = None, *,
+                      resample: bool = False) -> Cell | None:
+        """Return a planned cell, allowing the reproducible archive only for resampling."""
         cell = self._cells.get(key)
+        if cell is None and resample:
+            cell = self._archived_resample_cells.get(key)
         if cell is not None and record_hash:
             if key not in self._hashes:
                 self._hashes[key] = job_hash(self.cfg, cell)

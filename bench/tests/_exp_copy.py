@@ -55,6 +55,9 @@ def copy_experiment(name: str, tmp_path) -> Path:
     for sub in _LINKED:
         if (src / "results" / sub).is_dir():
             (res / sub).symlink_to(src / "results" / sub, target_is_directory=True)
+    timing_plan = src / "results" / "plan-p4.json"
+    if timing_plan.is_file():
+        (res / timing_plan.name).symlink_to(timing_plan)
     for other in EXPERIMENTS.iterdir():
         if other.is_dir() and other.name != name and not (base / other.name).exists():
             (base / other.name).symlink_to(other, target_is_directory=True)

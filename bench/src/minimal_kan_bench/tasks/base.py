@@ -75,6 +75,14 @@ class Task:
             for s in self.config.seeds.init:
                 yield c, s
 
+    def archived_resample_jobs(self) -> Iterator[Tuple[Cell, int]]:
+        """Reproducible archived jobs excluded from the live run queue."""
+        return iter(())
+
+    def comparable_resample(self, stored: dict, fresh: dict) -> dict:
+        """Adapt a fresh result to its archived comparison schema, if needed."""
+        return fresh
+
     def run_cell(self, cell: Cell, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
 

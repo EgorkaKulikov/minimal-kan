@@ -89,7 +89,13 @@ class MinimalSplineBasis(nn.Module):
             cl, cr = self._build_cache()
             self.register_buffer("_cl", cl.detach())
             self.register_buffer("_cr", cr.detach())
+        self._cache_revision = generating._load_revision
         self.register_load_state_dict_pre_hook(self._check_checkpoint_grid)
+        self.register_load_state_dict_post_hook(self._invalidate_cache_after_load)
+
+    def _invalidate_cache_after_load(self, module, incompatible_keys) -> None:
+        # A checkpoint can load the cache buffers even without loading the shape.
+        self._cache_revision = None
 
     def _check_admissibility(self) -> None:
         self.wronskian_report = check_wronskian(self.gen, extend_nodes(self.x, 2))
@@ -207,7 +213,15 @@ class MinimalSplineBasis(nn.Module):
         return cl, cr
 
     def _cache(self) -> Tuple[Tensor, Tensor]:
-        return (self._cl, self._cr) if self._static else self._build_cache()
+        if not self._static:
+            return self._build_cache()
+        revision = self.gen._load_revision
+        if self._cache_revision != revision:
+            # These buffers outlive this evaluation, including calls made in inference mode.
+            with torch.inference_mode(False), torch.no_grad():
+                self._cl, self._cr = self._build_cache()
+            self._cache_revision = revision
+        return self._cl, self._cr
 
     # -- evaluation ---------------------------------------------------------
     def interval_index(self, t: Tensor) -> Tensor:

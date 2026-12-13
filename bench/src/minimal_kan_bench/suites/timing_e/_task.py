@@ -93,12 +93,32 @@ class TimingTask(Task):
             if dict(c.factors).get("run") not in stored:
                 yield c, int(self.config.seeds.init[0])
 
+    def archived_resample_jobs(self):
+        stored = {r for r, rel in self.runs().items() if rel}
+        for c in self.cells():
+            if dict(c.factors).get("run") in stored and self.block(c).name.startswith("e14-"):
+                yield c, int(self.config.seeds.init[0])
+
+    def comparable_resample(self, stored: dict, fresh: dict) -> dict:
+        method = stored["method_name"]
+        if (not method.startswith("e14-") or not self.runs().get(stored["factors"]["run"])
+                or fresh["status"] != "ok"):
+            return fresh
+        out = dict(fresh)
+        out.setdefault("node", {})  # archived timing blocks store an empty node
+        if method == "e14-m2":
+            # The oldest archive predates the LSQ ceiling diagnostics.
+            optional = ("ceiling_e0", "best_over_ceiling", "unreachable_at_n")
+            out["metrics"] = {k: v for k, v in fresh["metrics"].items()
+                              if k not in optional or k in stored["metrics"]}
+        return out
+
     def input_paths(self, cell: Cell) -> tuple[str, ...]:
         if self.block(cell).name in ("t12c-plan", "t12c-time"):
             from ._t12c_blocks import plan_paths
 
             try:
-                return plan_paths(self)
+                return plan_paths(self, dict(cell.factors)["run"])
             except KeyError:
                 pass  # The worker reports the incomplete timing input configuration.
         return ()
