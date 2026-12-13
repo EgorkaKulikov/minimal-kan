@@ -120,6 +120,9 @@ its selected state, not the whole result journal. The runner completes the plann
 before scheduling training and passes their resolved states to the training workers. If the selection
 job is outside the plan, training requires an explicit archived state. Inputs are snapshotted for each
 launch; don't edit source or data files during a run. Replacing an input at its old path invalidates live resume.
+Timing runs also fingerprint the measurement host and thread environment: continuing on a different
+host starts a new generation rather than combining its measurements with the previous one.
+Only one `run` may write to a given journal at a time; a second launch is rejected.
 The run stamp records code origins and file digests; the directory containing the YAML is not the
 source repository. Rows without an execution fingerprint are still readable by analysis and offline
 `verify`, but cannot be used to skip live jobs.

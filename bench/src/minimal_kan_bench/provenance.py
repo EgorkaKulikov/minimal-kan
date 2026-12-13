@@ -6,11 +6,13 @@ stamp. Outside a Git checkout it returns a reduced record.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import platform
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -112,9 +114,20 @@ def versions() -> Dict[str, str]:
     return out
 
 
+def timing_environment() -> str:
+    """Stable host and execution-settings identity, excluding transient load."""
+    mac = uuid.getnode()
+    # getnode() can fall back to a random multicast address in each worker.
+    if mac & (1 << 40):
+        mac = None
+    data = (platform.node(), mac, platform.platform(), platform.processor(), os.cpu_count(),
+            sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+            {v: os.environ.get(v) for v in THREAD_VARS if v != "PYTHONPATH"})
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 def execution_versions() -> Dict[str, str]:
     """Dependency identities for live runs, separate from the archived row schema."""
-    import json
     from importlib.metadata import PackageNotFoundError, distribution
 
     out = versions()

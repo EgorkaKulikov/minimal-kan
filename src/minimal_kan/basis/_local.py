@@ -214,6 +214,12 @@ class LocalTrig(_LocalFrame):
                     f"degenerate at gamma*h = 2*pi*m (chain denominators vanish)")
         return None
 
+    def _grid_step_check(self, steps):
+        from ._families import _trig_interval_check
+
+        return (super()._grid_step_check(steps)
+                or _trig_interval_check("LocalTrig", float(self.gamma.detach()), steps.tolist(), parameter="gamma"))
+
 
 class LocalHyp(_LocalFrame):
     """H_{kappa,kappa} in the frame (1, sinh(ku)/k, 2 sinh^2(ku/2)/k^2)."""

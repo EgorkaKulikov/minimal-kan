@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .config import ConfigError
 from .plan import job_hash
-from .provenance import execution_sources, execution_versions, sha256
+from .provenance import execution_sources, execution_versions, sha256, timing_environment
 
 
 def fingerprint(value) -> str:
@@ -38,9 +38,11 @@ def _selection_path(path, cfg) -> Path:
     return Path(f"{path}.execution-{fingerprint(cfg_data)[:16]}.json")
 
 
-def write_execution_selection(path, cfg, hashes) -> None:
+def write_execution_selection(path, cfg, hashes, *, if_missing=False) -> None:
     """Publish the selected generation for this configuration, even on a no-op resume."""
     dest = _selection_path(path, cfg)
+    if if_missing and dest.exists():
+        return
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest.parent, delete=False) as f:
         tmp = Path(f.name)
         try:
@@ -120,8 +122,18 @@ class ExecutionInputs:
         return fingerprint({"sources": {n: v["sha256"] for n, v in self.sources.items()},
                             "versions": self._versions})
 
+    @cached_property
+    def timing_environment(self) -> str:
+        return timing_environment()
+
     def for_cell(self, task, cell) -> str:
-        return fingerprint([self._code, [self._expand(p) for p in task.input_paths(cell)]])
+        values = [self._code, [self._expand(p) for p in task.input_paths(cell)]]
+        if task.machine_dependent:
+            values.append(self.timing_environment)
+        return fingerprint(values)
 
     def manifest(self) -> dict:
-        return {"sources": self.sources, "versions": self._versions, "inputs": list(self._patterns_seen.values())}
+        out = {"sources": self.sources, "versions": self._versions, "inputs": list(self._patterns_seen.values())}
+        if "timing_environment" in self.__dict__:
+            out["timing_environment"] = self.timing_environment
+        return out

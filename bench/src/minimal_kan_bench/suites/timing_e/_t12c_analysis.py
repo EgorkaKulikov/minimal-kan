@@ -20,6 +20,9 @@ def _series(records, requested_run):
         raise ValueError(f"T-ML-12c: select a series with 'run' in analysis.yaml (runs: {sorted(runs)})")
     run = requested_run if requested_run is not None else next(iter(runs))
     selected = [r for r in selected if r["factors"]["run"] == run and r.get("status") == "ok"]
+    environments = {r.get("timing_environment") for r in selected}
+    if len(environments) > 1 or (None in environments and any(r.get("execution_hash") for r in selected)):
+        raise ValueError(f"T-ML-12c run {run!r}: missing or mixed timing environments; rerun the series")
     plans = [r["metrics"] for r in selected if r["method_name"] == "t12c-plan"]
     if len(plans) != 1:
         raise ValueError(f"T-ML-12c run {run!r}: expected one successful timing plan, got {len(plans)}")

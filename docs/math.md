@@ -42,7 +42,8 @@ Every `MinimalSplineBasis` checks the Wronskian on the extended grid (analytical
 families, numerically for `Custom`) and the degenerate steps of the chain; a rejected configuration raises
 `ValueError` (`check=False` skips the check).
 
-* T: the basis degenerates at `gamma*h = 2*pi*m`; `Trig` and `LocalTrig` accept `gamma*h_max <= 2*pi - 0.05`.
+* T: `Trig` and `LocalTrig` require `gamma*h_max <= 2*pi - 0.05` and reject local rank loss
+  at `gamma*h = pi` on any cell.
   Accuracy against the mpmath reference `<= 1e-12` is tested for `Trig` at `gamma*h` = `1e-4`, `1`, `5` and for
   `LocalTrig` at `1e-6`, `1e-2`, `3` (`tests/library/basis/test_basis_package.py`).
 * H, `p = q = kappa`: `Hyp` is tested at `kappa*h` = `1e-3`, `10`, `100`; `LocalHyp` is meant for small

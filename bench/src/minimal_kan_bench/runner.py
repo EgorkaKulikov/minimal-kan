@@ -22,12 +22,14 @@ import os
 import time
 import traceback
 from pathlib import Path
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
+from functools import partial
+from queue import Full
 from multiprocessing import get_context
 from typing import Any, Callable, Dict, List, Optional, Set
 
 from .common.jsonl import append_record as _append
-from .common.jsonl import read_records, repair_tail
+from .common.jsonl import journal_lock, read_records, repair_tail
 from .compare import record_key
 from .config import ExperimentConfig, config_from_dict
 from .execution import (ExecutionInputs, execution_base, execution_hash, matches_execution,
@@ -188,7 +190,13 @@ def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = Non
               persist_selection: bool = True) -> Dict[str, Any]:
     cfg = plan.cfg
     path = out_path or cfg.raw_path
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with journal_lock(path):
+        return _run_locked_plan(plan, path, workers, limit, resume, select, provenance, log, persist_selection)
+
+
+def _run_locked_plan(plan, path, workers, limit, resume, select, provenance, log, persist_selection):
+    cfg = plan.cfg
     task = plan.task
     runnable = {(c.key, s): c for c, s in plan.jobs if not task.execution_blocker(c)}
     candidates = {key: c for key, c in runnable.items() if select is None or select(c, key[1])}
@@ -245,8 +253,9 @@ def _run_with_prerequisites(plan, path, workers, limit, resume, provenance, log,
     prerequisites = {c.key: task.prerequisite(c) for c in runnable.values() if c.key in bases}
     required = {key[:2] for key in prerequisites.values() if key is not None}
     if persist_selection:
-        # A dependent with no resolved input has no successful rows in this generation yet.
-        write_execution_selection(path, cfg, expected)
+        # A first run needs a sidecar to expose its prerequisite rows offline.
+        # On resume, keep the previous selection until all inputs are resolved.
+        write_execution_selection(path, cfg, expected, if_missing=True)
 
     first = {k: c for k, c in candidates.items() if k in required}
     completed = _live_records(plan, path, resume, required, expected)
@@ -295,23 +304,75 @@ def _write_sweep_rows(path, rows):
         _append(path, row, repair=False)
 
 
+def _enqueue_sweep_row(rows, stopped, row):
+    while not stopped.is_set():
+        try:
+            rows.put(row, timeout=0.1)
+            return
+        except Full:
+            continue
+    raise RuntimeError("journal writer has stopped")
+
+
+def _abort_sweep_pool(ex):
+    if hasattr(ex, "terminate_workers"):
+        ex.terminate_workers()
+        return
+    # Python 3.12–3.13 do not expose the worker handles publicly. On a sink
+    # failure only, terminate them so even a long step cannot delay the error.
+    for process in (getattr(ex, "_processes", None) or {}).copy().values():
+        try:
+            process.terminate()
+        except ProcessLookupError:
+            pass  # The worker exited before the signal.
+    ex.shutdown(cancel_futures=True)
+
+
 def _parallel_sweeps(args, path, workers):
     # Only the parent repairs and writes the journal. The manager queue retains
     # published rows even if a worker dies before its sweep returns.
     repair_tail(path)
     ctx = get_context("spawn")
     with ctx.Manager() as manager, ThreadPoolExecutor(max_workers=1) as sink:
-        rows = manager.Queue()
+        rows = manager.Queue(maxsize=2 * workers)
+        stopped = manager.Event()
+        ex = ProcessPoolExecutor(max_workers=workers, mp_context=ctx)
         writer = sink.submit(_write_sweep_rows, path, rows)
+        # Wake blocked producers on sink failure; running sweeps stop at their next emit.
+        writer.add_done_callback(lambda _: stopped.set())
+        emit = partial(_enqueue_sweep_row, rows, stopped)
+        pending = set()
+        jobs = iter(args)
         try:
-            with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
-                futures = [ex.submit(_sweep_worker, a, emit=rows.put) for a in args]
-                for future in as_completed(futures):
+            for a in jobs:
+                pending.add(ex.submit(_sweep_worker, a, emit=emit))
+                if len(pending) == workers:
+                    break
+            while pending:
+                done, _ = wait(pending | {writer}, return_when=FIRST_COMPLETED)
+                if writer in done:
+                    writer.result()
+                for future in done:
+                    pending.remove(future)
                     yield future.result()
+                    if not writer.done() and (a := next(jobs, None)) is not None:
+                        pending.add(ex.submit(_sweep_worker, a, emit=emit))
         finally:
-            # All producers have stopped; persist every queued row before returning.
-            rows.put(None)
-            writer.result()
+            try:
+                if writer.done() and writer.exception() is not None:
+                    _abort_sweep_pool(ex)
+                else:
+                    ex.shutdown(cancel_futures=True)
+            finally:
+                # Flush published rows even on a worker error, but never queue
+                # a sentinel to a failed writer that is no longer draining rows.
+                if not writer.done():
+                    try:
+                        emit(None)
+                    except RuntimeError:
+                        if not writer.done():
+                            raise
+                writer.result()
 
 
 def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs,

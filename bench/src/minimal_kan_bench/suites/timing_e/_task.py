@@ -15,6 +15,7 @@ import os
 import time
 from typing import Any, Dict, List, Optional
 
+from ...provenance import timing_environment
 from ...registry import REGISTRY, register
 from ...tasks.base import Cell, Task
 
@@ -58,6 +59,7 @@ def _replaces_stub(name: str) -> bool:
                                 "blocks of suites.timing_e", replace=_replaces_stub("timing"))
 class TimingTask(Task):
     name = "timing"
+    machine_dependent = True
     needs_budget = False
 
     @property
@@ -127,9 +129,11 @@ class TimingTask(Task):
         return [0]
 
     def run_step(self, cell: Cell, seed: int, step: Any) -> Dict[str, Any]:
+        environment = timing_environment()
         t0 = time.perf_counter()
         out = self.block(cell).run_step(self, cell, seed)
         out.setdefault("timing", {})["seconds"] = time.perf_counter() - t0
+        out["timing_environment"] = environment
         return out
 
     def stored_records(self) -> List[Dict[str, Any]]:

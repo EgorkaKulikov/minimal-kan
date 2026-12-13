@@ -1,6 +1,10 @@
 """Review v2 fixes of the runner: truncated JSONL (BG-01), resume key with the job hash (BG-02)."""
+import errno
 import json
+import subprocess
+import sys
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -120,3 +124,74 @@ def test_records_without_hash_match_by_cell_and_seed(tmp_path):
         fh.write("".join(json.dumps(r) + "\n" for r in recs))
     assert done_keys(cfg.raw_path) == {"T|f_T#1", "T|f_T#2"}
     assert run(cfg, provenance=False, log=_quiet)["jobs"] == 0
+
+
+def test_second_run_cannot_touch_a_locked_journal(tmp_path):
+    cfg = _cfg(tmp_path)
+    raw = Path(cfg.raw_path)
+    raw.parent.mkdir(parents=True)
+    raw.write_bytes(b'{"cut":')
+    script = """
+import sys
+from minimal_kan_bench.common.jsonl import journal_lock
+with journal_lock(sys.argv[1]):
+    print('ready', flush=True)
+    sys.stdin.read()
+"""
+    with subprocess.Popen([sys.executable, "-c", script, str(raw)], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True) as holder:
+        try:
+            assert holder.stdout.readline().strip() == "ready"
+            with pytest.raises(RuntimeError, match="another run is using this journal"):
+                run(cfg, provenance=False, log=_quiet)
+            assert raw.read_bytes() == b'{"cut":'
+            assert not list(raw.parent.glob("*.execution-*.json"))
+        finally:
+            holder.communicate(timeout=10)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        assert run(cfg, provenance=False, log=_quiet)["ok"] == 2
+
+
+def test_parallel_sweeps_stop_scheduling_if_the_writer_fails(tmp_path, monkeypatch):
+    started = []
+
+    def sweep(job, *, emit):
+        started.append(job)
+        for _ in range(20):
+            emit({"job": job})
+        return []
+
+    def fail(*args, **kwargs):
+        raise OSError(errno.ENOSPC, "test write failure")
+
+    monkeypatch.setattr(runner, "ProcessPoolExecutor",
+                        lambda max_workers, mp_context: ThreadPoolExecutor(max_workers))
+    monkeypatch.setattr(runner, "_sweep_worker", sweep)
+    monkeypatch.setattr(runner, "_append", fail)
+    with pytest.raises(OSError, match="test write failure") as err:
+        list(runner._parallel_sweeps(range(12), str(tmp_path / "runs.jsonl"), 2))
+    assert err.value.errno == errno.ENOSPC
+    assert 1 <= len(started) <= 2
+
+
+def _sweep_with_long_step(marker, *, emit):
+    from time import sleep
+
+    emit({"step": 0})
+    sleep(5)
+    Path(marker).touch()
+    return []
+
+
+def test_writer_failure_terminates_an_inflight_sweep(tmp_path, monkeypatch):
+    marker = tmp_path / "step-finished"
+
+    def fail(*args, **kwargs):
+        raise OSError(errno.ENOSPC, "test write failure")
+
+    monkeypatch.setattr(runner, "_sweep_worker", _sweep_with_long_step)
+    monkeypatch.setattr(runner, "_append", fail)
+    with pytest.raises(OSError, match="test write failure"):
+        list(runner._parallel_sweeps([str(marker)], str(tmp_path / "runs.jsonl"), 2))
+    assert not marker.exists()

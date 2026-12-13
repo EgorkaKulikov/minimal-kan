@@ -17,6 +17,8 @@ from .layer import KANLayer, _check_generator_aliases, _generator_aliases, _GENE
 
 __all__ = ["KAN"]
 
+_RESIDUAL_ALIASES = "_residual_aliases_v1"
+
 
 def _per_layer(x, L: int, name: str, scalar_types):
     if isinstance(x, scalar_types) or x is None:
@@ -25,6 +27,33 @@ def _per_layer(x, L: int, name: str, scalar_types):
     if len(x) != L:
         raise ValueError(f"{name}: expected one item per layer ({L}), got {len(x)}")
     return x
+
+
+def _residual_aliases(layers) -> Tensor:
+    """Assign alias IDs to persistent residual tensors in layer and key order."""
+    seen, aliases = {}, []
+    for layer in layers:
+        if layer.base_fun is not None:
+            for _, tensor in sorted(layer.base_fun.state_dict(keep_vars=True).items()):
+                if torch.is_tensor(tensor):
+                    aliases.append(seen.setdefault(id(tensor), len(seen)))
+    return torch.tensor(aliases, dtype=torch.long)
+
+
+def _save_residual_aliases(module, state_dict, prefix, local_metadata) -> None:
+    state_dict[prefix + _RESIDUAL_ALIASES] = _residual_aliases(module.layers)
+
+
+def _check_residual_aliases(module, state_dict, prefix, *_) -> None:
+    key = prefix + _RESIDUAL_ALIASES
+    if key not in state_dict:
+        return  # Legacy checkpoints did not record residual sharing.
+    saved = state_dict.pop(key)
+    expected = _residual_aliases(module.layers)
+    if (not torch.is_tensor(saved) or saved.is_meta or expected.is_meta
+            or saved.dtype != expected.dtype or not torch.equal(saved.to(expected.device), expected)):
+        raise RuntimeError(f"Checkpoint residual sharing buffer {key!r} does not match the model. "
+                           "Construct the model with the same shared residual modules.")
 
 
 class KAN(nn.Module):
@@ -58,6 +87,8 @@ class KAN(nn.Module):
         bases = (basis for layer in self.layers for basis in layer.bases)
         self.register_buffer(_GENERATOR_ALIASES, _generator_aliases(bases))
         self.register_load_state_dict_pre_hook(_check_generator_aliases)
+        self.register_state_dict_post_hook(_save_residual_aliases)
+        self.register_load_state_dict_pre_hook(_check_residual_aliases)
 
     @property
     def depth(self) -> int:
