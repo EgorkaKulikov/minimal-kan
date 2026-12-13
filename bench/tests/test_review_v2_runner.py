@@ -131,15 +131,18 @@ def test_second_run_cannot_touch_a_locked_journal(tmp_path):
     raw = Path(cfg.raw_path)
     raw.parent.mkdir(parents=True)
     raw.write_bytes(b'{"cut":')
+    # Pytest's checkout import path is not inherited by a new interpreter.
+    bench_src = Path(__file__).resolve().parents[1] / "src"
     script = """
 import sys
+sys.path.insert(0, sys.argv[2])
 from minimal_kan_bench.common.jsonl import journal_lock
 with journal_lock(sys.argv[1]):
     print('ready', flush=True)
     sys.stdin.read()
 """
-    with subprocess.Popen([sys.executable, "-c", script, str(raw)], stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, text=True) as holder:
+    with subprocess.Popen([sys.executable, "-c", script, str(raw), str(bench_src)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as holder:
         try:
             assert holder.stdout.readline().strip() == "ready"
             with pytest.raises(RuntimeError, match="another run is using this journal"):
