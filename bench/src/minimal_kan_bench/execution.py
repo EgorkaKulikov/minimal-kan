@@ -35,6 +35,7 @@ def _selection_path(path, cfg) -> Path:
     cfg_data = cfg.to_dict()
     for key in ("name", "description", "aliases", "output"):
         cfg_data.pop(key, None)
+    path = os.path.realpath(path)
     return Path(f"{path}.execution-{fingerprint(cfg_data)[:16]}.json")
 
 

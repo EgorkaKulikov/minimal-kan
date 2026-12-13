@@ -197,7 +197,7 @@ def _run_plan(plan: ExperimentPlan, workers: int = 1, limit: Optional[int] = Non
     if workers > 1 and not plan.task.allows_parallel:
         raise ConfigError(f"{cfg.name}: task {cfg.task!r} requires --workers 1; "
                           "concurrent jobs change the measurement conditions")
-    path = out_path or cfg.raw_path
+    path = os.path.realpath(out_path or cfg.raw_path)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     run_id = uuid4().hex if provenance else None
     with journal_lock(path):
