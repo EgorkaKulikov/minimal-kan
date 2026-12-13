@@ -103,7 +103,10 @@ def cmd_run(a) -> int:
     return 1 if s["errors"] else 0
 
 
-def _analyse_to(cfg: ExperimentConfig, out_dir: str, raw: Optional[str] = None) -> Dict[str, object]:
+def _analyse_to(cfg: ExperimentConfig | str | os.PathLike[str], out_dir: str,
+                raw: Optional[str] = None) -> Dict[str, object]:
+    if not isinstance(cfg, ExperimentConfig):
+        cfg = load_config(cfg)
     d = cfg.root or os.getcwd()
     res = analyse_dir(d, raw_path=raw, cfg=cfg)
     _write(os.path.join(out_dir, "analysis.json"), json.dumps(res, indent=1, default=float) + "\n")
