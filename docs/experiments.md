@@ -113,8 +113,8 @@ on `--workers`. Timing metrics (`timing.*`) are machine-dependent: `resample` do
 Resuming: a successful row must match the cell, seed, config hash (`job_hash`) and execution
 fingerprint (`execution_hash`). The config hash covers the method, target, factors, task and
 `task_params`, data seeds, budget, stop rule and metrics. The execution fingerprint also covers the
-Python sources of the imported library and bench, their recorded runtime versions, and the task's
-file inputs. This includes the ETT CSV read by the selected external checkout and its forecasting
+Python sources of the imported library and bench, versions of runtime and optional computational
+dependencies (including VCS commits when available), and the task's file inputs. This includes the ETT CSV read by the selected external checkout and its forecasting
 code, EC1 inputs to EC2/EX1, and files used to derive the timing plan. Continual training fingerprints
 its selected state, not the whole result journal. The runner completes the planned selection jobs
 before scheduling training and passes their resolved states to the training workers. If the selection

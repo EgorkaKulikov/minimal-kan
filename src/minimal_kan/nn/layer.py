@@ -71,7 +71,7 @@ def _make_base(base) -> Optional[nn.Module]:
     if base is True or base == "silu":
         return nn.SiLU()
     if isinstance(base, nn.Module):
-        return base
+        return base.double()
     raise ValueError(f"base must be None, 'silu' or an nn.Module, got {base!r}")
 
 
@@ -83,6 +83,7 @@ class KANLayer(nn.Module):
       edges        : EdgeSpec | list of n_in EdgeSpec | n_out x n_in matrix of EdgeSpec.
       base         : None (no base term), 'silu' or an nn.Module. SiLU adds w_{q,p} b(z_p) to each
                      edge; other modules act on the whole input and are separate from the spline edges.
+                     A supplied module is registered as-is and converted in place to float64.
       base_clamp   : apply b to the input clamped to each edge's interval (True) or to the raw input.
                      With different intervals per output, b is evaluated separately for each output
                      row; custom stateful modules therefore receive separate calls.
@@ -316,8 +317,13 @@ class KANLayer(nn.Module):
             # splits the gradient at ties (it differs between torch versions; review NU-07)
             z = torch.where(inside, z, torch.clamp(z.detach(), min=lo, max=hi))
         if d == 0:
-            # Edge inspection must not mutate t, even for an in-place SiLU.
-            out = self.base_fun(z) if p is None else torch.nn.functional.silu(z)
+            if p is not None:
+                return torch.nn.functional.silu(z)
+            # The clamp produces a new tensor; without it, an in-place base must
+            # not write through to the caller's input (which may be an autograd leaf).
+            if not self.base_clamp and (type(self.base_fun) is not nn.SiLU or self.base_fun.inplace):
+                z = z.clone()
+            out = self.base_fun(z)
         elif type(self.base_fun) is nn.SiLU:
             out = silu_d(z, d)
         else:

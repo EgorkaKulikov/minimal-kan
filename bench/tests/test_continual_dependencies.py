@@ -38,15 +38,18 @@ def test_parallel_run_resolves_selection_before_spawning_training(tmp_path, monk
         def __init__(self, **kwargs):
             pass
 
-        def submit(self, func, args):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+        def submit(self, func, *args, **kwargs):
             class Future:
                 def result(self):
-                    return func(args)
+                    return func(*args, **kwargs)
 
             return Future()
-
-        def shutdown(self):
-            pass
 
     monkeypatch.setattr(runner, "ProcessPoolExecutor", ReversePool)
     monkeypatch.setattr(runner, "as_completed", lambda futures: reversed(futures))

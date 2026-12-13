@@ -62,8 +62,10 @@ With `base_clamp=False`, the residual uses the raw input; with `base=None`, it i
 Clamped residual derivatives use the interior derivative at either endpoint and zero strictly
 outside, consistently with the autograd convention of `forward`.
 
-A custom base module still receives the full input in `forward`: it can mix coordinates or depend on
-batch state. It is not part of the edge decomposition. For such a module, `edge_function`,
+A custom base module receives the full input in `forward`: it can mix coordinates or depend on
+batch state. The supplied module is registered directly and its floating-point parameters and buffers
+are converted in place to `float64`, the dtype of the residual input and weights. It must return a
+`float64` tensor of the same shape. It is not part of the edge decomposition. For such a module, `edge_function`,
 `edge_functions` and `KAN.layer_edge_functions` require `include_base=False` to inspect just the
 spline edges. Without a base or with plain `nn.SiLU`, the default still returns the full edge functions.
 

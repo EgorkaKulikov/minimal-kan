@@ -25,7 +25,7 @@ from . import _CHECKOUT_ROOT, registry, tables
 from .analysis import analyse_dir, experiment_records, extra_tables, load_spec
 from .common.jsonl import read_records
 from .compare import DEFAULT_IGNORE, TIMING_KEYS, VERIFY_IGNORE, compare_json, compare_records, record_key
-from .config import ConfigError, load_config
+from .config import ConfigError, ExperimentConfig, load_config
 from .execution import ExecutionInputs, execution_base, execution_hash, stored_execution_filter
 from .plan import ExperimentPlan, resolve_records
 from .runner import _run_plan, run
@@ -67,6 +67,10 @@ def resolve_experiment(arg: str, root: str) -> str:
     raise SystemExit(f"mkbench: no experiment {arg!r} (file, directory, name or alias) under {root}")
 
 
+def _load_experiment(arg: str, root: str) -> ExperimentConfig:
+    return load_config(arg if os.path.isfile(arg) else resolve_experiment(arg, root))
+
+
 def _write(path: str, text: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
@@ -94,14 +98,17 @@ def cmd_list(a) -> int:
 
 
 def cmd_run(a) -> int:
-    d = resolve_experiment(a.experiment, _exp_root(a.root))
-    cfg = load_config(a.experiment if os.path.isfile(a.experiment) else d)
+    cfg = _load_experiment(a.experiment, _exp_root(a.root))
     s = run(cfg, workers=a.workers, limit=a.limit, resume=not a.no_resume)
     return 1 if s["errors"] else 0
 
 
-def _analyse_to(d: str, out_dir: str, raw: Optional[str] = None) -> Dict[str, object]:
-    res = analyse_dir(d, raw_path=raw)
+def _analyse_to(cfg: ExperimentConfig | str | os.PathLike[str], out_dir: str,
+                raw: Optional[str] = None) -> Dict[str, object]:
+    if not isinstance(cfg, ExperimentConfig):
+        cfg = load_config(cfg)
+    d = cfg.root or os.getcwd()
+    res = analyse_dir(d, raw_path=raw, cfg=cfg)
     _write(os.path.join(out_dir, "analysis.json"), json.dumps(res, indent=1, default=float) + "\n")
     sp = os.path.join(d, "analysis.yaml")
     extra = extra_tables(res, load_spec(sp) if os.path.isfile(sp) else {})
@@ -117,9 +124,8 @@ def _analyse_to(d: str, out_dir: str, raw: Optional[str] = None) -> Dict[str, ob
 
 
 def cmd_analyse(a) -> int:
-    d = resolve_experiment(a.experiment, _exp_root(a.root))
-    cfg = load_config(d)
-    res = _analyse_to(d, cfg.output_dir)
+    cfg = _load_experiment(a.experiment, _exp_root(a.root))
+    res = _analyse_to(cfg, cfg.output_dir)
     for line in res.get("summary", []) or []:
         print(line)
     for rv, c in (res.get("comparisons") or {}).items():
@@ -134,13 +140,12 @@ def cmd_analyse(a) -> int:
 TABLE_KEYS = (r"^tables$", r"^table_run$")
 
 
-def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bool = True,
+def _verify_one(cfg: ExperimentConfig, rtol: float, atol: float, skip_tables: bool, verbose: bool = True,
                 timing_ratio: Optional[float] = 3.0):
     """Re-run the analysis of one experiment on its stored raw; return (name, status, n_diffs).
 
     Timing results (keys ``TIMING_KEYS``) are recomputed from the stored raw, so they are compared too,
     within a factor ``timing_ratio`` (None: ignored, as before).  Provenance is never compared."""
-    cfg = load_config(d)
     stored_p = os.path.join(cfg.output_dir, "analysis.json")
     if not os.path.isfile(stored_p):
         if verbose:
@@ -149,7 +154,7 @@ def _verify_one(d: str, rtol: float, atol: float, skip_tables: bool, verbose: bo
     with open(stored_p, encoding="utf-8") as fh:
         stored = json.load(fh)
     with tempfile.TemporaryDirectory() as tmp:
-        fresh = _analyse_to(d, tmp)
+        fresh = _analyse_to(cfg, tmp)
     fresh = json.loads(json.dumps(fresh, default=float))       # JSON round trip: tuples -> lists
     tables_ = TABLE_KEYS if skip_tables else ()
     if timing_ratio is None:
@@ -169,8 +174,8 @@ def cmd_verify(a) -> int:
     if not a.experiment:
         print("python bench/mkbench.py verify: give an experiment or --all", file=sys.stderr)
         return 2
-    d = resolve_experiment(a.experiment, _exp_root(a.root))
-    name, status, n = _verify_one(d, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables,
+    cfg = _load_experiment(a.experiment, _exp_root(a.root))
+    name, status, n = _verify_one(cfg, a.rtol, a.atol if a.atol is not None else 1e-300, a.skip_tables,
                                   timing_ratio=_timing_ratio(a))
     if n < 0:
         return 2
@@ -200,7 +205,8 @@ def _verify_all(a) -> int:
     rows, bad = [], 0
     for n in names:
         try:
-            name, status, k = _verify_one(str(exps[n]["dir"]), rtol, atol, skip_tables=True, verbose=a.verbose,
+            cfg = load_config(str(exps[n]["dir"]))
+            name, status, k = _verify_one(cfg, rtol, atol, skip_tables=True, verbose=a.verbose,
                                           timing_ratio=_timing_ratio(a))
         except Exception as e:  # an analysis that cannot run is a failure, reported per experiment
             name, status, k = n, f"error: {type(e).__name__}: {e}", -1
@@ -307,8 +313,7 @@ def _resample_sequential(a, plan, stored) -> int:
 
 
 def cmd_resample(a) -> int:
-    d = resolve_experiment(a.experiment, _exp_root(a.root))
-    cfg = load_config(d)
+    cfg = _load_experiment(a.experiment, _exp_root(a.root))
     plan = ExperimentPlan(cfg)
     if plan.sequential:
         stored = [r for r in experiment_records(cfg, plan=plan) if r.get("status") == "ok"]

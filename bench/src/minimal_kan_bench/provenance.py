@@ -112,6 +112,29 @@ def versions() -> Dict[str, str]:
     return out
 
 
+def execution_versions() -> Dict[str, str]:
+    """Dependency identities for live runs, separate from the archived row schema."""
+    import json
+    from importlib.metadata import PackageNotFoundError, distribution
+
+    out = versions()
+    # A conservative environment stamp also covers tasks that choose a backend in their own code.
+    for name in ("scipy", "mpmath", "pykan", "efficient-kan", "pandas", "scikit-learn",
+                 "sktime", "einops", "reformer-pytorch", "local-attention", "PyWavelets",
+                 "patool", "sympy", "tqdm"):
+        try:
+            dist = distribution(name)
+        except PackageNotFoundError:
+            out[name] = "not installed"
+            continue
+        out[name] = dist.version
+        if origin := dist.read_text("direct_url.json"):
+            commit = json.loads(origin).get("vcs_info", {}).get("commit_id")
+            if commit:
+                out[name] += f"@{commit}"
+    return out
+
+
 def collect(cmd: Optional[str] = None, start: Optional[str] = None) -> Dict[str, Any]:
     cmd = cmd or " ".join(sys.argv)
     root = repo_root(start)

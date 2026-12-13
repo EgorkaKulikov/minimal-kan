@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .config import ConfigError
 from .plan import job_hash
-from .provenance import execution_sources, sha256, versions
+from .provenance import execution_sources, execution_versions, sha256
 
 
 def fingerprint(value) -> str:
@@ -112,12 +112,16 @@ class ExecutionInputs:
         return out
 
     @cached_property
+    def _versions(self) -> dict[str, str]:
+        return execution_versions()
+
+    @cached_property
     def _code(self) -> str:
         return fingerprint({"sources": {n: v["sha256"] for n, v in self.sources.items()},
-                            "versions": versions()})
+                            "versions": self._versions})
 
     def for_cell(self, task, cell) -> str:
         return fingerprint([self._code, [self._expand(p) for p in task.input_paths(cell)]])
 
     def manifest(self) -> dict:
-        return {"sources": self.sources, "inputs": list(self._patterns_seen.values())}
+        return {"sources": self.sources, "versions": self._versions, "inputs": list(self._patterns_seen.values())}
