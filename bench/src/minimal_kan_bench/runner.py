@@ -22,12 +22,12 @@ import os
 import time
 import traceback
 from pathlib import Path
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from multiprocessing import get_context
 from typing import Any, Callable, Dict, List, Optional, Set
 
 from .common.jsonl import append_record as _append
-from .common.jsonl import read_records
+from .common.jsonl import read_records, repair_tail
 from .compare import record_key
 from .config import ExperimentConfig, config_from_dict
 from .execution import (ExecutionInputs, execution_base, execution_hash, matches_execution,
@@ -82,7 +82,8 @@ def sweep_history(records: List[Dict[str, Any]], cell_key: str, seed: int, steps
 def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: int,
               history: List[Dict[str, Any]], out_path: Optional[str] = None,
               only_steps: Optional[List[Any]] = None, *, execution_base: str | None = None,
-              input_value: Any = None) -> List[Dict[str, Any]]:
+              input_value: Any = None,
+              _emit: Optional[Callable[[Dict[str, Any]], None]] = None) -> List[Dict[str, Any]]:
     """Run the remaining steps of one sequential job; records are appended to ``out_path`` as they
     are produced (a killed sweep keeps its finished steps).  ``only_steps``: run exactly these steps
     (no stop rule; used by resample).  Never raises: an error ends the sweep with an error record."""
@@ -110,7 +111,9 @@ def run_sweep(cfg_dict: Dict[str, Any], root: Optional[str], cell: Cell, seed: i
             rec.update(status="error", error=repr(e), traceback=traceback.format_exc(limit=5),
                        metrics={}, timing={})
         _finish(rec)
-        if out_path:
+        if _emit is not None:
+            _emit(rec)
+        elif out_path:
             _append(out_path, rec)
         new.append(rec)
         if rec["status"] != "ok":
@@ -281,10 +284,34 @@ def _run_with_prerequisites(plan, path, workers, limit, resume, provenance, log,
     return result
 
 
-def _sweep_worker(args):
-    cfg_dict, root, cell, seed, history, path, base, input_value = args
+def _sweep_worker(args, *, path=None, emit=None):
+    cfg_dict, root, cell, seed, history, base, input_value = args
     return run_sweep(cfg_dict, root, cell, seed, history, out_path=path, execution_base=base,
-                     input_value=input_value)
+                     input_value=input_value, _emit=emit)
+
+
+def _write_sweep_rows(path, rows):
+    for row in iter(rows.get, None):
+        _append(path, row, repair=False)
+
+
+def _parallel_sweeps(args, path, workers):
+    # Only the parent repairs and writes the journal. The manager queue retains
+    # published rows even if a worker dies before its sweep returns.
+    repair_tail(path)
+    ctx = get_context("spawn")
+    with ctx.Manager() as manager, ThreadPoolExecutor(max_workers=1) as sink:
+        rows = manager.Queue()
+        writer = sink.submit(_write_sweep_rows, path, rows)
+        try:
+            with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
+                futures = [ex.submit(_sweep_worker, a, emit=rows.put) for a in args]
+                for future in as_completed(futures):
+                    yield future.result()
+        finally:
+            # All producers have stopped; persist every queued row before returning.
+            rows.put(None)
+            writer.result()
 
 
 def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bases, have, inputs,
@@ -312,22 +339,15 @@ def _run_sequential(plan, path, workers, limit, provenance, log, candidates, bas
     cfg_dict, root = cfg.to_dict(), cfg.root
     n_ok = n_err = 0
     t0 = time.perf_counter()
-    args = [(cfg_dict, root, c, s, h, path, bases[c.key], (input_values or {}).get(c.key))
+    args = [(cfg_dict, root, c, s, h, bases[c.key], (input_values or {}).get(c.key))
             for c, s, h in jobs]
-    if workers <= 1:
-        results = (_sweep_worker(a) for a in args)
-    else:
-        ex = ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"))
-        results = (f.result() for f in as_completed([ex.submit(_sweep_worker, a) for a in args]))
-    try:
-        for new in results:
-            if completed is not None:
-                completed.update((record_key(r), r) for r in new if r["status"] == "ok")
-            n_ok += sum(r["status"] == "ok" for r in new)
-            n_err += sum(r["status"] != "ok" for r in new)
-    finally:
-        if workers > 1:
-            ex.shutdown()
+    results = (_parallel_sweeps(args, path, workers) if workers > 1 and args else
+               (_sweep_worker(a, path=path) for a in args))
+    for new in results:
+        if completed is not None:
+            completed.update((record_key(r), r) for r in new if r["status"] == "ok")
+        n_ok += sum(r["status"] == "ok" for r in new)
+        n_err += sum(r["status"] != "ok" for r in new)
     summary = {"experiment": cfg.name, "jobs": len(jobs), "ok": n_ok, "errors": n_err,
                "skipped_done": n_done, "seconds": time.perf_counter() - t0, "raw": path}
     log(f"{cfg.name}: {len(jobs)} sweeps, {n_ok} steps ok, {n_err} errors, {n_done} sweeps already "

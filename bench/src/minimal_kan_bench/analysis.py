@@ -25,6 +25,7 @@ import warnings
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
+from .config import ExperimentConfig, load_config
 from .plan import ExperimentPlan, resolve_records
 from .stats import outcome
 
@@ -152,11 +153,10 @@ def extra_tables(res: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, str]:
 
 
 def analyse_dir(exp_dir: str, records: Optional[List[Dict[str, Any]]] = None,
-                raw_path: Optional[str] = None) -> Dict[str, Any]:
-    """Analysis of an experiment directory: analysis.py, else analysis.yaml (built-in ``kind`` or the
-    pairwise rule)."""
-    from .config import load_config
-    cfg = load_config(exp_dir)
+                raw_path: Optional[str] = None, *, cfg: ExperimentConfig | None = None) -> Dict[str, Any]:
+    """Analyse an experiment using its directory's analysis spec and the selected configuration."""
+    if cfg is None:
+        cfg = load_config(exp_dir)
     if records is None:
         records = experiment_records(cfg, raw_path)
     spec_path = os.path.join(exp_dir, "analysis.yaml")

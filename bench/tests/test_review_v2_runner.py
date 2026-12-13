@@ -1,11 +1,12 @@
 """Review v2 fixes of the runner: truncated JSONL (BG-01), resume key with the job hash (BG-02)."""
 import json
 import warnings
+from pathlib import Path
 
 import pytest
 import yaml
 
-from minimal_kan_bench import load_config
+from minimal_kan_bench import load_config, runner
 from minimal_kan_bench.runner import done_keys, job_hash, read_records, run
 
 CFG = {"name": "tiny", "task": "regression",
@@ -62,6 +63,38 @@ def test_resume_after_a_killed_writer(tmp_path):
     assert len(recs) == 2 and sorted(r["seed"] for r in recs) == [1, 2]
     with open(raw, encoding="utf-8") as fh:
         assert all(json.loads(ln) for ln in fh)       # no glued line left
+
+
+def test_parallel_sweeps_resume_with_a_truncated_tail(tmp_path, monkeypatch):
+    exp = Path(__file__).resolve().parents[2] / "experiments" / "direct-vs-gradient"
+    cfg = load_config(exp)
+    raw = tmp_path / "runs.jsonl"
+    opts = dict(out_path=str(raw), provenance=False, log=_quiet, select=lambda c, s: c.method == "direct")
+    assert run(cfg, limit=1, **opts)["ok"] == 1
+    saved = raw.read_bytes()
+    raw.write_bytes(saved + saved[: len(saved) // 2])
+
+    repairs, appends = [], []
+    repair_tail, append = runner.repair_tail, runner._append
+
+    def repair_once(path):
+        repairs.append(path)
+        repair_tail(path)
+
+    def append_in_parent(path, row, *, repair):
+        appends.append(repair)
+        append(path, row, repair=repair)
+
+    monkeypatch.setattr(runner, "repair_tail", repair_once)
+    monkeypatch.setattr(runner, "_append", append_in_parent)
+    with pytest.warns(RuntimeWarning, match="truncated last line") as warning_log:
+        summary = run(cfg, workers=2, limit=2, **opts)
+    assert any("dropped" in str(w.message) for w in warning_log)
+    assert repairs == [str(raw)] and appends == [False, False]
+    assert (summary["skipped_done"], summary["ok"], summary["errors"]) == (1, 2, 0)
+    assert raw.read_bytes().splitlines()[0] == saved.rstrip(b"\n")
+    rows = read_records(str(raw))
+    assert len(rows) == len({(r["cell"], r["seed"], r["step"]) for r in rows}) == 3
 
 
 def test_edited_parameters_are_not_counted_as_done(tmp_path):

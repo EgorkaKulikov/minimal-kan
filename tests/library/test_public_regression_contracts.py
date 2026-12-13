@@ -175,3 +175,31 @@ def test_projection_protocols_and_refinement_validation():
 def test_invalid_layer_and_factory_options(factory, error):
     with pytest.raises(error):
         factory()
+
+
+def test_parameterized_custom_base_accepts_float64_input():
+    base = torch.nn.Linear(2, 2, dtype=torch.float32)
+    layer = N.KANLayer(2, 2, N.EdgeSpec(B.Poly(), n=4), base=base)
+    x = torch.tensor([[0.2, 0.5]], dtype=DT, requires_grad=True)
+    assert layer.base_fun is base
+    assert base.weight.dtype == DT
+    y = layer(x)
+    spline = torch.stack([sum(layer.edge_function(q, p, x[:, p], include_base=False) for p in range(2))
+                          for q in range(2)], dim=-1)
+    close(y, spline + base(x) @ layer.w_base.T)
+    y.sum().backward()
+    assert base.weight.grad is not None
+    assert x.grad is not None
+
+
+def test_unclamped_inplace_base_does_not_mutate_input():
+    inplace = N.KANLayer(2, 2, N.EdgeSpec(B.Poly(), n=4), base=torch.nn.SiLU(inplace=True), base_clamp=False)
+    ref = N.KANLayer(2, 2, N.EdgeSpec(B.Poly(), n=4), base="silu", base_clamp=False)
+    ref.load_state_dict(inplace.state_dict())
+    x = torch.tensor([[0.2, 0.5]], dtype=DT, requires_grad=True)
+    original = x.detach().clone()
+    y = inplace(x)
+    expected = ref(x)
+    assert torch.equal(x.detach(), original)
+    close(y, expected)
+    close(torch.autograd.grad(y.sum(), x)[0], torch.autograd.grad(expected.sum(), x)[0])

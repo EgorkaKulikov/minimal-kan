@@ -6,7 +6,7 @@ import os
 import warnings
 from typing import Any, Dict, List
 
-__all__ = ["read_records", "append_record"]
+__all__ = ["read_records", "append_record", "repair_tail"]
 
 
 def read_records(path: str) -> List[Dict[str, Any]]:
@@ -37,7 +37,7 @@ def read_records(path: str) -> List[Dict[str, Any]]:
     return out
 
 
-def _repair_tail(path: str) -> None:
+def repair_tail(path: str) -> None:
     """Make ``path`` end with a newline: a complete last line gets its newline, a cut one is dropped."""
     if not os.path.isfile(path) or os.path.getsize(path) == 0:
         return
@@ -55,7 +55,8 @@ def _repair_tail(path: str) -> None:
             fh.truncate(cut)
 
 
-def append_record(path: str, rec: Dict[str, Any]) -> None:
-    _repair_tail(path)
+def append_record(path: str, rec: Dict[str, Any], *, repair: bool = True) -> None:
+    if repair:
+        repair_tail(path)
     with open(path, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(rec, default=float, sort_keys=True) + "\n")
