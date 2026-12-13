@@ -12,7 +12,7 @@ authors:
   - family-names: Shishin
     given-names: Kirill
     email: kirill.a.shishin@gmail.com
-version: 2.1.0
-date-released: "2026-11-12"
+version: 3.0.0
+date-released: "2026-12-14"
 license: MIT
 repository-code: "https://github.com/EgorkaKulikov/minimal-kan"

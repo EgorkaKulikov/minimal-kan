@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-14
+
+### Breaking changes and migration
+
+- The benchmark runner is no longer a separate installable distribution. Instead of installing
+  `minimal-kan-bench` or invoking the installed `mkbench` command, install `.[bench]` from the
+  repository root and run `python bench/mkbench.py` from the checkout. Add the `baselines` extra
+  for experiments that use the optional external KAN implementations.
+- `KANLayer.edge_function`, `KANLayer.edge_functions`, and `KAN.layer_edge_functions` no longer
+  include a custom residual module in the edge decomposition. Pass `include_base=False` to inspect
+  the spline edges. The custom module still participates in the forward pass; plain `nn.SiLU`
+  can still be included in edge inspection.
+
+### Library and checkpoint compatibility
+
+- Support clamped residual branches with different domains per edge. Transfer fitted coefficients
+  using `KANLayer.set_edge_coefficients` with the destination edge's basis.
+- Construct the receiving model with the matching grid and topology before loading a checkpoint.
+  New checkpoints record edge routing, parametrization, and sharing; legacy checkpoints are checked
+  against the information they contain. Use `assign=False` when a `KAN` shares residual parameters
+  or persistent buffers. Recreate the optimizer after `KANLinear.refine` replaces spline parameters.
+- Improve numerical robustness in least-squares fitting, spline and baseline differentiation,
+  quasi-interpolation, and nested-grid refinement.
+
+### Benchmarks and reproduction
+
+- Use a shared experiment plan for running, resampling, and analyzing records. Resume matches the
+  configuration and execution inputs, and analysis keeps selected live rows separate from archived
+  rows for the same cells. New journal rows link to unique provenance files. Timing runs require
+  `--workers 1`; thread settings within measurement blocks are unchanged by this restriction.
+- Add the [Mini-KAN v23 reproduction guide](docs/mini-kan-v23/README.md) and distinguish exporting
+  archived results from rerunning experiments. Expand regression checks for the library and runner.
+
+### Known limitations
+
+- The E14 summary for a run with only time-to-tolerance measurements (M2) can say that Chebyshev is
+  faster even when the reported ratio of the other method's time to Chebyshev's time is below one.
+- When E14 has per-epoch measurements (M1) but no M2 rows, its summary can report that no comparable
+  pair reached a common tolerance rather than stating that M2 was not measured.
+
 ## [2.1.0] - 2026-11-12
 
 Fixes from the review of 2.0.0. Stored experiment results are unchanged (`mkbench verify --all`: 29/29);
