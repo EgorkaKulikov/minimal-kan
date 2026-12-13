@@ -19,9 +19,12 @@ shapes and values, even with `strict=False`. A `KANLayer` also checks its edge r
 checkpoints, its edge grouping and nodal parametrisation. New checkpoints also record which bases
 share a generator, including across layers in `KAN`. `KAN` checkpoints record sharing of residual
 parameters and persistent buffers across layers as well. For legacy checkpoints, only the topology
-information they contain is checked. These checks require materialized tensors and do not verify
-unrelated model settings. If loading fails, other parts of the model may already have changed;
-retry with a fresh instance.
+information they contain is checked. A receiving `KAN` with shared residual parameters or persistent
+buffers rejects `load_state_dict(assign=True)`, including when nested in another module and when loading
+a legacy checkpoint. Use `assign=False` (the default) to preserve sharing. These checks require
+materialized tensors and do not verify unrelated model settings. If loading fails, other parts of the
+model may already have changed; retry with a fresh instance. After a failed `assign=True` load, also
+read the checkpoint again, because PyTorch may have marked the in-memory state dictionary for assignment.
 
 | Name | Kind | Description |
 |---|---|---|

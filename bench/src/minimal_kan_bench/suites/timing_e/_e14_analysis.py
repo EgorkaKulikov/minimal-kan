@@ -55,6 +55,21 @@ def _m3(recs) -> List[Dict[str, Any]]:
     return rows
 
 
+def _cheb_speedup(m2) -> list[float] | None:
+    hits = {(r["target"], r["family"], e): h["seconds"] for r in m2 for e, h in r["hit"].items() if h}
+    speed = []
+    for (t, f, e), s in sorted(hits.items()):
+        if f == "cheb":
+            speed += [hits[(t, g, e)] / s for g in ("B", "T", "H") if (t, g, e) in hits]
+    return [min(speed), max(speed)] if speed else None
+
+
+def _speedup_summary(speed: list[float] | None) -> str:
+    if speed is None:
+        return "no comparable pairs reached the same tolerance"
+    return f"cheb faster x{speed[0]:.2f}-{speed[1]:.2f}"
+
+
 def _ranges(run: Dict[str, Any], alpha: float) -> Dict[str, Any]:
     m1, m2 = run["m1"], run["m2"]
     eta = {f: [c["eta"][f]["median"] for c in m1] for f in ("T", "H", "B_ctrl")}
@@ -63,17 +78,12 @@ def _ranges(run: Dict[str, Any], alpha: float) -> Dict[str, Any]:
     verdict = {str(c["n"]): {f: ("slower" if c["sign"][f]["p"] < alpha and c["sign"][f]["pos"] > c["sign"][f]["n"] / 2
                                  else "faster" if c["sign"][f]["p"] < alpha else "indistinguishable")
                              for f in RIVALS} for c in m1}
-    hits = {(r["target"], r["family"], e): h["seconds"] for r in m2 for e, h in r["hit"].items() if h}
-    speed = []
-    for (t, f, e), s in sorted(hits.items()):
-        if f == "cheb":
-            speed += [hits[(t, g, e)] / s for g in ("B", "T", "H") if (t, g, e) in hits]
     return {"eta_median_T": [min(eta["T"]), max(eta["T"])], "eta_median_H": [min(eta["H"]), max(eta["H"])],
             "eta_median_TH": [min(eta["T"] + eta["H"]), max(eta["T"] + eta["H"])],
             "eta_ctrl_abs_max": max(abs(v) for v in eta["B_ctrl"]),
             "sign_pos_TH": [min(pos), max(pos)], "sign_n": m1[0]["sign"]["T"]["n"] if m1 else 0,
             "sign_p_max_TH": max(pv) if pv else None, "verdict": verdict,
-            "cheb_speedup": [min(speed), max(speed)] if speed else None,
+            "cheb_speedup": _cheb_speedup(m2),
             "unreachable": sorted(f"{r['target']}|{r['family']}|{e}" for r in m2
                                   for e, u in (r.get("unreachable_at_n") or {}).items() if u),
             "best_over_ceiling_unreached_max": max((r["best_over_ceiling"] for r in m2
@@ -90,8 +100,10 @@ def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, An
                            "runs": runs, "ranges": {r: _ranges(v, alpha) for r, v in runs.items() if v["m1"]}}
     out["summary"] = [f"{r}: eta_T,H median {x['eta_median_TH'][0]:+.4f}..{x['eta_median_TH'][1]:+.4f}, "
                       f"sign {x['sign_pos_TH'][0]}-{x['sign_pos_TH'][1]}/{x['sign_n']}, p <= {x['sign_p_max_TH']:.3g}, "
-                      f"cheb faster x{x['cheb_speedup'][0]:.2f}-{x['cheb_speedup'][1]:.2f}"
+                      f"{_speedup_summary(x['cheb_speedup'])}"
                       for r, x in out["ranges"].items()]
+    out["summary"].extend(f"{r}: {_speedup_summary(_cheb_speedup(v['m2']))}"
+                          for r, v in runs.items() if not v["m1"] and v["m2"])
     return out
 
 
