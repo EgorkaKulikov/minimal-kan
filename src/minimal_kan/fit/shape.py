@@ -180,7 +180,9 @@ def dbasis_dshape(basis: MinimalSplineBasis, t: Tensor, name: str, deriv: int = 
     key, p = _param(basis, name)
     params = {k: v.detach() for k, v in basis.named_parameters()}
     buffers = dict(basis.named_buffers())
-    with fwAD.dual_level():
+    # Inference mode disables forward AD. Re-enable it without changing reverse-mode grad state.
+    grad_enabled = torch.is_grad_enabled()
+    with torch.inference_mode(False), torch.set_grad_enabled(grad_enabled), fwAD.dual_level():
         params[key] = fwAD.make_dual(p.detach(), torch.ones_like(p))
         out = functional_call(basis, (params, buffers), (torch.as_tensor(t, dtype=_DT),),
                               {"deriv": deriv})

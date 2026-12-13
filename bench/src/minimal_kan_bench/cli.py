@@ -268,7 +268,7 @@ def _resample_sequential(a, plan, stored) -> int:
     by_key = {record_key(r): r for r in stored}
     fresh = []
     for r in chosen:
-        cell = plan.matching_cell(record_key(r)[:2], r.get("job_hash"))
+        cell = plan.matching_cell(record_key(r)[:2], r.get("job_hash"), resample=True)
         if cell is None:
             continue
         if blocker := task.execution_blocker(cell):
@@ -293,7 +293,8 @@ def _resample_sequential(a, plan, stored) -> int:
         if a.verbose and new:
             print("  ran", r["cell"], r["step"], new[-1].get("timing"), flush=True)
     from .compare import DEFAULT_IGNORE
-    rep = compare_records(stored, fresh, rtol=a.rtol, fields=("node", "metrics"), atol=a.atol,
+    comparable = [task.comparable_resample(by_key[record_key(r)], r) for r in fresh]
+    rep = compare_records(stored, comparable, rtol=a.rtol, fields=("node", "metrics"), atol=a.atol,
                           ignore=DEFAULT_IGNORE + tuple(task.resample_ignore))
     sample = [record_key(r) for r in chosen]
     _check_resample_completeness(cfg.name, set(sample), fresh, rep)

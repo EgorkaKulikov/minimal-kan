@@ -7,11 +7,13 @@
   python tools/data_manifest.py --check --only ETTh1.csv ETTm1.csv   # check only these basenames
 
 --check fails (exit 1) on a digest mismatch, on a listed experiments/ file that is absent and on an --only
-name that matches no listed file.  Raw files present on disk but not in the manifest are reported as
+name that matches no listed file. The ETT reference digests are required for a full check, even
+when the CSV files are absent. Raw files present on disk but not in the manifest are reported as
 "unlisted" (a warning; an error with --strict).
 
 Listed: the ETT csv files of T-ML-11 (third_party/Time-Series-Library/dataset/ETT-small/, not in git;
 missing ones are reported, not an error) and every tracked experiments/**/raw/**/*.json|*.jsonl.
+--write retains the published ETT digests and regenerates only those of tracked raw files.
 Format: `sha256  path` (sha256sum-compatible), paths relative to the repository root, sorted.
 """
 from __future__ import annotations
@@ -43,20 +45,31 @@ def raw_files() -> list[str]:
 
 
 def write() -> int:
-    paths = [p for p in ETT if os.path.exists(os.path.join(ROOT, p))] + raw_files()
-    missing = [p for p in ETT if p not in paths]
+    # These digests identify the published inputs, not the local copies of the datasets.
+    try:
+        entries = {p: digest for digest, p in _manifest() if p in ETT}
+    except FileNotFoundError:
+        entries = {}
+    if _report_missing_ett(entries):
+        return 1
+    entries.update((p, sha256(os.path.join(ROOT, p))) for p in raw_files())
     with open(MANIFEST, "w") as f:
-        for p in sorted(paths):
-            f.write(f"{sha256(os.path.join(ROOT, p))}  {p}\n")
-    print(f"{os.path.relpath(MANIFEST, ROOT)}: {len(paths)} files")
-    for p in missing:
-        print(f"note: {p} not present, not listed")
+        for p, digest in sorted(entries.items()):
+            f.write(f"{digest}  {p}\n")
+    print(f"{os.path.relpath(MANIFEST, ROOT)}: {len(entries)} files")
     return 0
 
 
 def _manifest() -> list[tuple[str, str]]:
     with open(MANIFEST, encoding="utf-8") as fh:
         return [tuple(ln.rstrip("\n").split("  ", 1)) for ln in fh if ln.strip()]
+
+
+def _report_missing_ett(listed) -> int:
+    missing = [p for p in ETT if p not in listed]
+    for p in missing:
+        print(f"ERROR: no reference digest for {p}; restore it from the published manifest")
+    return len(missing)
 
 
 def raw_on_disk() -> list[str]:
@@ -96,6 +109,8 @@ def check(only: list[str] | None, strict: bool = False) -> int:
         else:
             ok += 1
     listed = {p for _, p in entries}
+    if not only:
+        missing += _report_missing_ett(listed)
     unlisted = [] if only else [p for p in raw_on_disk() if p not in listed]
     for p in unlisted:
         print(f"{'ERROR' if strict else 'warning'}: unlisted: {p}")

@@ -3,20 +3,41 @@ eps_H in the main mode (1 thread, float64), the declared sensitivity statistics,
 descriptive other tolerance and the crossover K*.  Rows are the former raw rows of the ``t12c-time``
 records in file order (``line``); the plan comes from the ``t12c-plan`` record.
 
-analysis.yaml keys: ``kind: t12c-cost``; ``threads`` (1), ``prec`` (f64) of the main mode.
+analysis.yaml keys: ``kind: t12c-cost``; ``threads`` (1), ``prec`` (f64) of the main mode, and ``run`` when more than one series exists.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, List
 
 from . import _t12c_stats as S
-from ._t12c_plan import GLOBAL
+from ._t12c_plan import GLOBAL, attempt_block, plan_digest
 
 
-def _rows(records) -> List[Dict[str, Any]]:
-    rows = [a for r in records if r.get("method_name") == "t12c-time" and r.get("status") == "ok"
-            for a in r["metrics"]["attempts"]]
-    return sorted(rows, key=lambda a: a.get("line", 0)) if all("line" in a for a in rows) else rows
+def _series(records, requested_run):
+    selected = [r for r in records if r.get("method_name") in ("t12c-plan", "t12c-time")]
+    runs = {r["factors"]["run"] for r in selected}
+    if requested_run is None and len(runs) != 1:
+        raise ValueError(f"T-ML-12c: select a series with 'run' in analysis.yaml (runs: {sorted(runs)})")
+    run = requested_run if requested_run is not None else next(iter(runs))
+    selected = [r for r in selected if r["factors"]["run"] == run and r.get("status") == "ok"]
+    plans = [r["metrics"] for r in selected if r["method_name"] == "t12c-plan"]
+    if len(plans) != 1:
+        raise ValueError(f"T-ML-12c run {run!r}: expected one successful timing plan, got {len(plans)}")
+    plan = plans[0]
+    digest, rows = plan_digest(plan), []
+    for r in selected:
+        if r["method_name"] != "t12c-time":
+            continue
+        if r["metrics"].get("plan_sha256") != digest:
+            raise ValueError(f"T-ML-12c run {run!r}: missing or mismatched timing plan digest; rerun the series")
+        for a in r["metrics"]["attempts"]:
+            if any(a[k] != r["factors"][k] for k in ("block", "threads", "prec")):
+                raise ValueError(f"T-ML-12c run {run!r}: timing attempt does not match its cell factors")
+            attempt_block(plan["blocks"], a, run)
+            rows.append(a)
+    if all("line" in a for a in rows):
+        rows.sort(key=lambda a: a["line"])
+    return plan, rows
 
 
 def load_times_p3(rows, threads=1, prec="f64", stat="min"):
@@ -102,8 +123,7 @@ def crossover_report(times, plan_blocks, d=1):
 
 def analyse(records: List[Dict[str, Any]], spec: Dict[str, Any]) -> Dict[str, Any]:
     th, pr = int(spec.get("threads", 1)), str(spec.get("prec", "f64"))
-    plan = next(r["metrics"] for r in records if r.get("method_name") == "t12c-plan" and r.get("status") == "ok")
-    rows = _rows(records)
+    plan, rows = _series(records, spec.get("run"))
     plan_blocks = plan["blocks"]
     cells = {(c["target"], c["method"], c["eps"]): c for c in plan["cells"]}
     fam_of = {(k.rsplit("|", 1)[0], int(k.rsplit("|", 1)[1])): v for k, v in plan["fam_of"].items()}

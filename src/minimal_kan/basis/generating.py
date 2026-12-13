@@ -44,6 +44,15 @@ class GeneratingFunction(nn.Module):
 
     family: str = "?"
     shift_invariant: bool = False
+    _load_revision: int = 0
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.register_load_state_dict_post_hook(self._bump_load_revision)
+
+    def _bump_load_revision(self, module, incompatible_keys) -> None:
+        # A load through one owner also changes the generator seen by its other owners.
+        self._load_revision += 1
 
     def _reg(self, name: str, val: float, trainable: bool, dtype=torch.float64) -> None:
         p = _shape(val, trainable, dtype)

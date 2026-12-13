@@ -5,9 +5,8 @@
 # experiments/paper-ml/T-ML-12c). Machine-dependent: only criterion 1 (analysis of the stored run) is a migration
 # criterion; times are never compared on resample.
 #
-# The plan (cells, P_eps, phi_hat families) comes from the stored analysis of experiments/param-efficiency (T-ML-12)
-# and its raw file; the stored run is the former time12c.jsonl (3712 rows, protocol p4, modes 1:f64 complete, 4:f64
-# and 1:f32 incomplete), stored in results/raw.
+# New runs derive their plan from the analysis and raw data of experiments/param-efficiency (T-ML-12).
+# The archived p4 run (3712 rows, modes 1:f64 complete, 4:f64 and 1:f32 incomplete) has its own plan snapshot.
 name: edge-evaluation-cost
 aliases: [T-ML-12c]
 description: per-edge evaluation cost (inference, training step) at the parameter count needed for a given
@@ -17,6 +16,8 @@ task: timing
 task_params:
   runs:
     p4: results/raw/time12c.jsonl
+  archived_plans:
+    p4: results/plan-p4.json
   param_efficiency:
     analysis: ../param-efficiency/results/analysis.json
     raw: ../param-efficiency/results/raw/L/full.jsonl
