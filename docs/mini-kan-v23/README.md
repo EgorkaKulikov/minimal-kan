@@ -38,6 +38,9 @@ each panel, `low`, `mid`, `high` are the frequencies from left to right. In
 
 ### Figure 5: reconstruct the error maps
 
+For the separate ML-R41 SLSQP series, see the [Table 6 and Figure 5 reference
+artifacts and fresh-run instructions](../../experiments/adaptive-multilayer/nonlinear-slsqp/README.md).
+
 Run this from the same clone. It evaluates saved models on the paper's 201 × 201
 grid and takes the pointwise median across ten models per panel, without refitting.
 

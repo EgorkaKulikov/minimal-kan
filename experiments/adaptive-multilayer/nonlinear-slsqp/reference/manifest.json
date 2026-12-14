@@ -1,0 +1,78 @@
+{
+  "experiment": "ML-R41",
+  "revision": "d0e0eb31a2e374ff778cbc33d48a3836a0f6b78b",
+  "protocol_sha256": "10cbabb5de13d69a52029342f6734668af3378400c0c36f685564933dadc6efa",
+  "protocol_file_sha256": "0d0e675af14568560ed0d310a0320367359466a4fb2e80bef64105a13ad32e42",
+  "historical_seal_sha256": "4ef0f655c2c7efda5c524165ea75a5c974e6ffdce347b113e72f43944537fb09",
+  "historical_source_sha256": {
+    "run.py": "2057edd30826ed65a10b6fb1c69cc10eb29213f656949e81169ba48153a40dcc",
+    "fit_slsqp.py": "36085c05d1d5e26088bffed02ea43e82c4601885b304b9565dbc2e583a0f9b15",
+    "batch_controller.py": "293f6ba329648b521eaf99d2fb77f253862a876d1d4fc415d1b8bffbc91e1e98"
+  },
+  "reference_environment": {
+    "python": "3.12.4",
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.2",
+      "scipy": "1.18.1",
+      "torch": "2.13.0"
+    },
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    }
+  },
+  "reference_outputs": {
+    "figure-5.npz": "170961bd29d578decd649cee14240792997187833afbbfb914654b556e8c39fc",
+    "numeric-prose.json": "1d3e6e26b443762f346d775e0b0d5aa210c05f034ab7e41c852818a7d312b437",
+    "table-6.csv": "830c00c57fcd2f90ed0635e4f794e06eb504468cef0a1feb97866f4fbc6b00a3"
+  },
+  "immutable_inputs": {
+    "experiments/adaptive-multilayer/nonlinear/coverage.py": "4ca8685a1792045c82701ae37bc6c8473fa7b180211e5d78a788d49b7ee71318",
+    "experiments/adaptive-multilayer/nonlinear/jobs.txt": "2de532bf06a5576f6aec5848532a499ee66251093c34c1e637710d4dd8425723",
+    "experiments/adaptive-multilayer/nonlinear/run.py": "b0bc36c5be97848f697163859f09317c0b6a727f6112ea2caff9117287ec2d7e",
+    "experiments/adaptive-multilayer/nonlinear/tail_regularizer.py": "c3a5ed49dc1c83993185d25d42864df8b4297d0e5d14ec92745a1c40a8304cb3",
+    "src/minimal_kan/__init__.py": "d1ed77d4a835b38362ffdad92d634493c5f22e240366fc9c7eb8848fc745da58",
+    "src/minimal_kan/baselines/__init__.py": "d0d31846f36e9712421237956cf7db2599570d1fc263a6b3e9eec9b2e0da38a9",
+    "src/minimal_kan/baselines/_edge.py": "bf66ed2ae325df9312999aebb94f7e01fb4c3338b56f70d25b37219d819db2b0",
+    "src/minimal_kan/baselines/_local_fused.py": "5f9d2387a6e94a07c00be84e98ee9a2107f5e8d62fbfe3bf276824e904e6b915",
+    "src/minimal_kan/baselines/bspline.py": "6db025536d2c74bb8d5e997730eb84fda3c66780ba5c715b9e2c5c38296cc82e",
+    "src/minimal_kan/baselines/external.py": "07c415b7fe2825ba078ac5d7dd17f7f090506f05da00f1ecc3e459c4f3d3dea6",
+    "src/minimal_kan/baselines/factories.py": "5273800927a26952d1ef1c94478bfdc7493f046508654a229d8bd03d9cd646a4",
+    "src/minimal_kan/baselines/global_bases.py": "6e273a02a1247b04b9bd8b3cd1ce6a3229bb0bfff1b20e29082f107709ee4ccb",
+    "src/minimal_kan/baselines/layers.py": "3e4df9f0ea6d6cff0a2e9fe219571d39b9e47394574c784b9ab0510355223994",
+    "src/minimal_kan/baselines/mlp.py": "5d657ecf70b23f12aa6197fe64e93e2c069a815ce75bfa8c4916130a10758e9b",
+    "src/minimal_kan/basis/__init__.py": "c0ac787284bd49d5e0b22b7c44d00db5843ccb5e627318078750e245f2e30339",
+    "src/minimal_kan/basis/_families.py": "c38def63a5884b7d9fe5b498424253c0fb57252a553b9fa26ea87bffeaa4e26c",
+    "src/minimal_kan/basis/_local.py": "713d8c3706f03809b0092fc2557e1338bb3f389862122881dccfbf0cd4e7af1c",
+    "src/minimal_kan/basis/_phi.py": "ddd5addd030d6cbf49f7ca67e10e4663d6eb843fb3c12bc3812214a1b8f016b9",
+    "src/minimal_kan/basis/checks.py": "abedc0f849032e7b9e3dc1693097f889c34c1ffbc177330c6fab5fa2aeed3c91",
+    "src/minimal_kan/basis/generating.py": "f0b8e443432689048acb792a4a00e7ce573f9029dd88e531af1e661106c63def",
+    "src/minimal_kan/basis/grid.py": "54aa7ab475f4f8cc20bad89bb1623392cb61020a3d347fe39c1de7c1a447fac9",
+    "src/minimal_kan/basis/reference.py": "0d89c91e7d3ba3d1531b11e627378822868deb614f730e10a1bd76286d757108",
+    "src/minimal_kan/basis/spline.py": "a5d0e48c4c16d82d30527ca583b5bc0ba5042b11719bbf01ab263a527ac46fe6",
+    "src/minimal_kan/fit/__init__.py": "9ecb8c747f12c29cd10d689b0e2562a10d7d0df6f64f6d51ee49e0e2af154296",
+    "src/minimal_kan/fit/lsq.py": "a51f2a84a6a5694e5e6f82cb3e805b30a463ca485337903de3324e63ecca2aaf",
+    "src/minimal_kan/fit/qi.py": "a0e00c0cee3cb627eb1bad9f751de96a841c532afbbf84746965718bc3446171",
+    "src/minimal_kan/fit/refine.py": "c682c3dbb3c3f60a86bffaa13c3f7e0288801b8ebf3674848e5c953dcc597aa3",
+    "src/minimal_kan/fit/shape.py": "5ae816d16499991d2b3c2b2b981552a5acd839f01cf9f43206ac0b662b79179f",
+    "src/minimal_kan/nn/__init__.py": "b268a91c9baee217ccda6402e312d29ed9014b7edc4eb271ff188490d98680da",
+    "src/minimal_kan/nn/_ops.py": "7877b9b18145ce80fa38c0bf3489aeab65bd9381997ef63c6d9ae60ddac3e9dd",
+    "src/minimal_kan/nn/edge_spec.py": "5f0447244aac2c6ebe6bedcff3dc0ff50e9fa7c516424204158a8421fe19acc8",
+    "src/minimal_kan/nn/init.py": "d25a7d7dcf3caba6f20f2f423fa174a38e385de9632c7c45c413437a8ff7d851",
+    "src/minimal_kan/nn/kan_linear.py": "67fc11dcc2fd61fe5a66058b3b5607d164fd7dda791cf04ba91a5cc8c7058745",
+    "src/minimal_kan/nn/layer.py": "b3922a415dd280602afe9f490f53d52ce7dec8773cf085b84d2c3056c4f95cfd",
+    "src/minimal_kan/nn/model.py": "edde5491413ed6f389bb8d245f1cd66c72d8d430d9ad95c9117e04ce94e174c0",
+    "src/minimal_kan/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "counts": {
+    "sealed_files": 202,
+    "evaluation_files": 81,
+    "job_count": 20,
+    "candidate_records": 3860,
+    "screen_records": 5000,
+    "reevaluated_rows": 1100
+  }
+}
