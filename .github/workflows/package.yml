@@ -1,0 +1,106 @@
+name: package
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+
+      - name: Check metadata
+        run: python -m twine check dist/*
+
+      - name: Check artifacts contents
+        run: |
+          python - <<'EOF'
+          import glob, tarfile, zipfile
+
+          whl, = glob.glob("dist/*.whl")
+          names = zipfile.ZipFile(whl).namelist()
+
+          # библиотека на месте: пакет, подпакеты, маркер типизации, метаданные
+          assert "minimal_kan/__init__.py" in names
+          for sub in ("basis", "nn", "fit", "baselines"):
+              assert any(n.startswith(f"minimal_kan/{sub}/") for n in names), \
+                  f"minimal_kan/{sub} missing from wheel"
+          assert "minimal_kan/py.typed" in names
+          assert any(n.endswith(".dist-info/METADATA") for n in names)
+
+          # репозиторное не утекло в wheel
+          for bad in ("minimal_kan_bench/", "bench/", "experiments/", "tests/",
+                      "examples/", "docs/", "tools/"):
+              assert not any(n.startswith(bad) for n in names), f"{bad} leaked into wheel"
+
+          # sdist самодостаточен (из него можно собрать пакет) и не тащит репозиторное
+          sdist, = glob.glob("dist/*.tar.gz")
+          with tarfile.open(sdist) as t:
+              sn = t.getnames()
+          for need in ("pyproject.toml", "README.md", "LICENSE",
+                       "src/minimal_kan/__init__.py"):
+              assert any(n.endswith("/" + need) for n in sn), f"{need} missing from sdist"
+          for bad in ("/bench/", "/experiments/", "/tests/", "/tools/"):
+              assert not any(bad in n for n in sn), f"{bad} leaked into sdist"
+
+          print(f"OK: {whl} ({len(names)} files), {sdist} ({len(sn)} files)")
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  smoke:
+    needs: build
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false  # падение на одной ОС не отменяет прогон на другой
+      matrix:
+        os: [ubuntu-latest, macos-latest]  # macos-latest = arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4  # только ради smoke-скрипта
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Install wheel into clean venv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --upgrade pip
+          # на Linux предустанавливаем CPU-сборку torch, чтобы не тянуть CUDA/nvidia-* (гигабайты);
+          # это та же объявленная зависимость, просто другой вариант сборки
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            "$RUNNER_TEMP/venv/bin/python" -m pip install torch \
+              --index-url https://download.pytorch.org/whl/cpu
+          fi
+          "$RUNNER_TEMP/venv/bin/python" -m pip install dist/*.whl
+
+      - name: Run smoke outside the checkout
+        run: |
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cp tools/smoke_public_api.py "$RUNNER_TEMP/smoke/"
+          cd "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/venv/bin/python" smoke_public_api.py
