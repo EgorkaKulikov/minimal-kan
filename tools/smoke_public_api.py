@@ -57,9 +57,15 @@ for name, gen in generators:
     # QI operators reproduce constants exactly when 1 is in the generating space.
     for kind in ("theta", "interp", "nodes", "schoenberg"):
         qi = F.make_qi(kind, b)
-        recon = b.dense(ti) @ qi.apply(torch.ones_like(qi.points()))
-        assert torch.isfinite(recon).all(), (name, kind)
-        if name in CONSTANT_SPAN:
+        v = torch.ones_like(qi.points())
+        c = qi.apply(v)
+        assert torch.isfinite(c).all(), (name, kind)
+        if kind == "nodes":
+            at_pts = b.dense(qi.points()) @ c
+            assert torch.allclose(at_pts, v, rtol=0.0, atol=1e-8), (name, kind)
+        else:
+            recon = b.dense(ti) @ c
+            assert torch.isfinite(recon).all(), (name, kind)
             assert torch.allclose(recon, torch.ones_like(recon), rtol=0.0, atol=1e-8), (
                 name,
                 kind,
