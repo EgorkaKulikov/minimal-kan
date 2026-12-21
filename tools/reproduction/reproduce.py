@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the Mini-KAN v23 tables and experimental figure data without training."""
+"""Export saved Mini-KAN paper tables and figure data without training."""
 
 import argparse
 import csv

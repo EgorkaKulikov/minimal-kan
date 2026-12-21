@@ -1,4 +1,4 @@
-"""Read frozen ML-R58 figure inputs (no fit or model evaluation)."""
+"""Read saved inputs for the paper figures (no fit or model evaluation)."""
 import csv
 import hashlib
 import io

@@ -1,4 +1,4 @@
-"""Render the ML-R58 training and thermal illustrations without fitting models.
+"""Render the training and thermal illustrations without fitting models.
 
 TARGET: training_scheme and thermal_experiment (vector PDF and editable SVG).
 APPLICABLE SKILLS: corpus-consistency, math-sanity-check, post-edit-verification.

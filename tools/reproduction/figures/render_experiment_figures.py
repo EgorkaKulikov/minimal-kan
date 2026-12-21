@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TARGET: experimental figures only for Mini-KAN (ML-R58).
+"""Render the experimental figures for the Mini-KAN paper.
 
 APPLICABLE SKILLS: corpus consistency and numerical sanity (frozen archives).
 CHECKLIST AFTER EDIT: hash inputs; verify keys, axes, panel order and scales;

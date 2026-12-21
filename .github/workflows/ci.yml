@@ -26,7 +26,7 @@ jobs:
           pip install "torch>=2.13.0" --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,bench,baselines]" "coverage>=7.10,<8"
       - name: Lint (definite errors, unused imports and variables)
-        run: ruff check src tests tools examples bench docs/mini-kan-v23 experiments/_support conftest.py
+        run: ruff check src tests tools examples bench experiments/_support conftest.py
       - name: Tests
         # Tests that need data outside the repository skip themselves when it is absent.
         # Comparisons with golden fixtures and stored runs are exact only on the reference platform; see

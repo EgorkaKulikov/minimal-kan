@@ -1,6 +1,6 @@
-# ML-R41: nonlinear multilayer search with SLSQP
+# Nonlinear multilayer search with SLSQP
 
-This is the fresh ML-R41 series for Table 6, Figure 6 (the archived array is still named `figure-5.npz`) and the accompanying
+This experiment supplies Table 6, Figure 6 (the saved array is named `figure-5.npz`) and the accompanying
 numerical comparisons. It does not rerun or replace the historical
 [`nonlinear`](../nonlinear/) experiment. It uses the archived schedule and
 regularization helpers, not the archived fitted models or result files.
@@ -21,4 +21,4 @@ regularization helpers, not the archived fitted models or result files.
 
 ## Reproduce the paper result
 
-Use the [SLSQP section of the paper guide](../../../docs/mini-kan-v23/README.md#slsqp-nonlinear-first-layer-542-table-6-and-figure-6) for the fit, seal, independent approval, evaluation and aggregation commands.
+Use the [SLSQP section of the paper guide](../../../docs/reproduction/README.md#nonlinear-first-layer-with-slsqp-table-6-and-figure-6) for the fit, seal, independent approval, evaluation and aggregation commands.

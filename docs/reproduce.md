@@ -4,13 +4,10 @@ The results of an experiment are `experiments/<name>/results/analysis.json` and 
 computed from the stored records in `results/raw/`, which are kept in git. Three levels of reproduction are
 available, from seconds to hours.
 
-## Mini-KAN v23 results
+## Mini-KAN paper
 
-For the tables and figures in Mini-KAN v23, start with the
-[reproduction guide](reproduce-mskan.md). It maps each reported result to its
-command and output file and links to the instructions for rerunning experiments.
-The `mkbench` commands below reproduce the individual experiment records, not
-the manuscript's tables and figures as assembled for v23.
+Use the [paper reproduction guide](reproduction/README.md) for paper tables and figures.
+The commands below are for running and checking individual benchmark experiments.
 
 ## 1. Analysis of the stored records (any platform, seconds)
 
