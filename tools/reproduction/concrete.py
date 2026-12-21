@@ -1,4 +1,4 @@
-"""Export the Concrete results reported in Mini-KAN v23."""
+"""Export the Concrete results reported in the Mini-KAN paper."""
 
 from __future__ import annotations
 

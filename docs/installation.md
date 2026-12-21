@@ -1,11 +1,8 @@
 # Installation
 
-## Mini-KAN v23 reproduction
+## Mini-KAN paper
 
-Start with the [Mini-KAN v23 reproduction guide](reproduce-mskan.md). The table
-exporter needs Python 3.12 and a source checkout, but no Mini-KAN installation.
-The guide lists the additional dependencies for reconstructing the error maps
-and links to separate instructions for rerunning experiments.
+For installation and commands specific to the paper, see the [reproduction guide](reproduction/README.md).
 
 ## Base environment
 

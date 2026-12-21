@@ -1,4 +1,4 @@
-"""Reconstruct the single-layer experiment results in the Mini-KAN v23 paper."""
+"""Reconstruct the single-layer experiment results in the Mini-KAN paper."""
 
 from __future__ import annotations
 

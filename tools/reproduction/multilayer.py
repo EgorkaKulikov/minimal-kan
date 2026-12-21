@@ -1,4 +1,4 @@
-"""Rebuild the v23 two-layer tables from individual archived evaluations."""
+"""Rebuild the paper’s two-layer tables from individual archived evaluations."""
 
 import csv
 import json

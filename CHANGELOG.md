@@ -34,7 +34,7 @@ All notable changes to this project are documented in this file.
   configuration and execution inputs, and analysis keeps selected live rows separate from archived
   rows for the same cells. New journal rows link to unique provenance files. Timing runs require
   `--workers 1`; thread settings within measurement blocks are unchanged by this restriction.
-- Add the [Mini-KAN v23 reproduction guide](docs/mini-kan-v23/README.md) and distinguish exporting
+- Add the [Mini-KAN paper reproduction guide](docs/reproduction/README.md) and distinguish exporting
   archived results from rerunning experiments. Expand regression checks for the library and runner.
 
 ### Known limitations

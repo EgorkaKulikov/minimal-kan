@@ -90,8 +90,8 @@ produced them; see [docs/reproduce.md](docs/reproduce.md).
 
 ## Manuscript and citation
 
-For the experiments in the Mini-KAN v23 manuscript by E. K. Kulikov, A. A. Makarov, and K. A. Shishin,
-see the [reproduction guide](docs/reproduce-mskan.md). To cite the software, use [CITATION.cff](CITATION.cff).
+To reproduce the results of the Mini-KAN paper, follow the [reproduction guide](docs/reproduction/README.md).
+To cite the software, use [CITATION.cff](CITATION.cff).
 
 ## License
 
