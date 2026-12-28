@@ -49,7 +49,8 @@ jobs:
           assert headers["Version"] == version, "Wheel version mismatch"
 
           # Preinstalled torch or transitive dependencies must not hide missing declarations.
-          requirements = map(Requirement, headers.get_all("Requires-Dist", []))
+          requirements = list(map(Requirement, headers.get_all("Requires-Dist", [])))
+          assert not any(r.url for r in requirements), "PyPI rejects direct URL dependencies"
           runtime = {r.name.lower() for r in requirements if r.marker is None}
           missing = {"torch", "numpy", "mpmath"} - runtime
           assert not missing, f"Missing unconditional wheel dependencies: {sorted(missing)}"

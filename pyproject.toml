@@ -48,11 +48,8 @@ bench = [
 ]
 # Optional competitors used by the external KAN benchmarks.
 # pykan declares no dependencies of its own, so the packages it imports are listed here.
-# efficient-kan is not on PyPI; PyPI rejects direct git references, so this line has to be dropped
-# from the extra before an upload (install efficient-kan from requirements-paper.lock.txt then).
 baselines = [
     "pykan==0.2.8",
-    "efficient-kan @ git+https://github.com/Blealtan/efficient-kan.git@7b6ce1c87f18c8bc90c208f6b494042344216b11",
     "matplotlib>=3.11.1",
     "pandas>=2.3.3",
     "scikit-learn>=1.7.2",

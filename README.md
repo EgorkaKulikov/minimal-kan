@@ -20,7 +20,7 @@ python3.12 -m venv .venv
 
 `pip install -e .` alone installs the library with its runtime dependencies (torch, numpy, mpmath).
 The experiment runner is not installed; run it from the checkout with `python bench/mkbench.py`.
-Install `.[bench,baselines]` to run comparisons with pykan or efficient-kan.
+For pykan or efficient-kan, follow the [external baseline setup](docs/installation.md#external-baselines).
 Extras, the exact environment of the stored runs and the third-party code of the forecasting
 experiment: [docs/installation.md](docs/installation.md).
 

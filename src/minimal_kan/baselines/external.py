@@ -1,4 +1,4 @@
-"""Thin wrappers around pykan ``KANLayer`` and efficient-kan ``KANLinear`` (extra ``bench``).
+"""Thin wrappers around pykan ``KANLayer`` and efficient-kan ``KANLinear``.
 
 The libraries are imported lazily, only when a wrapper is built.
 

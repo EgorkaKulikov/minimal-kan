@@ -127,7 +127,7 @@ Fitting on the basis without network layers: direct least squares, least-squares
 
 ## `minimal_kan.baselines`
 
-Competing edge bases with the interface of `MinimalSplineBasis` (`n_basis`, `eval(t, deriv)`), edge-wise layers and networks on them, the MLP baseline and wrappers of the external libraries (pykan, efficient-kan; extra `bench`). The factory functions fix the options of the configurations used in the experiments.
+Competing edge bases with the interface of `MinimalSplineBasis` (`n_basis`, `eval(t, deriv)`), edge-wise layers and networks on them, the MLP baseline and wrappers of the external libraries ([pykan and efficient-kan](installation.md#external-baselines)). The factory functions fix the options of the configurations used in the experiments.
 
 | Name | Kind | Description |
 |---|---|---|
@@ -147,8 +147,8 @@ Competing edge bases with the interface of `MinimalSplineBasis` (`n_basis`, `eva
 | `ACTIVATIONS` | constant | activations of the MLP |
 | `mlp_param_count` | function | Number of parameters of an MLP with ``depth`` hidden layers of ``width`` (with bias). |
 | `mlp_width_for_budget` | function | (width, n_params) with the parameter count closest to ``budget``; ties -> smaller width. |
-| `PykanNet` | class | KAN of the pykan library with a given grid (extra bench). |
-| `EffKANNet` | class | KAN of the efficient-kan library (extra bench). |
+| `PykanNet` | class | KAN of the pykan library with a given grid (extra baselines). |
+| `EffKANNet` | class | KAN of the efficient-kan library (separate installation). |
 | `STRUCTURED_KINDS` | constant | kinds of the structured bases |
 | `structured_basis` | function | Chebyshev / Fourier / sine basis on the mapped input s = 2(t-a)/(b-a) - 1, clamped, n_basis functions. |
 | `structured_kan_layer` | function | Edge-wise layer on a structured basis, coefficients ~ N(0, (sigma_c / sqrt(n_basis))^2), optional SiLU base. |

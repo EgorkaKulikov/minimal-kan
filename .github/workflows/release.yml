@@ -84,3 +84,46 @@ jobs:
           test "$current" = "$GITHUB_SHA"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --notes-file notes/notes.md dist/*.whl dist/*.tar.gz
+
+  pypi:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  check-pypi:
+    needs: pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the release from PyPI and exercise the public API
+        run: |
+          cp tools/smoke_public_api.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          python -m venv venv
+          source venv/bin/activate
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          # Allow time for the new version to appear in the index.
+          for attempt in {1..6}; do
+            if python -m pip install --no-cache-dir --index-url https://pypi.org/simple \
+              --only-binary minimal-kan "minimal-kan==${GITHUB_REF_NAME#v}"; then
+              break
+            fi
+            if [ "$attempt" = 6 ]; then exit 1; fi
+            sleep 15
+          done
+          python -m pip check
+          python -I smoke_public_api.py

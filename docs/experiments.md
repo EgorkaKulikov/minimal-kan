@@ -11,7 +11,7 @@ pip install -e ".[bench]"          # library and experiment runner dependencies
 python bench/mkbench.py list                      # tasks, methods, targets, metrics, experiments (with aliases)
 ```
 
-For runs using pykan or efficient-kan, use `pip install -e ".[bench,baselines]"` instead.
+For pykan or efficient-kan, follow the [external baseline setup](installation.md#external-baselines).
 
 All experiments with their aliases and task types: [experiments/INDEX.md](../experiments/INDEX.md).
 

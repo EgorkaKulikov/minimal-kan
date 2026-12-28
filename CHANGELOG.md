@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- The `baselines` and `paper` extras no longer install efficient-kan. For comparisons
+  using it, run `python -m pip install -r requirements-efficient-kan.txt` from the checkout.
+
 ## [3.0.0] - 2026-12-14
 
 ### Breaking changes and migration

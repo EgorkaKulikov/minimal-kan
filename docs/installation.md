@@ -29,7 +29,7 @@ Extras of `minimal-kan`:
 
 * `dev` — pytest, Ruff and SymPy (for the symbolic tests).
 * `bench` — PyYAML, SciPy and Matplotlib for the checkout runner and analysis.
-* `baselines` — pykan and efficient-kan (wrapped by `minimal_kan.baselines`) and their dependencies.
+* `baselines` — pykan and its dependencies.
 * `paper` — shorthand for `bench` and `baselines`.
 * `tslib` — the forecasting experiment only (see below).
 
@@ -43,6 +43,17 @@ The base dependencies are lower bounds. The exact environment of the stored runs
 Reference environment: macOS on Apple silicon, 8 cores, Python 3.12.4, torch 2.13.0, numpy 2.5.2,
 scipy 1.18.1, mpmath 1.3.0, sympy 1.14.0, matplotlib 3.11.1, pandas 2.3.3, scikit-learn 1.7.2 (the full list
 is `requirements-paper.lock.txt`). No GPU is used; all computations are in `float64`.
+
+## External baselines
+
+For pykan, install the bench and baselines extras. For efficient-kan, also run
+the second command from the checkout to install the pinned Git revision.
+This additional step applies to the paper extra as well.
+
+```bash
+.venv/bin/pip install -e ".[bench,baselines]"
+.venv/bin/pip install -r requirements-efficient-kan.txt
+```
 
 ## Forecasting experiment (Time-Series-Library, TimeKAN)
 
