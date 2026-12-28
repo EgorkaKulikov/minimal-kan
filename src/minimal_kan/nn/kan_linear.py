@@ -29,6 +29,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
+from minimal_kan.basis.spline import _SplineModule
 from minimal_kan.basis import Hyp, LocalHyp, LocalTrig, Poly
 
 from minimal_kan.fit.refine import _refine_to_basis, refine_residual
@@ -57,7 +58,7 @@ def make_generating(family: str, gamma: Optional[float] = None, p: Optional[floa
     raise ValueError(f"family must be 'B', 'T' or 'H', got {family!r}")
 
 
-class KANLinear(nn.Module):
+class KANLinear(_SplineModule):
     """Minimal-spline KAN layer with the constructor signature of ``efficient_kan.KANLinear``."""
 
     def __init__(self, in_features: int, out_features: int, grid_size: int = 5,
@@ -92,15 +93,6 @@ class KANLinear(nn.Module):
         x = torch.as_tensor(x)
         out_dtype = x.dtype if x.is_floating_point() else torch.float64
         return self.layer(x.to(torch.float64)).to(out_dtype)
-
-    def _apply(self, fn, recurse=True):
-        """Device moves apply; dtype casts (``.float()``, ``.half()``, ``.to(dtype)``) are ignored."""
-        def keep_dtype(t):
-            out = fn(t)
-            # Use the original values when a dtype change was requested.
-            # Casting the rounded result back to float64 cannot recover lost bits.
-            return t.to(device=out.device) if out.dtype != t.dtype and t.is_floating_point() else out
-        return super()._apply(keep_dtype, recurse)
 
     def regularization_loss(self, regularize_activation: float = 1.0,
                             regularize_entropy: float = 1.0) -> Tensor:

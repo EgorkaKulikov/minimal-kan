@@ -9,6 +9,33 @@ listed by `python bench/mkbench.py list`.
 from minimal_kan import basis, nn, fit, baselines
 ```
 
+## PyTorch compatibility
+
+The execution tests in `tests/library/test_torch_compatibility.py` were run on Linux CPU
+with PyTorch 2.15.0+cu132. The package minimum is 2.13.0. CUDA cases are collected on
+every run and skipped when CUDA is unavailable. GPU results have not been verified here.
+
+| Mode | Coverage and limits |
+|---|---|
+| Eager | Quadratic basis values, first and second derivatives, layer coefficients, input and parameter gradients, and checkpoint reloads. Tests use a trainable trigonometric generator, SiLU and both coefficient and theta nodal parameters. |
+| `torch.compile` | Full graph with the default backend, forward and backward compared with eager for a polynomial basis and a trigonometric coefficient layer. Construct and load modules before compiling. Dynamic nodal cache checks read scalar shape values in Python and can break a graph. |
+| `torch.vmap` | Nested maps over inputs agree with direct batching for basis and coefficient layer values, derivatives and backward through values. Clipping still applies under transforms and compilation, but clipping statistics and warnings are disabled. |
+| AMP | Training step through `KANLinear` with CPU bfloat16 autocast or CUDA float16 autocast and CUDA GradScaler. Only surrounding eligible operations use reduced precision. |
+
+Construct on CPU, then move the module and input to the same device with `.to(device)`.
+The device tests cover evaluation and training, including rebuilding nodal matrices after a load.
+Fitting, refinement and benchmark scripts are outside this CUDA coverage. Eager clipping statistics
+and nodal diagnostics can synchronize a GPU with the host.
+
+`MinimalSplineBasis` and `KANLayer` accept float16, bfloat16, float32 and float64 inputs.
+They promote inputs to float64 and return float64. As with `KANLinear`, module casts such as
+`.half()` preserve floating parameters and buffers to avoid rounding knots and cached weights.
+`KANLinear` converts the result back to the floating input dtype. Input gradients also use the
+input dtype. Promotion cannot recover rounded input coordinates, and large derivatives can
+overflow when cast back to float16. Use float64 inputs for closely spaced knots or sensitive derivatives.
+
+Run `python -m pytest -q -rs tests/library/test_torch_compatibility.py` to check a local installation.
+
 ## `minimal_kan.basis`
 
 Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes, generating)` gives the `n + 2` basis functions on the nodes `x_0 < ... < x_n`: `dense(t, deriv)` returns `(..., n+2)`, `sparse(t, deriv)` the three nonzero values and their indices; inputs outside `[a, b]` are clipped (`clip_fraction()`, a warning above 1 %). Shape parameters of the generating functions can be trainable (`trainable=True`).

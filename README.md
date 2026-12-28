@@ -10,7 +10,8 @@ parameter cost the same per input point for any number of grid intervals. Everyt
 
 ## Installation
 
-Python 3.12 (tested with 3.12.4), CPU only.
+Python 3.12 (tested with 3.12.4). CPU is the reference platform.
+See [PyTorch compatibility](docs/api.md#pytorch-compatibility) for precision, compilation and CUDA tests.
 
 ```bash
 python3.12 -m venv .venv

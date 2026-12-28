@@ -100,9 +100,9 @@ def random_perturbed(N: int, seed: int, mu: float = 2.0,
 def extend_nodes(x: Tensor, n_ext: int = 2) -> Tensor:
     """Add n_ext external knots on each side by continuing the first and last steps."""
     h0, h1 = x[1] - x[0], x[-1] - x[-2]
-    k = torch.arange(n_ext, 0, -1, dtype=x.dtype)
+    k = torch.arange(n_ext, 0, -1, dtype=x.dtype, device=x.device)
     left = x[0] - k * h0
-    right = x[-1] + torch.arange(1, n_ext + 1, dtype=x.dtype) * h1
+    right = x[-1] + torch.arange(1, n_ext + 1, dtype=x.dtype, device=x.device) * h1
     return torch.cat([left, x, right])
 
 
