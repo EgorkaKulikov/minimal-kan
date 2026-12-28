@@ -16,7 +16,7 @@ The nearest `AGENTS.md` in the directory tree takes precedence over this one.
 
 - Make sure checks import the code from this working copy, not from an installed
   copy. Run from the repository root or use an editable install, and confirm the
-  resolved module path, e.g. `python -c "import minimal-kan as m; print(m.__file__)"`.
+  resolved module path, e.g. `python -c "import minimal_kan as m; print(m.__file__)"`.
 - Run the smallest relevant check first, then the wider suite.
 - Report a check as passed only if you actually ran it and saw it pass.
 
