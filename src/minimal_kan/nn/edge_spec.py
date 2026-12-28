@@ -29,7 +29,7 @@ PARAMS = ("coef", "nodal")
 class EdgeSpec:
     """Edge function f in S(phi, nodes).
 
-    param 'coef' : trainable coefficients c (N = n + 2 per edge);
+    param 'coef' : trainable coefficients c (N = n + order per edge);
     param 'nodal': trainable values v = f(tau) at the points of the quasi-interpolant ``qi_kind``,
                    c = Lambda v (Lambda is rebuilt when a trainable shape parameter changes and is
                    differentiated in the shape parameter by autograd).
@@ -57,7 +57,7 @@ class EdgeSpec:
 
     @property
     def n_basis(self) -> int:
-        return self.n + 2
+        return self.n + self.generating.order
 
     def basis_key(self) -> Tuple:
         return (id(self.generating), tuple(self.nodes.tolist()))

@@ -178,7 +178,7 @@ def test_global_bases_analytic_values_and_second_derivatives():
     lambda: C.GaussianRBFBasis(1), lambda: C.rbf_layer(2, 1, 4, layernorm=True),
     lambda: B.Trig(0), lambda: B.ExpRates(1, 1), lambda: B.DampedTrig(0, 0),
     lambda: N.KANLinear(2, 1, family="T"), lambda: N.KANLinear(2, 1, family="H"),
-    lambda: N.KANLinear(2, 1, family="unknown"), lambda: N.KANLinear(2, 1, spline_order=3),
+    lambda: N.KANLinear(2, 1, family="unknown"), lambda: N.KANLinear(2, 1, spline_order=0),
     lambda: N.EdgeSpec(B.Poly(), qi_kind="unknown"), lambda: N.InitConfig(scheme="unknown"),
     lambda: N.InitConfig(layout="unknown"), lambda: N.InitConfig(sigma=0),
     lambda: F.ShapeRange(0, 2), lambda: F.ShapeRange(.1, math.pi),

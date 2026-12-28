@@ -90,7 +90,7 @@ def test_kanlinear_signature_matches_efficient_kan():
     theirs = list(inspect.signature(ek.KANLinear.__init__).parameters)
     assert ours[:len(theirs)] == theirs
     with pytest.raises(ValueError):
-        N.KANLinear(2, 3, spline_order=3)
+        N.KANLinear(2, 3, spline_order=0)
 
 
 @pytest.mark.parametrize("family,kw", [("B", {}), ("T", {"gamma": 2.0}), ("H", {"p": 1.5}),

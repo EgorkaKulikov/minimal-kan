@@ -1,10 +1,10 @@
-"""KAN layer on quadratic minimal splines.
+"""KAN layer on minimal splines.
 
     y_q = sum_p f_{q,p}(z_p) [ + w_{q,p} b(z_p) ],   f_{q,p} = sum_j c_{q,p,j} omega_j.
 
 Edges are given by ``EdgeSpec`` (one spec for all edges, one per input, or an n_out x n_in matrix):
 each edge may have its own generating space and grid. Edges with the same generating object and nodes
-share one basis, evaluated once per input column; three nonzero basis values per point are contracted
+share one basis, evaluated once per input column; m+1 local basis values per point are contracted
 with the coefficients (no dense (n_out, n_in, N) tensor per point).
 
 Parametrisations: 'coef' (trainable c) and 'nodal' (trainable v = f(tau), c = Lambda v; Lambda is a
@@ -38,7 +38,6 @@ from .init import InitConfig, draw_harmonics, eval_harmonics, project_to_basis
 __all__ = ["KANLayer", "BASE_INITS"]
 
 _DT = torch.float64
-_OFF = torch.arange(3)
 BASE_INITS = ("xavier", "normal")
 # Stable checkpoint codes; zero denotes coefficients, not a nodal operator.
 _QI_CODE = {"theta": 1, "schoenberg": 2, "interp": 3, "nodes": 4}
@@ -392,7 +391,7 @@ class KANLayer(nn.Module):
         g, r = self._where[(q, p)]
         t = torch.as_tensor(t, dtype=_DT)
         k, vals = self.bases[self._meta[g][0]].eval_sparse(t, deriv)
-        f = (self._coef(g)[r][k.unsqueeze(-1) + _OFF] * vals).sum(-1)
+        f = (self._coef(g)[r][k.unsqueeze(-1) + torch.arange(vals.shape[-1])] * vals).sum(-1)
         if include_base and self.has_base:
             f = f + self.w_base[q, p] * self._base(t, deriv, q, p)
         return f

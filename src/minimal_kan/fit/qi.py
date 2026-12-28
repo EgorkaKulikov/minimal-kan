@@ -1,5 +1,7 @@
-"""QI operators c = Lambda v for quadratic minimal splines.
+"""QI operators c = Lambda v for minimal splines.
 
+For m != 2, theta uses m subdivisions per cell and local minimum-norm weights.
+The following stencil details describe the quadratic case.
 Lambda in R^{N x M} (torch float64, dense; intended for N = n+2 <= 500), points tau (M).
 c_j (column j+2 of MinimalSplineBasis) = sum_m Lambda[j+2, m] v_m, v_m = f(tau_m).
   'theta'      -- projection type: local biorthogonalisation M_j w = e_j (rows = indices i,
@@ -58,14 +60,45 @@ class QIOperator:
             self._check()
 
     def _A(self, tau: Tensor) -> Tensor:
-        return self.basis.eval(tau).detach()        # (M, N): A[m, j+2] = omega_j(tau_m)
+        return self.basis.eval(tau).detach()        # (M, N): A[m, j+order] = omega_j(tau_m)
 
     def _build(self) -> Tuple[Tensor, Tensor]:
         x, n = self.basis.x, self.basis.n
+        m = self.basis.order
+        if m != 2 and self.kind == "theta":
+            # Use all cells of the clipped support. Each cell has m+1
+            # samples, so the restriction determines every active coefficient.
+            u = torch.linspace(0, 1, m + 1, dtype=_DT)[:-1]
+            tau = torch.cat(((x[:-1, None] + x.diff()[:, None] * u).flatten(), x[-1:]))
+            A = self._A(tau)
+            lam = x.new_zeros(self.N, tau.numel())
+            for j in range(-m, n):
+                lo, hi = max(0, j), min(n, j + m + 1)
+                # If clipping makes a boundary stencil ill-conditioned,
+                # add adjacent cells up to the original support width.
+                while True:
+                    S = list(range(m * lo, m * hi + 1))
+                    R = list(range(lo - m, hi))
+                    w = self._weights(A, S, R, j)
+                    error = self._system(A, S, R) @ w
+                    error[R.index(j)] -= 1
+                    if error.abs().sum() < _DEFECT / 4 or hi - lo >= min(n, m + 1):
+                        break
+                    if lo == 0:
+                        hi += 1
+                    else:
+                        lo -= 1
+                self.templates[j] = S, R
+                lam[j + m, S] = w
+            return tau, lam
         if self.kind == "theta":
             return self._build_theta()
         if self.kind == "nodes":
             tau = x.clone()
+        elif m != 2:
+            padded = torch.cat((x[:1].expand(m - 1), x, x[-1:].expand(m - 1)))
+            tau = padded.unfold(0, m, 1).mean(-1)
+            tau[0], tau[-1] = x[0], x[-1]
         elif self.kind == "interp" and n == 2:
             # The clipped supports for j=-1 and j=0 coincide on a two-interval grid.
             tau = torch.cat((x[:1], x[:-1] + 0.5 * x.diff(), x[-1:]))
@@ -96,14 +129,19 @@ class QIOperator:
             self.templates[j] = (S, R)
         return tau, lam
 
-    @staticmethod
-    def _system(A: Tensor, S: List[int], R: List[int]) -> Tensor:
-        return A[S][:, [i + 2 for i in R]].T           # M_j: rows i in R, columns points S
+    def _system(self, A: Tensor, S: List[int], R: List[int]) -> Tensor:
+        return A[S][:, [i + self.basis.order for i in R]].T           # M_j: rows i in R, columns points S
 
     def _weights(self, A, S, R, j) -> Tensor:
         e = torch.zeros(len(R), dtype=_DT)
         e[R.index(j)] = 1.0
-        return torch.linalg.solve(self._system(A, S, R), e)
+        system = self._system(A, S, R)
+        if self.basis.order == 2:
+            return torch.linalg.solve(system, e)
+        # Outer columns can be tiny near the domain boundary. Equilibrate
+        # the equations before computing the minimum-norm local dual.
+        scale = system.abs().amax(dim=1).clamp_min(torch.finfo(_DT).tiny)
+        return torch.linalg.pinv(system / scale[:, None]) @ (e / scale)
 
     def _edge(self, A, j, n):
         cand = list(range(2 * max(j, 0), 2 * min(j + 3, n) + 1))
@@ -177,7 +215,7 @@ class QIOperator:
             return self._solve(A)
         lam = A.new_zeros(self.N, tau.numel())
         for j, (S, R) in self.templates.items():
-            lam[j + 2, S] = self._weights(A, S, R, j)
+            lam[j + self.basis.order, S] = self._weights(A, S, R, j)
         return lam
 
     def apply(self, values: Tensor) -> Tensor:

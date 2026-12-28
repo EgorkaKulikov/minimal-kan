@@ -1,12 +1,19 @@
 # minimal-kan
 
-Kolmogorov–Arnold networks (KAN) whose edge functions are **quadratic minimal splines**. An edge is a
-linear combination of a minimal-spline basis built from a generating vector function (1, ρ, σ): the
-generating space of the edge (polynomial, trigonometric, hyperbolic, exponential, damped oscillatory or
-user-defined) is chosen for the data, while the basis keeps local support (three nonzero functions at any
-point) on uniform or non-uniform grids. Values and derivatives with respect to the input and to the shape
-parameter cost the same per input point for any number of grid intervals. Everything is computed in
-`float64` with PyTorch.
+Kolmogorov–Arnold networks (KAN) with **minimal splines** on each edge.
+Choose a polynomial degree per edge or supply a generating vector and its derivatives.
+The default order is two. The built-in trigonometric, hyperbolic, exponential and
+damped oscillatory families use this quadratic construction. On each interval,
+at most `m + 1` basis functions contribute for order `m`. Uniform and non-uniform
+grids are supported in PyTorch float64.
+
+```python
+from minimal_kan.basis import Poly
+from minimal_kan.nn import EdgeSpec, KANLayer
+
+# One output combines a cubic edge and a quintic edge.
+layer = KANLayer(2, 1, [EdgeSpec(Poly(order=3)), EdgeSpec(Poly(order=5))])
+```
 
 ## Installation
 

@@ -1,9 +1,33 @@
 # Basis evaluation algorithm
 
-How `minimal_kan.basis` evaluates quadratic minimal splines on an arbitrary grid,
+How `minimal_kan.basis` evaluates minimal splines on an arbitrary grid,
 how `minimal_kan.fit.qi` constructs quasi-interpolation, and how `minimal_kan.nn` assembles a layer. Implementation:
 `src/minimal_kan/basis/` (`generating.py`, `_families.py`, `spline.py`), `src/minimal_kan/fit/qi.py`,
 `src/minimal_kan/nn/layer.py`.
+
+## General order
+
+For m other than two, extend both ends by m−1 steps to obtain the interior
+knots of every support meeting the domain. For polynomials, `basis/higher.py`
+evaluates the m+1 local values by Cox–de Boor. For derivative d, use the
+derivative recurrence in the last d stages. Chain coordinates use the update
+eᵣ ← eᵣ + u eᵣ₋₁ for each shifted knot u.
+
+For a general vector, compute the knot normals and normalized chain described
+in [the mathematics](../math.md). Apply the two expansions of
+[Makarov (5.13)](https://github.com/user-attachments/files/36377866/makarov2011.3.pdf)
+by triangular substitution. Start with residual R = φ⁽ᵈ⁾(t) independently from each side.
+From the rightmost active column descend through j = k, k−1, … using i = j.
+From the leftmost ascend through j = k−m, k−m+1, … using i = j+m+1.
+At each step take ωⱼ⁽ᵈ⁾ = (dᵢ · R)/(dᵢ · aⱼ) and subtract aⱼ ωⱼ⁽ᵈ⁾ from R.
+Stop each expansion at the middle, computing each column once.
+
+For theta, subdivide every interval into m parts. On each clipped support solve
+the transposed local collocation system for the minimum-norm weights extracting
+its coefficient. If clipping causes excessive residuals, widen the boundary stencil
+up to m+1 cells. Check the resulting left inverse on the whole grid. Refinement
+uses at least m+1 interior samples per new interval. The following sections
+describe the specialized quadratic implementation.
 
 ## 1. Quadratic minimal-spline basis via interval kernels
 

@@ -42,6 +42,7 @@ def _shape(val: float, trainable: bool, dtype=torch.float64):
 class GeneratingFunction(nn.Module):
     """Base class: subclasses define phi() and, when available, closed-form kernels()."""
 
+    order: int = 2
     family: str = "?"
     shift_invariant: bool = False
     _load_revision: int = 0
@@ -149,16 +150,36 @@ def _stack(a, b, c):
 
 
 class Poly(GeneratingFunction):
-    """B: (1, t, t^2), W = 2."""
+    """Polynomial vector of degree order."""
 
     family = "B"
     shift_invariant = True
 
+    def __init__(self, order: int = 2):
+        super().__init__()
+        if type(order) is not int or order < 1:
+            raise ValueError("order must be a positive integer")
+        self.order = order
+
+    def wronskian_log_bound(self, lo, hi):
+        if self.order == 2:
+            return super().wronskian_log_bound(lo, hi)
+        return 1, sum(math.lgamma(i + 1) for i in range(1, self.order + 1))
+
     def phi(self, t, deriv=0):
         o, z = torch.ones_like(t), torch.zeros_like(t)
+        if self.order != 2:
+            if not 0 <= deriv <= self.order:
+                raise ValueError("invalid derivative order")
+            return torch.stack([z if i < deriv else math.perm(i, deriv) * t.pow(i - deriv)
+                                for i in range(self.order + 1)], -1)
         return [_stack(o, t, t * t), _stack(z, o, 2 * t), _stack(z, z, 2 * o)][deriv]
 
     def kernels(self, l, r, u, v, deriv):
+        if self.order != 2:
+            power = self.order - deriv
+            scale = math.factorial(power)
+            return u.pow(power) / scale, v.pow(power) / scale
         if deriv == 0:
             return 0.5 * u * u, 0.5 * v * v
         if deriv == 1:
@@ -166,7 +187,7 @@ class Poly(GeneratingFunction):
         return torch.ones_like(u), torch.ones_like(v)
 
     def wronskian_bound(self, lo, hi):
-        return (1, 2.0)
+        return (1, math.prod(math.factorial(i) for i in range(1, self.order + 1)))
 
 
 class Trig(GeneratingFunction):

@@ -3,6 +3,27 @@
 This page summarises what the code implements. Proofs are in the companion paper of the authors;
 admissible parameter ranges are the ones checked by the test suite.
 
+## Minimal splines of order m
+
+Here order means polynomial degree. Let φ = (1, φ₁, …, φₘ) have a nonvanishing
+Wronskian det[φ⁽ʳ⁾] for r = 0,…,m. At knot xᵢ take the signed maximal minors dᵢ
+of the matrix of derivatives of orders 0,…,m−1. Thus dᵢ annihilates each of those
+derivatives. Define aⱼ by first coordinate one and dᵢ · aⱼ = 0 for i = j+1,…,j+m.
+These systems and every consecutive block of m+1 chain vectors must be nonsingular.
+
+On interval k expand φ(t) = Σ aⱼ ωⱼ(t) for j = k−m,…,k. Taking first coordinates
+gives partition of unity. Each component of φ is reproduced by the corresponding
+coordinates of the chain. At a shared knot the m common vectors span the hyperplane
+orthogonal to dᵢ, so derivatives through m−1 agree by uniqueness in that space.
+An edge function supported on at most m consecutive intervals would have to vanish
+on the first interval by the same independence of consecutive knot normals, then
+on each remaining interval. The minimal support is therefore m+1 intervals before
+restriction to the domain. The restricted basis has n+m functions.
+
+For monomials the r-th coordinate of aⱼ equals the elementary symmetric polynomial
+of degree r in the m interior knots divided by binom(m,r). Subtracting the local
+origin from those knots gives the coordinates for shifted monomials.
+
 ## Quadratic minimal splines
 
 Let `a = x_0 < x_1 < ... < x_n = b` be a grid (outer steps `h_{-1} = h_0`, `h_n = h_{n-1}`) and let

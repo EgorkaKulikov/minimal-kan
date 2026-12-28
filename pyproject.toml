@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "minimal-kan"
 version = "3.0.0"
-description = "Kolmogorov-Arnold networks with quadratic minimal-spline edges"
+description = "Kolmogorov-Arnold networks with minimal-spline edges of arbitrary polynomial order"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
