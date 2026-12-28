@@ -28,7 +28,7 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from minimal_kan.basis.spline import MinimalSplineBasis
+from minimal_kan.basis.spline import MinimalSplineBasis, _SplineModule
 from minimal_kan.fit.qi import make_qi
 
 from ._ops import contract, silu_d
@@ -38,7 +38,6 @@ from .init import InitConfig, draw_harmonics, eval_harmonics, project_to_basis
 __all__ = ["KANLayer", "BASE_INITS"]
 
 _DT = torch.float64
-_OFF = torch.arange(3)
 BASE_INITS = ("xavier", "normal")
 # Stable checkpoint codes; zero denotes coefficients, not a nodal operator.
 _QI_CODE = {"theta": 1, "schoenberg": 2, "interp": 3, "nodes": 4}
@@ -75,7 +74,7 @@ def _make_base(base) -> Optional[nn.Module]:
     raise ValueError(f"base must be None, 'silu' or an nn.Module, got {base!r}")
 
 
-class KANLayer(nn.Module):
+class KANLayer(_SplineModule):
     """Minimal-spline KAN layer n_in -> n_out.
 
     Args:
@@ -121,6 +120,8 @@ class KANLayer(nn.Module):
         self.register_buffer(_GENERATOR_ALIASES, _generator_aliases(self.bases))
         self.register_load_state_dict_pre_hook(_check_generator_aliases)
         self._binp = [ps for _, ps in bases.values()]
+        for bi, columns in enumerate(self._binp):
+            self.register_buffer(f"_inputs{bi}", torch.tensor(columns), persistent=False)
         self.params = nn.ParameterList()
         self._meta, self._where, self._qi_key, self._qi_ops = [], {}, {}, {}
         for g, (s, eg) in enumerate(groups.values()):
@@ -223,7 +224,9 @@ class KANLayer(nn.Module):
         if param != "nodal":
             return False
         key = self._shape_key(bi)
-        if g not in self._qi_key or key != self._qi_key[g]:
+        # QIOperator also holds unregistered tensors used by differentiable_matrix.
+        if (self._qi_key.get(g) != key
+                or self._qi_ops[g].points().device != self.bases[bi].x.device):
             self._set_qi(g)
         return not self.bases[bi].is_static
 
@@ -339,7 +342,7 @@ class KANLayer(nn.Module):
             raise ValueError(f"expected input (..., {self.n_in}), got {tuple(z.shape)}")
         ev = []
         for bi, B in enumerate(self.bases):
-            zb = z[..., self._binp[bi]]
+            zb = z.index_select(-1, getattr(self, f"_inputs{bi}"))
             k, vals = B.eval_sparse(zb, d)
             if spline_mask and d > 0:
                 vals = vals * ((zb >= B.a) & (zb <= B.b)).to(vals.dtype).unsqueeze(-1)
@@ -392,7 +395,7 @@ class KANLayer(nn.Module):
         g, r = self._where[(q, p)]
         t = torch.as_tensor(t, dtype=_DT)
         k, vals = self.bases[self._meta[g][0]].eval_sparse(t, deriv)
-        f = (self._coef(g)[r][k.unsqueeze(-1) + _OFF] * vals).sum(-1)
+        f = (self._coef(g)[r][k.unsqueeze(-1) + torch.arange(3, device=k.device)] * vals).sum(-1)
         if include_base and self.has_base:
             f = f + self.w_base[q, p] * self._base(t, deriv, q, p)
         return f

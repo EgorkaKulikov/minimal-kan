@@ -57,7 +57,20 @@ def to_dense(idx: Tensor, vals: Tensor, n_basis: int) -> Tensor:
     return out.scatter(-1, idx, vals)
 
 
-class MinimalSplineBasis(nn.Module):
+class _SplineModule(nn.Module):
+    """Preserve spline grids, cached weights and parameters across precision casts."""
+
+    def _apply(self, fn, recurse=True):
+        """Device moves apply; dtype casts (``.float()``, ``.half()``, ``.to(dtype)``) are ignored."""
+        def keep_dtype(t):
+            out = fn(t)
+            # Use the original values when a dtype change was requested.
+            # Casting the rounded result back to float64 cannot recover lost bits.
+            return t.to(device=out.device) if out.dtype != t.dtype and t.is_floating_point() else out
+        return super()._apply(keep_dtype, recurse)
+
+
+class MinimalSplineBasis(_SplineModule):
     """omega_j for nodes x_0<...<x_n (float64); outer steps h_{-1}=h_0, h_n=h_{n-1}.
 
     Interface: ``sparse(t, deriv) -> (idx, vals)``, ``dense(t, deriv)`` / ``eval(t, deriv)`` ->
@@ -279,7 +292,7 @@ class MinimalSplineBasis(nn.Module):
         Otherwise (H_{p!=q}, CUSTOM): c = 0, global phi(x_{j+1}) (moderate rate*h).
         """
         n, xe = self.n, self.x_ext              # xe[i] <-> x_{i-1}
-        j = torch.arange(n)[:, None] + torch.arange(-2, 1)[None, :]
+        j = torch.arange(n, device=xe.device)[:, None] + torch.arange(-2, 1, device=xe.device)[None, :]
         xj1 = xe[j + 2]                         # x_{j+1}
         if self.gen.shift_invariant:
             c = self.x[:n]
@@ -287,7 +300,7 @@ class MinimalSplineBasis(nn.Module):
         _, _, Q, dQ = self._edge_kernels()      # position i <-> I_{i-1}
         beta = (Q / dQ)[j + 2].unsqueeze(-1)    # Q_{j+1}/Q'_{j+1}
         A = self.gen.phi(xj1, 0) + beta * self.gen.phi(xj1, 1)
-        return A, torch.zeros(n, dtype=_DT)
+        return A, xe.new_zeros(n)
 
     def extra_repr(self) -> str:
         return f"n={self.n}, [{self.a:g},{self.b:g}]"

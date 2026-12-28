@@ -70,13 +70,13 @@ class QIOperator:
             # The clipped supports for j=-1 and j=0 coincide on a two-interval grid.
             tau = torch.cat((x[:1], x[:-1] + 0.5 * x.diff(), x[-1:]))
         else:   # interior j: xb_{j+1} (Greville); edge j: midpoint of supp cap [a,b]
-            j = torch.arange(-2, n)
+            j = torch.arange(-2, n, device=x.device)
             tau = 0.5 * (x[j.clamp(0, n)] + x[(j + 3).clamp(0, n)])
             inner = (j >= 0) & (j <= n - 3)
             tau[inner] = 0.5 * (x[j[inner] + 1] + x[j[inner] + 2])
         A = self._A(tau)
         if self.kind == "schoenberg":
-            return tau, torch.eye(self.N, dtype=_DT)
+            return tau, torch.eye(self.N, dtype=_DT, device=x.device)
         return tau, self._solve(A)       # 'interp': A^{-1}; 'nodes': A^+
 
     def _build_theta(self) -> Tuple[Tensor, Tensor]:
@@ -84,7 +84,7 @@ class QIOperator:
         xb = 0.5 * (x[:-1] + x[1:])
         tau = torch.cat([torch.stack([x[:-1], xb], 1).reshape(-1), x[-1:]])
         A = self._A(tau)
-        lam = torch.zeros(self.N, tau.numel(), dtype=_DT)
+        lam = x.new_zeros(self.N, tau.numel())
         for j in range(-2, n):
             if 0 <= j <= n - 3:
                 S = [2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 5, 2 * j + 6]
@@ -101,7 +101,7 @@ class QIOperator:
         return A[S][:, [i + 2 for i in R]].T           # M_j: rows i in R, columns points S
 
     def _weights(self, A, S, R, j) -> Tensor:
-        e = torch.zeros(len(R), dtype=_DT)
+        e = A.new_zeros(len(R))
         e[R.index(j)] = 1.0
         return torch.linalg.solve(self._system(A, S, R), e)
 
@@ -147,7 +147,7 @@ class QIOperator:
             return
         A = self._A(self._tau)
         D = A @ self._lam if self.kind == "nodes" else self._lam @ A
-        defect = float((D - torch.eye(D.shape[0], dtype=_DT)).abs().sum(1).max())
+        defect = float((D - torch.eye(D.shape[0], dtype=_DT, device=D.device)).abs().sum(1).max())
         lam_norm = float(self._lam.abs().sum(1).max())
         self.diagnostics.update(defect=defect, lam_norm=lam_norm)
         if not defect <= _DEFECT:
@@ -188,8 +188,8 @@ class QIOperator:
         """Band form (idx, w), shape (N, width): nonzero columns of Lambda; pad -1 / 0."""
         nz = self._lam != 0
         width = self.stencil_width()
-        idx = torch.full((self.N, width), -1, dtype=torch.long)
-        w = torch.zeros(self.N, width, dtype=_DT)
+        idx = torch.full((self.N, width), -1, dtype=torch.long, device=nz.device)
+        w = self._lam.new_zeros(self.N, width)
         for r in range(self.N):
             cols = nz[r].nonzero().flatten()
             idx[r, :cols.numel()] = cols
