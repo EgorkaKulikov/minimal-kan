@@ -2,6 +2,7 @@ name: package
 
 on:
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,8 @@ jobs:
       - name: Check artifacts contents
         run: |
           python - <<'EOF'
-          import glob, tarfile, zipfile
+          import glob, tarfile, zipfile, tomllib
+          from pathlib import Path
 
           from email.parser import BytesParser
           from packaging.requirements import Requirement
@@ -42,6 +44,9 @@ jobs:
               names = wheel.namelist()
               metadata, = [n for n in names if n.endswith(".dist-info/METADATA")]
               headers = BytesParser().parsebytes(wheel.read(metadata), headersonly=True)
+
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          assert headers["Version"] == version, "Wheel version mismatch"
 
           # Preinstalled torch or transitive dependencies must not hide missing declarations.
           requirements = map(Requirement, headers.get_all("Requires-Dist", []))
@@ -65,6 +70,8 @@ jobs:
           sdist, = glob.glob("dist/*.tar.gz")
           with tarfile.open(sdist) as t:
               sn = t.getnames()
+              info, = [n for n in sn if n.count("/") == 1 and n.endswith("/PKG-INFO")]
+              assert BytesParser().parse(t.extractfile(info), headersonly=True)["Version"] == version, "sdist version mismatch"
           for need in ("pyproject.toml", "README.md", "LICENSE",
                        "src/minimal_kan/__init__.py"):
               assert any(n.endswith("/" + need) for n in sn), f"{need} missing from sdist"

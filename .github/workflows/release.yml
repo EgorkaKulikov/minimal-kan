@@ -1,0 +1,86 @@
+name: GitHub Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check main ancestry, tag and release notes
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          python - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{version}":
+              raise SystemExit(f"Expected vX.Y.Z matching project version {version}, got {tag}")
+
+          sections = re.split(r"^## ", Path("CHANGELOG.md").read_text(), flags=re.M)
+          notes = [s.partition("\n")[2].strip() for s in sections[1:]
+                   if s.startswith(f"[{version}]")]
+          if len(notes) != 1 or not notes[0]:
+              raise SystemExit(f"Expected one non-empty CHANGELOG section for {version}")
+          Path("notes.md").write_text(notes[0] + "\n")
+          PY
+      - name: Require successful main push checks for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml quality.yml; do
+            endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs"
+            result=$(gh api "$endpoint?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // "missing or unfinished"')
+            echo "$workflow: $result"
+            test "$result" = success
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+
+  package:
+    needs: verify
+    uses: ./.github/workflows/package.yml
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: notes
+      - name: Publish the checked distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)
+          test "$current" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --notes-file notes/notes.md dist/*.whl dist/*.tar.gz
