@@ -1,7 +1,7 @@
 """Exact refinement of a minimal-spline edge to a nested grid.
 
-On [a, b] the basis of ``MinimalSplineBasis(nodes, gen)`` spans the space of C^1 functions that are
-piecewise in span(phi) on the intervals of ``nodes`` (dimension n + 2). If the new nodes contain
+On [a, b] the basis of ``MinimalSplineBasis(nodes, gen)`` spans the space of C^(m-1) functions that are
+piecewise in span(phi) on the intervals of ``nodes`` (dimension n + m). If the new nodes contain
 the old ones and the generating space is the same, the old space is a subspace of the new one
 (calibration relations of Dem'yanovich: Mat. Model. 18(10), 2006, Thm. 4), so every edge
 g = sum_j c_j omega_j has an exact representation on the new grid. ``refine`` finds it by least
@@ -27,8 +27,9 @@ _NODE_TOL = 1e-12       # relative to b - a, for "old node is a new node"
 _PTS_PER_INTERVAL = 6
 
 
-def _sample(x: Tensor) -> Tensor:
-    s = (torch.arange(_PTS_PER_INTERVAL, dtype=_DT) + 0.5) / _PTS_PER_INTERVAL
+def _sample(x: Tensor, order: int = 2) -> Tensor:
+    count = max(_PTS_PER_INTERVAL, order + 1)
+    s = (torch.arange(count, dtype=_DT) + 0.5) / count
     return torch.cat([(x[:-1, None] + (x[1:] - x[:-1])[:, None] * s[None, :]).reshape(-1), x])
 
 
@@ -36,7 +37,7 @@ def _sample(x: Tensor) -> Tensor:
 def refine_residual(old: MinimalSplineBasis, coef: Tensor, new: MinimalSplineBasis,
                     coef_new: Tensor) -> float:
     """max |g_new - g_old| on the sample points of ``refine`` (points of every interval of ``new``)."""
-    t = _sample(new.x)
+    t = _sample(new.x, new.order)
     a = old.dense(t) @ coef.reshape(-1, old.n_basis).T
     b = new.dense(t) @ coef_new.reshape(-1, new.n_basis).T
     return float((a - b).abs().max())
@@ -106,7 +107,7 @@ def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor]
     coef     -- (..., n_basis) coefficients on ``basis`` (any leading batch shape);
     new_grid -- nodes of the new grid (float64, strictly increasing) or the number of intervals
                 of a uniform grid on [a, b];
-    returns  -- coef_new (..., n_new + 2); with return_basis=True also the new basis.
+    returns  -- coef_new (..., n_new + m); with return_basis=True also the new basis.
     Raises ValueError for a non-nested grid or a residual above ``REFINE_TOL``.
     """
     coef = _checked_coefficients(basis, coef)
@@ -116,10 +117,10 @@ def refine(basis: MinimalSplineBasis, coef: Tensor, new_grid: Union[int, Tensor]
 
 
 def _solve_refinement(basis: MinimalSplineBasis, coef: Tensor, nb: MinimalSplineBasis) -> Tensor:
-    t = _sample(nb.x)
-    flat = coef.reshape(-1, basis.n_basis)                      # (B, n_old + 2)
+    t = _sample(nb.x, nb.order)
+    flat = coef.reshape(-1, basis.n_basis)                      # (B, n_old + m)
     old_vals = basis.dense(t) @ flat.T                          # (m, B)
-    W = nb.dense(t)                                             # (m, n_new + 2)
+    W = nb.dense(t)                                             # (m, n_new + m)
     sol = torch.linalg.lstsq(W, old_vals, driver="gelsd").solution
     resid = float((W @ sol - old_vals).abs().max())
     scale = max(1.0, float(old_vals.abs().max()))

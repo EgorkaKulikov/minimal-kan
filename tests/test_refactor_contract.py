@@ -31,7 +31,7 @@ def test_public_exports_are_preserved(name):
 
 
 SIGNATURES = [
-    (B.MinimalSplineBasis, "(nodes, generating, check=True)"),
+    (B.MinimalSplineBasis, "(nodes, generating, check=True, *, order=None)"),
     (B.MinimalSplineBasis.sparse, "(self, t, deriv=0)"),
     (B.MinimalSplineBasis.dense, "(self, t, deriv=0)"),
     (B.MinimalSplineBasis.eval_sparse, "(self, t, deriv=0)"),

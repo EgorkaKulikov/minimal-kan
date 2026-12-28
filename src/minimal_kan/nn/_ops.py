@@ -6,16 +6,14 @@ from torch import Tensor
 
 __all__ = ["contract", "silu_d"]
 
-_OFF = torch.arange(3)
-
 
 def contract(C: Tensor, k: Tensor, vals: Tensor) -> Tensor:
-    """sum_i C[e, k[..., e] + i] vals[..., e, i];  C (E, N), k (..., E), vals (..., E, 3).
+    """sum_i C[e, k[..., e] + i] vals[..., e, i];  C (E, N), k (..., E), vals (..., E, order+1).
 
     Flat gather: memory O(... E); backward is an index_add into E*N (no dense (B, E, N) tensor).
     """
     E, N = C.shape
-    flat = (k.unsqueeze(-1) + _OFF) + torch.arange(E).unsqueeze(-1) * N
+    flat = (k.unsqueeze(-1) + torch.arange(vals.shape[-1])) + torch.arange(E).unsqueeze(-1) * N
     return (C.reshape(-1)[flat] * vals).sum(-1)
 
 

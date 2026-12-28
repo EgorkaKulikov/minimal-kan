@@ -25,6 +25,8 @@ CHAIN_WARN = 1e-3
 
 def wronskian_values(gen, t: Tensor) -> Tensor:
     with torch.no_grad():
+        if gen.order != 2:
+            return torch.linalg.det(torch.stack([gen.phi(t, d) for d in range(gen.order + 1)], -2))
         d1, d2 = gen.phi(t, 1), gen.phi(t, 2)
         return d1[..., 1] * d2[..., 2] - d1[..., 2] * d2[..., 1]
 
@@ -99,7 +101,17 @@ def check_wronskian(gen, x_ext: Tensor, strict: bool = True) -> Dict:
     if reason is not None:
         rep["status"] = "error"
         rep["step_check"] = reason
-    if xs.numel() > 2:
+    if gen.order != 2:
+        from .generating import Poly
+        from .higher import general_chain
+        if type(gen) is not Poly and rep["status"] != "error":
+            try:
+                chain, _ = general_chain(gen, xs[1:-1])
+                if not torch.isfinite(torch.linalg.inv(chain)).all():
+                    rep["status"] = "error"
+            except torch.linalg.LinAlgError:
+                rep.update(status="error", chain_check="singular chain")
+    elif xs.numel() > 2:
         rho = chain_denominators(gen, xs)
         bad = ~np.isfinite(rho)
         cmin = float(np.min(np.where(bad, 0.0, rho)))

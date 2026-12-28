@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Added arbitrary positive polynomial orders, higher-order generating vectors,
+  mixed-order KAN edges, local quasi-interpolation and nested refinement (#68).
+  The default order remains two.
+
 ## [3.0.0] - 2026-12-14
 
 ### Breaking changes and migration

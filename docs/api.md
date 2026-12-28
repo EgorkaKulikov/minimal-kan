@@ -11,7 +11,22 @@ from minimal_kan import basis, nn, fit, baselines
 
 ## `minimal_kan.basis`
 
-Generating spaces, grids and the minimal-spline basis. `MinimalSplineBasis(nodes, generating)` gives the `n + 2` basis functions on the nodes `x_0 < ... < x_n`: `dense(t, deriv)` returns `(..., n+2)`, `sparse(t, deriv)` the three nonzero values and their indices; inputs outside `[a, b]` are clipped (`clip_fraction()`, a warning above 1 %). Shape parameters of the generating functions can be trainable (`trainable=True`).
+`Poly(order=2)` accepts positive integer degrees m. `MinimalSplineBasis(nodes, generating, order=None)`
+and `MinimalSplineBasis.uniform(n, a, b, generating, order=None)` infer m from the generator.
+An explicit order selects a new polynomial generator if needed. Other generators must agree.
+For a custom higher order, subclass `GeneratingFunction`, set `order = m`, and implement
+`phi(t, deriv)` for 0 through m with shape `(*t.shape, m+1)` and constant first component
+one at derivative zero. Use a well-conditioned frame. Numerical Wronskian sampling
+cannot guarantee nonsingularity between samples.
+At high orders the local interpolation matrices can become ill-conditioned,
+especially at the domain boundary. Strict QI construction raises if the projection
+defect exceeds `1e-10`.
+
+`dense(t, deriv)` returns `(..., n+m)`. `sparse(t, deriv)` returns indices and values
+of shape `(..., m+1)`. Inputs are clipped to the domain. Use `EdgeSpec(Poly(m))`
+for mixed orders or `KANLinear(..., spline_order=m, family="B")` for uniform layers.
+The optional SiLU base supports explicit derivatives through two.
+
 
 Before calling `load_state_dict` on a basis or on a model containing one, construct the receiving
 instance with the same grid as the checkpoint. Any supplied `x` and `x_ext` buffers must have matching
@@ -29,7 +44,7 @@ read the checkpoint again, because PyTorch may have marked the in-memory state d
 | Name | Kind | Description |
 |---|---|---|
 | `GeneratingFunction` | class | Base class: subclasses define phi() and, when available, closed-form kernels(). |
-| `Poly` | class | B: (1, t, t^2), W = 2. |
+| `Poly` | class | Polynomial vector (1, t, …, t^m). |
 | `Trig` | class | T_gamma: (1, sin gt, cos gt), W = -g^3. K_L = 2 sin^2(gu/2)/g^2. |
 | `LocalTrig` | class | T_gamma in the frame (1, sin(gu)/g, 2 sin^2(gu/2)/g^2); same space as (1, sin gu, cos gu). |
 | `Hyp` | class | H_{p,q}: (1, sh pt, ch qt), 0 < p <= q. |

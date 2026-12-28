@@ -5,8 +5,8 @@ signature of ``efficient_kan.KANLinear``, so a minimal-spline layer replaces it 
 It is a thin wrapper around :class:`minimal_kan.nn.KANLayer` (one generating space on a uniform grid).
 
 Differences from efficient-kan (documented, not hidden):
-* ``spline_order`` must be 2 (minimal splines here are quadratic, C^1, support of three cells).
-* ``grid_size`` is the number of intervals n on ``grid_range``; an edge has n + 2 coefficients.
+* Polynomial edges support any positive integer ``spline_order``. Other families require 2.
+* ``grid_size`` is the number of intervals n on ``grid_range``; an edge has n + spline_order coefficients.
 * ``update_grid`` is intentionally not provided (data-driven grid adaptation is a separate factor,
   see docs/math.md); ``refine`` refines a uniform grid exactly.
 * ``family``/``gamma``/``p``/``q`` select the generating space (docs/math.md); 'B' is polynomial.
@@ -68,16 +68,16 @@ class KANLinear(nn.Module):
                  gamma: Optional[float] = None, p: Optional[float] = None,
                  q: Optional[float] = None, use_base: bool = True):
         super().__init__()
-        if int(spline_order) != 2:
-            raise ValueError(f"minimal splines are quadratic: spline_order must be 2, got {spline_order}")
+        if family != "B" and spline_order != 2:
+            raise ValueError(f"T and H families are quadratic: spline_order must be 2, got {spline_order}")
         self.in_features, self.out_features = int(in_features), int(out_features)
-        self.grid_size, self.spline_order = int(grid_size), 2
+        self.grid_size, self.spline_order = int(grid_size), spline_order
         self.grid_range = (float(grid_range[0]), float(grid_range[1]))
         self.scale_noise = float(scale_noise)
         self.base_activation = base_activation
         self.use_base = bool(use_base)
         self.family = family
-        self.generating = make_generating(family, gamma, p, q)
+        self.generating = Poly(spline_order) if family == "B" else make_generating(family, gamma, p, q)
         self.layer = self._make_layer(self.grid_size)
 
     def _make_layer(self, n: int) -> KANLayer:
@@ -153,4 +153,4 @@ class KANLinear(nn.Module):
 
     def extra_repr(self) -> str:
         return (f"in_features={self.in_features}, out_features={self.out_features}, "
-                f"grid_size={self.grid_size}, spline_order=2, family={self.family}")
+                f"grid_size={self.grid_size}, spline_order={self.spline_order}, family={self.family}")

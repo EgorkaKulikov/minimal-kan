@@ -1,4 +1,4 @@
-"""minimal_kan.basis: the single implementation of quadratic minimal-spline bases.
+"""minimal_kan.basis: polynomial and generalized minimal-spline bases.
 
     generating  -- generating spaces phi = (1, rho, sigma): Poly, Trig, LocalTrig, Hyp, LocalHyp,
                    ExpPair, ExpRates, TExp, ExpTrig, DampedTrig, Custom
