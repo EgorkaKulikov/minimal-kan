@@ -9,7 +9,7 @@ constants when 1 lies in the generating space; refinement preserves the spline
 
 Local rehearsal:
     python -m venv /tmp/kan-venv && /tmp/kan-venv/bin/pip install dist/*.whl
-    cd "$(mktemp -d)" && /tmp/kan-venv/bin/python /path/to/tools/smoke_installed.py
+    cd "$(mktemp -d)" && /tmp/kan-venv/bin/python /path/to/tools/smoke_public_api.py
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from pathlib import Path
 import torch
 
 import minimal_kan
+from minimal_kan import baselines
 from minimal_kan import basis as B
 from minimal_kan import fit as F
 from minimal_kan import nn as N
@@ -29,6 +30,7 @@ from minimal_kan import nn as N
 # the import must resolve to site-packages, not to a source checkout.
 pkg = Path(minimal_kan.__file__).resolve()
 assert "site-packages" in pkg.parts, f"imported from {pkg}, not site-packages"
+assert Path(baselines.__file__).resolve().is_relative_to(pkg.parent)
 dist_version = version("minimal-kan")  # installed dist-info must be readable
 
 torch.set_num_threads(1)
@@ -111,3 +113,4 @@ out = layer(torch.linspace(-0.9, 0.9, 64 * 8, dtype=dt).reshape(64, 8))
 assert out.shape == (64, 8) and torch.isfinite(out).all()
 
 print(f"smoke OK: minimal-kan {dist_version} from {pkg}")
+
