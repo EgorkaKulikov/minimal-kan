@@ -23,6 +23,17 @@ def _names(deps):
     return {re.split(r"[<>=!~ \[;@]", d, maxsplit=1)[0].strip().lower() for d in deps}
 
 
+def _checkout_baselines():
+    requirement = (ROOT / "requirements-efficient-kan.txt").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(
+        r"efficient-kan @ git\+https://github\.com/Blealtan/efficient-kan\.git@[0-9a-f]{40}",
+        requirement,
+    ), requirement
+    lock = (ROOT / "requirements-paper.lock.txt").read_text(encoding="utf-8")
+    assert requirement in lock.splitlines(), "Use the same efficient-kan revision as the paper"
+    return _names([requirement])
+
+
 def _top_level_imports(src_dir):
     out = set()
     for p in (ROOT / src_dir).rglob("*.py"):
@@ -38,6 +49,7 @@ def test_library_dependencies_match_imports():
     lib = _metadata()["project"]
     declared = _names(lib["dependencies"])
     optional = _names(lib["optional-dependencies"]["baselines"])  # external rivals: imported lazily
+    optional |= _checkout_baselines()
     used = {DIST.get(m, m).lower() for m in _top_level_imports("src")} - {"minimal_kan"}
     assert used - optional <= declared, (used - optional) - declared
     assert not declared & {"pyyaml", "scipy", "matplotlib", "pykan", "efficient-kan"}
@@ -48,11 +60,12 @@ def test_bench_dependencies_match_imports():
     extras = lib["optional-dependencies"]
     bench = _names(extras["bench"])
     baselines = _names(extras["baselines"])
-    declared = _names(lib["dependencies"]) | bench | baselines
+    declared = _names(lib["dependencies"]) | bench | baselines | _checkout_baselines()
     used = {DIST.get(m, m).lower() for m in _top_level_imports("bench/src")} - {"minimal_kan", "minimal_kan_bench"}
     assert used <= declared, used - declared
     assert {"pyyaml", "scipy", "matplotlib"} <= bench
-    assert {"pykan", "efficient-kan"} <= baselines
+    assert "pykan" in baselines
+    assert all("efficient-kan" not in _names(deps) for deps in extras.values())
     assert not bench & {"pykan", "efficient-kan"}
 
 
