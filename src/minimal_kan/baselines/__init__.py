@@ -3,7 +3,7 @@
 Edge bases share the contract of ``minimal_kan.basis.MinimalSplineBasis`` (``n_basis``,
 ``eval(t, deriv)``). ``EdgeKANLayer``/``EdgeKAN`` build networks on any of them; the functions in
 ``factories`` build the standard configurations of each competitor (docs/api.md). Wrappers of the
-external libraries (pykan, efficient-kan) import them lazily and need the extra ``bench``.
+external libraries (pykan, efficient-kan) import them lazily and require separate installation.
 """
 from ._edge import INPUT_MAPS, EdgeBasis
 from ._local_fused import local_fused

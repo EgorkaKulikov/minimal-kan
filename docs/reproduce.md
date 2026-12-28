@@ -43,7 +43,7 @@ the cells where a recomputation differs and why, is recorded in `experiments/<na
 
 ## 3. Full runs (hours)
 
-For methods that use pykan or efficient-kan, install `.[bench,baselines]` first.
+For pykan or efficient-kan, follow the [external baseline setup](installation.md#external-baselines).
 
 ```bash
 python bench/mkbench.py run <name> --workers 8     # use --workers 1 for timing experiments

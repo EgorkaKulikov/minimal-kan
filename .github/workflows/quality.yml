@@ -89,6 +89,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install 'torch>=2.13.0' --index-url https://download.pytorch.org/whl/cpu
-          pip install -e '.[dev,bench,baselines]'
+          pip install -e '.[dev,bench,baselines]' -r requirements-efficient-kan.txt
       - name: Curated mutation smoke
         run: python tools/regression_quality.py mutate
